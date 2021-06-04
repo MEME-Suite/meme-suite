@@ -122,8 +122,12 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     public String cmd() {
       StringBuilder args = new StringBuilder();
       if (sequences instanceof LociDataSource) {
-        addArgs(args, "-bedfile");
-        addArgs(args, "-genome", ((LociDataSource)sequences).getGenomeFileName());
+        addArgs(args, "-bedfile-pos");
+        addArgs(args, "-genome-pos", ((LociDataSource)sequences).getGenomeFileName());
+      }
+      if (negSeq instanceof LociDataSource) {
+        addArgs(args, "-bedfile-neg");
+        addArgs(args, "-genome-neg", ((LociDataSource)negSeq).getGenomeFileName());
       }
       if (alphabet != null) {
         addArgs(args, "-alphf", alphabet.getName());
@@ -296,8 +300,6 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     FileCoord.Name alphName = namer.createName("alphabet.alph");
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
-    FileCoord.Name posBedFileName = namer.createName("posloci.bed");
-    FileCoord.Name negBedFileName = namer.createName("negloci.bed");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
     FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
@@ -310,11 +312,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     // get the alphabet
     data.alphabet = alphabet.getAlphabet(alphName, request, feedback);
     if (data.alphabet != null) alph = data.alphabet.getAlph();
-    // check the type of the sequences
     data.sequences = (SequenceDataSource) sequences.getSequences(alph, sequencesName, request, feedback);
-    // if (data.sequences.getSource().equals("BEDFILE")) {
-    //   data.sequences = (LociDataSource)data.sequences;
-    // }
     if (data.sequences != null) {
       if (alph == null) {
         // Get the alphabet from the positive sequences by guessing.

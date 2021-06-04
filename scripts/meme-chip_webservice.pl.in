@@ -10,8 +10,12 @@ meme-chip_webservice [options] <sequences file> <motif databases>
   Options:
     -alpha [DNA|PROTEIN|RNA]    standard alphabet
     -alphf <file>               alphabet definition file
-    -bedfile                    Sequence file is a BED file of loci
-    -genome  <file>             Genome file corresponding to BED file of loci
+    -bedfile-pos                Target (positive) sequence file is a BED file of loci
+    -bedfile-neg                Control (negative) sequence file is a BED file of loci
+    -genome-pos  <file>         Genome file for BED file of loci for target (positive) 
+                                sequences
+    -genome-neg  <file>         Genome file for BED file of loci for control (negative) 
+                                sequences
     -upmotif <file>             uploaded motifs
     -bfile <bg file>            specifiy a background file
     -order <bg order>           specifiy the order of the background
@@ -112,7 +116,8 @@ my $memechip_tsv = 'summary.tsv';
 my $memechip_motifs = 'combined.meme';
 
 # option defaults
-my ($alphabet, $alpha, $alphf, $bedfile, $genome, $upmotif, $negfile, $bfile, $order, $minw, $maxw, $dna2rna, 
+my ($alphabet, $alpha, $alphf, $bedfile_pos, $bedfile_neg, $genome_pos, $genome_neg, $upmotif, 
+  $negfile, $bfile, $order, $minw, $maxw, $dna2rna, 
   $pspgen, $meme_mod, $meme_nmotifs, $meme_minsites, $meme_maxsites, $meme_pal, $meme_searchsize, 
   $meme_norand, $streme_pvt, $streme_nmotifs,
   $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq, $centrimo_local, 
@@ -138,8 +143,10 @@ open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 $opts_ok = GetOptions(
   'alpha=s'         => \$alpha,
   'alphf=s'         => \$alphf,
-  'bedfile'         => \$bedfile,
-  'genome=s'        => \$genome,
+  'bedfile-pos'     => \$bedfile_pos,
+  'genome-pos=s'    => \$genome_pos,
+  'bedfile-neg'     => \$bedfile_neg,
+  'genome-neg=s'    => \$genome_neg,
   'dna2rna'         => \$dna2rna,
   'upmotif=s'       => \$upmotif,
   'neg=s'           => \$negfile,
@@ -196,9 +203,14 @@ if (defined $alpha) {
   $alphabet = dna();
 }
 # Check bedfile related arguments
-if (defined $bedfile || defined $genome) {
-  if (! (defined $bedfile && defined $genome)) {
-    push(@arg_errors, "The -bedfile, -genome arguments must always be used together.");
+if (defined $bedfile_pos || defined $genome_pos) {
+  if (! (defined $bedfile_pos && defined $genome_pos)) {
+    push(@arg_errors, "The -bedfile-pos, -genome-pos arguments must always be used together.");
+  }
+}
+if (defined $bedfile_neg || defined $genome_neg) {
+  if (! (defined $bedfile_neg && defined $genome_neg)) {
+    push(@arg_errors, "The -bedfile-neg, -genome-neg arguments must always be used together.");
   }
 }
 # remove any path from the files to ensure they are in this directory
@@ -263,17 +275,27 @@ foreach my $arg_error (@arg_errors) {
 }
 
 # setup error page
-$file_list = [
-    {file => $memechip_html, desc => 'MEME-ChIP HTML output'},
-    {file => $memechip_tsv, desc => 'MEME-ChIP TSV output'},
-    {file => $memechip_motifs, desc => 'MEME-ChIP motif output'},
-    {file => $alphf, desc => 'Uploaded Alphabet'},
-    {file => $sequences, desc => 'Uploaded Sequences'},
-    {file => $negfile, desc => 'Uploaded Negative sequences'},
-    {file => $bfile, desc => 'Uploaded Background'},
-    {file => $upmotif, desc => 'Uploaded Motifs'},
-    {file => $messages, desc => 'Messages'},
-];
+push(@$file_list,  {file => $memechip_html, desc => 'MEME-ChIP HTML output'});
+push(@$file_list, {file => $memechip_tsv, desc => 'MEME-ChIP TSV output'});
+push(@$file_list,  {file => $memechip_motifs, desc => 'MEME-ChIP motif output'});
+push(@$file_list,   {file => $alphf, desc => 'Uploaded Alphabet'});
+if (defined $bedfile_pos) {
+  push(@$file_list, {file => $sequences, desc => 'Uploaded BED file.'});
+  push(@$file_list, {file => $sequences . '.fa', desc => 'Sequences generated from BED file'});
+}
+else {
+  push(@$file_list, {file => $sequences, desc => 'Uploaded Sequences'});
+}
+if (defined $bedfile_neg) {
+  push(@$file_list, {file => $negfile, desc => 'Uploaded BED file for negative sequences'});
+  push(@$file_list, {file => $negfile . '.fa', desc => 'Negative sequences sequences from BED file'});
+}
+else {
+  push(@$file_list, {file => $negfile, desc => 'Uploaded Negative sequences'});
+}
+push(@$file_list, {file => $bfile, desc => 'Uploaded Background'});
+push(@$file_list, {file => $upmotif, desc => 'Uploaded Motifs'});
+push(@$file_list, {file => $messages, desc => 'Messages'});
 
 if ($opts_ok) {
   add_status_msg('Arguments ok', $msg_list);
@@ -302,13 +324,22 @@ my $maxtotallength = @maxmemory@ * @streme_length_factor@;
 
 # If invoked with the bedfile option the sequence file is in BED format
 # and we need to generate a FASTA file before passing it to MEME-ChIP
-if (defined $bedfile) {
+if (defined $bedfile_pos) {
   my @bedargs = ();
 
   push(@bedargs, '-o');
   push(@bedargs, $sequences . '.fa');
   push(@bedargs, $sequences);
-  push(@bedargs, $dbdir . '/fasta_databases/' . $genome); 
+  push(@bedargs, $dbdir . '/fasta_databases/' . $genome_pos); 
+  &run_bed2fasta(@bedargs);
+}
+if (defined $bedfile_neg) {
+  my @bedargs = ();
+
+  push(@bedargs, '-o');
+  push(@bedargs, $negfile . '.fa');
+  push(@bedargs, $negfile);
+  push(@bedargs, $dbdir . '/fasta_databases/' . $genome_neg); 
   &run_bed2fasta(@bedargs);
 }
 
@@ -322,7 +353,12 @@ if (defined($alphf)) {
 } else {
   push(@args, '-'. lc($alpha));
 }
-push(@args, '-neg', $negfile) if $negfile;
+if (defined $bedfile_neg) {
+  push(@args, '-neg', $negfile . '.fa') if $negfile;
+}
+else {
+  push(@args, '-neg', $negfile) if $negfile;
+}
 push(@args, '-bfile', $bfile) if $bfile;
 push(@args, '-order', $order) if $order;
 push(@args, '-minw', $minw) if $minw;
@@ -347,7 +383,7 @@ push(@args, '-centrimo-score', $centrimo_score) if defined($centrimo_score);
 push(@args, '-centrimo-maxreg', $centrimo_maxreg) if defined($centrimo_maxreg);
 push(@args, '-centrimo-ethresh', $centrimo_ethresh) if defined($centrimo_ethresh);
 push(@args, '-centrimo-noseq') if $centrimo_noseq;
-if (defined $bedfile) {
+if (defined $bedfile_pos) {
   push(@args, $sequences . ".fa");
 }
 else {
