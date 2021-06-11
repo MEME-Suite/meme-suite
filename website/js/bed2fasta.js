@@ -46,8 +46,8 @@ function on_pageshow() {
 
 function on_load() {
   // add listener to the form to check the fields before submit
-  $("bedtofasta_form").addEventListener("submit", on_form_submit, false);
-  $("bedtofasta_form").addEventListener("reset", on_form_reset, false);
+  $("bed2fasta_form").addEventListener("submit", on_form_submit, false);
+  $("bed2fasta_form").addEventListener("reset", on_form_reset, false);
   window.addEventListener('pageshow', on_pageshow, false);
 }
 

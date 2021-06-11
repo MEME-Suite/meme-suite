@@ -323,7 +323,6 @@
           <!--{title}-->Input the primary sequences<!--{/title}-->
           <!--{subtitle}-->Enter the (equal-length) nucleotide sequences to be analyzed.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
-          <!--{enable_bed/}-->
           <!--{max_seq_count}-->500000<!--{/max_seq_count}-->
           <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
@@ -338,7 +337,6 @@
           <!--{title}-->Input the control sequences<!--{/title}--><br>
           <!--{subtitle}-->MEME-ChIP will find motifs that are enriched relative to these sequences.<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
-          <!--{enable_bed/}-->
           <!--{max_seq_count}-->500000<!--{/max_seq_count}-->
           <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->

@@ -14,6 +14,7 @@
     <script src="../js/site.js"></script>
     <script src="../js/alphabet_parser.js"></script>
     <script src="../js/fasta-debug.js"></script>
+    <script src="../js/bedchecker.js"></script>
     <script src="../js/component_sequences.js"></script>
     <script src="../js/dreme.js"></script>
     <style>
@@ -167,6 +168,7 @@
           <!--{min_seq_count}-->2<!--{/min_seq_count}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
+          <!--{disable_bed/}-->
           <!--{/sequences}-->
           <div id="discr_sequences_area" style="display:none">
             <!--{control}-->

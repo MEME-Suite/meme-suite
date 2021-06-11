@@ -534,15 +534,17 @@ var SequenceInput = function(container, options) {
   });
   // get the BED file related parts
   this.bed_file_surround = this.container.querySelector("span.bed_file");
-  this.bed_file_indicator = this.bed_file_surround.querySelector("span.indicator");
-  this.bed_file_input = this.bed_file_surround.querySelector("input");
-  this.bed_file_popup = this.bed_file_surround.querySelector("div.popup");
-  this.bed_file_genome = container.querySelector("select.bed_file_genome");
-  this.bed_file_db_listing = container.querySelector("select.bed_file_db.listing");
-  this.bed_file_db_version = container.querySelector("select.bed_file_db.version");
-  this.bed_file_dbh = new BIH(this.bed_file_surround, this.bed_file_indicator, this.bed_file_popup, options, function() {
+  if (this.bed_file_surround !== null) {
+    this.bed_file_indicator = this.bed_file_surround.querySelector("span.indicator");
+    this.bed_file_input = this.bed_file_surround.querySelector("input");
+    this.bed_file_popup = this.bed_file_surround.querySelector("div.popup");
+    this.bed_file_genome = container.querySelector("select.bed_file_genome");
+    this.bed_file_db_listing = container.querySelector("select.bed_file_db.listing");
+    this.bed_file_db_version = container.querySelector("select.bed_file_db.version");
+    this.bed_file_dbh = new BIH(this.bed_file_surround, this.bed_file_indicator, this.bed_file_popup, options, function() {
       me._fire_sequences_checked_event();
     });
+  }
   // get the database related parts
   this.db_listing = container.querySelector("select.sequence_db.listing");
   this.db_version = container.querySelector("select.sequence_db.version");
@@ -610,17 +612,19 @@ var SequenceInput = function(container, options) {
     me._file_update();
   }, false);
   // detect BED file changes
-  this.bed_file_input.addEventListener('change', function() {
-    me._bed_file_update();
-  }, false);
-  // detect BED genome changes
-  if (this.bed_file_genome) {
-    this.bed_file_genome.addEventListener('change', function() {
-      me._bed_file_genome_update();
+  if (typeof this.bed_file_input !== "undefined") {
+    this.bed_file_input.addEventListener('change', function() {
+      me._bed_file_update();
     }, false);
-    this.bed_file_db_listing.addEventListener('change', function() {
-      me._load_bed_file_versions(me.bed_file_db_listing.value)
-    }, false);
+    // detect BED genome changes
+    if (this.bed_file_genome) {
+      this.bed_file_genome.addEventListener('change', function() {
+        me._bed_file_genome_update();
+      }, false);
+      this.bed_file_db_listing.addEventListener('change', function() {
+        me._load_bed_file_versions(me.bed_file_db_listing.value)
+      }, false);
+    }
   }
   // detect db changes
   if (this.db_listing != null) {
@@ -871,7 +875,9 @@ SequenceInput.prototype._source_update = function() {
   }
   substitute_classes(this.container, ["noseq", "text", "file", "bedfile", "embed", "db"], [source]);
   for (i = 0; i < this.submittables.length; i++) {
-    this.submittables[i].disabled = true;
+    if(this.submittables[i]) {
+      this.submittables[i].disabled = true;
+    }
   }
   if (this.parser) this.parser.cancel();
   if (source == "text") {
