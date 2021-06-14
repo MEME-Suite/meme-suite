@@ -380,7 +380,9 @@
 		  frequencies and sites reported by MEME are based on <b>all</b> primary sequences.
 		  <br><b>Note 2:</b> MEME's running time will increase roughly as the <b>square</b>
 		  of <span class="pdat">searchsize</span>.
-		  <br><b>Note 3:</b> If you specify <span class="pdat">searchsize</span> as <b>0</b>, 
+                  <br><b>Note 3:</b> Unless you specify <span class="pdat">searchsize</span> as <b>0</b>,
+                  no individual sequence may be longer than <span class="pdat">searchsize</span>.
+		  <br><b>Note 4:</b> If you specify <span class="pdat">searchsize</span> as <b>0</b>, 
                   MEME will use <b>all</b> of the sequences (no sampling).  This will cause the 
                   <span class="popt">classic</span> objective function to mostly closely
 		  emulate previous versions of MEME, and MEME will run very <b>slowly</b> on 
