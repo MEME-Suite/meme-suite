@@ -604,6 +604,13 @@ void init_meme(
       fprintf(stderr, "Setting 'searchsize' to the actual size of primary sequences: %d\n", search_size);
     }
   } else {
+    // Don't allow any sequences longer than search_size.
+    if (dataset->max_slength > search_size) {
+      fprintf(stderr, 
+        "Your (primary) dataset must not contain sequences longer than set by -searchsize: %d.\n"
+        "It contains sequence(s) of length %d.\n", search_size, dataset->max_slength);
+      exit(1);
+    }
     search_size = MIN(dataset->total_res, search_size);
     // max_words scales as sqrt(search_size) so that overall runtime grows as n.
     max_words = MIN(dataset->total_res, 60000 + sqrt(search_size));
