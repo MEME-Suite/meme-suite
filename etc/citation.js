@@ -141,7 +141,7 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
         </span>
       `);

@@ -68,8 +68,12 @@
 		and you don't specify -nmotifs.  Previously, it would only search
 		for (up to) 1 motif.
             </li>
-            <li>AME: Added the motif alternate ID to the sequence.tsv output.  The
-		new column in the TSV file is named "motif_ALT_ID".
+            <li>AME: 
+              <ul>
+                <li>Added the motif alternate ID to the sequence.tsv output.  The
+		  new column in the TSV file is named "motif_ALT_ID".
+		<li>Added option --text to just send TSV output to standard output.
+              </ul>
             </li>
 	    <li>fasta-holdout-set: New utility for splitting primary (positive) and control
 		(negative) sequence sets into a main and holdout sets.  Input is

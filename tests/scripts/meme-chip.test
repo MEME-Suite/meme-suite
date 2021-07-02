@@ -14,8 +14,8 @@ my %memechip_ignore = (
    '^MEME version', '^#'
   ],
   'json' => [
-    'data:(revision|release|version)', 
-    'programs@.*:time'
+    'data:(revision|release|version|cmd)',
+    'programs@.*:[cmd|time]' 
   ]
 );
 

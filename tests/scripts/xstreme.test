@@ -43,13 +43,12 @@ my @valgrind = &is_valgrind() ? ("-valgrind") : ();
 
 my %xstreme_ignore = (
   'text' => [
-   '^#'
+   '^#', 'MEME version', 'For further information'
   ],
   'json' => [
     'data:(revision|release|version)', 
     'data:cmd',
-    'programs@.*:cmd',
-    'programs@.*:time'
+    'programs@.*:[cmd|time]'
   ]
 );
 

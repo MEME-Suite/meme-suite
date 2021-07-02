@@ -65,7 +65,6 @@ NORMAL_PERL_MOD = \
   MotifInDremeXML.pm \
   MotifInMemeXML.pm \
   MotifInStremeXML.pm \
-  MotifUtils.pm \
   PriorUtils.pm \
   ReadFastaFile.pm \
   StremeSAX.pm \

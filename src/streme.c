@@ -43,7 +43,7 @@ static void usage(char *format, ...) {
     "     --o <output_dir>          output directory; default: '%s'\n"
     "     --oc <output_dir>         allow overwriting; default: '%s'\n"
     "     --text                    output text only; overrides --o and --oc;\n"
-    "                               default: create text, HTML and XML files in <output_dir>\n"
+    "                               default: create text, HTML, TSV and XML files in <output_dir>\n"
     "     --dna                     sequences use standard DNA alphabet (default)\n"
     "     --rna                     sequences use standard RNA alphabet\n"
     "     --protein                 sequences use standard protein alphabet\n"

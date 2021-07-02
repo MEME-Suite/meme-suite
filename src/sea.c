@@ -33,11 +33,14 @@ static void usage(char *format, ...) {
     "                               default: de\n"
 */
     "     --n <filename>            control (negative) sequence file name;\n"
-    "                               defaults: if --n is not given, then STREME\n"
+    "                               defaults: if --n is not given, then SEA\n"
+    "                               creates one by shuffling the primary sequences\n"
+/*
     "                               creates control sequences as follows:\n"
     "                                 <objfun> = de, shuffle primary sequences\n"
     "                                          = cd, no control sequences allowed\n"
-    "     --order <m>               estimate an m-order background model for MEME and STREME\n"
+*/
+    "     --order <m>               estimate an m-order background model\n"
     "                               and use an m-order shuffle if creating\n"
     "                               control sequences from primary sequences;\n"
     "                               default: %d (DNA), %d (RNA), %d (Protein), %d (custom)\n"
@@ -47,7 +50,7 @@ static void usage(char *format, ...) {
     "     --o <output_dir>          output directory; default: '%s'\n"
     "     --oc <output_dir>         allow overwriting; default: '%s'\n"
     "     --text                    output text only; overrides --o and --oc;\n"
-    "                               default: create text, HTML and XML files in <output_dir>\n"
+    "                               default: create text, HTML and TSV files in <output_dir>\n"
     "     --hofract <hofract>       fraction of sequences in hold-out set; default: %g\n"
     "     --seed <seed>             random seed for shuffling sequences;\n"
     "                               default: %d\n"
@@ -624,7 +627,7 @@ void output_json_site_distr(
 // Output the SEQUENCES_TSV results.
 //
 static void print_passing_sequences_tsv(
-  STREME_OPTIONS_T *options,    // STREME options
+  STREME_OPTIONS_T *options,    // SEA options
   ARRAYLST_T *dbs,              // the motif DBs
   Model *model,                 // the model including its passing sequences
   int imotif                    // motif number
@@ -632,7 +635,7 @@ static void print_passing_sequences_tsv(
   int i;
   FILE *outfile = options->sequences_tsv_output;
 
-  // Print the TSV header for first motif.
+  // Print the SEQUENCES_TSV header for first motif.
   if (imotif == 0) {
     fprintf(outfile,
       "%s\t"
@@ -701,10 +704,8 @@ static void output_results(
   fprintf(options->text_output, "%s\t%s\t%s\t%s\t%s\t%s\n",
      "PVALUE", "LOG_PVALUE", "EVALUE", "LOG_EVALUE", "QVALUE", "LOG_QVALUE");
 
-  // Print the SEQUENCES_TSV header.
-
   // setup the HTML output writer
-  if ((html_output = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, false))) {
+  if (! options->text_only && (html_output = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, false))) {
     htmlwr_set_dest_name(html_output, options->output_dirname, HTML_FILENAME);
     htmlwr_replace(html_output, "sea_data.js", "data");
     json_output = htmlwr_output(html_output);
@@ -890,7 +891,7 @@ static void output_results(
     } // json_out
 
     // Output the motif's passing sequences to SEQUENCES_TSV.
-    if (options->noseqs == false) {
+    if (! options->text_only && options->noseqs == false) {
       // Initialize the passing sequences from the main sequence set.
       get_passing_sequences(options, model, test_multiseq, false, (train_multiseq ? false : true));
       // Add the passing sequences from the hold-out sequence set.
