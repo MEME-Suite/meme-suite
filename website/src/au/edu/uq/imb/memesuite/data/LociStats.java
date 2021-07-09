@@ -13,6 +13,7 @@ import java.util.Collection;
 public class LociStats extends SequenceStats implements SequenceInfo, LociInfo {
   private boolean frozen;
   private SampleStats stats;
+  private long lociCount;
 
   /**
    * Class constructor
@@ -21,6 +22,12 @@ public class LociStats extends SequenceStats implements SequenceInfo, LociInfo {
     super();
   }
 
+  /**
+   * Set the total count of loci
+   */
+  public void setLociCount(long count) {
+    this.lociCount = count;
+  }
   /**
    * Return the total count of loci
    * @return The total count of loci
@@ -35,8 +42,6 @@ public class LociStats extends SequenceStats implements SequenceInfo, LociInfo {
     out.startObject();
     out.property("type", "loci");
     out.property("count", getLociCount());
-    out.property("alphabet", guessAlphabet().name());
-    out.property("count", getSequenceCount());
     out.property("min", getMinLength());
     out.property("max", getMaxLength());
     out.property("avg", getAverageLength());

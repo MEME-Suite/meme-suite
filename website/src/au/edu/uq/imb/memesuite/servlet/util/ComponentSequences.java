@@ -2,7 +2,10 @@ package au.edu.uq.imb.memesuite.servlet.util;
 
 import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.*;
+import au.edu.uq.imb.memesuite.io.fasta.BedException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaException;
+import au.edu.uq.imb.memesuite.io.fasta.FastaIndexException;
+import au.edu.uq.imb.memesuite.io.fasta.BedWriter;
 import au.edu.uq.imb.memesuite.io.fasta.FastaParser;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
@@ -23,6 +26,7 @@ import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CONFIG_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KEY;
 
 
@@ -332,32 +336,12 @@ public class ComponentSequences extends PageComponent {
         return null; // no loci submitted
     }
     name.setOriginalName(getPartFilename(part));
-    InputStream in = null;
+    BufferedReader in = null;
+    FileWriter out = null;
     File file = null;
-    OutputStream out = null;
+    BedWriter writer = null;
     boolean success = false;
-    byte[] buffer = new byte[1000];
-    try {
-      in  = new BufferedInputStream(part.getInputStream());
-      file = File.createTempFile("uploaded_loci_", ".bed");
-      file.deleteOnExit();
-      out = new BufferedOutputStream(new FileOutputStream(file));
-      int numBytes;
-	    while ((numBytes = in.read(buffer)) != -1) {
-        out.write(buffer, 0, numBytes);
-      }
-      try {in.close();} finally {in = null;}
-      try {out.close();} finally {out = null;}
-      success = true;
-    } catch (Exception e) {
-      // ignore
-    } finally {
-      closeQuietly(in);
-      closeQuietly(out);
-      if (file != null && !success) {
-        if (!file.delete()) file.deleteOnExit();
-      }
-    }
+
     // Get genome file  and genome index file for loci
     long listingId = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_listing"), 10);
     long edition = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_version"), 10);
@@ -372,8 +356,42 @@ public class ComponentSequences extends PageComponent {
     } catch (SQLException e) {
       throw new ServletException(e);
     }
-    LociStats statistics = null;
-    if (success) return new LociDataSource(file, name, dbFile, statistics);
+    MemeSuiteProperties msp = (MemeSuiteProperties)context.getAttribute(CONFIG_KEY);
+    String dbDir = msp.getDbDir().toString();
+    String indexPath = dbDir + "/fasta_databases/" + dbFile.getSeqIndexName();
+    
+    // Copy the BED from the Request into a file
+    // and check for validity
+    try {
+      in  = new BufferedReader(new InputStreamReader(part.getInputStream()));
+      file = File.createTempFile("uploaded_loci_", ".bed");
+      file.deleteOnExit();
+      out = new FileWriter(file);
+      writer = new BedWriter(out);
+      writer.checkAndCopyBedFile(feedback, indexPath, in);
+      try {in.close();} finally {in = null;}
+      try {out.close();} finally {out = null;}
+      success = true;
+    } 
+    catch (IOException e) {
+      feedback.whine("Error reading index file for sequence database. " + e.toString());
+    }
+    catch (BedException e) {
+      feedback.whine(e.toString());
+    }
+    catch (FastaIndexException e) {
+      feedback.whine(e.toString());
+    } finally {
+      closeQuietly(in);
+      closeQuietly(out);
+      if (file != null && !success) {
+        if (!file.delete()) file.deleteOnExit();
+      }
+    }
+    if (success) {
+      LociStats statistics = writer.getStatsRecorder();
+      return new LociDataSource(file, name, dbFile, statistics);
+    }
     return null;
   }
 

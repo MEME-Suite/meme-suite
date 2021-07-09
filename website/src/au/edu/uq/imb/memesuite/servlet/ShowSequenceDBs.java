@@ -2,7 +2,7 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.db.*;
-import au.edu.uq.imb.memesuite.io.fasta.FastaIndexEntry;
+import au.edu.uq.imb.memesuite.io.fasta.FastaIndexException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaIndexParser;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLSubGenerator;
@@ -260,20 +260,26 @@ public class ShowSequenceDBs extends HttpServlet {
     response.setContentType("application/json; charset=UTF-8");
     try {
       FastaIndexParser parser = new FastaIndexParser();
-      ArrayList<FastaIndexEntry> index = parser.parse(indexName);
+      HashMap<String, Long> fastaIndex = FastaIndexParser.parse(indexName);
       JsonWr out = new JsonWr(response.getWriter());
       out.start();
       out.property("sequence_index", indexName);
       out.property("index_entries");
       out.startArray();
-      for (FastaIndexEntry indexEntry : index) {
+      Iterator fastaIndexIterator = fastaIndex.entrySet().iterator();
+      while (fastaIndexIterator.hasNext()) {
+        Map.Entry mapElement = (Map.Entry)fastaIndexIterator.next();
+        String chrom = (String)mapElement.getKey();
+        Long length = (Long)mapElement.getKey();
         out.startObject();
-        out.property("chromosome", indexEntry.chrom);
-        out.property("length", indexEntry.length);
+        out.property("chromosome", chrom);
+        out.property("length", length);
         out.endObject();
       }
       out.endArray();
       out.end();
+    } catch (FastaIndexException e) {
+      // FIXME deal with exception
     } catch (IOException e) {
       throw new IOException(e);
     }

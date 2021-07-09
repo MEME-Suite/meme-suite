@@ -2,39 +2,59 @@ package au.edu.uq.imb.memesuite.io.fasta;
 
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
 
 
 public class FastaIndexParser {
 
-  public ArrayList<FastaIndexEntry> parse(String indexFile) throws IOException {
+  public static HashMap<String, Long> parse(String indexFile) throws FastaIndexException {
     
-    ArrayList<FastaIndexEntry> index = new ArrayList<FastaIndexEntry>();
+    HashMap<String, Long> fastaIndex = new HashMap<String, Long>();
 
-    try (BufferedReader br = new BufferedReader(new FileReader(indexFile))) {
+    try {
+      BufferedReader br = new BufferedReader(new FileReader(indexFile));
       String line;
+      long lineNumber = 0;
       while ((line = br.readLine()) != null) {
+        lineNumber += 1;
         if (line.charAt(0) == '#') {
           continue;
         }
         String[] values = line.split("\t");
         if (values.length != 5) {
-          throw new IOException("Invalid FASTA index file: should have five fields on each line.");
+          throw new FastaIndexException(
+            "Error trying to read sequence index file " + indexFile + 
+            ": line " + lineNumber + " has " + values.length + " fields, " +
+            " should have 5."
+          );
         }
-        String name = values[0];
-        Integer length;
+        String chrom = values[0];
+        Long length;
         try {
-          length = Integer.parseInt(values[1]);
+          length = Long.parseLong(values[1]);
         } catch (NumberFormatException e) {
-          throw new IOException("Invalid FASTA index file: 2nd field (length) must be an integer.");
+          throw new FastaIndexException(
+            "Error trying to read sequence index file " + indexFile + 
+            ": line " + lineNumber + ", 2nd field (length) must be a positive integer, was " + values[1] + "."
+          );
         }
-        FastaIndexEntry entry = new FastaIndexEntry(name, length);
-        index.add(entry);
+        if (length < 0) {
+          throw new FastaIndexException(
+            "Error trying to read sequence index file " + indexFile + 
+            ": line " + lineNumber + ", 2nd field (length) must be a positive integer, was " + length + "."
+          );
+        }
+        fastaIndex.put(chrom, length);
       }
     }
-    return index;
+    catch (IOException e) {
+          throw new FastaIndexException(
+            "Error trying to read sequence index file " + indexFile + ": " + e.toString()
+          );
+    }
+    return fastaIndex;
   }
 }
