@@ -705,12 +705,12 @@ static void output_results(
      "PVALUE", "LOG_PVALUE", "EVALUE", "LOG_EVALUE", "QVALUE", "LOG_QVALUE");
 
   // setup the HTML output writer
-  if (! options->text_only && (html_output = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, false))) {
+  if (!options->text_only && (html_output = htmlwr_create(get_meme_data_dir(), TEMPLATE_FILENAME, false))) {
     htmlwr_set_dest_name(html_output, options->output_dirname, HTML_FILENAME);
     htmlwr_replace(html_output, "sea_data.js", "data");
     json_output = htmlwr_output(html_output);
     if (json_output == NULL) die("Template does not contain data section.\n");
-  } else {
+  } else if (!options->text_only) {
     DEBUG_MSG(QUIET_VERBOSE, "# Failed to open HTML template file; no HTML output created.\n");
   }
 
