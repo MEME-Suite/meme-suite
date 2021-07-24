@@ -39,15 +39,16 @@ public class BedWriter {
       try {
         String line = in.readLine();
         long lociCount = 0;
+        long lociLength = 0;
         long lineCount = 1;
         while (line != null) {
           ++lineCount;
           out.write(line + System.lineSeparator());
-          checkBEDFormat(line, lineCount, fastaIndex);
+          lociLength = checkBEDFormat(line, lineCount, fastaIndex);
+          stats.addSeq(lociLength);
           ++lociCount;
           line = in.readLine();
         }
-        this.stats.setLociCount(lociCount);
       }
       catch (IOException e) {
         String message = "Error writing BED file: " + e.toString();
@@ -59,7 +60,7 @@ public class BedWriter {
     throw e;
   }
 
-  private void checkBEDFormat(String line, long lineNumber, HashMap<String, Long> fastaIndex) throws BedException {
+  private long checkBEDFormat(String line, long lineNumber, HashMap<String, Long> fastaIndex) throws BedException {
     String[] fields = line.split("\t");
     if (fields.length < 3 || fields.length > 12) {
       String message = "BED format error at line " + lineNumber + ": found " + fields.length + 
@@ -95,5 +96,6 @@ public class BedWriter {
         " for sequence " + sequenceName + " was greater than it's length (" + seqLength + ").";
       throw new BedException(message);
     }
+    return (end - start + 1);
   }
 }

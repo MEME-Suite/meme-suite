@@ -11,9 +11,6 @@ import java.util.Collection;
  * Calculate statistics on the loci
  */
 public class LociStats extends SequenceStats implements SequenceInfo, LociInfo {
-  private boolean frozen;
-  private SampleStats stats;
-  private long lociCount;
 
   /**
    * Class constructor
@@ -23,18 +20,21 @@ public class LociStats extends SequenceStats implements SequenceInfo, LociInfo {
   }
 
   /**
-   * Set the total count of loci
+   * Process the sequence and update the statistics
+   * @param sequence the complete sequence
+   * @see #addSeqPart(CharSequence)
+   * @see #endSeq()
    */
-  public void setLociCount(long count) {
-    this.lociCount = count;
+  public void addSeq(long length) {
+    stats.update(length);
   }
+
   /**
    * Return the total count of loci
    * @return The total count of loci
    */
   public long getLociCount() {
-    //return this.stats.getCount();
-    return 0;
+    return stats.getCount();
   }
 
   @Override

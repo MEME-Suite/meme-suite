@@ -59,36 +59,6 @@ public class LociDataSource extends SequenceDataSource implements LociInfo, Sequ
   }
 
   @Override
-  public long getSequenceCount() {
-    return 1;
-  }
-
-  @Override
-  public long getTotalLength() {
-    return 1;
-  }
-
-  @Override
-  public long getMinLength() {
-    return 1;
-  }
-
-  @Override
-  public long getMaxLength() {
-    return 1;
-  }
-
-  @Override
-  public double getAverageLength() {
-    return 1;
-  }
-
-  @Override
-  public double getStandardDeviationLength() {
-    return 1.0;
-  }
-
-  @Override
   public void outputJson(JsonWr out) throws IOException {
     out.startObject();
     if (getOriginalName() != null) {
@@ -98,7 +68,12 @@ public class LociDataSource extends SequenceDataSource implements LociInfo, Sequ
     } else {
       out.property("source", "text");
     }
-    out.property("count", getLociCount());
+    out.property("alphabet", guessAlphabet().getAlph());
+    out.property("count", getSequenceCount());
+    out.property("min", getMinLength());
+    out.property("max", getMaxLength());
+    out.property("avg", getAverageLength());
+    out.property("total", getTotalLength());
     out.endObject();
   }
 }
