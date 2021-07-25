@@ -152,7 +152,6 @@ void print_sequence_data(
   // Possible parial last line
   length = end % entry->line_length;
   memmove(seq_position, data+map_position, end % entry->line_length); 
-  // fwrite(data+map_position, 1, end % entry->line_length, output);
   if (options->rc && (strand == '-' || strand == '.')) {
     // Print reverse complement
     ALPH_T *alph = alph_dna();

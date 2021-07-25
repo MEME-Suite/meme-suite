@@ -39,6 +39,14 @@ public class LociDataSource extends SequenceDataSource implements LociInfo, Sequ
     return fileDB.getSeqIndexName();
   }
 
+  public String getGenomeListingName() {
+    return fileDB.getListingName();
+  }
+
+  public String getGenomeVersion() {
+    return fileDB.getVersion();
+  }
+
   public long getLociCount() {
     if (stats != null) {
       return this.stats.getLociCount();
@@ -68,6 +76,8 @@ public class LociDataSource extends SequenceDataSource implements LociInfo, Sequ
     } else {
       out.property("source", "text");
     }
+    out.property("genome", getGenomeListingName() + " " + getGenomeVersion() 
+      + " (" + getGenomeFileName() + ")");
     out.property("alphabet", guessAlphabet().getAlph());
     out.property("count", getSequenceCount());
     out.property("min", getMinLength());

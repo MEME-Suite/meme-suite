@@ -37,8 +37,8 @@ public class Bed2Fasta extends SubmitJob<Bed2Fasta.Data> {
     public void outputJson(JsonWr out) throws IOException {
       out.startObject();
       out.property("bedfile", loci);
+      out.property("sequences", loci);
       out.property("genome", loci);
-      out.property("index", loci);
       out.endObject();
     }
 
@@ -64,7 +64,6 @@ public class Bed2Fasta extends SubmitJob<Bed2Fasta.Data> {
       StringBuilder args = new StringBuilder();
       addArgs(args, ((LociDataSource)loci).getName());
       addArgs(args, ((LociDataSource)loci).getGenomeFileName());
-      addArgs(args, ((LociDataSource)loci).getGenomeIndexFileName());
       return args.toString();
     }
   

@@ -5,7 +5,7 @@ bed2fasta_webservice - Convert a BED file to FASTA
 
 =head1 SYNOPSIS
 
-bed2fasta_webservice [options] <bed filename> <genome filename> <index filename> <output file name>
+bed2fasta_webservice [options] <bed filename> <genome filename> <output file name>
 
 =cut
 
@@ -25,7 +25,6 @@ my $fasta_db_dir = '@MEMEDB@/fasta_databases';
 # required parameters
 my $bed_filename;
 my $genome_filename;
-my $index_filename;
 my $output_filename = "output.fa";
 #status page
 my $status = new StatusPage('BEDTOFASTA', \@ARGV);
@@ -37,15 +36,13 @@ my $opts_ok = do {
   GetOptions(
     '<>' => arg_checks(
       opt_uploaded(\$bed_filename),
-      opt_db(\$genome_filename, $fasta_db_dir, 'db'),
-      opt_db(\$index_filename, $fasta_db_dir, 'db')
+      opt_db(\$genome_filename, $fasta_db_dir, 'db')
     )
   );
 };
 # add additional error messages for missing sequences and motifs
 push(@arg_errors, "No BED filename provided.") unless $bed_filename;
 push(@arg_errors, "No genome filename provided.") unless $genome_filename;
-push(@arg_errors, "No index filename provided.") unless defined $index_filename;
 # display the error messages both to the status page and stdout
 foreach my $arg_error (@arg_errors) {
   print STDERR $arg_error, "\n";
@@ -68,8 +65,8 @@ symlink($fasta_db_dir, 'db');
 $status->set_cleanup( sub { unlink('db'); } );
 # Run bed2fasta
 my @bed2fasta_args = ();
-push(@bed2fasta_args , "-s", $bed_filename, $genome_filename, $index_filename, $output_filename);
-$status->run(PROG => 'bed-to-fasta', BIN => $bin_dir, ARGS => \@bed2fasta_args);
+push(@bed2fasta_args , "-s", "-name", '-o', $output_filename, $bed_filename, $genome_filename);
+$status->run(PROG => 'bed2fasta', BIN => $bin_dir, ARGS => \@bed2fasta_args);
 # done
 $status->add_message("Done");
 $status->update();
