@@ -9,6 +9,7 @@
     <script src="js/menu.js"></script>
     <script src="js/constants.js"></script>
     <script src="js/simple-shared-doc.js"></script>
+    <script src="js/spamo_doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -32,13 +33,13 @@
     <div id="tsv_results">
       <h3>SpaMo Results TSV Format</h3>
       <p>See this <a href="examples/spamo_example_output_files/spamo.tsv">sample TSV results file</a>.</p>
-      <script>print_doc("tsv_results", "spamo-results-tsv");</script>
-      <script>print_doc("tsv_results", "motif-consensus");</script>
+      <script>print_doc("tsv_results", "spamo", "spamo-results-tsv");</script>
+      <script>print_doc("tsv_results", "shared", "motif-consensus");</script>
     </div>
 
     <div id="tsv_dumpseqs">
       <h3> SpaMo Dumpseqs TSV Format</h3>
-      <script>print_doc("tsv_dumpseqs", "spamo-dumpseqs-tsv");</script>
+      <script>print_doc("tsv_dumpseqs", "spamo", "spamo-dumpseqs-tsv");</script>
     </div>
 
   </body>

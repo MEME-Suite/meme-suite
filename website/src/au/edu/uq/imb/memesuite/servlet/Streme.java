@@ -18,7 +18,6 @@ import javax.servlet.http.*;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
-
 public class Streme extends SubmitJob<Streme.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
@@ -39,10 +38,11 @@ public class Streme extends SubmitJob<Streme.Data> {
     public SequenceDataSource negSeq;
     public Integer minw;
     public Integer maxw;
-    public double pvt;
+    public double thresh;
     public Integer nMotifs;
-    public Integer kmer;
-    public boolean rna;
+    public Integer order;
+    public boolean dna2rna;
+    public String align;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -52,10 +52,11 @@ public class Streme extends SubmitJob<Streme.Data> {
       if (negSeq != null) out.property("negSeq", negSeq);
       out.property("minw", minw);
       out.property("maxw", maxw);
-      if (pvt > 0) out.property("pvt", pvt);
+      if (thresh > 0) out.property("thresh", thresh);
       if (nMotifs != null) out.property("nMotifs", nMotifs);
-      if (kmer != null) out.property("kmer", kmer);
-      out.property("rna", rna);
+      if (order != null) out.property("order", order);
+      out.property("dna2rna", dna2rna);
+      out.property("align", align);
       out.endObject();
     }
 
@@ -86,16 +87,17 @@ public class Streme extends SubmitJob<Streme.Data> {
         addArgs(args, "-alphf", alphabet.getName());
       } else {
         String guess_alph = posSeq.guessAlphabet().name();
-        if (rna && (guess_alph.equals("RNA") || guess_alph.equals("DNA"))) {
+        if (dna2rna && (guess_alph.equals("RNA") || guess_alph.equals("DNA"))) {
           addArgs(args, "-alpha", "RNA");
         } else {
 	  addArgs(args, "-alpha", guess_alph);
         }
       }
       addArgs(args, "-minw", minw, "-maxw", maxw);
-      if (pvt > 0) addArgs(args, "-pvt", pvt);
+      if (thresh > 0) addArgs(args, "-thresh", thresh);
       if (nMotifs != null) addArgs(args, "-nmotifs", nMotifs);
-      if (kmer != null) addArgs(args, "-kmer", kmer);
+      if (order != null) addArgs(args, "-order", order);
+      if (align != null) addArgs(args, "-align", align);
       if (negSeq != null) addArgs(args, "-n", negSeq.getName());
       addArgs(args, posSeq.getName());
       return args.toString();
@@ -217,26 +219,30 @@ public class Streme extends SubmitJob<Streme.Data> {
       // motif width
       data.minw = paramInteger(feedback, "Minimum motif width", request, "minw", 3, 30, 8);
       data.maxw = paramInteger(feedback, "Maximum motif width", request, "maxw", 3, 30, 15);
+      if (data.minw > data.maxw) {
+	feedback.whine("The minimum motif width is larger than the maximum motif width.");
+      }
       // stopping criterion
       if ("enable_nmotifs".equals(paramRequire(request, "srch_limit"))) {
         // motif count
         data.nMotifs = paramInteger(feedback, "Motif count", request, "nmotifs", 1, null, 10);
-        data.pvt = 0;
+        data.thresh = 0;
       } else {
 	// p-value threshold
-	data.pvt = paramNumber(feedback, "<i>P</i>-value threshold", request,
-          "pvt", 0.0, 0.5, 0.05);
+	data.thresh = paramNumber(feedback, "<i>P</i>-value threshold", request,
+          "thresh", 0.0, 0.5, 0.05);
       }
-      if (paramBool(request, "kmer_enable")) {
-        data.kmer = paramInteger(feedback, "Size of k", request, "kmer", 1, null, 1);
+      if (paramBool(request, "order_enable")) {
+        data.order = paramInteger(feedback, "Markov order", request, "order", 0, 4, 0);
       }
       // convert DNA to RNA
-      data.rna = paramBool(request, "rna");
+      data.dna2rna = paramBool(request, "dna2rna");
+      // Align
+      data.align = paramChoice(request, "align", "left", "center", "right");
       error = false;
     } finally {
       if (error) data.cleanUp();
     }
     return data;
   }
-
 }

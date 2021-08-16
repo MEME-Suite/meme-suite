@@ -177,8 +177,9 @@ sub transform_data {
   #
   # Output the summary file.
   #
-  printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
+  printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
     "RANK",
+    "SEED_MOTIF",
     "CLUSTER",
     "SOURCE",
     "ID",
@@ -186,25 +187,30 @@ sub transform_data {
     "CONSENSUS",
     "WIDTH",
     "SITES",
-    "SIGNIFICANCE",
+    "SEA_PVALUE",
+    "EVALUE",
+    "EVALUE_ACC",
     "SIM_SOURCE",
     "SIM_MOTIF",
-    "SIM_URL"
+    "MOTIF_URL"
   );
   foreach my $this_motif (@{$motifs}) {
-    printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
-      $this_motif->{"key"}, 
-      (defined $this_motif->{"seed_motif"}) ? $this_motif->{"seed_motif"} : " ", 
+    printf($outfile "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n", 
+      (defined $this_motif->{"rank"}) ? $this_motif->{"rank"} : " ", 
+      (defined $this_motif->{"seed_motif"}) ? "1" : "0", 
+      (defined $this_motif->{"cluster"}) ? $this_motif->{"cluster"} : " ", 
       (defined $this_motif->{"source"}) ? $this_motif->{"source"} : " ", 
       (defined $this_motif->{"id"}) ? $this_motif->{"id"} : " ", 
       (defined $this_motif->{"alt"}) ? $this_motif->{"alt"} : " ", 
       (defined $this_motif->{"consensus"}) ? $this_motif->{"consensus"} : " ", 
       (defined $this_motif->{"len"}) ? $this_motif->{"len"} : " ", 
       (defined $this_motif->{"sites"}) ? $this_motif->{"sites"} : " ", 
-      (defined $this_motif->{"sig"}) ? $this_motif->{"sig"} : " ", 
-      (defined $this_motif->{"best_match_source"}) ? $this_motif->{"best_match_source"} : " ", 
-      (defined $this_motif->{"best_match"}) ? $this_motif->{"best_match"} : " ", 
-      (defined $this_motif->{"url"}) ? $this_motif->{"url"} : " "
+      (defined $this_motif->{"sea_pvalue"}) ? $this_motif->{"sea_pvalue"} : " ",
+      (defined $this_motif->{"pgm_evalue"}) ? $this_motif->{"pgm_evalue"} : " ",
+      (defined $this_motif->{"pgm_evalue_accurate"}) ? $this_motif->{"pgm_evalue_accurate"} : " ",
+      (defined $this_motif->{"best_match_source"}) ? $this_motif->{"best_match_source"} : $this_motif->{"source"}, 
+      (defined $this_motif->{"best_match"}) ? $this_motif->{"best_match"} : $this_motif->{"id"}, 
+      (defined $this_motif->{"url"}) ? $this_motif->{"url"} : " " 
     );
   }
   printf($outfile "\n# XSTREME (Motif Discovery and Enrichment Analysis): Version %s released on %s\n", 

@@ -5,7 +5,8 @@ $out_file = catfile($out_dir, 'fimo.tsv');
   'fimo', '',
   [
     '--oc', $out_dir, 
-    '--motif-pseudo', 0.01, 
+    '--thresh', 0.001, 
+    '--norc',
     make_test_src_path('fimo/MCM1.meme.html'), 
     make_test_src_path('fimo/spiked.fasta')
   ],
@@ -30,6 +31,7 @@ $out_file = catfile($out_dir, 'fimo.tsv');
     '--motif', 'CGGYGGGG', 
     '--motif', 'GCATCRGRBSAGA', 
     '--no-qvalue',
+    '--motif-pseudo', 0.01, 
     '--thresh', 0.01, 
     'common/crp0.meme.xml', 
     make_test_src_path('motiph/spiked.fasta')

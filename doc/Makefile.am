@@ -75,6 +75,7 @@ NORMAL_FILES = \
   fasta-get-markov.html \
   fasta-grep.html \
   fasta-hamming-enrich.html \
+  fasta-holdout-set.html \
   fasta-io.html \
   fasta-make-index.html \
   fasta-most.html \
@@ -149,10 +150,12 @@ NORMAL_FILES = \
   server_down.html \
   shadow.html \
   sea.html \
+  sea-output-format.html \
   sites2meme.html \
   spamo.html \
   spamo-output-format.html \
   streme.html \
+  streme-output-format.html \
   streme-tutorial.html \
   taipale2meme.html \
   tamo2meme.html \

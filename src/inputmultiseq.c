@@ -50,6 +50,7 @@ void initmultiseq(
   INITARRAY(&multiseq->descspace, Uchar);
   multiseq->sequence = NULL;
   multiseq->rcsequence = NULL;
+  multiseq->logcumback = NULL;
   multiseq->numofsequences = 0;
   multiseq->totallength = 0;
 } // initmultiseq
@@ -66,6 +67,7 @@ void freemultiseq(
     if (DELETEMEMORYMAP(multiseq->originalsequence) != 0) FREESPACE_TLB(multiseq->originalsequence);
   }
   free(multiseq->sequence);
+  if (multiseq->logcumback) free(multiseq->logcumback);
   FREESPACE_TLB(multiseq->rcsequence);
   if (multiseq->freqs) free(multiseq->freqs);
   if (multiseq->background) free(multiseq->background);
@@ -85,7 +87,7 @@ Sint getseqnum(
   if (numofrecords == UintConst(1) || position < recordseps[0]) return 0;
   if (position > recordseps[numofrecords-2]) {
     if (position < totalwidth) return numofrecords - 1;
-    fprintf(stderr, "ERROR: cannot find position %lu",(Showuint) position);
+    fprintf(stderr, "ERROR: cannot find position %lu\n",(Showuint) position);
     return -1;
   }
   leftptr = recordseps;
@@ -107,7 +109,7 @@ Sint getseqnum(
       rightptr = midptr-1;
     }
   }
-  fprintf(stderr, "ERROR: cannot find position %lu",(Showuint) position);
+  fprintf(stderr, "ERROR: cannot find position %lu\n",(Showuint) position);
   return -1;
 } // getseqnum
 
@@ -199,7 +201,7 @@ inline void save_legal_sequence(
     if (use_rc) convert_to_rc_if_smaller(sptr, alen, compalph);
     PUSHARRAY(seqptrs, Seqptr, 4096, sptr); 
   } else {
-    fprintf(stderr, "Warning: Ignoring sequence '>%*.*s' because it is too short (%d < %d).\n",
+    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Ignoring sequence '>%*.*s' because it is too short (%d < %d).\n",
       sptr.idlen, sptr.idlen, sptr.id, sptr.seqlen, minlength);
   }
 } // save_legal_sequence
@@ -218,6 +220,7 @@ Sint read_fasta_to_multiseqs(
   int min_ho_size,		// minimum allowed number of test sequences
   BOOL use_rc,			// ensure results are independent of strand
   BOOL is_rna,			// motifs are RNA, sequences may be DNA so convert
+  BOOL allow_ambigs,		// don't convert ambiguous characters to SEPARATOR
   char *filename,		// the FASTA file name to read from
   ALPH_T *alph,			// MEME-style alphabet
   Uchar *compalph,		// lookup table of letter complements
@@ -290,8 +293,8 @@ Sint read_fasta_to_multiseqs(
           }
 	  // Convert to uppercase if the alphabet is not case-sensitive.
 	  if (case_insensitive) tmpchar = (Uchar) toupper((Ctypeargumenttype) tmpchar);
-	  // Convert non-core letters to the SEPARATOR.
-	  if (! alph_is_core(alph, (Ctypeargumenttype) tmpchar)) tmpchar = SEPARATOR;
+	  // Convert non-core letters to the SEPARATOR (unless told not to).
+	  if (! allow_ambigs && ! alph_is_core(alph, (Ctypeargumenttype) tmpchar)) tmpchar = SEPARATOR;
 	  *newptr = tmpchar;
           if (sptr.seqlen == 0) sptr.seq = newptr;
           newptr++;
@@ -343,11 +346,11 @@ Sint read_fasta_to_multiseqs(
     }
   }
   if (train_len == 0) {
-    fprintf(stderr, "ERROR: all sequences in the test set are length 0.");
+    fprintf(stderr, "ERROR: all sequences in the test set are length 0.\n");
     return -3;
   }
   if (ntest > 0 && test_len == 0) {
-    fprintf(stderr, "ERROR: all sequences in the test set are length 0.");
+    fprintf(stderr, "ERROR: all sequences in the test set are length 0.\n");
     return -3;
   }
   train_len += ntrain - 1;
@@ -406,7 +409,7 @@ Sint read_fasta_to_multiseqs(
     for (j=0; j<sptr.idlen; j++) {
       STOREINARRAY(&multiseq->descspace, Uchar, 4096, sptr.id[j]);
     }
-    STOREINARRAY(&multiseq->descspace, Uchar, 4096, (Uchar) '\n');
+    STOREINARRAY(&multiseq->descspace, Uchar, 4096, (Uchar) '\0');
     // Place the separator and store the markpos (except for first sequence).
     if (i != 0 && i != ntrain) {
       STOREINARRAY(&multiseq->markpos, Uint, 128, (Uint) (newptr - multiseq->sequence));
@@ -425,6 +428,14 @@ Sint read_fasta_to_multiseqs(
     }
     // Record the total length of the multiseq object.
     multiseq->totallength = (Uint) (newptr - multiseq->sequence);
+    // Mark the end of the last training descriptor.
+    if (i==ntrain-1) {
+      multiseq->startdesc[ntrain] = multiseq->descspace.nextfreeUchar;
+    }
+    // Mark the end of the last test descriptor.
+    if (ntest && i==nseqs-1) {
+      multiseq->startdesc[ntest] = multiseq->descspace.nextfreeUchar;
+    }
   } // nseqs
 
   // Compute the letter frequencies in the sequences and put same values in train/test.

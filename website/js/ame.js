@@ -105,6 +105,9 @@ function options_reset(evt) {
 function fix_reset() {
   on_ch_generate();
   on_ch_scoring();
+  // Make sure "Hidden Modifications" gets turned off on form reset.
+  var i, more_opts = document.getElementsByClassName("more_opts");
+  for (i=0; i<more_opts.length; i++) { toggle_class(more_opts[i], 'modified', false); }
 }
 
 function on_form_submit(evt) {

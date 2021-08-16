@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.3.2 (Release date: Fri Feb 5 17:50:07 2021 -0800)
+MEME version 5.4.0 (Release date: Tue Mar 9 17:38:20 2021 -0800)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -15,8 +15,8 @@ REFERENCE
 If you use this program in your research, please cite:
 
 Timothy L. Bailey,
-"STREME: Accurate and versatile sequence motif discovery",
-bioRxiv, (preprint), Nov. 23, 2020.
+"STREME: accurate and versatile sequence motif discovery",
+Bioinformatics, Mar. 24, 2021.
 ********************************************************************************
 
 
@@ -28,7 +28,7 @@ Background letter frequencies
 A 0.111 C 0.0121 D 0.0502 E 0.0553 F 0.0359 G 0.0898 H 0.0182 I 0.0566 K 0.0518 L 0.0919 M 0.0272 N 0.0405 P 0.0405 Q 0.0294 R 0.0494 S 0.0637 T 0.0565 V 0.083 W 0.00951 Y 0.027 
 
 MOTIF 1-YSASKAAVSGLTE STREME-1
-letter-probability matrix: alength= 20 w= 13 nsites= 30 P= 3.1e-002
+letter-probability matrix: alength= 20 w= 13 nsites= 30 E= 6.3e-002
  0.000736 0.000080 0.000333 0.000367 0.000238 0.000596 0.000121 0.000376 0.000344 0.000610 0.000181 0.000269 0.000269 0.000195 0.000328 0.000423 0.000375 0.000551 0.000063 0.993546
  0.091042 0.135539 0.000333 0.000367 0.000238 0.136055 0.000121 0.000376 0.000344 0.000610 0.000181 0.000269 0.045422 0.000195 0.000328 0.497106 0.090681 0.000551 0.000063 0.000179
  0.632879 0.000080 0.000333 0.000367 0.000238 0.045749 0.000121 0.045529 0.000344 0.000610 0.045334 0.000269 0.000269 0.000195 0.000328 0.181035 0.045528 0.000551 0.000063 0.000179
@@ -44,7 +44,7 @@ letter-probability matrix: alength= 20 w= 13 nsites= 30 P= 3.1e-002
  0.000736 0.000080 0.045486 0.271285 0.000238 0.000596 0.045274 0.000376 0.135803 0.045763 0.000181 0.000269 0.000269 0.045348 0.271246 0.135882 0.000375 0.000551 0.000063 0.000179
 
 MOTIF 2-IITGASSGIGK STREME-2
-letter-probability matrix: alength= 20 w= 11 nsites= 28 P= 1.3e-001
+letter-probability matrix: alength= 20 w= 11 nsites= 29 E= 1.2e-001
  0.000951 0.000104 0.000430 0.000474 0.058627 0.000770 0.000156 0.350403 0.000444 0.292386 0.000233 0.000347 0.000347 0.000252 0.000423 0.000546 0.000484 0.233990 0.058401 0.000231
  0.000951 0.000104 0.000430 0.000474 0.000308 0.000770 0.000156 0.642001 0.000444 0.059107 0.000233 0.000347 0.000347 0.000252 0.058743 0.000546 0.000484 0.233990 0.000081 0.000231
  0.000951 0.000104 0.000430 0.000474 0.000308 0.000770 0.000156 0.000485 0.000444 0.000788 0.000233 0.000347 0.000347 0.000252 0.000423 0.000546 0.991917 0.000711 0.000081 0.000231
@@ -60,9 +60,9 @@ letter-probability matrix: alength= 20 w= 11 nsites= 28 P= 1.3e-001
 ********************************************************************************
 Stopped because maximum number of motifs (2) reached.
 ********************************************************************************
-COMMAND:	streme -p common/adh.s -oc results/streme2 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -protein -niter 10 -verbosity 1
+COMMAND:	streme -p common/adh.s -oc results/streme2 -objfun de -order 1 -nmotifs 2 -protein -niter 10 -hofract 0.2 -verbosity 1
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	0.84 seconds
+FINALTIME:	0.92 seconds
 ********************************************************************************

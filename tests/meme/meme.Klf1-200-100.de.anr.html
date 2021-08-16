@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.3.2",
-        "release": "Fri Feb 5 17:50:07 2021 -0800",
+        "version": "5.4.0",
+        "release": "Tue Mar 9 17:38:20 2021 -0800",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "common/Klf1-200-100.fa", "-oc", "results/meme27", "-mod",
@@ -141,7 +141,7 @@
             "re": 12.6,
             "llr": 435,
             "bt": 7.89158,
-            "time": 0.460308,
+            "time": 0.425752,
             "psm": [
               [-105, -1229, 174, -263], [-1229, -1229, 199, -1229], 
               [-263, -207, 184, -1229], [17, -207, -265, 132], 
@@ -176,7 +176,7 @@
             "re": 13.5,
             "llr": 187,
             "bt": 10.1871,
-            "time": 0.860407,
+            "time": 0.788403,
             "psm": [
               [49, -133, 113, -1097], [-73, 67, 84, -1097], 
               [149, -1097, -1097, 27], [1, -133, 125, -231], 
@@ -216,7 +216,6 @@ var site_url = "https://meme-suite.org/meme";
 function $(el) {
   return document.getElementById(el);
 }
-
 
 /*
  * See http://stackoverflow.com/a/5450113/66387
@@ -864,7 +863,7 @@ function make_background_source(title, source, text) {
   var titleNode = document.createElement("B");
   var textNode1 = document.createTextNode("\u00A0\u00A0\u00A0\u00A0" + title + ": ");
   titleNode.appendChild(textNode1);
-  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : ("the file '" + source + "'"));
+  var source_text = ((source == "--motif--") ? "the (first) motif file" : (source == "--nrdb--") ? "an old version of the NCBI non-redundant database" : (source == "--uniform--") ? "the uniform model" : (source == "--query--") ? "the query file" : (source == "--sequences--") ? "built from the (primary) sequences" : (source == "--control--") ? "built from the control (negative) sequences" : ((source == "--negatives--") ? "built from the negative (control) sequences" : "the file '" + source + "'"));
   if (text) { return source_text; }
   var textNode2 = document.createTextNode(source_text);
   paraNode.appendChild(titleNode);
@@ -1035,6 +1034,674 @@ function change_display(id) {
       }
 
 </script>
+    <script>
+function motif_logo_template(inputs) {
+  function _input(name) {
+    if (typeof inputs[name] === "undefined") {
+      throw new Error("Missing template variable: " + name);
+    }
+    return inputs[name];
+  }
+  return (
+"%!PS-Adobe-3.0 EPSF-3.0\n" +
+"%%Title: Sequence Logo : " + _input("TITLE") + "\n" +
+"%%Creator: " + _input("CREATOR") + "\n" +
+"%%CreationDate: " + _input("CREATIONDATE") + "\n" +
+"%%BoundingBox:   0  0  " + _input("BOUNDINGWIDTH") + " " + _input("BOUNDINGHEIGHT") + " \n" +
+"%%Pages: 0\n" +
+"%%DocumentFonts: \n" +
+"%%EndComments\n" +
+"\n" +
+"% ---- CONSTANTS ----\n" +
+"\/cmfactor 72 2.54 div def % defines points -> cm conversion\n" +
+"\/cm {cmfactor mul} bind def % defines centimeters\n" +
+"\n" +
+"% ---- VARIABLES ----\n" +
+"\n" +
+"% NA = Nucleic Acid, AA = Amino Acid\n" +
+"\/logoType (" + _input("LOGOTYPE") + ") def \n" +
+"\n" +
+"\/logoTitle (" + _input("TITLE") + ") def\n" +
+"\n" +
+"% Dimensions in cm\n" +
+"\/logoWidth " + _input("LOGOWIDTH") + " cm def\n" +
+"\/logoHeight " + _input("LOGOLINEHEIGHT") + " cm def\n" +
+"\/totalHeight " + _input("LOGOHEIGHT") + " cm def\n" +
+"\n" +
+"\/yaxis " + _input("YAXIS") + " def\n" +
+"\/yaxisLabel (" + _input("YAXISLABEL") + ") def\n" +
+"\/yaxisBits  " + _input("BARBITS") + " def % bits\n" +
+"\/yaxisTicBits " + _input("TICBITS") + " def\n" +
+"\n" +
+"\/xaxis " + _input("NUMBERING") + " def\n" +
+"\/xaxisLabel (" + _input("XAXISLABEL") + ") def\n" +
+"\/showEnds (" + _input("SHOWENDS") + ") def \n" +
+"\n" +
+"\/showFineprint true def\n" +
+"\/fineprint (" + _input("FINEPRINT") + ") def\n" +
+"\n" +
+"\/charsPerLine " + _input("CHARSPERLINE") + " def\n" +
+"\n" +
+"\/showingBox " + _input("SHOWINGBOX") + " def    \n" +
+"\/shrinking false def   % true falses\n" +
+"\/shrink  1.0 def\n" +
+"\/outline " + _input("OUTLINE") + " def\n" +
+"\n" +
+"\/IbeamFraction  " + _input("ERRORBARFRACTION") + " def\n" +
+"\/IbeamGray      0.50 def\n" +
+"\/IbeamLineWidth 0.5 def\n" +
+"\n" +
+"\/fontsize       " + _input("FONTSIZE") + " def\n" +
+"\/titleFontsize  " + _input("TITLEFONTSIZE") + " def\n" +
+"\/smallFontsize  " + _input("SMALLFONTSIZE") + " def\n" +
+"\n" +
+"\/topMargin      " + _input("TOPMARGIN") + " cm def\n" +
+"\/bottomMargin   " + _input("BOTTOMMARGIN") + " cm def\n" +
+"\n" +
+"\/defaultColor [0 0 0] def \n" +
+"\n" +
+_input("COLORDICT") + "\n" +
+"\n" +
+"\/colorDict fullColourDict def\n" +
+"\n" +
+"% ---- DERIVED PARAMETERS ----\n" +
+"\n" +
+"\/leftMargin\n" +
+"  fontsize 3.5 mul\n" +
+"\n" +
+"def \n" +
+"\n" +
+"\/rightMargin \n" +
+"  %Add extra room if showing ends\n" +
+"  showEnds (false) eq { fontsize}{fontsize 1.5 mul} ifelse\n" +
+"def\n" +
+"\n" +
+"\/yaxisHeight \n" +
+"  logoHeight \n" +
+"  bottomMargin sub  \n" +
+"  topMargin sub\n" +
+"def\n" +
+"\n" +
+"\/ticWidth fontsize 2 div def\n" +
+"\n" +
+"\/pointsPerBit yaxisHeight yaxisBits div  def\n" +
+"\n" +
+"\/stackMargin 1 def\n" +
+"\n" +
+"% Do not add space aroung characters if characters are boxed\n" +
+"\/charRightMargin \n" +
+"  showingBox { 0.0 } {stackMargin} ifelse\n" +
+"def\n" +
+"\n" +
+"\/charTopMargin \n" +
+"  showingBox { 0.0 } {stackMargin} ifelse\n" +
+"def\n" +
+"\n" +
+"\/charWidth\n" +
+"  logoWidth\n" +
+"  leftMargin sub\n" +
+"  rightMargin sub\n" +
+"  charsPerLine div\n" +
+"  charRightMargin sub\n" +
+"def\n" +
+"\n" +
+"\/charWidth4 charWidth 4 div def\n" +
+"\/charWidth2 charWidth 2 div def\n" +
+"\n" +
+"\/stackWidth \n" +
+"  charWidth charRightMargin add\n" +
+"def\n" +
+" \n" +
+"\/numberFontsize \n" +
+"  fontsize charWidth lt {fontsize}{charWidth} ifelse\n" +
+"def\n" +
+"\n" +
+"% movements to place 5'\/N and 3'\/C symbols\n" +
+"\/leftEndDeltaX  fontsize neg         def\n" +
+"\/leftEndDeltaY  fontsize 1.5 mul neg def\n" +
+"\/rightEndDeltaX fontsize 0.25 mul     def\n" +
+"\/rightEndDeltaY leftEndDeltaY        def\n" +
+"\n" +
+"% Outline width is proporional to charWidth, \n" +
+"% but no less that 1 point\n" +
+"\/outlinewidth \n" +
+"  charWidth 32 div dup 1 gt  {}{pop 1} ifelse\n" +
+"def\n" +
+"\n" +
+"\n" +
+"% ---- PROCEDURES ----\n" +
+"\n" +
+"\/StartLogo { \n" +
+"  % Save state\n" +
+"  save \n" +
+"  gsave \n" +
+"\n" +
+"  % Print Logo Title, top center \n" +
+"  gsave \n" +
+"    SetStringFont\n" +
+"\n" +
+"    logoWidth 2 div\n" +
+"    logoTitle\n" +
+"    stringwidth pop 2 div sub\n" +
+"    totalHeight\n" +
+"    titleFontsize sub\n" +
+"    moveto\n" +
+"\n" +
+"    logoTitle\n" +
+"    show\n" +
+"  grestore\n" +
+"\n" +
+"  % Print X-axis label, bottom center\n" +
+"  gsave\n" +
+"    SetStringFont\n" +
+"\n" +
+"    logoWidth 2 div\n" +
+"    xaxisLabel\n" +
+"    stringwidth pop 2 div sub\n" +
+"    0\n" +
+"    titleFontsize 3 div\n" +
+"    add\n" +
+"    moveto\n" +
+"\n" +
+"    xaxisLabel\n" +
+"    show\n" +
+"  grestore\n" +
+"\n" +
+"  % Show Fine Print\n" +
+"  showFineprint {\n" +
+"    gsave\n" +
+"      SetSmallFont\n" +
+"      logoWidth\n" +
+"        fineprint stringwidth pop sub\n" +
+"        smallFontsize sub\n" +
+"          smallFontsize 3 div\n" +
+"      moveto\n" +
+"    \n" +
+"      fineprint show\n" +
+"    grestore\n" +
+"  } if\n" +
+"\n" +
+"  % Move to lower left corner of last line, first stack\n" +
+"  leftMargin bottomMargin translate\n" +
+"\n" +
+"  % Move above first line ready for StartLine \n" +
+"  0 totalHeight translate\n" +
+"\n" +
+"  SetLogoFont\n" +
+"} bind def\n" +
+"\n" +
+"\/EndLogo { \n" +
+"  grestore \n" +
+"  showpage \n" +
+"  restore \n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/StartLine { \n" +
+"  % move down to the bottom of the line:\n" +
+"  0 logoHeight neg translate\n" +
+"  \n" +
+"  gsave \n" +
+"    yaxis { MakeYaxis } if\n" +
+"    xaxis { showEnds (true) eq {ShowLeftEnd} if } if\n" +
+"} bind def\n" +
+"\n" +
+"\/EndLine{ \n" +
+"    xaxis { showEnds (true) eq {ShowRightEnd} if } if\n" +
+"  grestore \n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/MakeYaxis {\n" +
+"  gsave    \n" +
+"    stackMargin neg 0 translate\n" +
+"    ShowYaxisBar\n" +
+"    ShowYaxisLabel\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/ShowYaxisBar { \n" +
+"  gsave  \n" +
+"    SetStringFont\n" +
+"\n" +
+"    \/str 10 string def % string to hold number  \n" +
+"    \/smallgap stackMargin 2 div def\n" +
+"\n" +
+"    % Draw first tic and bar\n" +
+"    gsave    \n" +
+"      ticWidth neg 0 moveto \n" +
+"      ticWidth 0 rlineto \n" +
+"      0 yaxisHeight rlineto\n" +
+"      stroke\n" +
+"    grestore\n" +
+"\n" +
+"   \n" +
+"    % Draw the tics\n" +
+"    % initial increment limit proc for\n" +
+"    0 yaxisTicBits yaxisBits abs %cvi\n" +
+"    {\/loopnumber exch def\n" +
+"\n" +
+"      % convert the number coming from the loop to a string\n" +
+"      % and find its width\n" +
+"      loopnumber 10 str cvrs\n" +
+"      \/stringnumber exch def % string representing the number\n" +
+"\n" +
+"      stringnumber stringwidth pop\n" +
+"      \/numberwidth exch def % width of number to show\n" +
+"\n" +
+"      \/halfnumberheight\n" +
+"         stringnumber CharBoxHeight 2 div\n" +
+"      def\n" +
+"\n" +
+"      numberwidth % move back width of number\n" +
+"      neg loopnumber pointsPerBit mul % shift on y axis\n" +
+"      halfnumberheight sub % down half the digit\n" +
+"\n" +
+"      moveto % move back the width of the string\n" +
+"\n" +
+"      ticWidth neg smallgap sub % Move back a bit more  \n" +
+"      0 rmoveto % move back the width of the tic  \n" +
+"\n" +
+"      stringnumber show\n" +
+"      smallgap 0 rmoveto % Make a small gap  \n" +
+"\n" +
+"      % now show the tic mark\n" +
+"      0 halfnumberheight rmoveto % shift up again\n" +
+"      ticWidth 0 rlineto\n" +
+"      stroke\n" +
+"    } for\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\/ShowYaxisLabel {\n" +
+"  gsave\n" +
+"    SetStringFont\n" +
+"\n" +
+"    % How far we move left depends on the size of\n" +
+"    % the tic labels.\n" +
+"    \/str 10 string def % string to hold number  \n" +
+"    yaxisBits yaxisTicBits div cvi yaxisTicBits mul \n" +
+"    str cvs stringwidth pop\n" +
+"    ticWidth 1.5 mul  add neg  \n" +
+"\n" +
+"\n" +
+"    yaxisHeight\n" +
+"    yaxisLabel stringwidth pop\n" +
+"    sub 2 div\n" +
+"\n" +
+"    translate\n" +
+"    90 rotate\n" +
+"    0 0 moveto\n" +
+"    yaxisLabel show\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/StartStack {  % <stackNumber> startstack\n" +
+"  xaxis {MakeNumber}{pop} ifelse\n" +
+"  gsave\n" +
+"} bind def\n" +
+"\n" +
+"\/EndStack {\n" +
+"  grestore\n" +
+"  stackWidth 0 translate\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"% Draw a character whose height is proportional to symbol bits\n" +
+"\/MakeSymbol{ % charbits character MakeSymbol\n" +
+"  gsave\n" +
+"    \/char exch def\n" +
+"    \/bits exch def\n" +
+"\n" +
+"    \/bitsHeight \n" +
+"       bits pointsPerBit mul \n" +
+"    def\n" +
+"\n" +
+"    \/charHeight \n" +
+"       bitsHeight charTopMargin sub\n" +
+"       dup \n" +
+"       0.0 gt {}{pop 0.0} ifelse % if neg replace with zero \n" +
+"    def \n" +
+" \n" +
+"    charHeight 0.0 gt {\n" +
+"      char SetColor\n" +
+"      charWidth charHeight char ShowChar\n" +
+"\n" +
+"      showingBox { % Unfilled box\n" +
+"        0 0 charWidth charHeight false ShowBox\n" +
+"      } if\n" +
+"\n" +
+"\n" +
+"    } if\n" +
+"\n" +
+"  grestore\n" +
+"\n" +
+"  0 bitsHeight translate \n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/ShowChar { % <width> <height> <char> ShowChar\n" +
+"  gsave\n" +
+"    \/tc exch def    % The character\n" +
+"    \/ysize exch def % the y size of the character\n" +
+"    \/xsize exch def % the x size of the character\n" +
+"\n" +
+"    \/xmulfactor 1 def \n" +
+"    \/ymulfactor 1 def\n" +
+"    \/limmulfactor 0.01 def\n" +
+"    \/drawable true def\n" +
+"\n" +
+"  \n" +
+"    % if ysize is negative, make everything upside down!\n" +
+"    ysize 0 lt {\n" +
+"      % put ysize normal in this orientation\n" +
+"      \/ysize ysize abs def\n" +
+"      xsize ysize translate\n" +
+"      180 rotate\n" +
+"    } if\n" +
+"\n" +
+"    shrinking {\n" +
+"      xsize 1 shrink sub 2 div mul\n" +
+"        ysize 1 shrink sub 2 div mul translate \n" +
+"\n" +
+"      shrink shrink scale\n" +
+"    } if\n" +
+"\n" +
+"    % Calculate the font scaling factors\n" +
+"    % Loop twice to catch small correction due to first scaling\n" +
+"    2 {\n" +
+"      gsave\n" +
+"        xmulfactor ymulfactor scale\n" +
+"      \n" +
+"        ysize % desired size of character in points\n" +
+"        tc CharBoxHeight \n" +
+"        dup 0.0 ne {\n" +
+"          div % factor by which to scale up the character\n" +
+"          \/ymulfactor exch def\n" +
+"        } % end if\n" +
+"        {pop pop}\n" +
+"        ifelse\n" +
+"\n" +
+"        xsize % desired size of character in points\n" +
+"        tc CharBoxWidth  \n" +
+"        dup 0.0 ne {\n" +
+"          div % factor by which to scale up the character\n" +
+"          \/xmulfactor exch def\n" +
+"        } % end if\n" +
+"        {pop pop}\n" +
+"        ifelse\n" +
+"      grestore\n" +
+"      % if the multiplication factors get too small we need to avoid a crash\n" +
+"      xmulfactor limmulfactor lt {\n" +
+"        \/xmulfactor 1 def\n" +
+"        \/drawable false def\n" +
+"      } if\n" +
+"      ymulfactor limmulfactor lt {\n" +
+"        \/ymulfactor 1 def\n" +
+"        \/drawable false def\n" +
+"      } if\n" +
+"    } repeat\n" +
+"\n" +
+"    % Adjust horizontal position if the symbol is an I\n" +
+"    tc (I) eq {\n" +
+"      charWidth 2 div % half of requested character width\n" +
+"      tc CharBoxWidth 2 div % half of the actual character\n" +
+"      sub 0 translate\n" +
+"      % Avoid x scaling for I \n" +
+"      \/xmulfactor 1 def \n" +
+"    } if\n" +
+"\n" +
+"\n" +
+"    % ---- Finally, draw the character\n" +
+"    drawable { \n" +
+"      newpath\n" +
+"      xmulfactor ymulfactor scale\n" +
+"\n" +
+"      % Move lower left corner of character to start point\n" +
+"      tc CharBox pop pop % llx lly : Lower left corner\n" +
+"      exch neg exch neg\n" +
+"      moveto\n" +
+"\n" +
+"      outline {  % outline characters:\n" +
+"        outlinewidth setlinewidth\n" +
+"        tc true charpath\n" +
+"        gsave 1 setgray fill grestore\n" +
+"        clip stroke\n" +
+"      } { % regular characters\n" +
+"        tc show\n" +
+"      } ifelse\n" +
+"    } if\n" +
+"\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/ShowBox { % x1 y1 x2 y2 filled ShowBox\n" +
+"  gsave\n" +
+"    \/filled exch def \n" +
+"    \/y2 exch def\n" +
+"    \/x2 exch def\n" +
+"    \/y1 exch def\n" +
+"    \/x1 exch def\n" +
+"    newpath\n" +
+"    x1 y1 moveto\n" +
+"    x2 y1 lineto\n" +
+"    x2 y2 lineto\n" +
+"    x1 y2 lineto\n" +
+"    closepath\n" +
+"\n" +
+"    clip\n" +
+"    \n" +
+"    filled {\n" +
+"      fill\n" +
+"    }{ \n" +
+"      0 setgray stroke   \n" +
+"    } ifelse\n" +
+"\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/MakeNumber { % number MakeNumber\n" +
+"  gsave\n" +
+"    SetNumberFont\n" +
+"    stackWidth 0 translate\n" +
+"    90 rotate % rotate so the number fits\n" +
+"    dup stringwidth pop % find the length of the number\n" +
+"    neg % prepare for move\n" +
+"    stackMargin sub % Move back a bit\n" +
+"    charWidth (0) CharBoxHeight % height of numbers\n" +
+"    sub 2 div %\n" +
+"    moveto % move back to provide space\n" +
+"    show\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/Ibeam{ % heightInBits Ibeam\n" +
+"  gsave\n" +
+"    % Make an Ibeam of twice the given height in bits\n" +
+"    \/height exch  pointsPerBit mul def \n" +
+"    \/heightDRAW height IbeamFraction mul def\n" +
+"\n" +
+"    IbeamLineWidth setlinewidth\n" +
+"    IbeamGray setgray \n" +
+"\n" +
+"    charWidth2 height neg translate\n" +
+"    ShowIbar\n" +
+"    newpath\n" +
+"      0 0 moveto\n" +
+"      0 heightDRAW rlineto\n" +
+"    stroke\n" +
+"    newpath\n" +
+"      0 height moveto\n" +
+"      0 height rmoveto\n" +
+"      currentpoint translate\n" +
+"    ShowIbar\n" +
+"    newpath\n" +
+"    0 0 moveto\n" +
+"    0 heightDRAW neg rlineto\n" +
+"    currentpoint translate\n" +
+"    stroke\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/ShowIbar { % make a horizontal bar\n" +
+"  gsave\n" +
+"    newpath\n" +
+"      charWidth4 neg 0 moveto\n" +
+"      charWidth4 0 lineto\n" +
+"    stroke\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/ShowLeftEnd {\n" +
+"  gsave\n" +
+"    SetStringFont\n" +
+"    leftEndDeltaX leftEndDeltaY moveto\n" +
+"    logoType (NA) eq {(5) show ShowPrime} if\n" +
+"    logoType (AA) eq {(N) show} if\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/ShowRightEnd { \n" +
+"  gsave\n" +
+"    SetStringFont\n" +
+"    rightEndDeltaX rightEndDeltaY moveto\n" +
+"    logoType (NA) eq {(3) show ShowPrime} if\n" +
+"    logoType (AA) eq {(C) show} if\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"\/ShowPrime {\n" +
+"  gsave\n" +
+"    SetPrimeFont\n" +
+"    (\\242) show \n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+" \n" +
+"\/SetColor{ % <char> SetColor\n" +
+"  dup colorDict exch known {\n" +
+"    colorDict exch get aload pop setrgbcolor\n" +
+"  } {\n" +
+"    pop\n" +
+"    defaultColor aload pop setrgbcolor\n" +
+"  } ifelse \n" +
+"} bind def\n" +
+"\n" +
+"% define fonts\n" +
+"\/SetTitleFont {\/Times-Bold findfont titleFontsize scalefont setfont} bind def\n" +
+"\/SetLogoFont  {\/Helvetica-Bold findfont charWidth  scalefont setfont} bind def\n" +
+"\/SetStringFont{\/Helvetica-Bold findfont fontsize scalefont setfont} bind def\n" +
+"\/SetPrimeFont {\/Symbol findfont fontsize scalefont setfont} bind def\n" +
+"\/SetSmallFont {\/Helvetica findfont smallFontsize scalefont setfont} bind def\n" +
+"\n" +
+"\/SetNumberFont {\n" +
+"    \/Helvetica-Bold findfont \n" +
+"    numberFontsize\n" +
+"    scalefont\n" +
+"    setfont\n" +
+"} bind def\n" +
+"\n" +
+"%Take a single character and return the bounding box\n" +
+"\/CharBox { % <char> CharBox <lx> <ly> <ux> <uy>\n" +
+"  gsave\n" +
+"    newpath\n" +
+"    0 0 moveto\n" +
+"    % take the character off the stack and use it here:\n" +
+"    true charpath \n" +
+"    flattenpath \n" +
+"    pathbbox % compute bounding box of 1 pt. char => lx ly ux uy\n" +
+"    % the path is here, but toss it away ...\n" +
+"  grestore\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"% The height of a characters bounding box\n" +
+"\/CharBoxHeight { % <char> CharBoxHeight <num>\n" +
+"  CharBox\n" +
+"  exch pop sub neg exch pop\n" +
+"} bind def\n" +
+"\n" +
+"\n" +
+"% The width of a characters bounding box\n" +
+"\/CharBoxWidth { % <char> CharBoxHeight <num>\n" +
+"  CharBox\n" +
+"  pop exch pop sub neg \n" +
+"} bind def\n" +
+"\n" +
+"% Set the colour scheme to be faded to indicate trimming\n" +
+"\/MuteColour {\n" +
+"  \/colorDict mutedColourDict def\n" +
+"} def\n" +
+"\n" +
+"% Restore the colour scheme to the normal colours\n" +
+"\/RestoreColour {\n" +
+"  \/colorDict fullColourDict def\n" +
+"} def\n" +
+"\n" +
+"% Draw the background for a trimmed section\n" +
+"% takes the number of columns as a parameter\n" +
+"\/DrawTrimBg { % <num> DrawTrimBox\n" +
+"  \/col exch def\n" +
+"  \n" +
+"  \/boxwidth \n" +
+"    col stackWidth mul \n" +
+"  def\n" +
+" \n" +
+"  gsave\n" +
+"    0.97 setgray\n" +
+"\n" +
+"    newpath\n" +
+"    0 0 moveto\n" +
+"    boxwidth 0 rlineto\n" +
+"    0 yaxisHeight rlineto\n" +
+"    0 yaxisHeight lineto\n" +
+"    closepath\n" +
+"    \n" +
+"    fill\n" +
+"  grestore\n" +
+"} def\n" +
+"\n" +
+"\/DrawTrimEdge {\n" +
+"  gsave\n" +
+"    0.2 setgray\n" +
+"    [2] 0 setdash\n" +
+"\n" +
+"    newpath\n" +
+"    0 0 moveto\n" +
+"    0 yaxisHeight lineto\n" +
+"    \n" +
+"    stroke\n" +
+"\n" +
+"} def\n" +
+"\n" +
+"\n" +
+"% Deprecated names\n" +
+"\/startstack {StartStack} bind  def\n" +
+"\/endstack {EndStack}     bind def\n" +
+"\/makenumber {MakeNumber} bind def\n" +
+"\/numchar { MakeSymbol }  bind def\n" +
+"\n" +
+"%%EndProlog\n" +
+"\n" +
+"%%Page: 1 1\n" +
+"StartLogo\n" +
+"\n" +
+_input("DATA") + "\n" +
+"\n" +
+"EndLogo\n" +
+"\n" +
+"%%EOF\n"
+  );
+}</script>
     <script>
 //======================================================================
 // start Alphabet object
@@ -2029,7 +2696,7 @@ function compare_symbol(sym1, sym2) {
 //======================================================================
 // start Pspm object
 //======================================================================
-var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
+var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt, pgm) {
   "use strict";
   var row, col, data, row_sum, delta, evalue_re;
   if (typeof name !== "string") {
@@ -2048,6 +2715,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
     this.ltrim = matrix.ltrim;
     this.rtrim = matrix.rtrim;
     this.pspm = [];
+    this.pgm = matrix.pgm;
     for (row = 0; row < matrix.motif_length; row++) {
       this.pspm[row] = [];
       for (col = 0; col < matrix.alph_length; col++) {
@@ -2103,6 +2771,7 @@ var Pspm = function(matrix, name, ltrim, rtrim, nsites, evalue, pssm, alt) {
     this.evalue = evalue;
     this.ltrim = ltrim;
     this.rtrim = rtrim;
+    this.pgm = pgm;
     if (typeof matrix === "string") {
       // string constructor
       data = parse_pspm_string(matrix);
@@ -2424,7 +3093,8 @@ Pspm.prototype.as_pspm = function() {
   "use strict";
   return "letter-probability matrix: alength= " + this.alph_length + 
       " w= " + this.motif_length + " nsites= " + this.nsites + 
-      " E= " + (typeof this.evalue === "number" ? 
+      (this.pgm === "STREME" ? " P= " : " E= ") + 
+          (typeof this.evalue === "number" ? 
           this.evalue.toExponential() : this.evalue) + "\n" +
       this.as_probability_matrix();
 };
@@ -3741,6 +4411,39 @@ function trim (str) {
   while (ws.test(str.charAt(--i)));
   return str.slice(0, i + 1);
 }
+
+//
+// Delay drawing a logo
+//
+var DelayLogoTask = function(logo, canvas) {
+  "use strict";
+  canvas.width = canvas.width; // clear canvas
+  this.logo = logo;
+  this.canvas = canvas;
+};
+
+DelayLogoTask.prototype.run = function () {
+  "use strict";
+  this.canvas.width = this.canvas.width; // clear canvas
+  draw_logo_on_canvas(this.logo, this.canvas, false);
+};
+
+/*
+ * Make a canvas with the motif logo drawn on it.
+ */
+function make_logo(alphabet, pspm, height, rc, offset, className) {
+  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
+  var logo = new Logo(alphabet);
+  logo.add_pspm(pspm, offset);
+  var canvas = document.createElement('canvas');
+  var sizeit = (height < 0);
+  canvas.height = (sizeit ? -height : height); 
+  canvas.width = 0;
+  canvas.className = className;
+  if (sizeit) size_logo_on_canvas(logo, canvas, false);
+  add_draw_task(canvas, new DelayLogoTask(logo, canvas));
+  return canvas;
+}
 </script>
     <script>
 
@@ -4235,14 +4938,885 @@ function make_alpha_bg_table(alph, freqs) {
 }
 
 </script>
-    <script src="https://meme-suite.org/meme-software/js/d3.v5.min.js"></script>
-    <script src="https://meme-suite.org/meme-software/js/jspdf.min.js"></script>
+    <script>
+//
+// simple-shared-doc.js
+//
+
+//
+// Function to redirect to appropriate doc file.
+//
+function get_doc_text(pgm, doc_type, extra, extra2) {
+  switch (pgm) {
+    case 'shared':
+      return(get_shared_doc_text(doc_type, extra, extra2));
+    case 'ame':
+      return(get_ame_doc_text(doc_type, extra, extra2));
+    case 'centrimo':
+      return(get_centrimo_doc_text(doc_type, extra, extra2));
+    case 'discovery':
+      return(get_discovery_doc_text(doc_type, extra, extra2));
+    case 'fimo':
+      return(get_fimo_doc_text(doc_type, extra, extra2));
+    case 'gomo':
+      return(get_gomo_doc_text(doc_type, extra, extra2));
+    case 'mcast':
+      return(get_mcast_doc_text(doc_type, extra, extra2));
+    case 'meme-chip':
+      return(get_meme_chip_doc_text(doc_type, extra, extra2));
+    case 'momo':
+      return(get_momo_doc_text(doc_type, extra, extra2));
+    case 'sea':
+      return(get_sea_doc_text(doc_type, extra, extra2));
+    case 'spamo':
+      return(get_spamo_doc_text(doc_type, extra, extra2));
+    case 'streme':
+      return(get_streme_doc_text(doc_type, extra, extra2));
+    case 'tgene':
+      return(get_tgene_doc_text(doc_type, extra, extra2));
+    case 'tomtom':
+      return(get_tomtom_doc_text(doc_type, extra, extra2));
+    case 'xstreme':
+      return(get_xstreme_doc_text(doc_type, extra, extra2));
+    default:
+      return("<b>Unknown program type: <font color=red>" + pgm + "</font></b>");
+  }
+} // get_doc_text
+
+//
+// Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
+// Easier to read and update than the more flexible approach in shared-doc.js. 
+//
+function print_doc(id, pgm, doc_type, extra) {
+  document.getElementById(id).insertAdjacentHTML('beforeend', get_doc_text(pgm, doc_type, extra));
+} // print_doc
+
+//
+// Function to replace the innerHTML of element "id" with an HTML paragraph
+// containing the text for 'pgm' and 'doc_type'.
+// This function can be used in help pop-ups.
+//
+function print_doc_para(id, pgm, doc_type, extra, extra2) {
+  html = "<p>" + get_doc_text(pgm, doc_type, extra, extra2) + "</p>"; 
+  document.getElementById(id).insertAdjacentHTML('beforeend', html);
+} // print_doc_para
+
+//
+// Function to return the Shared HTML text of a given type.
+// This function can be used directly to document the output format (xx-output-format.html)
+// and indirectly via print_doc_para for help pop-ups in the actual output HTML,
+// to prevent duplication of documentation.
+//
+function get_shared_doc_text(doc_type, extra, extra2) {
+  if (extra == undefined) {extra = ""};
+  if (extra2 == undefined) {extra2 = ""};
+  switch (doc_type) {
+    case 'motif-db':
+      return(`
+	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `
+      `);
+    case 'motif-id':
+      return(`
+	The name of the ` + extra + ` motif, which is unique ` + extra2 + ` in the motif database file.
+      `);
+    case 'motif-alt-id':
+      return(`
+	An alternate name for the ` + extra + ` motif that may be provided ` + extra2 + ` in the motif database file.
+      `);
+    case 'motif-width':
+      return(`
+	The width of the motif. No gaps are allowed in motifs supplied to ` + extra + `
+        as it only works for motifs of a fixed width.
+      `);
+    case 'motif-cons':
+      return(`
+	A consensus sequence computed from the ` + extra + ` motif (as described <a href="#consensus_doc">below</a>).
+      `);
+    case 'motif-match-score':
+     return(`
+	` + extra2 + ` The motif match score of a position in a sequence is
+	computed by summing the appropriate entry from each column of the
+	position-dependent scoring matrix that represents the motif. ` + extra + `
+     `);
+    case 'motif-match-p-value':
+      return(`
+	The <i>p</i>-value of a motif match is the probability of a single random
+	subsequence of the length of the motif
+	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	at least as well as the observed match.
+      `);
+    case 'bh-q-value':
+      if (extra2 == "") extra2 = "match";
+      return(`
+	The q-value is the minimum False Discovery Rate (FDR) required to consider this
+        ` + extra2 + ` significant.</br>` +
+        get_shared_doc_text('bh-q-value-method', extra, extra2) + `
+      `);
+    case 'bh-q-value-method':
+      return(`
+        <br>` + extra + ` estimates q-values from all the ` + extra2 + ` <i>p</i>-values 
+	using the method proposed by Benjamini & Hochberg (<i>Journal of the Royal Statistical Society B</i>, 57:289-300, 1995).
+	See also Storey JD, Tibshirani R. Statistical significance for
+	genome-wide studies, <i>Proc. Natl. Acad. Sci. USA</i> (2003) <b>100</b>:9440&ndash;9445.
+      `);
+    case 'sdb-name':
+      return(`
+	The name of the (FASTA) sequence database file.
+      `);
+    case 'sdb-psp':
+      return(`
+	The name of the position specific priors (PSP) file.
+      `);
+    case 'sdb-dist':
+      return(`
+	The name of the binned distribution of priors file.
+      `);
+    case 'sdb-count':
+      return(`
+	The number of sequences in the database.
+      `);
+    case 'sdb-letters':
+      return(`
+	The number of letters in the sequence database.
+      `);
+    case 'lastmod':
+      return(`
+	The date of the last modification to the ` + extra + ` database.
+      `);
+    case 'sequence-id':
+      return(`
+        The identifier of the sequence (from the FASTA sequence header line)` + extra + `
+      `);
+    case 'sequence-name':
+      return(`
+	` + extra + `name of the sequence extracted from the sequence identifier (in the FASTA sequence header line).<br>
+	When you use the <code>--parse-genomic--coord</code> option, the sequence name ends at the
+	first colon ':' (if any) present in the sequence\'s FASTA identifier.  Typically this is the
+	chromosome or contig name.  With the <code>--parse-genomic--coord</code> option,
+	the start and stop positions are in 0-based coordinates relative to the sequence start given 
+	in the FASTA sequence identifier (just after the sequence name).</td> </tr>
+      `);
+    case 'sequence-desc':
+      return(`
+        The description appearing after the identifier of the sequence in the FASTA header line.
+      `);
+    case 'sequence-name':
+    case 'alph-name':
+      return(`
+	The name of the alphabet symbol.
+      `);
+    case 'alph-bg':
+      return(`
+	The frequency of the alphabet symbol as defined by the background model.
+      `);
+    case 'match-start-seq':
+      return(`
+	The start position of the ` + extra + `; 1-based sequence coordinates.
+      `);
+    case 'match-stop-seq':
+      return(`
+	The end position of the ` + extra + `; 1-based sequence coordinates.
+      `);
+    case 'match-start-genomic':
+      return(`
+	The start position of the ` + extra + `; genomic coordinates.
+      `);
+    case 'match-stop-genomic':
+      return(`
+	The end position of the ` + extra + `; genomic coordinates.
+      `);
+    case 'parse-genomic-coord':
+      return(`
+	` + extra + ` was run with the <code>--parse-genomic-coord</code> option
+	and has split the sequence identifier into sequence name, sequence start and sequence end 
+	in genomic coordinates.
+      `);
+    case 'motif-consensus':
+      return(`
+        <p id="consensus_doc">
+           A <b>consensus sequence</b> is constructed from each column in a
+           motif's frequency matrix using the <b>"50% rule"</b>
+           as follows:
+        </p>
+        <ol>
+          <li>The letter frequencies in the column are sorted in decreasing order.</li>
+          <li>Letters with frequency less 50% of the maximum are discarded.</li>
+          <li>The letter used in this position in the consensus sequence is determined
+          by the first rule below that applies:</li>
+          <ul>
+            <li>If there is only one letter left, or if the remaining letters exactly match
+            an ambiguous symbol in the alphabet, the <b>letter</b> or <b>ambiguous symbol</b>,
+            respectively, is used.</li>
+            <li>Otherwise, if the remaining set contains at least 50% of the core
+            symbols in the alphabet, the alphabet's <b>wildcard</b>
+            (e.g., "N" for DNA or RNA, and "X" for protein) is used.</li>
+            <li>Otherwise, the letter with the <b>maximum frequency</b> is used.</li>
+          </ul>
+        </ol>
+      `);
+    default:
+      return("Error--Unrecognized shared doc_type: " + doc_type);
+  }
+} // get_shared_doc_text
+</script>
+    <script>
+//
+// discovery_doc.js
+// Documentation common to motif discovery tools.
+//
+
+//
+// Function to return the HTML text of a given type.
+// This function can be used directly to document the output format (xx-output-format.html)
+// and indirectly via print_doc_para for help pop-ups in the actual output HTML,
+// to prevent duplication of documentation.
+//
+function get_discovery_doc_text(doc_type, extra, extra2) {
+  if (extra == undefined) {extra = ""};
+  if (extra2 == undefined) {extra2 = ""};
+
+  switch (doc_type) {
+    case 'motif_logo':
+      return(`
+	The sequence logo of the motif.
+	  The rules for construction logos are given in
+	  the <i>Description</i> section of the documentation for the MEME Suite utility
+          <a href="` + extra + `/doc/ceqlogo.html#description">ceqlogo</a>.
+      `);
+    case 'motif_rc_logo':
+      return(`
+	The sequence logo of the reverse complement motif.
+	  The rules for construction logos are given in
+	  the <i>Description</i> section of the documentation for the MEME Suite utility
+          <a href="` + extra + `/doc/ceqlogo.html#description">ceqlogo</a>.
+      `);
+    case 'more':
+      return(`
+	Click on the blue symbol below to reveal detailed information about the motif.
+      `);
+    case 'submit_dl':
+      return(`
+	Click on the blue symbol below to reveal options allowing you
+	  to submit this motif to another MEME Suite motif analysis program, to download this
+	  motif in various text formats, or to download a sequence "logo" of
+	  this motif PNG or EPS format.</p>
+	  <h5>Supported Programs</h5>
+	  <dl>
+	    <dt>Tomtom</dt>
+	    <dd>Tomtom is a tool for searching for similar known motifs.
+	      [<a href="` + extra + `/doc/tomtom.html?man_type=web">manual</a>]</dd>
+	    <dt>MAST</dt>
+	    <dd>MAST is a tool for searching biological sequence databases for
+	      sequences that contain one or more of a group of known motifs.
+	      [<a href="` + extra + `/doc/mast.html?man_type=web">manual</a>]</dd>
+	    <dt>FIMO</dt>
+	    <dd>FIMO is a tool for searching biological sequence databases for
+	      sequences that contain one or more known motifs.
+	      [<a href="` + extra + `/doc/fimo.html?man_type=web">manual</a>]</dd>
+	    <dt>GOMo</dt>
+	    <dd>GOMo is a tool for identifying possible roles (Gene Ontology
+	      terms) for DNA binding motifs.
+	      [<a href="` + extra + `/doc/gomo.html?man_type=web">manual</a>]</dd>
+	    <dt>SpaMo</dt>
+	    <dd>SpaMo is a tool for inferring possible transcription factor
+	      complexes by finding motifs with enriched spacings.
+	      [<a href="` + extra + `/doc/spamo.html?man_type=web">manual</a>]</dd>
+	  </dl>
+      `);
+    case 'site_distr':
+      return(`
+        This plot shows the positional distribution of the best match to the motif in the ` +
+        extra + ` sequences. 
+        Only matches with scores at least the ` +
+        extra2 + ` score threshold are considered.
+        The plot is smoothed with a triangular function whose width is 5% of the maximum ` +
+	extra + ` sequence length.
+        The position of the dotted vertical line indicates whether the sequences were
+	aligned on their left ends, centers, or right ends, respectively.  
+      `);
+    case 'site_hist':
+      return(`
+        This histogram shows the distribution of the <b>number</b> of matches to the motif in the ` +
+        extra + ` sequences with at least one match.
+        Only matches with scores at least the ` +
+        extra2 + ` score threshold are considered.
+      `);
+    default:
+      return("Error--Unrecognized discovery doc_type: " + doc_type);
+  }
+} // get_discovery_doc_text
+</script>
+    <script>
+//
+// submit_or_download_motif.js
+//
+
+function make_submit_or_download_motif_form(id, site_url, program) {
+  var html = `
+    <div class="popup_wrapper">
+      <div class="popup" style="display:none; top: -150px;" id="download">
+	<div>
+	  <div style="float:right; ">
+	    <div id="outpop_close" class="close" tabindex="0">x</div>
+	  </div>
+	  <h2 class="mainh" style="margin:0; padding:0;">Submit or Download</h2>
+	  <div style="clear:both"></div>
+	</div>
+	<div style="height:100px">
+	  <div style="float:right; width: 30px;">
+	    <div id="outpop_prev" class="navarrow" tabindex="0">
+	      <span class="inactive">&#8679;</span><span class="active">&#11014;</span>
+	    </div>
+	    <div id="outpop_num" class="navnum"></div>
+	    <div id="outpop_next" class="navarrow" tabindex="0">
+	      <span class="inactive">&#8681;</span><span class="active">&#11015;</span>
+	    </div>
+	  </div>
+	  <div id="logo_box" style="height: 100px; margin-right: 40px;">
+	    <canvas id="outpop_logo" height="100" width="250"></canvas>
+	    <canvas id="outpop_logo_rc" height="100" width="250"></canvas>
+	  </div>
+	</div>
+	<!-- tabs start -->
+	<div class="tabArea top">
+	  <span id="outpop_tab_1" class="tab">Submit Motif</span><span
+	    id="outpop_tab_2" class="tab middle">Download Motif</span><span
+	    id="outpop_tab_3" class="tab middle">Download Logo</span>
+	</div>
+	<div class="tabMain top">
+	  <!-- Submit to another program -->
+	  <div id="outpop_pnl_1">
+	    <h4 class="compact">Submit to program</h4>
+	    <table id="programs" class="programs">
+	      <tr>
+		<td><input type="radio" name="program" value="tomtom" id="submit_tomtom"></td>
+		<td><label for="submit_tomtom">Tomtom</label></td>
+		<td><label for="submit_tomtom">Find similar motifs in
+		    published libraries or a library you supply.</label></td>
+	      </tr>
+	      <tr>
+		<td><input type="radio" name="program" value="fimo" id="submit_fimo"></td>
+		<td><label for="submit_fimo">FIMO</label></td>
+		<td><label for="submit_fimo">Find motif occurrences in
+		    sequence data.</label></td>
+	      </tr>
+	      <tr>
+		<td><input type="radio" name="program" value="mast" id="submit_mast"></td>
+		<td><label for="submit_mast">MAST</label></td>
+		<td><label for="submit_mast">Rank sequences by affinity to
+		    groups of motifs.</label></td>
+	      </tr>
+	      <tr class="dna_only">
+		<td><input type="radio" name="program" value="gomo" id="submit_gomo"></td>
+		<td><label for="submit_gomo">GOMo</label></td>
+		<td><label for="submit_gomo">Identify possible roles (Gene
+		    Ontology terms) for motifs.</label></td>
+	      </tr>
+	      <tr class="dna_only">
+		<td><input type="radio" name="program" value="spamo" id="submit_spamo"></td>
+		<td><label for="submit_spamo">SpaMo</label></td>
+		<td><label for="submit_spamo">Find other motifs that are
+		    enriched at specific close spacings which might imply the existence of a complex.</label></td>
+	      </tr>
+	    </table>
+	  </div>
+	  <!-- download text format  -->
+	  <div id="outpop_pnl_2">
+	    <div>
+	      <label for="text_format">Format:</label>
+	      <select id="text_format">
+		<option value="0">Count Matrix</option>
+		<option value="1">Probability Matrix</option>
+		<option value="2">Minimal MEME</option> ` + 
+		(program == "MEME" ? `
+		<option value="3">FASTA</option>
+		<option value="4">Raw</option> ` : ``) + `
+	      </select>
+	    </div>
+	    <textarea id="outpop_text" name="content"
+	      style="width:99%; white-space: pre; word-wrap: normal; overflow-x: scroll;"
+	      rows="8" readonly="readonly" wrap="off"></textarea>
+	    <a id="outpop_text_dl" download="meme.txt" href=""></a>
+	  </div>
+	  <!-- download logo format -->
+	  <div id="outpop_pnl_3">
+	    <form id="logo_form" method="post" action="">
+	      <input type="hidden" name="program" value=" ` + program + `"/>
+	      <input type="hidden" id="logo_motifs" name="motifs" value=""/>
+	      <input type="hidden" id="logo_id1" name="id1" value=""/>
+	      <table>
+		<tr>
+		  <td><label for="logo_format">Format:</label></td>
+		  <td>
+		    <select id="logo_format" name="png">
+		      <option value="1">PNG (for web)</option>
+		      <option value="0">EPS (for publication)</option>
+		    </select>
+		  </td>
+		</tr>
+		<tr>
+		  <td><label for="logo_rc">Orientation:</label></td>
+		  <td>
+		    <select id="logo_rc" name="rc1">
+		      <option value="0">Normal</option>
+		      <option value="1" id="logo_rc_option">Reverse Complement</option>
+		    </select>
+		  </td>
+		</tr>
+		<tr>
+		  <td><label for="logo_ssc">Small Sample Correction:</label></td>
+		  <td>
+		    <input type="hidden" id="logo_err" name="errbars" value="0"/>
+		    <select id="logo_ssc" name="ssc">
+		      <option value="0">Off</option>
+		      <option value="1">On</option>
+		    </select>
+		  </td>
+		</tr>
+		<tr>
+		  <td><label for="logo_width">Width:</label></td>
+		  <td>
+		    <input type="text" id="logo_width" size="4" placeholder="default" name="width"/>&nbsp;cm
+		  </td>
+		</tr>
+		<tr>
+		  <td><label for="logo_height">Height:</label></td>
+		  <td>
+		    <input type="text" id="logo_height" size="4" placeholder="default" name="height"/>&nbsp;cm
+		  </td>
+		</tr>
+	      </table>
+	    </form>
+	  </div>
+	  <!-- Buttons -->
+	  <div>
+	    <div style="float:left;">
+	      <input type="button" id="outpop_do" value="Submit" />
+	    </div>
+	    <div style="float:right;">
+	      <input id="outpop_cancel" type="button" value="Cancel" />
+	    </div>
+	    <div style="clear:both;"></div>
+	  </div>
+	</div>
+      </div>
+    </div>
+  `;
+  document.getElementById(id).insertAdjacentHTML('beforeend', html);
+  $("logo_form").action = site_url + "/utilities/generate_logo";
+} // make_submit_or_download_motif_form
+
+//
+// Functions to update the submit_or_download_motif form.
+//
+
+//
+// Initialise and display the download popup.
+//
+function action_show_outpop(e, ordinal) {
+  "use strict";
+  function init() {
+    "use strict";
+    var close_btn, next_btn, prev_btn, cancel_btn, do_btn;
+    var tab1, tab2, tab3;
+    var pnl1, pnl2, pnl3;
+    var format_list;
+    var tbl_submit, inputs, i, default_prog;
+    close_btn = $("outpop_close");
+    close_btn.addEventListener("click", action_hide_outpop, false);
+    close_btn.addEventListener("keydown", action_hide_outpop, false);
+    next_btn = $("outpop_next");
+    next_btn.addEventListener("click", action_outpop_next, false);
+    next_btn.addEventListener("keydown", action_outpop_next, false);
+    prev_btn = $("outpop_prev");
+    prev_btn.addEventListener("click", action_outpop_prev, false);
+    prev_btn.addEventListener("keydown", action_outpop_prev, false);
+    cancel_btn = $("outpop_cancel");
+    cancel_btn.addEventListener("click", action_hide_outpop, false);
+    do_btn = $("outpop_do");
+    do_btn.addEventListener("click", action_outpop_submit, false);
+    tab1 = $("outpop_tab_1");
+    tab1.tabIndex = 0;
+    tab1.addEventListener("click", action_outpop_tab, false);
+    tab1.addEventListener("keydown", action_outpop_tab, false);
+    tab2 = $("outpop_tab_2");
+    tab2.tabIndex = 0;
+    tab2.addEventListener("click", action_outpop_tab, false);
+    tab2.addEventListener("keydown", action_outpop_tab, false);
+    tab3 = $("outpop_tab_3");
+    tab3.tabIndex = 0;
+    tab3.addEventListener("click", action_outpop_tab, false);
+    tab3.addEventListener("keydown", action_outpop_tab, false);
+    pnl1 = $("outpop_pnl_1");
+    pnl2 = $("outpop_pnl_2");
+    pnl3 = $("outpop_pnl_3");
+    toggle_class(tab1, "activeTab", true);
+    toggle_class(tab2, "activeTab", false);
+    toggle_class(tab3, "activeTab", false);
+    pnl1.style.display = "block";
+    pnl2.style.display = "none";
+    pnl3.style.display = "none";
+    format_list = $("text_format");
+    format_list.addEventListener("change", action_outpop_format, false);
+    // setup program selection
+    tbl_submit = $("programs");
+    // when not dna, hide the inputs for programs that require dna motifs
+    toggle_class(tbl_submit, "alphabet_dna", current_alphabet.has_complement());//TODO FIXME alphabet_dna is a bad name for a field when allowing custom alphabets
+    // add a click listener for the radio buttons
+    inputs = tbl_submit.querySelectorAll("input[type='radio']");
+    for (i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener("click", action_outpop_program, false);
+    }
+    // ensure that a default program option is selected for DNA and Protein
+    default_prog = document.getElementById(current_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO FIXME Tomtom might require a more strict definition of DNA
+    default_prog.checked = true;
+    action_outpop_program.call(default_prog);
+    // disable reverse-complement when not DNA
+    $("logo_rc_option").disabled = !current_alphabet.has_complement();
+    // set errorbars on when ssc is on
+    $("logo_ssc").addEventListener("change", action_outpop_ssc, false);
+  }
+  // store the focused element
+  action_hide_outpop.last_active = document.activeElement;
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
+    }
+    // stop a submit or something like that
+    e.preventDefault();
+  }
+  // hide the help popup
+  help_popup();
+  // on first load initilize the popup
+  if (!action_show_outpop.ready) {
+    init();
+    action_show_outpop.ready = true;
+  }
+  update_outpop_motif(ordinal - 1);
+  // display the download popup
+  $("grey_out_page").style.display = "block";
+  $("download").style.display = "block";
+  $("outpop_close").focus();
+} // action_show_output
+
+//
+// Hide the submit or download popup.
+//
+function action_hide_outpop(e) {
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
+    }
+    // stop a submit or something like that
+    e.preventDefault();
+  }
+  $("download").style.display = "none";
+  $("grey_out_page").style.display = "none";
+  if (typeof action_hide_outpop.last_active !== "undefined") {
+    action_hide_outpop.last_active.focus();
+  }
+} // action_hide_outpop
+
+/*
+ * Show the next motif in the download popup.
+ */
+function action_outpop_next(e) {
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
+    }
+    // stop a submit or something like that
+    e.preventDefault();
+  }
+  update_outpop_motif(current_motif + 1);
+} // action_outpop_next
+
+/*
+ * Show the previous motif in the download popup.
+ */
+function action_outpop_prev(e) {
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
+    }
+    // stop a submit or something like that
+    e.preventDefault();
+  }
+  update_outpop_motif(current_motif - 1);
+} // action_outpop_prev
+
+/*
+ * Highlight the selected row in the program list.
+ */
+function action_outpop_program() {
+  "use strict";
+  var table, tr, rows, i;
+  tr = find_parent_tag(this, "TR");
+  table = find_parent_tag(tr, "TABLE");
+  rows = table.querySelectorAll("tr");
+  for (i = 0; i < rows.length; i++) {
+    toggle_class(rows[i], "selected", rows[i] === tr);
+  }
+} // action_outpop_program
+
+/*
+ * Submit the motif to the selected program.
+ */
+function action_outpop_submit(e) {
+  "use strict";
+  var form, input, program, motifs;
+  // find out which program is selected
+  var radios, i;
+  radios = document.getElementsByName("program");
+  program = "fimo"; // default to fimo, since it works with all alphabet types
+  for (i = 0; i < radios.length; i++) {
+    if (radios[i].checked) program = radios[i].value;
+  }
+
+  motifs = motif_minimal_meme(data.motifs[current_motif]);
+  form = document.createElement("form");
+  form.setAttribute("method", "post");
+  form.setAttribute("action", site_url + "/tools/" + program);
+
+  input = document.createElement("input");
+  input.setAttribute("type", "hidden");
+  input.setAttribute("name", "motifs_embed");
+  input.setAttribute("value", motifs);
+  form.appendChild(input);
+
+  document.body.appendChild(form);
+  form.submit();
+  document.body.removeChild(form);
+} // action_outpop_submit(e)
+
+/*
+ * Enable error bars when small sample correction is enabled.
+ */
+function action_outpop_ssc() {
+  "use strict";
+  $("logo_err").value = $("logo_ssc").value;
+} // action_outpop_ssc
+
+//
+// Update the motif logos and format download text in the popup.
+// This is called whenever the current motif changes.
+// 
+function update_outpop_motif(index) {
+  "use strict";
+  var motifs, motif, pspm, logo, canvas, num;
+  motifs = data["motifs"];
+  if (index < 0 || index >= motifs.length) {return;}
+  current_motif = index;
+  motif = motifs[index];
+  pspm = new Pspm(motif["pwm"]);
+  logo = new Logo(current_alphabet, "");
+  logo.add_pspm(pspm, 0);
+  canvas = $("outpop_logo");
+  canvas.width = canvas.width; // clear canvas
+  draw_logo_on_canvas(logo, canvas, false);
+  canvas = $("outpop_logo_rc");
+  canvas.width = canvas.width; // clear rc canvas
+  if (data.options.strands === "both" || data.options.revcomp) {
+    pspm.reverse_complement(current_alphabet);
+    logo = new Logo(current_alphabet, "");
+    logo.add_pspm(pspm, 0);
+    draw_logo_on_canvas(logo, canvas, false);
+  }
+  num = $("outpop_num");
+  num.innerHTML = "";
+  num.appendChild(document.createTextNode("" + (index + 1)));
+  update_outpop_format(index);
+} // action_outpop_motif
+
+//
+// Create the download menu.
+//
+function update_outpop_format(index) {
+  var motif = data.motifs[index];
+  var fn = [motif_count_matrix, motif_prob_matrix, motif_minimal_meme, motif_fasta, motif_raw];
+  var suffix = ["_counts.txt", "_freqs.txt", ".meme", "_fasta.txt", "_raw.txt"];
+  var format = parseInt($("text_format").value);
+  var text = fn[format](motif);
+  prepare_download(text, "text/plain", motif.id + suffix[format], $("outpop_text_dl"));
+  $("outpop_text").value = text;
+} // update_outpop_format
+
+/*
+ * Update the text in the download format popup.
+ */
+function action_outpop_format() {
+  update_outpop_format(current_motif);
+} // action_outpop_format
+
+/*
+ * Download the format text.
+ * Wire the link containing the data URI text to a download button so it looks
+ * the same as the server submit stuff.
+ */
+function action_outpop_download_motif(e) {
+  $("outpop_text_dl").click();
+} // action_outpop_download_motif
+
+/*
+ * Download the motif logo.
+ * The EPS format can be calculated locally in Javascript
+ */
+function action_outpop_download_logo(e) {
+  "use strict";
+  var motif = data.motifs[current_motif];
+  if ($("logo_format").value === "0") { // EPS
+    var pspm, logo, eps;
+    var logo_rc, logo_ssc, logo_width, logo_height;
+    logo_rc = ($("logo_rc").value === "1");
+    logo_ssc = ($("logo_ssc").value === "1");
+    logo_width = parseFloat($("logo_width").value);
+    if (isNaN(logo_width) || !isFinite(logo_width) || logo_width <= 0) logo_width = null;
+    logo_height = parseFloat($("logo_height").value);
+    if (isNaN(logo_height) || !isFinite(logo_height) || logo_height <= 0) logo_height = null;
+    // create a PSPM from the motif
+    pspm = motif_pspm(motif);
+    if (logo_rc) pspm.reverse_complement(current_alphabet);
+    logo = new Logo(current_alphabet);
+    logo.add_pspm(pspm, 0);
+    eps = logo.as_eps({"ssc": logo_ssc, "logo_width": logo_width, "logo_height": logo_height});
+    prepare_download(eps, "application/postscript", motif.id + (logo_rc ? "_rc" : "") + ".eps");
+  } else {
+    $("logo_motifs").value = motif_minimal_meme(motif);
+    $("logo_id1").value = motif.id;
+    $("logo_form").submit();
+  }
+} // action_outpop_download_logo
+
+/*
+ * Change the selected tab in the download popup.
+ */
+function action_outpop_tab(e) {
+  "use strict";
+  var tab1, tab2, tab3, pnl1, pnl2, pnl3, do_btn;
+  if (!e) e = window.event;
+  if (e.type === "keydown") {
+    if (e.keyCode !== 13 && e.keyCode !== 32) {
+      return;
+    }
+    // stop a submit or something like that
+    e.preventDefault();
+  }
+  tab1 = $("outpop_tab_1");
+  tab2 = $("outpop_tab_2");
+  tab3 = $("outpop_tab_3");
+  pnl1 = $("outpop_pnl_1");
+  pnl2 = $("outpop_pnl_2");
+  pnl3 = $("outpop_pnl_3");
+  do_btn = $("outpop_do");
+
+  toggle_class(tab1, "activeTab", (this === tab1));
+  toggle_class(tab2, "activeTab", (this === tab2));
+  toggle_class(tab3, "activeTab", (this === tab3));
+  pnl1.style.display = ((this === tab1) ? "block" : "none");
+  pnl2.style.display = ((this === tab2) ? "block" : "none");
+  pnl3.style.display = ((this === tab3) ? "block" : "none");
+  do_btn.value = ((this === tab1) ? "Submit" : "Download");
+  do_btn.removeEventListener("click", action_outpop_submit, false);
+  do_btn.removeEventListener("click", action_outpop_download_logo, false);
+  do_btn.removeEventListener("click", action_outpop_download_motif, false);
+  if (this === tab1) {
+    do_btn.addEventListener("click", action_outpop_submit, false);
+  } else if (this === tab2) {
+    do_btn.addEventListener("click", action_outpop_download_motif, false);
+  } else {
+    do_btn.addEventListener("click", action_outpop_download_logo, false);
+  }
+} // action_outpop_tab
+
+function motif_fasta(motif) {
+  "use strict";
+  var sites, site, seq, sequences, sequence, i, num, counter, out;
+  counter = {};
+  sequences = data["sequence_db"]["sequences"];
+  sites = motif["sites"];
+  out = "";
+  for (i = 0; i < sites.length; i++) {
+    site = sites[i];
+    seq = site["seq"];
+    sequence = sequences[seq];
+    counter[seq] = (num = counter[seq]) ? (++num) : (num = 1); // inc counter
+    if (i !== 0) {out += "\n";}
+    out += ">" + sequence["name"] + "_site_" + num + " offset= " + site["pos"] +
+      (site["rc"] ? " RC\n" : "\n");
+    out += site["match"];
+  }
+  return out;
+} // motif_fasta
+
+function motif_raw(motif) {
+  "use strict";
+  var sites, i, out;
+  sites = motif["sites"];
+  out = "";
+  for (i = 0; i < sites.length; i++) {
+    if (i !== 0) {out += "\n";}
+    out += sites[i]["match"];
+  }
+  return out;
+} // motif_raw
+
+/*
+ * Create a pspm for the given motif data
+ */
+function motif_pspm(motif) {
+  var pwm = motif.pwm;
+  var name = motif.id;
+  var ltrim = 0;
+  var rtrim = 0;
+  var nsites = motif.nsites;
+  var sig = (current_program === "STREME" ? motif.test_pvalue : motif.evalue);
+  return new Pspm(pwm, name, ltrim, rtrim, nsites, sig, null, motif.alt, current_program);
+} // motif_pspm
+
+/*
+ * Create a count matrix from the given motif data
+ */
+function motif_count_matrix(motif) {
+  return motif_pspm(motif).as_count_matrix();
+} // motif_count_matrix
+
+/*
+ * Create a probablity matrix from the given motif data
+ */
+function motif_prob_matrix(motif) {
+  return motif_pspm(motif).as_probability_matrix();
+} // motif_prob_matrix
+
+function motif_minimal_meme(motif) {
+  var strands;
+  if (current_program === "STREME") {
+    strands = (data.options.strands === "both" ? 2 : 1);
+  } else {
+    strands = (data.options.revcomp ? 2 : 1);
+  }
+  return motif_pspm(motif).as_meme({
+    "with_header": true,
+    "with_pspm": true,
+    "with_pssm": (current_program === "MEME" ? true : false),
+    "version": data["version"],
+    "alphabet": current_alphabet,
+    "strands": strands
+  });
+}
+</script>
+    <script src="http://meme-suite.org/meme-software/js/d3.v5.min.js"></script>
+    <script src="http://meme-suite.org/meme-software/js/jspdf.min.js"></script>
 <!-- This is an alternate source of jspdf
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
 -->
     <script>
+var current_program = "MEME";
+var current_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 var current_motif = 0;
-var meme_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 var new_icon_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC";
 
 
@@ -4254,71 +5828,6 @@ var DelayLogoTask = function(logo, canvas) {
 DelayLogoTask.prototype.run = function () {
   draw_logo_on_canvas(this.logo, this.canvas, false);
 };
-
-function motif_pspm(index) {
-  var motif, pwm, psm, name, ltrim, rtrim, nsites, evalue;
-  // get motif
-  motif = data["motifs"][index];
-  // get motif paramters
-  pwm = motif["pwm"]; 
-  psm = motif["psm"];
-  name = "" + (index + 1); ltrim = 0; rtrim = 0; 
-  nsites = motif["nsites"]; evalue = motif["evalue"];
-  // make pspm
-  return new Pspm(pwm, name, ltrim, rtrim, nsites, evalue, psm);
-}
-
-function motif_count_matrix(index) {
-  return motif_pspm(index).as_count_matrix();
-}
-
-function motif_prob_matrix(index) {
-  return motif_pspm(index).as_probability_matrix();
-}
-
-function motif_minimal_meme(index) {
-  return motif_pspm(index).as_meme({
-    "with_header": true, 
-    "with_pspm": true,
-    "with_pssm": true,
-    "version": data["version"],
-    "alphabet": meme_alphabet,
-    "strands": (meme_alphabet.has_complement() && data.options.revcomp ? 2 : 1)
-  });
-}
-
-function motif_fasta(index) {
-  "use strict";
-  var motif, sites, site, seq, sequences, sequence, i, num, counter, out;
-  counter = {};
-  sequences = data["sequence_db"]["sequences"];
-  motif = data["motifs"][index];
-  sites = motif["sites"];
-  out = "";
-  for (i = 0; i < sites.length; i++) {
-    site = sites[i];
-    seq = site["seq"];
-    sequence = sequences[seq];
-    counter[seq] = (num = counter[seq]) ? (++num) : (num = 1); // inc counter
-    if (i !== 0) {out += "\n";}
-    out += ">" + sequence["name"] + "_site_" + num + " offset= " + site["pos"] + 
-      (site["rc"] ? " RC\n" : "\n");
-    out += site["match"];
-  }
-  return out;
-}
-
-function motif_raw(index) {
-  "use strict";
-  var sites, i, out;
-  sites = data["motifs"][index]["sites"];
-  out = "";
-  for (i = 0; i < sites.length; i++) {
-    if (i !== 0) {out += "\n";}
-    out += sites[i]["match"];
-  }
-  return out;
-}
 
 function clone_template(template) {
   "use strict";
@@ -4336,33 +5845,6 @@ function clone_template(template) {
     }
   }
   return node;
-}
-
-function set_tvar(template, tvar, value) {
-  var node;
-  node = find_child(template, tvar);
-  if (node === null) {
-    throw new Error("Template does not contain variable " + tvar);
-  }
-  node.innerHTML = "";
-  if (typeof value !== "object") {
-    node.appendChild(document.createTextNode(value));
-  } else {
-    node.appendChild(value);
-  }
-}
-
-function make_logo(alphabet, pspm, rc, offset, className) {
-  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
-  var logo = new Logo(alphabet, "");
-  logo.add_pspm(pspm, offset);
-  var canvas = document.createElement('canvas');
-  canvas.height = 50;
-  canvas.width = 0;
-  canvas.className = className;
-  size_logo_on_canvas(logo, canvas, false);
-  add_draw_task(canvas, new DelayLogoTask(logo, canvas));
-  return canvas;
 }
 
 function make_small_logo(alphabet, pspm, options) {
@@ -4462,7 +5944,7 @@ function append_site_entries(tbody, motif, site_index, count) {
     add_text_cell(rbody, site["pos"] + 1, "site_start");
     add_text_cell(rbody, site["pvalue"].toExponential(2), "site_pvalue");
     add_text_cell(rbody, site["lflank"], "site lflank");
-    add_cell(rbody, make_seq(meme_alphabet, site["match"]), "site match");
+    add_cell(rbody, make_seq(current_alphabet, site["match"]), "site match");
     add_text_cell(rbody, site["rflank"], "site rflank");
   }
   return i;
@@ -4579,10 +6061,10 @@ function make_motif_table_entry(row, alphabet, ordinal, motif, colw) {
       preview_rc = motif["preview_logo_rc"];
     } else {
       pspm = new Pspm(motif["pwm"]);
-      preview = make_logo(alphabet, pspm);
+      preview = make_logo(alphabet, pspm, 50, false, 0);
       motif["preview_logo"] = preview;
       if (alphabet.has_complement()) {
-        preview_rc = make_logo(alphabet, pspm, true, 0, "logo_rc");
+        preview_rc = make_logo(alphabet, pspm, 50, true, 0, "logo_rc");
         motif["preview_logo_rc"] = preview_rc;
       }
     }
@@ -4624,6 +6106,7 @@ function make_motif_table_entry(row, alphabet, ordinal, motif, colw) {
   }
   var pspm, preview, preview_rc, c;
   row.data_motif = motif;
+  row.id = motif["alt"];
   row.data_ordinal = ordinal;
   if (!ev_sig(motif["evalue"])) {
     row.style.opacity = 0.4;
@@ -4634,12 +6117,8 @@ function make_motif_table_entry(row, alphabet, ordinal, motif, colw) {
   add_text_cell(row, motif["nsites"], "motif_nsites");
   add_text_cell(row, motif["len"], "motif_width");
   add_cell(row, make_sym_btn("\u21A7", "Show more information.", 
-        action_show_more), "motif_more");
-  add_cell(row, 
-      make_sym_btn("\u21E2", 
-        "Submit the motif to another MEME Suite program or download it.",
-        action_show_outpop), 
-      "motif_submit");
+    action_show_more), "motif_more");
+  add_cell(row, make_sym_btn("\u21E2", "Submit the motif to another MEME Suite program or download it.", function(e) { action_show_outpop(e, ordinal); }), "motif_submit");
   if (colw) {
     for (c = 0; c < row.cells.length; c++) {
       row.cells[c].style.minWidth = colw[c] + "px";
@@ -4663,7 +6142,7 @@ function make_motifs_table(alphabet, start_ordinal, motifs, colw, stop_reason) {
 
   row = thead.insertRow(thead.rows.length);
   add_text_header_cell(row, "", "", "motif_ordinal");
-  add_text_header_cell(row, "Logo", "", "motif_logo");
+  add_text_header_cell(row, "Logo", "pop_logo", "motif_logo");
   add_text_header_cell(row, "E-value", "pop_ev", "motif_evalue");
   add_text_header_cell(row, "Sites", "pop_sites", "motif_nsites");
   add_text_header_cell(row, "Width", "pop_width", "motif_width");
@@ -4755,10 +6234,9 @@ function make_expanded_motif(alphabet, ordinal, motif, less_x, submit_x) {
   return box;
 }
 
-
 //
 //
-///
+//
 function make_motifs() {
   "use strict";
   function pixel_value(str_in) {
@@ -4777,7 +6255,7 @@ function make_motifs() {
   container = $("motifs");
   container.innerHTML = ""; // clear content
 
-  tbl = make_motifs_table(meme_alphabet, 1, data["motifs"], colw, data["stop_reason"]);
+  tbl = make_motifs_table(current_alphabet, 1, data["motifs"], colw, data["stop_reason"]);
   container.appendChild(tbl);
 
   // measure table column widths
@@ -4840,7 +6318,7 @@ function append_blocks_entries(tbody, seq_index, count) {
     // get the sequence
     sequence = data.sequence_db.sequences[i];
     // make the containers for the block diagram
-    container = make_block_container(meme_alphabet.has_complement(),
+    container = make_block_container(current_alphabet.has_complement(),
         data.options.revcomp, max_seq_len, sequence.length);
     // create blocks for the motif sites
     sites = sequence["sites"];
@@ -5013,7 +6491,7 @@ var downloadBlockDiagram = function(
   var max_pvalue_width = MeasureText(font, "p-value");
 
   var max_seq_length = 0;		// in characters
-  var has_complement = meme_alphabet.has_complement();
+  var has_complement = current_alphabet.has_complement();
   var revcomp = data.options["revcomp"];
 
   // Measure text of numbers, names and p-values, convert to points and save the max.
@@ -5584,8 +7062,8 @@ function make_scan_popup(site, motif) {
       if (pop) return;
       pop = clone_template("tmpl_scan_info");
       pspm = new Pspm(motif.pwm);
-      if (site.rc) pspm.reverse_complement(meme_alphabet);
-      set_tvar(pop, "tvar_logo", make_small_logo(meme_alphabet, pspm, {"className": "scan_logo"}));
+      if (site.rc) pspm.reverse_complement(current_alphabet);
+      set_tvar(pop, "tvar_logo", make_small_logo(current_alphabet, pspm, {"className": "scan_logo"}));
       set_tvar(pop, "tvar_motif", motif.id);
       set_tvar(pop, "tvar_pvalue", site.pvalue.toExponential(2));
       set_tvar(pop, "tvar_start", site.pos + 1);
@@ -5615,17 +7093,17 @@ function make_block_popup(site, motif, block) {
       pop = clone_template("tmpl_block_info");
       pspm = new Pspm(motif.pwm);
       if (site.rc) { // must be dna
-        pspm.reverse_complement(meme_alphabet);
-        lflank = meme_alphabet.invcomp_seq(site.rflank);
-        match = meme_alphabet.invcomp_seq(site.match);
-        rflank = meme_alphabet.invcomp_seq(site.lflank);
+        pspm.reverse_complement(current_alphabet);
+        lflank = current_alphabet.invcomp_seq(site.rflank);
+        match = current_alphabet.invcomp_seq(site.match);
+        rflank = current_alphabet.invcomp_seq(site.lflank);
       } else {
         lflank = site.lflank;
         match = site.match;
         rflank = site.rflank;
       }
       ruler = document.getElementById("measure_match");
-      match_seq = make_seq(meme_alphabet, match);
+      match_seq = make_seq(current_alphabet, match);
       ruler.innerHTML = "";
       ruler.appendChild(match_seq);
       match_width = ruler.clientWidth;
@@ -5634,7 +7112,7 @@ function make_block_popup(site, motif, block) {
       set_tvar(pop, "tvar_match", match_seq);
       set_tvar(pop, "tvar_rflank", rflank);
       set_tvar(pop, "tvar_logo_pad", lflank);
-      set_tvar(pop, "tvar_logo", make_small_logo(meme_alphabet, pspm, {"width": match_width}));
+      set_tvar(pop, "tvar_logo", make_small_logo(current_alphabet, pspm, {"width": match_width}));
       set_tvar(pop, "tvar_motif", motif.id);
       set_tvar(pop, "tvar_pvalue", site.pvalue.toExponential(2));
       set_tvar(pop, "tvar_start", site.pos + 1);
@@ -5650,59 +7128,6 @@ function make_block_popup(site, motif, block) {
       }
     }
   };
-}
-
-function update_outpop_format(index) {
-  switch(parseInt($("text_format").value)) {
-    case 0: // count matrix
-      $("outpop_text").value = motif_count_matrix(index);
-      $("text_name").value = "motif_" + (index + 1) + "_counts.txt";
-      break;
-    case 1: // prob matrix
-      $("outpop_text").value = motif_prob_matrix(index);
-      $("text_name").value = "motif_" + (index + 1) + "_freqs.txt";
-      break;
-    case 2: // minimal meme
-      $("outpop_text").value = motif_minimal_meme(index);
-      $("text_name").value = "motif_" + (index + 1) + ".txt";
-      break;
-    case 3: // fasta
-      $("outpop_text").value = motif_fasta(index);
-      $("text_name").value = "motif_" + (index + 1) + "_fasta.txt";
-      break;
-    case 4: // raw
-      $("outpop_text").value = motif_raw(index);
-      $("text_name").value = "motif_" + (index + 1) + "_raw.txt";
-      break;
-    default:
-      throw new Error("Unknown motif format");
-  }
-}
-
-function update_outpop_motif(index) {
-  "use strict";
-  var motifs, motif, pspm, logo, canvas, num;
-  motifs = data["motifs"];
-  if (index < 0 || index >= motifs.length) {return;}
-  current_motif = index;
-  motif = motifs[index];
-  pspm = new Pspm(motif["pwm"]);
-  logo = new Logo(meme_alphabet, "");
-  logo.add_pspm(pspm, 0);
-  canvas = $("outpop_logo");
-  canvas.width = canvas.width; // clear canvas
-  draw_logo_on_canvas(logo, canvas, false);
-  if (meme_alphabet.has_complement()) {
-    pspm.reverse_complement(meme_alphabet);
-    logo = new Logo(meme_alphabet, "");
-    canvas = $("outpop_logo_rc");
-    canvas.width = canvas.width; // clear canvas
-    draw_logo_on_canvas(logo, canvas, false);
-  }
-  num = $("outpop_num");
-  num.innerHTML = "";
-  num.appendChild(document.createTextNode("" + (index + 1)));
-  update_outpop_format(index);
 }
 
 //
@@ -5747,7 +7172,7 @@ function action_show_more(e) {
   container = node.parentNode;
   // make a expanded motif
   motif["expanded"] = true;
-  expanded_motif = make_expanded_motif(meme_alphabet, ordinal, motif, 
+  expanded_motif = make_expanded_motif(current_alphabet, ordinal, motif, 
       container.data_more_x, container.data_submit_x);
   // now determine how to place it
   if (tbody.rows.length === 1) {
@@ -5825,7 +7250,7 @@ function action_show_less(e) {
   if (table_before && table_after) {
     tbody = table_before.tBodies[0];
     row = tbody.insertRow(tbody.rows.length);
-    make_motif_table_entry(row, meme_alphabet, ordinal, motif, colw);
+    make_motif_table_entry(row, current_alphabet, ordinal, motif, colw);
     focus_target = find_child(row.cells[5], "sym_btn");
     container.removeChild(expanded_motif);
     tbody2 = table_after.tBodies[0];
@@ -5838,26 +7263,28 @@ function action_show_less(e) {
   } else if (table_before) {
     tbody = table_before.tBodies[0];
     row = tbody.insertRow(tbody.rows.length);
-    make_motif_table_entry(row, meme_alphabet, ordinal, motif, colw);
+    make_motif_table_entry(row, current_alphabet, ordinal, motif, colw);
     focus_target = find_child(row.cells[5], "sym_btn");
     container.removeChild(expanded_motif);
   } else if (table_after) {
     tbody = table_after.tBodies[0];
     row = tbody.insertRow(0);
-    make_motif_table_entry(row, meme_alphabet, ordinal, motif, colw);
+    make_motif_table_entry(row, current_alphabet, ordinal, motif, colw);
     focus_target = find_child(row.cells[5], "sym_btn");
     container.removeChild(expanded_motif);
   } else {
     //no table above or below!
     // make a new table
-    table = make_motifs_table(meme_alphabet, ordinal, [motif], colw, data["stop_reason"]);
+    table = make_motifs_table(current_alphabet, ordinal, [motif], colw, data["stop_reason"]);
     focus_target = find_child(table.tBodies[0].rows[0].cells[5], "sym_btn");
     container.replaceChild(table, expanded_motif);
   }
   focus_target.focus();
 }
 
-function action_show_outpop(e) {
+//FIXME -- can we delete this junk?
+//function action_show_outpop(e) {
+function fred_action_show_outpop(e) {
   "use strict";
   function init() {
     "use strict";
@@ -5905,18 +7332,18 @@ function action_show_outpop(e) {
     // setup program selection
     tbl_submit = $("programs");
     // when not dna, hide the inputs for programs that require dna motifs
-    toggle_class(tbl_submit, "alphabet_dna", meme_alphabet.has_complement());//TODO FIXME alphabet_dna is a bad name for a field when allowing custom alphabets
+    toggle_class(tbl_submit, "alphabet_dna", current_alphabet.has_complement());//TODO FIXME alphabet_dna is a bad name for a field when allowing custom alphabets
     // add a click listener for the radio buttons
     inputs = tbl_submit.querySelectorAll("input[type='radio']");
     for (i = 0; i < inputs.length; i++) {
       inputs[i].addEventListener("click", action_outpop_program, false);
     }
     // ensure that a default program option is selected for DNA and Protein
-    default_prog = document.getElementById(meme_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO FIXME Tomtom might require a more strict definition of DNA
+    default_prog = document.getElementById(current_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO FIXME Tomtom might require a more strict definition of DNA
     default_prog.checked = true;
     action_outpop_program.call(default_prog);
     // disable reverse-complement when not DNA
-    $("logo_rc_option").disabled = !meme_alphabet.has_complement(); 
+    $("logo_rc_option").disabled = !current_alphabet.has_complement(); 
     // set errorbars on when ssc is on
     $("logo_ssc").addEventListener("change", action_outpop_ssc, false);
   }
@@ -5949,100 +7376,7 @@ function action_show_outpop(e) {
   $("grey_out_page").style.display = "block";
   $("download").style.display = "block";
   $("outpop_close").focus();
-}
-
-function action_hide_outpop(e) {
-  if (!e) e = window.event;
-  if (e.type === "keydown") {
-    if (e.keyCode !== 13 && e.keyCode !== 32) {
-      return;
-    }
-    // stop a submit or something like that
-    e.preventDefault();
-  }
-  $("download").style.display = "none";
-  $("grey_out_page").style.display = "none";
-  if (typeof action_hide_outpop.last_active !== "undefined") {
-    action_hide_outpop.last_active.focus();
-  }
-}
-
-function action_outpop_next(e) {
-  if (!e) e = window.event;
-  if (e.type === "keydown") {
-    if (e.keyCode !== 13 && e.keyCode !== 32) {
-      return;
-    }
-    // stop a submit or something like that
-    e.preventDefault();
-  }
-  update_outpop_motif(current_motif + 1);
-}
-
-function action_outpop_prev(e) {
-  if (!e) e = window.event;
-  if (e.type === "keydown") {
-    if (e.keyCode !== 13 && e.keyCode !== 32) {
-      return;
-    }
-    // stop a submit or something like that
-    e.preventDefault();
-  }
-  update_outpop_motif(current_motif - 1);
-}
-
-function action_outpop_program() {
-  "use strict";
-  var table, tr, rows, i;
-  tr = find_parent_tag(this, "TR");
-  table = find_parent_tag(tr, "TABLE");
-  rows = table.querySelectorAll("tr");
-  for (i = 0; i < rows.length; i++) {
-    toggle_class(rows[i], "selected", rows[i] === tr);
-  }
-}
-
-function action_outpop_ssc() {
-  "use strict";
-  $("logo_err").value = $("logo_ssc").value;
-}
-
-function action_outpop_submit(e) {
-  "use strict";
-  var form, input, program, motifs;
-  // find out which program is selected
-  var radios, i;
-  radios = document.getElementsByName("program");
-  program = "fimo"; // default to fimo, since it works with all alphabet types
-  for (i = 0; i < radios.length; i++) {
-    if (radios[i].checked) program = radios[i].value;
-  }
-
-  motifs = motif_minimal_meme(current_motif);
-  form = document.createElement("form");
-  form.setAttribute("method", "post");
-  form.setAttribute("action", site_url + "/tools/" + program);
-  
-  input = document.createElement("input");
-  input.setAttribute("type", "hidden");
-  input.setAttribute("name", "motifs_embed");
-  input.setAttribute("value", motifs);
-  form.appendChild(input);
-
-  document.body.appendChild(form);
-  form.submit();
-  document.body.removeChild(form);
-}
-
-function action_outpop_download_motif(e) {
-  $("text_form").submit();
-}
-
-function action_outpop_download_logo(e) {
-  "use strict";
-  $("logo_motifs").value = motif_minimal_meme(current_motif);
-  $("logo_form").submit();
-}
+} // fred_action_show_outpop
 
 function action_btn_rc(e) {
   "use strict";
@@ -6096,44 +7430,6 @@ function action_rc_tab(e) {
   toggle_class(tab_rc, "activeTab", rc);
 }
 
-function action_outpop_tab(e) {
-  "use strict";
-  var tab1, tab2, tab3, pnl1, pnl2, pnl3, do_btn;
-  if (!e) e = window.event;
-  if (e.type === "keydown") {
-    if (e.keyCode !== 13 && e.keyCode !== 32) {
-      return;
-    }
-    // stop a submit or something like that
-    e.preventDefault();
-  }
-  tab1 = $("outpop_tab_1");
-  tab2 = $("outpop_tab_2");
-  tab3 = $("outpop_tab_3");
-  pnl1 = $("outpop_pnl_1");
-  pnl2 = $("outpop_pnl_2");
-  pnl3 = $("outpop_pnl_3");
-  do_btn = $("outpop_do");
-
-  toggle_class(tab1, "activeTab", (this === tab1));
-  toggle_class(tab2, "activeTab", (this === tab2));
-  toggle_class(tab3, "activeTab", (this === tab3));
-  pnl1.style.display = ((this === tab1) ? "block" : "none");
-  pnl2.style.display = ((this === tab2) ? "block" : "none");
-  pnl3.style.display = ((this === tab3) ? "block" : "none");
-  do_btn.value = ((this === tab1) ? "Submit" : "Download");
-  do_btn.removeEventListener("click", action_outpop_submit, false);
-  do_btn.removeEventListener("click", action_outpop_download_logo, false);
-  do_btn.removeEventListener("click", action_outpop_download_motif, false);
-  if (this === tab1) {
-    do_btn.addEventListener("click", action_outpop_submit, false);
-  } else if (this === tab2) {
-    do_btn.addEventListener("click", action_outpop_download_motif, false);
-  } else {
-    do_btn.addEventListener("click", action_outpop_download_logo, false);
-  }
-}
-
 function action_seqs_filter() {
   "use strict";
   var block_container;
@@ -6148,10 +7444,6 @@ function action_seqs_filter() {
     toggle_class(block_container, "hide_empty_seqs", true);
     toggle_class(block_container, "hide_only_scan", true);
   }
-}
-
-function action_outpop_format() {
-  update_outpop_format(current_motif);
 }
 
 //
@@ -6259,6 +7551,389 @@ function post_load_setup() {
 }
 
 pre_load_setup();
+</script>
+    <script>
+//
+// template.js
+//
+
+/*
+ * Fill in a template variable
+ */
+function set_tvar(template, tvar, value) {
+  var node;
+  node = find_child(template, tvar);
+  if (node === null) {
+    throw new Error("Template does not contain variable " + tvar);
+  }
+  node.innerHTML = "";
+  if (typeof value !== "object") {
+    node.appendChild(document.createTextNode(value));
+  } else {
+    node.appendChild(value);
+  }
+} // set_tvar
+
+/*
+ * Get the text contained within the element.
+ */
+function elem_text(elem, separator) {
+  if (separator === undefined) separator = '';
+  return text_nodes(elem).map(node_text).join(separator);
+}
+
+/*
+ * Get the text out of a specific text node.
+ */
+function node_text(node) {
+  if (node === undefined) {
+    return '';
+  } else if (node.textContent) {
+    return node.textContent;
+  } else if (node.innerText) {
+    return node.innerText;
+  } else {
+    return '';
+  }
+}
+
+/*
+ * Find all text nodes in the given container.
+ */
+function text_nodes(container) {
+  var textNodes = [];
+  var stack = [container];
+  // depth first search to maintain ordering when flattened
+  while (stack.length > 0) {
+    var node = stack.pop();
+    if (node.nodeType == Node.TEXT_NODE) {
+      textNodes.push(node);
+    } else {
+      for (var i = node.childNodes.length-1; i >= 0; i--) {
+        stack.push(node.childNodes[i]);
+      }
+    }
+  }
+  return textNodes;
+}
+
+/*
+ * Create a button designed to contain a single symbol
+ */
+function make_sym_btn(symbol, title, action) {
+  var box, sbox;
+  box = document.createElement("div");
+  box.tabIndex = 0;
+  box.className = "sym_btn";
+  sbox = document.createElement("span");
+  if (typeof symbol === "string") {
+    sbox.appendChild(document.createTextNode(symbol));
+  } else {
+    sbox.appendChild(symbol);
+  }
+  box.appendChild(sbox);
+  box.title = title;
+  box.addEventListener('click', action, false);
+  box.addEventListener('keydown', action, false);
+  return box;
+}
+
+/*
+ * Create a pair of text spans with different classes.
+ * This is useful when using CSS to only display one of them.
+ */
+function text_pair(txt1, cls1, txt2, cls2) {
+  var container, part1, part2;
+  container = document.createElement("span");
+  part1 = document.createElement("span");
+  part1.appendChild(document.createTextNode(txt1));
+  part1.className = cls1;
+  container.appendChild(part1);
+  part2 = document.createElement("span");
+  part2.appendChild(document.createTextNode(txt2));
+  part2.className = cls2;
+  container.appendChild(part2);
+  return container;
+}
+</script>
+    <script>
+//
+// citation.js
+//
+function get_citation_text(doc_type, extra) {
+  var html;
+
+  switch (doc_type) {
+    case 'AMA':
+      return(get_citation_text("GOMo", extra));
+    case 'AME':
+      return(extra + `
+        <span class="citation">
+          Robert C. McLeay and Timothy L. Bailey,
+          &quot;Motif Enrichment Analysis: a unified framework and an evaluation on ChIP data&quot;,
+          <i>BMC Bioinformatics</i>, <b>11</b>:165, 2010.
+          <a href="http://www.biomedcentral.com/1471-2105/11/165">[full text]</a>
+        </span>
+      `);
+    case 'CentriMo':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey and Philip Machanick,
+          &quot;Inferring direct DNA binding from ChIP-seq&quot;,
+          <i>Nucleic Acids Research</i>, <b>40</b>:e128, 2012.
+          <a href="http://nar.oxfordjournals.org/content/40/17/e128">[Full Text]</a>
+        </span>
+      `);
+    case 'DREME':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey,
+          &quot;DREME: Motif discovery in transcription factor ChIP-seq data&quot;,
+          <i>Bioinformatics</i>, <b>27</b>(12):1653-1659, 2011.
+          <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1653">[full text]</a>
+        </span>
+      `);
+    case 'FIMO':
+      return(extra + `
+        <span class="citation">
+          Charles E. Grant, Timothy L. Bailey and William Stafford Noble,
+          &quot;FIMO: Scanning for occurrences of a given motif&quot;,
+          <i>Bioinformatics</i> <b>27</b>(7):1017-1018, 2011.
+          <a href="http://bioinformatics.oxfordjournals.org/content/27/7/1017">[full text]</a>
+        </span>
+      `);
+    case 'GLAM2':
+    case 'GLAM2SCAN':
+      return(extra + `
+        <span class="citation">
+          Martin C. Frith, Neil F. W. Saunders, Bostjan Kobe and Timothy L. Bailey,
+          &quot;Discovering sequence motifs with arbitrary insertions and deletions&quot;,
+          <i>PLoS Computational Biology</i>, <b>4</b>(5):e1000071, 2008.
+          <a href="https://journals.plos.org/ploscompbiol/article?id=10.1371/journal.pcbi.1000071">[full text]</a>
+        </span>
+      `);
+    case 'GOMo':
+      return(extra + `
+        <span class="citation">
+          Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey,
+          &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
+          <i>Bioinformatics</i>, <b>26</b>(7), 860-866, 2010.
+          <a href="http://bioinformatics.oxfordjournals.org/cgi/content/full/26/7/860">[full text]</a>
+        </span>
+      `);
+    case 'MAST':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey and Michael Gribskov,
+          &quot;Combining evidence using p-values: application to sequence homology searches&quot;,
+          <i>Bioinformatics</i>, <b>14</b>(1):48-54, 1998.
+          <a href="http://bioinformatics.oxfordjournals.org/content/14/1/48">[full text]</a>
+        </span>
+      `);
+    case 'MCAST':
+      return(extra + `
+        <span class="citation">
+          Timothy Bailey and William Stafford Noble,
+          &quot;Searching for statistically significant regulatory modules&quot;,
+          <i>Bioinformatics (Proceedings of the European Conference on Computational Biology)</i>,
+          <b>19</b>(Suppl. 2):ii16-ii25, 2003.
+          <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">[full text]</a>
+        </span>
+      `);
+    case 'Meta-MEME':
+      return(extra + `
+        <span class="citation">
+	  William N. Grundy, Timothy L. Bailey, Charles P. Elkan and Michael E. Baker.
+	  &quot;Meta-MEME: Motif-based Hidden Markov Models of Protein Families&quot;
+	  <i>Computer Applications in the Biological Sciences (CABIOS)</i>,
+	  <b>13</b>(4):397-406, 1997.
+	  <a href="http://bioinformatics.oxfordjournals.org/content/13/4/397">[full text]</a>
+        </span>
+      `);
+    case 'MEME':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey and Charles Elkan,
+          &quot;Fitting a mixture model by expectation maximization to
+          discover motifs in biopolymers&quot;,
+          <em>Proceedings of the Second International Conference on Intelligent Systems
+          for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994.
+          <a href="http://www.aaai.org/Papers/ISMB/1994/ISMB94-004.pdf">[full text]</a>
+        </span>
+      `);
+    case 'MEME-ChIP':
+      return(extra + `
+        <span class="citation">
+          Philip Machanick and Timothy L. Bailey,
+          &quot;MEME-ChIP: motif analysis of large DNA datasets&quot;,
+          <i>Bioinformatics</i> <b>27</b>(12):1696-1697, 2011.
+        <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1696.full">[full text]</a>
+        </span>
+      `);
+    case 'MEME_SUITE':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey, James Johnson, Charles E. Grant, William S. Noble,
+          &quot;The MEME Suite&quot;,
+          <i>Nucleic Acids Research</i>, <b>43</b>(W1):W39-W49, 2015.
+          <a href="https://academic.oup.com/nar/article/43/W1/W39/2467905">[full text]</a>
+        </span>
+      `);
+    case 'MoMo':
+      return(extra + `
+        <span class="citation">
+          Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble,
+          &quot;MoMo: Discovery of statistically significant post-translational modification motifs&quot;, 
+          <i>Bioinformatics</i>, <b>35</b>(16):2774-2782, 2018.
+          <a href="https://doi.org/10.1093/bioinformatics/bty1058">[full text]</a>
+        </span>
+      `);
+    case 'PSPs':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey, Mikael Bod&eacute;n, Tom Whitington and Philip Machanick,
+          &quot;The value of position-specific priors in motif discovery using MEME&quot;,
+          <i>BMC Bioinformatics</i>, <b>11</b>(1):179, 2010.
+          <a href="http://www.biomedcentral.com/1471-2105/11/179">[full text]</a>
+        </span>
+      `);
+    case 'SEA':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          <i>BioRxiv</i>, 2021.
+          <a href="FIXME">[full text]</a>
+        </span>
+      `);
+    case 'SpaMo':
+      return(extra + `
+        <span class="citation">
+          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey
+          &quot;Inferring transcription factor complexes from ChIP-seq data&quot;,
+          <i>Nucleic Acids Res.</i> <b>39</b>(15):e98, 2011.
+          <a href="http://nar.oxfordjournals.org/content/39/15/e98">[full text]</a>
+        </span>
+      `);
+    case 'STREME':
+      return(extra + `
+        <span class="citation">
+          Timothy L. Bailey,
+          &quot;STREME: accurate and versatile sequence motif discovery&quot;,
+          <i>Bioinformatics</i>, Mar. 24, 2021.
+          <a href="https://academic.oup.com/bioinformatics/advance-article-abstract/doi/10.1093/bioinformatics/btab203/6184861" >[full text]</a>
+        </span>
+      `);
+    case 'Tomtom':
+      return(extra + `
+        <span class="citation">
+          Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
+          &quot;Quantifying similarity between motifs&quot;,
+          <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
+          <a href="http://genomebiology.com/2007/8/2/R24">[full text]</a>
+        </span>
+      `);
+    case 'T-Gene':
+      return(extra + `
+        <span class="citation">
+          Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
+          &quot;T-Gene: Improved target gene prediction&quot;,
+            <i>Bioinformatics</i>, <b>36</b>(12):3902-3904, 2020.
+          <a href="https://academic.oup.com/bioinformatics/article/36/12/3902/5815978?guestAccessKey=aa625a49-a2aa-4d7a-858e-8bc82867a534">[Full Text]</a>
+        </span>
+      `);
+    case 'XSTREME':
+      return(extra + `
+        <span class="citation">
+          Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
+          <i>BioRxiv</i>, 2021.
+          <a href="FIXME">[full text]</a>
+        </span>
+      `);
+    default:
+      return("Unknown program: " + doc_type);
+  }
+} // get_citation_text
+
+//
+// Function to replace the innerHTML of element "id" with an HTML paragraph
+// containing the text for 'program', which is known to function get_citation_text.
+// If "id" is either "citation" or "reference" some extra text is printed.
+//
+function print_citation(id, program) {
+  var extra;
+  switch (id) {
+    case 'citation':
+      extra = "If you use " + program + " in your research, please cite the following paper:<br>";
+      break;
+    case 'reference':
+      extra = "<h5>Reference</h5>";
+      break;
+    default:
+      extra = "";
+      break;
+  };
+  var html = get_citation_text(program, extra);
+  document.getElementById(id).insertAdjacentHTML('beforeend', html);
+} // print_citation
+
+// 
+// Function to convert a citation for a program to a C #define statement.
+//
+function print_citation_define(lang, pgm) {
+  var citation = get_citation_text(pgm, '');
+  citation = citation.replace(/<[^>]*>/g, '');
+  citation = citation.replace(/\[.*\]/g, '');
+  citation = citation.replace(/\n\s*/g, '\\n');
+  citation = citation.replace(/&quot;/g, '\\"');
+  citation = citation.replace(/&eacute;/g, 'e');
+  citation = citation.replace(/^\\n/, '');
+  pgm = pgm.replace(/-/, '');
+  citation = "If you use this program in your research, please cite:\\n\\n" + citation;
+  if (lang == "C") {
+    citation = "#define " + pgm + '_CITE "' + citation + '"';
+  } else if (lang == "perl") {
+    citation = '"' + pgm + '" => "' + citation + '",';
+  }
+  return(citation);
+} // print_citation_define
+
+//
+// Main program (for use with nodejs "node" javascript engine)
+// to create citation.js.h and citation.pm from citation.js.
+// The command line:
+//   node citation.js C > citation.js.h
+// will output the C #define statements for each of the
+// programs listed below, defining macros <program>_CITE.
+// The command line:
+//   node citation.js perl > citation.js.pm
+// will output perl hash <program> => text
+//
+//
+if (typeof process !== 'undefined') {
+  var lang = process.argv[2];
+  var programs = ['AMA', 'AME', 'CentriMo', 'DREME', 'FIMO', 'GLAM2', 
+    'GLAM2SCAN', 'GOMo', 'MAST', 'MCAST', 'Meta-MEME', 'MEME',
+    'MEME-ChIP', 'MEME_SUITE', 'MoMo', 'PSPs', 'SEA', 'SpaMo',
+    'STREME', 'Tomtom', 'T-Gene', 'XSTREME'];
+
+  if (lang == "C") {
+    console.log("// Do not edit this file.  It is created from etc/citation.js.");
+    console.log("#ifndef citation_js_h\n#define citation_js_h\n");
+    for (var i=0; i<programs.length; i++) {
+      console.log(print_citation_define(lang, programs[i]));
+    }
+    console.log("\n#endif");
+  } else if (lang == "perl") {
+    console.log("# Do not edit this file.  It is created from etc/citation.js.");
+    console.log("package Citation;");
+    console.log("sub cite {\n  my ($pgm) = @_;\n  return $citation{$pgm};\n}");
+    console.log("%citation = (");
+    for (var i=0; i<programs.length; i++) {
+      console.log(print_citation_define(lang, programs[i]));
+    }
+    console.log(");");
+  }
+}
 </script>
     <style>
 /* The following is the content of meme.css */
@@ -7321,6 +8996,12 @@ td.on span.substring_on, td.off span.substring_off {
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_logo">
+      <script>print_doc_para("pop_logo", "discovery", "motif_logo", site_url);</script>
+      Click on the "+" or "-" buttons to the left of the motif to see
+      the forward or reverse complement of the motif if available.
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_ev">
       <p>The statistical significance of the motif. MEME usually finds the most
       statistically significant (low E-value) motifs first. It is unusual to
@@ -7349,42 +9030,16 @@ td.on span.substring_on, td.off span.substring_off {
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_more">
-      <p>Click on the blue symbol below to reveal more information about this motif.</p>
-      <div style="float:right; bottom:0px;">[ 
-        <a href="javascript:help_popup()">close</a> ]</div>
+      <script>print_doc_para("pop_more", "discovery", "more");</script>
+      <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_submit_dl">
-      <p>Click on the blue symbol below to reveal options allowing you
-      to submit this motif to another MEME Suite motif analysis program, to download this
-      motif in various text formats, or to download a sequence "logo" of
-      this motif PNG or EPS format.</p>
-      <h5>Supported Programs</h5>
-      <dl>
-        <dt>Tomtom</dt>
-        <dd>Tomtom is a tool for searching for similar known motifs. 
-          [<a href="https://meme-suite.org/meme/doc/tomtom.html?man_type=web">manual</a>]</dd>
-        <dt>MAST</dt>
-        <dd>MAST is a tool for searching biological sequence databases for 
-          sequences that contain one or more of a group of known motifs.
-          [<a href="https://meme-suite.org/meme/doc/mast.html?man_type=web">manual</a>]</dd>
-        <dt>FIMO</dt>
-        <dd>FIMO is a tool for searching biological sequence databases for 
-          sequences that contain one or more known motifs.
-          [<a href="https://meme-suite.org/meme/doc/fimo.html?man_type=web">manual</a>]</dd>
-        <dt>GOMo</dt>
-        <dd>GOMo is a tool for identifying possible roles (Gene Ontology 
-          terms) for DNA binding motifs.
-          [<a href="https://meme-suite.org/meme/doc/gomo.html?man_type=web">manual</a>]</dd>
-        <dt>SpaMo</dt>
-        <dd>SpaMo is a tool for inferring possible transcription factor
-          complexes by finding motifs with enriched spacings.
-          [<a href="https://meme-suite.org/meme/doc/spamo.html?man_type=web">manual</a>]</dd>
-      </dl>
+      <script>print_doc_para("pop_submit_dl", "discovery", "submit_dl", "https://meme-suite.org/meme");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_llr">
-      <p>The log likelihood ratio of the motif.The log likelihood ratio is the 
+      <p>The log likelihood ratio of the motif. The log likelihood ratio is the 
       logarithm of the ratio of the probability of the occurrences of the motif
       given the motif model (likelihood given the motif) versus their
       probability given the background model (likelihood given the null model).
@@ -7706,162 +9361,8 @@ td.on span.substring_on, td.off span.substring_off {
       <div class="tvar_sites"></div>
     </div>
 
-
-    <div class="popup_wrapper">
-      <div class="popup" style="display:none; top: -150px;" id="download">
-        <div>
-          <div style="float:right; ">
-            <div id="outpop_close" class="close" tabindex="0">x</div>
-          </div>
-          <h2 class="mainh" style="margin:0; padding:0;">Submit or Download</h2>
-          <div style="clear:both"></div>
-        </div>
-          <div style="height:100px">
-            <div style="float:right; width: 30px;">
-              <div id="outpop_prev" class="navarrow" tabindex="0">
-                <span class="inactive">&#8679;</span><span class="active">&#11014;</span>
-              </div>
-              <div id="outpop_num" class="navnum"></div>
-              <div id="outpop_next" class="navarrow" tabindex="0">
-                <span class="inactive">&#8681;</span><span class="active">&#11015;</span>
-              </div>
-            </div>
-            <div id="logo_box" style="height: 100px; margin-right: 40px;">
-              <canvas id="outpop_logo" height="100" width="580"></canvas>
-              <canvas id="outpop_logo_rc" class="logo_rc" height="100" width="580"></canvas>
-            </div>
-          </div>
-          <div>
-            <!-- tabs start -->
-            <div class="tabArea top">
-              <span id="outpop_tab_1" class="tab">Submit Motif</span><span
-                id="outpop_tab_2" class="tab middle">Download Motif</span><span 
-                id="outpop_tab_3" class="tab middle">Download Logo</span>
-            </div>
-            <div class="tabMain top">
-              <!-- Submit to another program -->
-              <div id="outpop_pnl_1">
-                <h4 class="compact">Submit to program</h4>
-                <table id="programs" class="programs">
-                  <tr>
-                    <td><input type="radio" name="program" value="tomtom" id="submit_tomtom"></td>
-                    <td><label for="submit_tomtom">Tomtom</label></td>
-                    <td><label for="submit_tomtom">Find similar motifs in
-                        published libraries or a library you supply.</label></td>
-                  </tr>
-                  <tr>
-                    <td><input type="radio" name="program" value="fimo" id="submit_fimo"></td>
-                    <td><label for="submit_fimo">FIMO</label></td>
-                    <td><label for="submit_fimo">Find motif occurrences in
-                        sequence data.</label></td>
-                  </tr>
-                  <tr>
-                    <td><input type="radio" name="program" value="mast" id="submit_mast"></td>
-                    <td><label for="submit_mast">MAST</label></td>
-                    <td><label for="submit_mast">Rank sequences by affinity to
-                        groups of motifs.</label></td>
-                  </tr>
-                  <tr class="dna_only">
-                    <td><input type="radio" name="program" value="gomo" id="submit_gomo"></td>
-                    <td><label for="submit_gomo">GOMo</label></td>
-                    <td><label for="submit_gomo">Identify possible roles (Gene
-                        Ontology terms) for motifs.</label></td>
-                  </tr>
-                  <tr class="dna_only">
-                    <td><input type="radio" name="program" value="spamo" id="submit_spamo"></td>
-                    <td><label for="submit_spamo">SpaMo</label></td>
-                    <td><label for="submit_spamo">Find other motifs that are
-                        enriched at specific close spacings which might imply the existence of a complex.</label></td>
-                  </tr>
-                </table>
-              </div>
-              <!-- download text format  -->
-              <div id="outpop_pnl_2">
-                <div>
-                  <label for="text_format">Format:</label>
-                  <select id="text_format">
-                    <option value="0">Count Matrix</option>
-                    <option value="1">Probability Matrix</option>
-                    <option value="2">Minimal MEME</option>
-                    <option value="3">FASTA</option>
-                    <option value="4">Raw</option>
-                  </select>
-                </div>
-                <form id="text_form" method="post" action="">
-                  <script>$("text_form").action = site_url + "/utilities/save_generated_file";</script>
-                  <input type="hidden" id="text_name" name="name" value="motif.txt">
-                  <input type="hidden" name="mime_type" value="text/plain">
-                  <textarea id="outpop_text" name="content"
-                    style="width:99%; white-space: pre; word-wrap: normal; overflow-x: scroll;" 
-                    rows="8" readonly="readonly" wrap="off"></textarea>
-                </form>
-              </div>
-              <!-- download logo format -->
-              <div id="outpop_pnl_3">
-                <form id="logo_form" method="post" action="">
-                  <script>$("logo_form").action = site_url + "/utilities/generate_logo";</script>
-                  <input type="hidden" name="program" value="MEME"/>
-                  <input type="hidden" id="logo_motifs" name="motifs" value=""/>
-                  <table>
-                    <tr>
-                      <td><label for="logo_format">Format:</label></td>
-                      <td>
-                        <select id="logo_format" name="png">
-                          <option value="1">PNG (for web)</option>
-                          <option value="0">EPS (for publication)</option>
-                        </select>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><label for="logo_rc">Orientation:</label></td>
-                      <td>
-                        <select id="logo_rc" name="rc1">
-                          <option value="0">Normal</option>
-                          <option value="1" id="logo_rc_option">Reverse Complement</option>
-                        </select>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><label for="logo_ssc">Small Sample Correction:</label></td>
-                      <td>
-                        <input type="hidden" id="logo_err" name="errbars" value="0"/>
-                        <select id="logo_ssc" name="ssc">
-                          <option value="0">Off</option>
-                          <option value="1">On</option>
-                        </select>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><label for="logo_width">Width:</label></td>
-                      <td>
-                        <input type="text" id="logo_width" size="4" placeholder="default" name="width"/>&nbsp;cm
-                      </td>
-                    </tr>
-                    <tr>
-                      <td><label for="logo_height">Height:</label></td>
-                      <td>
-                        <input type="text" id="logo_height" size="4" placeholder="default" name="height"/>&nbsp;cm
-                      </td>
-                    </tr>
-                  </table>
-                </form>
-              </div>
-              <!-- Buttons -->
-              <div>
-                <div style="float:left;">
-                  <input type="button" id="outpop_do" value="Submit" />
-                </div>
-                <div style="float:right;">
-                  <input id="outpop_cancel" type="button" value="Cancel" />
-                </div>
-                <div style="clear:both;"></div>
-              </div>
-            </div>
-        </div>
-      </div>
-    </div>
-
-
+    <div id="tab_submit_or_download_motif"></div>
+    <script> make_submit_or_download_motif_form("tab_submit_or_download_motif", site_url, "MEME"); </script>
 
     <!-- Page starts here -->
     <div id="top" class="pad1">
@@ -7876,15 +9377,7 @@ td.on span.substring_on, td.off span.substring_off {
         To get a copy of the MEME software please access 
         <a href="https://meme-suite.org">https://meme-suite.org</a>. 
       </p>
-      <p>If you use MEME in your research, please cite the following paper:<br />
-        <span class="citation">
-          Timothy L. Bailey and Charles Elkan, 
-          "Fitting a mixture model by expectation maximization to discover motifs in biopolymers", 
-          <em>Proceedings of the Second International Conference on Intelligent Systems 
-          for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994. 
-          <a href="https://meme-suite.org/doc/ismb94.pdf">[pdf]</a> 
-        </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "MEME");</script></p>
     </div>
     <!-- navigation -->
     <div class="pad2">
@@ -7953,11 +9446,11 @@ td.on span.substring_on, td.off span.substring_off {
       {
         var db = data.sequence_db;
         $("ins_seq_source").innerHTML = db.primary_source;
-        $("ins_seq_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
+        $("ins_seq_alphabet").innerHTML = current_alphabet.get_alphabet_name();
         $("ins_seq_count").innerHTML = db.primary_count;
         $("ins_num_positions").innerHTML = db.primary_positions;
         $("ins_control_source").innerHTML = db.control_source;
-        $("ins_control_alphabet").innerHTML = meme_alphabet.get_alphabet_name();
+        $("ins_control_alphabet").innerHTML = current_alphabet.get_alphabet_name();
         $("ins_control_count").innerHTML = db.control_count;
         $("ins_control_positions").innerHTML = db.control_positions;
         if (db.psp_source) {
@@ -7976,7 +9469,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("bg_source").appendChild(make_background_source("Source", data.background.source, false));
         $("bg_order").innerHTML = "&nbsp;&nbsp;&nbsp;&nbsp;<b>Order:</b> " + data.background.order +
           (data.background.order>0 ? " (only order-0 shown)" : "");
-        $("alpha_bg").appendChild(make_alpha_bg_table(meme_alphabet, data.sequence_db.freqs));
+        $("alpha_bg").appendChild(make_alpha_bg_table(current_alphabet, data.sequence_db.freqs));
       }
       </script>
       <h4>Other Settings</h4>
@@ -8114,7 +9607,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("opt_mod").className = data.options.mod;
         $("opt_objfun").textContent = data.options.objfun;
         $("opt_spfun").textContent = data.options.spfun;
-        $("opt_strand").className = (meme_alphabet.has_complement() ? (data.options.revcomp ? "both" : "given") : "none");
+        $("opt_strand").className = (current_alphabet.has_complement() ? (data.options.revcomp ? "both" : "given") : "none");
         $("opt_nmotifs").textContent = data.options.nmotifs;
         $("opt_evt").textContent = (typeof data.options.evt === "number" ? data.options.evt : "no limit");
         $("opt_minw").textContent = data.options.minw;
@@ -8171,15 +9664,7 @@ td.on span.substring_on, td.off span.substring_off {
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
-      <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-          Timothy L. Bailey and Charles Elkan, 
-          "Fitting a mixture model by expectation maximization to discover motifs in biopolymers", 
-          <em>Proceedings of the Second International Conference on Intelligent Systems 
-          for Molecular Biology</em>, pp. 28-36, AAAI Press, Menlo Park, California, 1994. 
-        </span>
-      </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "MEME");</script></div>
       <div class="subsection">
         <h5 id="command">Command line</h5>
         <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">

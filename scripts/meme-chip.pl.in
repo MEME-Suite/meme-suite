@@ -39,7 +39,9 @@ meme-chip [options] <primary sequence file>
   -[x]alph          <path>  : alphabet file; when the x is specified the motif
                               databases are converted to the specified alphabet;
                               default: DNA
-  -dna2rna                  : input DNA sequences will be converted to RNA
+  -dna2rna                  : input DNA sequences will be treated as RNA and discoverd motifs
+                              will use the RNA alphabet; known motifs be in the RNA alphabet
+                              unless you also specify --xalph with an RNA alphabet file
   -bfile            <path>  : background file
   -order            <ord>   : set the order of the Markov background model
                               that is generated from the sequences when a
@@ -58,7 +60,7 @@ meme-chip [options] <primary sequence file>
   -time          <minutes>  : maximum time that this program has to run and 
                               create output in; default: no limit
   -desc             <text>  : description of the job
-  -fdesc            <file>  : file containing plain text description of the job
+  -dfile            <file>  : file containing plain text description of the job
   -old-clustering           : pick cluster seed motifs based only on significance;
                               default: preferentially select discovered motifs as
                               clustering seeds even if there is a library motif
@@ -261,7 +263,7 @@ sub time_allocate {
 sub arguments {
   $logger->trace("call arguments") if $logger;
   # Set Option Defaults
-  my $options = {OLD_CLUSTERING => 0, ECHO => 1, APP_VERBOSITY => 1, 
+  my $options = {OLD_CLUSTERING => 0, ECHO => 1, VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out',
     DESCRIPTION => undef, SEED => 1, PSP_GEN => 0,
     CCUT => $CMAX, NEG_SEQS => undef, ALPH_NAME => 'DNA', ALPH_FILE => undef, XALPH => 0,
@@ -297,7 +299,7 @@ sub arguments {
     'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
     'oc=s'            => \$options->{OUT_DIR},
     'desc=s'          => \$options->{DESCRIPTION},
-    'fdesc=s'         => # slurp the description into a scalar
+    'dfile|fdesc=s'    => # slurp the description into a scalar
     sub {
       my ($param, $file) = @_;
       open(my $fh, '<', $file) or die("Couldn't open description file: $!\n");
@@ -315,6 +317,7 @@ sub arguments {
     'protein'           => sub {$options->{ALPH_NAME} = 'PROTEIN'},
     'alph=s'            => \$options->{ALPH_FILE},
     'xalph=s'           => sub {$options->{XALPH} = 1; shift; $options->{ALPH_FILE} = shift},
+    'dna2rna'           => \$options->{DNA2RNA},
     'bfile=s'           => \$options->{BFILE},
     'order=i'           => \$options->{ORDER},
     'minw=i'            => \$options->{MINW}, 
@@ -322,7 +325,6 @@ sub arguments {
     'group-thresh=f'    => \$options->{GROUP_THRESH},
     'group-weak=f'      => \$options->{GROUP_WEAK_THRESH},
     'filter-thresh=f'   => \$options->{FILTER_THRESH},
-    'dna2rna'           => \$options->{DNA2RNA},
     'meme-brief=i'      => \$options->{MEME_BRIEF},
     'meme-mod=s'        => \$options->{MEME_MOD},
     'meme-nmotifs=i'    => \$options->{MEME_NMOTIFS}, 
@@ -343,6 +345,7 @@ sub arguments {
     'centrimo-flip'     => \$options->{CENTRIMO_FLIP},
     'spamo-skip'        => \$options->{SPAMO_SKIP},
     'fimo-skip'         => \$options->{FIMO_SKIP},
+    'verbosity=i'	=> \$options->{VERBOSITY},
     'valgrind'		=> \$options->{VALGRIND}
   );
   ($options->{SEQUENCES}) = @ARGV;
@@ -476,6 +479,10 @@ sub arguments {
     push(@errors, "Value \"$options->{CENTRIMO_ETHRESH}\" invalid for option ".
       "centrimo-ethresh (must be a valid E-value)");
   }
+  # check verbosity
+  if ($options->{VERBOSITY} < 1 || $options->{VERBOSITY} > 5) {
+    push(@errors, "Value \"$options->{VERBOSITY}\" invalid for option -verbosity (must be >= 1 and <=5)");
+  }
 
   # check that we're not clobbering something we're not meant to
   if (-e $options->{OUT_DIR}) {
@@ -543,7 +550,7 @@ sub str_to_log_10 {
 sub run_job {
   $logger->trace("call run_job") if $logger;
   my ($opts, $registry, $name, $required, $job, $suppress_messages, $outputs) = @_;
-  # check that all requirements are avaliable
+  # check that all requirements are avialable
   foreach my $require (@{$required}) {
     my $reg = $registry->{$require};
     unless (defined($reg) && $reg->{status} == 0) {
@@ -626,7 +633,7 @@ sub run_job {
     oot => $oot, outputs => $outputs};
   $registry->{$name} = $entry;
   push(@jobs, $entry); 
-}
+} # run_job
 
 #
 # Check if the file is the same
@@ -741,8 +748,6 @@ sub get_sequences {
   # create file names
   my $seqs = catfile($out_dir, (fileparse($pos_input))[0]);
   my $seqs_centered = catfile($out_dir, "seqs-centered");
-  #my $seqs_shuffled = catfile($out_dir, "seqs-shuffled");
-  my $seqs_centered_w_bg = catfile($out_dir, "seqs-centered_w_bg");
   my $seqs_discarded = catfile($out_dir, "seqs-discarded");
 
   # link the sequences to sequences in the output directory if they 
@@ -803,8 +808,7 @@ sub get_sequences {
   # return the sequences
   return {
     ORIGINAL => $seqs, CENTERED => $seqs_centered,
-    #SHUFFLED => $seqs_shuffled, 
-    DISCARDED => $seqs_discarded, COUNT => $count,
+    COUNT => $count,
     MIN_LEN => $min_len, MAX_LEN => $max_len, AVG_LEN => $avg_len, 
     TOTAL_LEN => $total_len, MOST_LEN => $most_len
   };
@@ -885,7 +889,7 @@ sub get_psp {
   my @args = ('-pos', $seqs->{CENTERED}, '-neg', $control->{CENTERED},
     '-minw', $psp_minw, '-maxw', $psp_maxw, @{$alphabet->{args}});
   push(@args, '-revcomp') if ($alph->has_complement());
-  push(@args, '-verbose') if (defined($opts->{APP_VERBOSITY}) && $opts->{APP_VERBOSITY} > 1);
+  push(@args, '-verbose') if (defined($opts->{VERBOSITY}) && $opts->{VERBOSITY} > 1);
   &run_job($opts, $registry, 'psp',
       ['center_seqs', 'center_control'],
       {PROG => 'psp-gen', BIN => $script_dir, ARGS => \@args, OUT_FILE => $pspfile},
@@ -955,7 +959,7 @@ sub meme {
   push(@args, '-revcomp') if ($alph->has_complement());
   push(@args, '-pal') if $opts->{MEME_PALINDROMES};
   push(@args, '-brief', $opts->{MEME_BRIEF}) if (defined($opts->{MEME_BRIEF}));
-  push(@args, '-nostatus') unless $opts->{APP_VERBOSITY} >= 2;
+  push(@args, '-nostatus') unless $opts->{VERBOSITY} >= 2;
   my @dependencies = ('bg');
   push(@dependencies, 'psp') if (defined($psp));
   &run_job($opts, $registry, 'meme', \@dependencies, 
@@ -985,21 +989,21 @@ sub streme {
   my $streme_dir = catdir($opts->{OUT_DIR}, "streme_out");
 
   my @args = (
-    '-verbosity', $opts->{APP_VERBOSITY}, '-oc', $streme_dir, @{$alphabet->{args}},
-    '-p', $seqs->{CENTERED});
+    '--verbosity', $opts->{VERBOSITY}, '--oc', $streme_dir, @{$alphabet->{args}},
+    '--p', $seqs->{CENTERED});
 
   # add the control sequences if provided
-  push(@args, '-n', $neg_seqs->{CENTERED}) if ($neg_seqs);
+  push(@args, '--n', $neg_seqs->{CENTERED}) if ($neg_seqs);
 
   # add the motif width range
-  push(@args, '-minw', $opts->{MINW}, '-maxw', $opts->{MAXW});
+  push(@args, '--minw', $opts->{MINW}, '--maxw', $opts->{MAXW});
   
   # try to give STREME 60 seconds to finish before the timeout
-  push(@args, '-time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
-  push(@args, '-kmer', $opts->{ORDER}+1);
-  push(@args, '-pvt', $opts->{STREME_PVT}) if defined($opts->{STREME_PVT});
-  push(@args, '-nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
-  push(@args, '-totallength', $opts->{STREME_TOTALLENGTH}) if defined($opts->{STREME_TOTALLENGTH});
+  push(@args, '--time', ($timeout > 60 ? $timeout - 60 : 1)) if ($timeout);
+  push(@args, '--order', $opts->{ORDER});
+  push(@args, '--thresh', $opts->{STREME_PVT}) if defined($opts->{STREME_PVT});
+  push(@args, '--nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
+  push(@args, '--totallength', $opts->{STREME_TOTALLENGTH}) if defined($opts->{STREME_TOTALLENGTH});
 
   &run_job($opts, $registry, 'streme', ['center_seqs'], {
       PROG => 'streme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
@@ -1046,7 +1050,7 @@ sub centrimo {
 
   my $centrimo_dir = catdir($opts->{OUT_DIR}, 'centrimo_out');
   my @args = ('-seqlen', $seqs->{MOST_LEN}, '-verbosity', 
-    $opts->{APP_VERBOSITY}, '-oc', $centrimo_dir, '-bfile', $background->{file});
+    $opts->{VERBOSITY}, '-oc', $centrimo_dir, '-bfile', $background->{file});
   push(@args, '-xalph', $alphabet->{file}) if ($opts->{XALPH});
   push(@args, '-local') if $opts->{CENTRIMO_LOCAL};
   push(@args, '-score', $opts->{CENTRIMO_SCORE}) if (defined($opts->{CENTRIMO_SCORE}));
@@ -1147,7 +1151,7 @@ sub tomtom {
   my $timeout = &time_allocate($opts, $job_name);
   my $input_motifs = catfile($registry->{$prog}->{dir}, $prog.'.xml');
   my $tomtom_dir = catdir($opts->{OUT_DIR}, $prog.'_tomtom_out');
-  my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-oc', $tomtom_dir, 
+  my @args = ('-verbosity', $opts->{VERBOSITY}, '-oc', $tomtom_dir, 
     '-min-overlap', 5, '-dist', 'pearson', '-evalue', '-thresh', 1.0, '-no-ssc');
     #'-bfile', $background->{file}); # has no effect with 'pearson'
   push(@args, '-xalph') if ($opts->{XALPH});
@@ -1245,7 +1249,7 @@ sub align {
   
   # run tomtom in text mode
   my $align_file = catfile($opts->{OUT_DIR}, 'motif_alignment.txt');
-  my @args = ('-verbosity', $opts->{APP_VERBOSITY}, '-text', 
+  my @args = ('-verbosity', $opts->{VERBOSITY}, '-text', 
     '-thresh', $opts->{GROUP_WEAK_THRESH}, $combined_motifs_file, $combined_motifs_file);
   &run_job($opts, $registry, 'align', [], {
       PROG => 'tomtom', BIN => $bin_dir, ARGS => \@args, OUT_FILE => $align_file}, 1, [

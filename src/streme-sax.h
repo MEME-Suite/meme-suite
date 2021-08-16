@@ -305,6 +305,11 @@ struct streme_io_xml_callbacks {
   void (*handle_totallength) (void *ctx, long totallength);
 
 /*****************************************************************************
+ * STREME > model > align
+ ****************************************************************************/
+  void (*handle_align) (void *ctx, long align);
+
+/*****************************************************************************
  * STREME > model > host 
  ****************************************************************************/
   void (*handle_host) (void *ctx, char *host);

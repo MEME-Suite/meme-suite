@@ -20,7 +20,6 @@ import javax.servlet.http.*;
 
 import static au.edu.uq.imb.memesuite.servlet.util.WebUtils.*;
 
-
 public class Ame extends SubmitJob<Ame.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;

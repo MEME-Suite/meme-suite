@@ -9,9 +9,8 @@ if (&is_comprehensive()) {
 my $primary_only = 'common/Klf1-200-100.combined.fa';
 my $primary_only_nofasta = 'common/Klf1-200-100.combined.nofasta.fa';
 my $primary = 'common/Klf1-200-100.fa';
-my $primary = 'common/Klf1-200-100.fa';
 my $control = 'common/Klf1-200-100-shuffled.py2.fa';
-my @sequences = ('common/Jaspar-subset.meme', 'common/Jaspar-subset2.meme');
+my @motifs = ('common/Jaspar-subset.meme', 'common/Jaspar-subset2.meme');
 
 my $counter = 1;
 foreach my $method (@methods) {
@@ -34,7 +33,7 @@ foreach my $method (@methods) {
         push(@args, '--control', $control, $primary) if ($method ne 'fisher');
         $cntrl_str = 'control';
       } elsif ($cntrl eq 'no') {
-        push(@args, '--bgfile', '--uniform--');
+        push(@args, '--bgfile', '--uniform--') if ($counter != 1);
         push(@args, '--poslist', 'pwm', '--fasta-threshold', -7.3) if ($scoring eq 'sum');
         push(@args, '--poslist', 'fasta', '--hit-lo-fraction', 0.85) if ($scoring ne 'sum' && $scoring ne 'totalhits');
         push(@args, $primary_only);
@@ -74,7 +73,7 @@ foreach my $method (@methods) {
       &test('ame'.$counter, '',
 	'ame', '',
 	['--verbose', $verbose, '--method', $method, '--scoring', $scoring, '--oc', 'results/ame'.$counter,
-	  @args, @sequences
+	  @args, ($counter==1 ? $motifs[0] : @motifs)
 	],
         $checks,
 	catdir('results', 'ame' . $counter)

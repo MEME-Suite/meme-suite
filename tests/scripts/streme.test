@@ -5,32 +5,32 @@ if (&is_comprehensive()) {
   push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin', 'Puf3p', 'dna_with_covalent');
 }
 my %params = (
-  'crp0' => ['-dna', '-usepv', '-minw', 16, '-maxw', 20], 
-  'INO_up800' => ['-dna'],
-  'farntrans5' => ['-protein', '-maxw', 25], 
-  'lipocalin' => ['-protein', '-maxw', 20], 
-  'adh' => ['-protein', '-niter', 10],
-  'Klf1-200-100' => ['-dna', '-neval', 20, '-useer'],
-  'Klf1-200' => ['-dna', '-nref', 5],
-  'Puf3p' => ['-rna', '-pvt', '1e-10'],
-  'dna_with_covalent' => ['-alph', 'common/dna_with_covalent.alph', '-nmotifs', 2]
+  'crp0' => ['-dna', '-usepv', '-minw', 16, '-maxw', 20, '-hofract', 0.1],
+  'INO_up800' => ['-dna', '-hofract', 0.2],
+  'farntrans5' => ['-protein', '-maxw', 25, '-hofract', 0.2], 
+  'lipocalin' => ['-protein', '-maxw', 20, '-hofract', 0.2], 
+  'adh' => ['-protein', '-niter', 10, '-hofract', 0.2],
+  'Klf1-200-100' => ['-dna', '-neval', 20, '-useer', '-hofract', 0.2],
+  'Klf1-200' => ['-dna', '-nref', 5, '-hofract', 0.2],
+  'Puf3p' => ['-rna', '-pvt', '1e-10', '-hofract', 0.2],
+  'dna_with_covalent' => ['-alph', 'common/dna_with_covalent.alph', '-nmotifs', 2, '-hofract', 0.2]
 );
 my %obj_params = (
-  'de' => ['-objfun', 'de', '-hofract', 0.2, '-order', 1, '-nmotifs', 2],
+  'de' => ['-objfun', 'de', '-order', 1, '-nmotifs', 2],
   'cd' => ['-objfun', 'cd', '-minw', 6, '-maxw', 10, '-pvt', 0.001, '-patience', 2]
 );
 
 # extensions for each type of data
 my %extensions= (
   'text' => 'txt', 
-  'json' => 'html', 
-  'xml' => 'xml'
+  'xml' => 'xml',
+  'json' => 'html'  
 );
 # type of data for each extension
 my %types= (
   'txt' => 'text', 
-  'html' => 'json', 
-  'xml' => 'xml'
+  'xml' => 'xml',
+  'html' => 'json' 
 );
 # parts to ignore in STREME text, HTML or XML output
 my %streme_ignore = (
@@ -82,16 +82,21 @@ foreach my $obj (@objfuns) {
 	  ignore => $streme_ignore{'text'}
 	},
 	{
+	  output => 'results/streme'.$counter.'/streme.xml', 
+	  reference => make_test_src_path($reference_root.'.xml'),
+	  type => 'xml',
+	  ignore => $streme_ignore{'xml'}
+	},
+	{
 	  output => 'results/streme'.$counter.'/streme.html', 
 	  reference => make_test_src_path($reference_root.'.html'),
 	  type => 'json',
 	  ignore => $streme_ignore{'json'}
 	},
 	{
-	  output => 'results/streme'.$counter.'/streme.xml', 
-	  reference => make_test_src_path($reference_root.'.xml'),
-	  type => 'xml',
-	  ignore => $streme_ignore{'xml'}
+	  output => 'results/streme'.$counter.'/sequences.tsv',
+	  reference => make_test_src_path($reference_root.'.sequences.tsv'),
+	  type => 'text', ignore => ['^#']
 	}
       ],
       catdir('results', 'streme' . $counter), $bin

@@ -24,7 +24,7 @@ var verify =
     {
       "type": "flag",
       "name": "RNA",
-      "key": "rna",
+      "key": "dna2rna",
       "on": "STREME will treat the sequences as single-stranded RNA."
     },
     {
@@ -40,7 +40,7 @@ var verify =
     {
       "type": "number",
       "name": "<i>p</i>-value Threshold",
-      "key": "pvt",
+      "key": "thresh",
       "any": "Searching for motifs with a <i>p</i>-value &lt; !!VALUE!!."
     },
     {
@@ -52,33 +52,23 @@ var verify =
     },
     {
       "type": "count",
-      "name": "K-mer Size",
-      "key": "kmer",
-      "any": "Using k = !!VALUE!! for shuffling sequences; creating Markov model of order k-1."
+      "name": "Markov order",
+      "key": "order",
+      "any": "Using order = !!VALUE!! for shuffling sequences and background model."
+    },
+    {
+      "type" : "choice",
+      "name": "Site Positional Distribution Plots",
+      "key": "align",
+      "options": {
+        "left": "Sequences are aligned on their left ends.",
+        "center": "Sequences are aligned on their centers.",
+        "right": "Sequences are aligned on their right ends.",
+      }
     }
   ]
 }<!--{/message}-->;
 
-var data = {
-  "when":1381207216291,
-  "expiry": 1381812016291,
-  "description": "This is a test of STREME",
-  "inputs": {
-    "posSeq": {
-      "source": "file",
-      "safe-file": "Klf1.fna",
-      "orig-file": "Klf1.fna",
-      "alphabet": "DNA",
-      "count": 904,
-      "min": 500,
-      "max": 500,
-      "avg": 500.0,
-      "total": 452000
-    },
-    "pvt": 0.05,
-    "nMotifs": 10
-  }
-};
 </script>
 </head>
 <body>

@@ -1,0 +1,1 @@
+../../etc/centrimo_doc.js

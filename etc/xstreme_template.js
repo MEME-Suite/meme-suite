@@ -1,7 +1,6 @@
 var xstreme_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 pre_load_setup();
 
-
 /*
  * name_from_source
  *
@@ -79,6 +78,7 @@ function post_load_setup() {
 function make_clustered_motifs(container) {
   var groups = data['groups'];
   var motifs = data['motifs'];
+  var seq_len = data["sequence_db"]["maxlen"];
   var sync_tables = [];
   var i, j;
 
@@ -108,18 +108,20 @@ function make_clustered_motifs(container) {
     var thead = document.createElement('thead');
     tbl.appendChild(thead);
     var rhead = thead.insertRow(thead.rows.length);
-    add_text_header_cell(rhead, "Motif Found");
+    add_text_header_cell(rhead, "Motif Logo");
     add_text_header_cell(rhead, "Motif Source", "pop_source");
-    add_text_header_cell(rhead, "Significance", "pop_significance");
     add_text_header_cell(rhead, "Rank", "pop_rank");
-    add_text_header_cell(rhead, "Similar Known Motifs", "pop_similar_known_motifs", "col_known_motifs");
-    add_text_header_cell(rhead, "Sites", "pop_fimo_sites", "col_sites");
+    add_text_header_cell(rhead, "E-value", "pop_pgm_evalue");
+    add_text_header_cell(rhead, "Positional Distribution", "pop_site_distr", "col_distribution");
+    add_text_header_cell(rhead, "Matches per Sequence", "pop_site_hist", "col_histogram");
+    if (! data["mea_only"]) add_text_header_cell(rhead, "Similar Known Motifs", "pop_similar_known_motifs", "col_known_motifs");
+    if (motifs[alignment[0]["motif"]]["fimo_gff"]) add_text_header_cell(rhead, "Sites", "pop_fimo_sites", "col_sites");
 
     // insert motifs in the table
     var tbody = document.createElement('tbody');
     tbl.appendChild(tbody);
     for (j = 0; j < alignment.length; j++) {
-      make_alignment_row(xstreme_alphabet, motifs, tbody, align_len, alignment[j], j != 0);
+      make_alignment_row(xstreme_alphabet, seq_len, motifs, tbody, align_len, alignment[j], j != 0);
       var motif = motifs[alignment[j]["motif"]];
     }
     var expandbox = document.createElement('div');
@@ -142,18 +144,19 @@ function make_clustered_motifs(container) {
   }
   sync_table_columns(sync_tables);
   toggle_class(container, "more_logos", 0);
-}
 
-function make_alignment_row(alphabet, motifs, tbody, align_len, align, more) {
+} // make_clustered_motifs
+
+function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, more) {
   "use strict";
-  var i, row, motif, pspm, cell, unaligned, aligned, link, links, matches, match, name, prog;
+  var i, row, motif, pspm, cell, unaligned, aligned, link, links, matches, match, name, prog, pgm;
   // create the row
   row = tbody.insertRow(tbody.rows.length);
   if (more) row.className = "more_logo";
   // get the motif information
   motif = motifs[align["motif"]];
-  pspm = new Pspm(motif["pwm"], motif["id"], 0, 0, 
-    motif["sites"], motif["evalue"]);
+  pspm = new Pspm(motif["pwm"], motif["id"], 0, 0, motif["sites"], motif["evalue"]);
+  pgm = motif["pgm"].toUpperCase();
   // Motif Logos
   cell = document.createElement("td");
   if (!more) {// make unaligned logos
@@ -174,42 +177,74 @@ function make_alignment_row(alphabet, motifs, tbody, align_len, align, more) {
   }
   cell.appendChild(aligned);
   row.appendChild(cell);
-  // Motif Source
+  // Useful variables.
+  var click_to_view = "Click to view the " + (pgm=="SEA" ? "known " : "discovered ") + "motif in the " + pgm + " output.";
+  var click_to_view_sea = "Click to view the " + (pgm=="SEA" ? "known " : "discovered ") + "motif in the " + "SEA output.";
+  var sea_accuracy_warning = "WARNING: The SEA p-value, E-value and Q-value for this discovered motif do" + 
+    "\nNOT accurately represent its statistical significance.";
+  var streme_accuracy_warning = "WARNING: The STREME E-value for this motif does" + 
+    "\nNOT accurately represent its statistical significance.";
+  // Motif Source   
   cell = document.createElement("td");
   cell.className = "col_motif_source";
-  link = document.createElement("a");
-  link.appendChild(document.createTextNode(motif[motif["prog"] == "meme" ? "alt" : "id"]));
-  var prgm = motif["prog"].toUpperCase();
-  link.title = "Click to view the motif in " + prgm + " output.";
-  var txt = motif["prog"] == "sea" ? 
-    "(" + data['motif_dbs'][motif['db']].name + ")" : "(" + prgm + ")";
-  if (motif["prog"] == "meme") {
-    link.href = "meme_out/meme.html#" + encodeURIComponent(motif["alt"]);
-  } else if (motif["prog"] == "streme") {
-    link.href = "streme_out/streme.html#" + encodeURIComponent(motif["id"]);
-  } else { // SEA
-    link.href = sea_url(motif);
+  name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
+  if (pgm=="SEA") {
+    // Known motif
+    if (typeof motif["url"] === "string") {			// URL given
+      link = document.createElement("a");
+      link.href = motif["url"];
+      link.title = "Click to view entry for known motif at its website.";
+      link.appendChild(document.createTextNode(name));
+      cell.appendChild(link);
+    } else {
+      cell.appendChild(document.createTextNode(name));
+      cell.title = "No URL was provided for this motif in the motif database.";
+    }
+  } else {
+    // Discovered motif
+    link = document.createElement("a");
+    link.appendChild(document.createTextNode(motif[pgm == "MEME" ? "alt" : "id"]));
+    link.title = click_to_view;
+    if (! motif['pgm_evalue_accurate']) link.title += "\n" + streme_accuracy_warning;
+    link.href = pgm_url(pgm, motif);
+    cell.appendChild(link);
   }
-  cell.appendChild(link);
   cell.appendChild(document.createElement("br"));
-  cell.appendChild(document.createTextNode(txt));
+  cell.appendChild(document.createTextNode(pgm=="SEA" ?  "(" + data['motif_dbs'][motif['db']].name + ")" : "(" + pgm + ")"));
   add_cell(row, cell);
-  // E-value 
-  add_text_cell(row, motif["sig"]);
-  // Rank
+  // SEA Rank -- no link to results if motif did not pass EVT threshold
   cell = document.createElement("td");
   cell.className = "motif_rank";
+  if (motif['sea_evalue'] != "") {
+    link = document.createElement("a");
+    link.appendChild(document.createTextNode(motif["rank"]));
+    link.title = "Rank of the motif according to the SEA motif enrichment program.";
+    link.title += "\n" + click_to_view_sea;
+    if (pgm != "SEA") link.title += "\n" + sea_accuracy_warning;
+    link.href = sea_url(motif);				// Always link RANK to the SEA URL.
+    cell.appendChild(link);
+  } else {
+    cell.appendChild(document.createTextNode(motif["rank"]));
+  }
+  add_cell(row, cell);
+  cell = document.createElement("td");
   link = document.createElement("a");
-  link.appendChild(document.createTextNode(motif["rank"]));
-  link.title = "Click to view the motif in SEA output.";
-  if (motif["prog"] != "sea") link.title += "\nWARNING: SEA E-value for this discoverd motif does\nNOT acurately represent statistical significance.";
-  link.href = sea_url(motif);
+  if (! motif['pgm_evalue_accurate']) link.className = "inaccurate_sig";
+  link.appendChild(document.createTextNode(motif["pgm_evalue"]));
+  link.title = pgm + " E-value.";
+  link.title += "\n" + click_to_view;
+  if (! motif['pgm_evalue_accurate']) link.title += "\n" + streme_accuracy_warning;
+  link.href = pgm_url(pgm, motif);
   cell.appendChild(link);
   add_cell(row, cell);
-  // Known or Similar Motifs
-  cell = document.createElement("td");
-  cell.className = "col_known_motifs";
-  if (motif["db"] < 0) { // meme or streme motif
+  // Site Distribution Plot
+  add_cell(row, make_distribution(seq_len, motif), "col_distribution");
+  // Site Histogram Plot
+  add_cell(row, make_histogram(motif), "col_histogram");
+  // Similar Known Motifs
+  if (motif["db"] < 0) { 		// MEME or STREME motif
+    cell = document.createElement("td");
+    cell.className = "col_known_motifs";
     matches = motif["tomtom_matches"];
     for (i = 0; i < matches.length && i < 3; i++) {
       match = matches[i];
@@ -224,24 +259,18 @@ function make_alignment_row(alphabet, motifs, tbody, align_len, align, more) {
       link.appendChild(document.createTextNode(name));
       cell.appendChild(link);
     }
-  } else if (typeof motif["url"] === "string") { // database motif
-    link = document.createElement("a");
-    link.href = motif["url"];
-    link.title = "Click to view motif website.";
-    name = (motif["alt"]? motif["alt"] + " (" + motif["id"] + ")" : motif["id"]);
-    link.appendChild(document.createTextNode(name));
-    cell.appendChild(link);
-  }
-  row.appendChild(cell);
-  // Other program links
-  cell = document.createElement("td");
+    row.appendChild(cell);
+  }  // MEME or STREME
+  // Motif Sites links.
   if (motif["fimo_gff"]) {
+    cell = document.createElement("td");
     link = document.createElement("a");
-    link.appendChild(document.createTextNode("Motif Sites in GFF3"));
     link.href = motif["fimo_gff"];
+    link.title = "Click to view the motif sites predicted by FIMO in your primary sequences.";
+    link.appendChild(document.createTextNode("Motif Sites in GFF3"));
     cell.appendChild(link);
-  }
-  add_cell(row, cell, "col_sites");
+    add_cell(row, cell, "col_sites");
+  } // FIMO
 }
 
 function make_program_listing(container) {
@@ -360,17 +389,19 @@ function make_sequence_db_listing(id, title) {
   tbl.appendChild(thead);
   var row;
   row = thead.insertRow(thead.rows.length);
-  add_text_header_cell(row, "Database");
   add_text_header_cell(row, "Source");
   add_text_header_cell(row, "Sequence Count");
   var tbody = document.createElement("tbody");
   tbl.appendChild(tbody);
   row = tbody.insertRow(tbody.rows.length);
-  var link = document.createElement("a");
-  link.href = db["file"];
-  link.appendChild(document.createTextNode(db["name"]));
-  add_cell(row, link);
-  add_text_cell(row, db['source']);
+  if (db["file"]) {
+    var link = document.createElement("a");
+    link.href = db["file"];
+    link.appendChild(document.createTextNode(db["source"]));
+    add_cell(row, link);
+  } else {
+    add_text_cell(row, db['source']);
+  }
   add_text_cell(row, db['count']);
   container.appendChild(tbl);
 }
@@ -413,22 +444,72 @@ DelayLogoTask.prototype.run = function () {
   draw_logo_on_canvas(this.logo, this.canvas, false);
 };
 
+var DelayCentrimoPlotTask = function(graph, canvas) {
+  this.graph = graph;
+  this.canvas = canvas;
+};
+
+DelayCentrimoPlotTask.prototype.run = function () {
+  this.graph.draw_lines(this.canvas.getContext("2d"),
+      this.canvas.width, this.canvas.height);
+};
+
+function make_distribution(seq_len, motif) {
+  var canvas = document.createElement("canvas");
+  canvas.title = "Distribution of the best motif site in each primary sequence.";
+  canvas.width = 200;
+  canvas.height = 90;
+  var color = "blue";
+  var smooth = Math.ceil(seq_len*0.05);
+  var rset = new CentrimoRSet(seq_len);
+  if (motif["sea_site_distr"]) {
+    rset.add("", "", color, motif["len"], motif["sea_total_sites"], motif["sea_site_distr"]);
+    var graph = new CentrimoGraph(rset, triangular_weights(20), null, null, null, null, data["align"], motif["len"]);
+    add_draw_task(canvas, new DelayCentrimoPlotTask(graph, canvas));
+  }
+  return canvas;
+} // make_distribution
+
+function make_histogram(motif) {
+  var canvas = document.createElement("canvas");
+  var ctx = canvas.getContext('2d');
+  canvas.width = 200;
+  canvas.height = 115;
+  var x_label = "Matches per Sequence";
+  var y_label = "% Sequences";
+  var color = "blue";
+  var graph = new SiteHistogramGraph(motif["sea_site_hist"]);
+  graph.draw_graph(ctx, canvas.width, canvas.height, x_label, y_label, color);
+  return canvas;
+} // make_histogram
+
 function sea_url(motif) {
   var db = motif["db"];
+  var sea_dir = "sea_out";
+  var n_disc_dbs = data["motif_count"]["meme"] > 0 ? 1 : 0;
+  n_disc_dbs += data["motif_count"]["streme"] > 0 ? 1 : 0;
   // If MEME or STREME were run we have to modify the db as it will be 
   // different to the db that SEA uses.
   if (db == -1) {
-    db = 0; // if meme finds motifs it is always specified first
+    db = 0; // if MEME finds motifs it is always specified first
   } else if (db == -2) {
-    // streme is normally specified second unless meme finds no motifs
+    // STREME is normally specified second unless MEME finds no motifs
     db = (data["motif_count"]["meme"] > 0 ? 1 : 0);
-  } else { // program is SEA
-    // other databases always come after meme and streme databases
-    if (data["motif_count"]["meme"] > 0) db++;
-    if (data["motif_count"]["streme"] > 0) db++;
+  } else {
+    db += n_disc_dbs;
   }
-  var url = "sea_out/sea.html#db_" + db + "_motif_" + motif['id'];
+  var url = sea_dir + "/sea.html#db_" + db + "_motif_" + motif['id'];
   return url;
+}
+
+function pgm_url(pgm, motif) {
+  if (pgm=="MEME") {
+    return("meme_out/meme.html#" + encodeURIComponent(motif["alt"]));
+  } else if (pgm=="STREME") {
+    return("streme_out/streme.html#" + encodeURIComponent(motif["id"]));
+  } else { // SEA
+    return(sea_url(motif));
+  }
 }
 
 function make_flip(target) {
@@ -695,5 +776,4 @@ function sync_table_columns(tables) {
       }
     }
   }
-}
-
+} // sync_table_columns

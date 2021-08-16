@@ -4,15 +4,18 @@
 #use File::Which;
 #my %paths;
 
+my @pargs = ();
+@pargs = ('--meme-p', &num_cores()) if (&num_cores() > 1);
+
 my @valgrind = &is_valgrind() ? ("-valgrind") : ();
 
 my %memechip_ignore = (
   'text' => [
-   '^#'
+   '^MEME version', '^#'
   ],
   'json' => [
-    'data:(revision|release|version)', 
-    'programs@.*:time'
+    'data:(revision|release|version|cmd)',
+    'programs@.*:[cmd|time]' 
   ]
 );
 
@@ -22,6 +25,7 @@ my %memechip_ignore = (
     '-oc', 'results/meme-chip1', 
     '-db', 'meme-chip/JASPAR_CORE_2014_vertebrates.meme',
     'meme-chip/Klf1.100.fa', 
+    @pargs,
     (@valgrind)
   ],
   [
@@ -48,18 +52,18 @@ my %memechip_ignore = (
 );
 
 if (&is_comprehensive()) {
-  &test('meme-chip2', 'DNA meme-chip -xalph -db -bfile -meme-nmotifs -meme-p',
+  &test('meme-chip2', 'DNA meme-chip -xalph -db -bfile -meme-nmotifs',
     'meme-chip', '',
     [
       '-oc', 'results/meme-chip2',
       '-meme-nmotifs', '1', 
-      '-meme-p', '4',
       '-xalph', 
       'common/dna_with_covalent.alph',
       '-bfile', 'common/dna_with_covalent.bg',
       '-db', 'common/Jaspar-subset.meme', 
       '-db', 'common/dna_with_covalent.meme',
       'common/dna_with_covalent.fa', 
+      @pargs,
       (@valgrind)
     ],
     [

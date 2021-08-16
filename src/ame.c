@@ -80,6 +80,7 @@ typedef struct  {
   bool log_pwmscores;
   bool linreg_switchxy;
   bool clobber; // true if we can replace existing output directory
+  bool text_only; // true if we only are output the TSV results to stdout
   bool noseq;	// suppress output of sequence TSV file
   char* pearson_dump_dir;
   int fix_partition;
@@ -170,15 +171,16 @@ void ame_set_defaults() {
   default_options.log_fscores = false;
   default_options.linreg_switchxy = true;
   default_options.clobber = true;
+  default_options.text_only = false;
   default_options.noseq = false;
   default_options.fix_partition = -1; //i.e. disabled.
   default_options.include_patterns = arraylst_create();
   default_options.exclude_patterns = arraylst_create();
-  default_options.tsv_output = NULL;
+  default_options.tsv_output = stdout;
   default_options.seq_output = NULL;
   default_options.html_output = NULL;
   default_options.json_output = NULL;
-  //Now copy the defaults into the real options
+  // Now copy the defaults into the real options
   memcpy(&options, &default_options, sizeof(AME_OPTION_T));
 } // ame_set_defaults
 
@@ -494,6 +496,7 @@ void output_tp_fp_sequences(
   if (first_motif) {
     const char *MOTIF_DB = "motif_DB";
     const char *MOTIF_ID = "motif_ID";
+    const char *MOTIF_ALT_ID = "motif_ALT_ID";
     const char *SEQ_ID = "seq_ID";
     const char *FASTA_SCORE = "FASTA_score"; 
     const char *PWM_SCORE = "PWM_score";
@@ -503,6 +506,7 @@ void output_tp_fp_sequences(
     ARRAYLST_T *headers = arraylst_create();
     arraylst_add((char *)MOTIF_DB, headers);
     arraylst_add((char *)MOTIF_ID, headers);
+    arraylst_add((char *)MOTIF_ALT_ID, headers);
     arraylst_add((char *)SEQ_ID, headers);
     if (pos_fasta) {
       arraylst_add((char *)FASTA_SCORE, headers);
@@ -542,9 +546,10 @@ void output_tp_fp_sequences(
     if (class_pos) {
       n_found++;
       if (!first_motif && n_found==1) seqwr("#\n");
-      seqwr("%s\t%s\t%s\t%.6g\t%.6g\t%s\n",
+      seqwr("%s\t%s\t%s\t%s\t%.6g\t%.6g\t%s\n",
 	db_source,
 	get_motif_id(result->motif),
+	get_motif_id2(result->motif) ? get_motif_id2(result->motif) : "",
 	get_seq_name(sequences[rankings[i]->seq_idx]),
 	p_score,
 	tp_score,
@@ -638,7 +643,10 @@ static void final_print_results () {
 /*************************************************************************
  * End AME.
  *************************************************************************/
-void ame_terminate(int status) {
+void ame_terminate(
+    AME_OPTION_T *options,
+    int status
+  ) {
   /* Display time of execution */
   if (verbosity >= HIGH_VERBOSE) {
     time_t t1 = time(NULL);
@@ -648,8 +656,8 @@ void ame_terminate(int status) {
       (float)(c1 - c0) / CLOCKS_PER_SEC);
   }
   // don't risk closing the files if something went wrong: 
-  //  should be more specific on when not to do this
-  if (!status && options.seq_source) final_print_results();
+  // should be more specific on when not to do this
+  if (!status && !options->text_only && options->seq_source) final_print_results();
   exit(status);
 } // ame_terminate
 
@@ -780,6 +788,8 @@ void ame_usage(char *format, ...) {
     "\n"
     "     --o <output dir>          output directory; default: ame_out\n"
     "     --oc <output dir>         overwrite output; default: ame_out\n"
+    "     --text                    output TSV format to stdout; overrides --o and --oc;\n"
+    "                               default: create HTML and TSV files in <output_dir>\n"
     "     --control <control file>  control sequences in FASTA format or the keyword\n"
     "                               '--shuffle--' to use shuffled versions of the\n"
     "                               primary sequences\n"
@@ -854,7 +864,9 @@ void ame_getopt(int argc, char *argv[]) {
     {"bgfile", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
+    {"text", NO_VALUE},
     {"motif-pseudo", REQUIRED_VALUE},
+    {"motif", REQUIRED_VALUE},
     {"inc", REQUIRED_VALUE},
     {"exc", REQUIRED_VALUE},
     {"pseudocount", REQUIRED_VALUE},
@@ -892,7 +904,7 @@ void ame_getopt(int argc, char *argv[]) {
   //simple_getopt will return 0 when there are no more options to parse
   while(simple_getopt(&option_name, &option_value, &option_index) > 0) {
     if (options.verbose >= HIGHER_VERBOSE) {
-      fprintf(stderr, "ame Option: %s - %s\n",option_name, option_value);
+      fprintf(stderr, "AME Option: %s - %s\n", option_name, option_value);
     }
     if (strcmp(option_name, "xalph") == 0) {
       options.alph_file = option_value;
@@ -906,13 +918,16 @@ void ame_getopt(int argc, char *argv[]) {
       options.bg_source = option_value;
     } else if (strcmp(option_name, "o") == 0) {
       options.outputdir = option_value;
+      options.clobber = false;
     } else if (strcmp(option_name, "oc") == 0) {
       options.outputdir = option_value;
       options.clobber = true;
+    } else if (strcmp(option_name, "text") == 0) {
+      options.text_only = true;
     } else if (strcmp(option_name, "motif-pseudo") == 0
       || strcmp(option_name, "pseudocount") == 0) {
       options.pseudocount = atof(option_value);
-    } else if (strcmp(option_name, "inc") == 0) {
+    } else if (strcmp(option_name, "inc") == 0 || strcmp(option_name, "motif") == 0) {
      arraylst_add(option_value, options.include_patterns);
     } else if (strcmp(option_name, "exc") == 0) {
      arraylst_add(option_value, options.exclude_patterns);
@@ -937,7 +952,7 @@ void ame_getopt(int argc, char *argv[]) {
         DEBUG_MSG(NORMAL_VERBOSE, "Using total hits scoring.\n");
       } else {
         ame_usage(NULL);
-        ame_terminate(1);
+        ame_terminate(&options, 1);
       }
     } else if (strcmp(option_name, "poslist") == 0) {
       if (strcmp(option_value,"fasta") == 0) {
@@ -946,7 +961,7 @@ void ame_getopt(int argc, char *argv[]) {
         options.positive_list = POS_PWM;
       } else {
         ame_usage(NULL);
-        ame_terminate(1);
+        ame_terminate(&options, 1);
       }
     } else if (strcmp(option_name, "method") == 0) {
       if (strcmp(option_value,"ranksum")==0) {
@@ -963,14 +978,14 @@ void ame_getopt(int argc, char *argv[]) {
         options.pvalue_method = SPEARMAN_METHOD;
       } else {
         ame_usage("Unrecognized --method value: %s\n", option_value);
-        ame_terminate(1);
+        ame_terminate(&options, 1);
       }
     } else if (strcmp(option_name, "verbose") == 0) {
       options.verbose = atoi(option_value);
       verbosity = options.verbose;
       if (options.verbose <= INVALID_VERBOSE || options.verbose > DUMP_VERBOSE) {
         ame_usage("You must specify a value for --verbose in the range [1..5].\n");
-        ame_terminate(1);
+        ame_terminate(&options, 1);
       }
     } else if (strcmp(option_name, "noseq") == 0) {
       options.noseq = true; 		// suppress sequence TSV file
@@ -984,13 +999,13 @@ void ame_getopt(int argc, char *argv[]) {
       options.linreg_switchxy = false;
     } else if (strcmp(option_name, "help") == 0 || strcmp(option_name, "h") == 0) {
       ame_usage(NULL);
-      ame_terminate(0);
+      ame_terminate(&options, 0);
     } else if (strcmp(option_name, "version") == 0) {
       fprintf(stdout, VERSION "\n");
       exit(EXIT_SUCCESS);
     } else {
       ame_usage("Error: %s is not a recognised option.\n", option_name);
-      ame_terminate(1);
+      ame_terminate(&options, 1);
     }
 
     option_index++;
@@ -1017,6 +1032,9 @@ void ame_getopt(int argc, char *argv[]) {
     DEBUG_FMT(NORMAL_VERBOSE, "Added %s to motif_sources which now has %d file names.\n", argv[option_index], arraylst_size(options.motif_sources));
     DEBUG_FMT(NORMAL_VERBOSE, "Motif file name is %s.\n", (char *) arraylst_get(0, options.motif_sources));
   }
+
+  // --text implies --noseq
+  if (options.text_only) options.noseq = true;
 
   /* Now validate the options.
    *
@@ -1111,7 +1129,7 @@ void ame_getopt(int argc, char *argv[]) {
 
   if (bad_options) {
     ame_usage("Type 'ame --h' to see the complete command usage message.\n");
-    ame_terminate(1);
+    ame_terminate(&options, 1);
   }
 
   // make enough space for all the command line options, with one space between each
@@ -1135,19 +1153,21 @@ void ame_getopt(int argc, char *argv[]) {
   // Sequences are only output if the method is FISHER.
   if (FISHER_METHOD != options.pvalue_method) options.noseq = true;
 
-  // Open the output files.
-  if (create_output_directory(options.outputdir, options.clobber, 
-     options.verbose > QUIET_VERBOSE)) { // only warn in higher verbose modes
-    die("Failed to create output directory `%s' or already exists.\n", options.outputdir);
+  // Open the output files unless --text.
+  if (! options.text_only) {
+    if (create_output_directory(options.outputdir, options.clobber, 
+       options.verbose > QUIET_VERBOSE)) { // only warn in higher verbose modes
+      die("Failed to create output directory `%s' or already exists.\n", options.outputdir);
+    }
+    char *path = make_path_to_file(options.outputdir, TSV_FILENAME);
+    options.tsv_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+    myfree(path);
+    if (! options.noseq) {
+      path = make_path_to_file(options.outputdir, SEQ_FILENAME);
+      options.seq_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+    } 
+    myfree(path);
   }
-  char *path = make_path_to_file(options.outputdir, TSV_FILENAME);
-  options.tsv_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
-  myfree(path);
-  if (! options.noseq) {
-    path = make_path_to_file(options.outputdir, SEQ_FILENAME);
-    options.seq_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
-  } 
-  myfree(path);
 
 } // ame_getopt
 
@@ -2560,6 +2580,7 @@ void output_tsv_result(
  * Finish outputting the results in HTML and TSV.
  *************************************************************************/
 void ame_finish_output(
+  AME_OPTION_T *options,		// the options
   ARRAYLST_T *dbs,		// the motif DBs
   int num_motifs,		// number of motifs with results
   AME_RESULT_T **rsr,		// results for each motif
@@ -2571,32 +2592,38 @@ void ame_finish_output(
   int i;
 
   // Output the min, max and max-median scores.
-  jsonwr_dbl_prop(options.json_output, "min_sequence_score", min_sequence_score);
-  jsonwr_dbl_prop(options.json_output, "max_sequence_score", max_sequence_score);
-  jsonwr_dbl_prop(options.json_output, "max_median_sequence_score", max_median_sequence_score);
+  if (!options->text_only) {
+    jsonwr_dbl_prop(options->json_output, "min_sequence_score", min_sequence_score);
+    jsonwr_dbl_prop(options->json_output, "max_sequence_score", max_sequence_score);
+    jsonwr_dbl_prop(options->json_output, "max_median_sequence_score", max_median_sequence_score);
+  }
 
   // Sort the results.
   qsort(rsr, num_motifs, sizeof(AME_RESULT_T*), ame_compare_log_evalues);
 
   // Output the motif results
-  jsonwr_property(options.json_output, "motifs");
-  jsonwr_start_array_value(options.json_output);
+  if (!options->text_only) {
+    jsonwr_property(options->json_output, "motifs");
+    jsonwr_start_array_value(options->json_output);
+  }
   for (i = 0; i < num_motifs; ++i) {
     AME_RESULT_T *result = rsr[i];
     MOTIF_DB_T *db = arraylst_get(result->db_idx, dbs);
     if (result->is_significant) {
-      output_json_result(result);
+      if (!options->text_only) output_json_result(result);
       output_tsv_result(result, i+1, db->source);
     }
   }
-  jsonwr_end_array_value(options.json_output);
+  if (!options->text_only) {
+    jsonwr_end_array_value(options->json_output);
+  }
 
   // Finish the TSV output
   char *version_message = "# AME (Analysis of Motif Enrichment): Version " VERSION " compiled on " __DATE__ " at " __TIME__ "\n";
   //  "# Copyright (c) Robert McLeay <r.mcleay@imb.uq.edu.au> & Timothy L. Bailey <tlawbailey@gmail>, 2009-2017.\n";
   tsvwr("\n%s", version_message);
   tsvwr("# The format of this file is described at %s/%s.\n", SITE_URL, "doc/ame-output-format.html");
-  tsvwr("# %s\n", options.commandline);
+  tsvwr("# %s\n", options->commandline);
 
 } // ame_finish_output
 
@@ -2832,18 +2859,20 @@ int main(int argc, char *argv[]) {
   }
 
   // Start the output of HTML.
-  ame_start_output(
-    argc, 
-    argv, 
-    background,
-    sequences, 
-    pos_num_seqs, 
-    num_skipped, 
-    neg_num_seqs, 
-    neg_num_skipped, 
-    fasta_scores,
-    dbs
-  );
+  if (! options.text_only) {
+    ame_start_output(
+      argc, 
+      argv, 
+      background,
+      sequences, 
+      pos_num_seqs, 
+      num_skipped, 
+      neg_num_seqs, 
+      neg_num_skipped, 
+      fasta_scores,
+      dbs
+    );
+  }
 
   // Compute enrichment of each motif.
   int total_motifs = 1;
@@ -2866,6 +2895,7 @@ int main(int argc, char *argv[]) {
 
   // Output results to HTML and TSV.
   ame_finish_output(
+    &options,
     dbs,		// the motif DBs
     total_motifs,	// number of motifs with results
     rsr,		// results for each motif
@@ -2882,7 +2912,7 @@ int main(int argc, char *argv[]) {
 
   cleanup_options();
 
-  ame_terminate(0); 	//Successfully end.
+  ame_terminate(&options, 0); 	//Successfully end.
 
   return(0); 		//shuts up a warning.
 } // main

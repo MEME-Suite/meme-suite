@@ -1,70 +1,6 @@
 //
 // momo_doc.js
 //
-// Function to replace the innerHTML of element "id" with the HTML indicated by "doc_type".
-// Easier to read and update than the more flexible approach in shared-doc.js.
-//
-function print_momo_doc(id, doc_type) {
-  var html;
-  switch (doc_type) {
-
-    // Momo output formats.
-    case 'momo-tsv-description':
-      html = `
-        <p>
-          MoMo outputs a tab-separated values (TSV) file ('momo.tsv') that
-          contains one line for each motif found and that is suitable
-          for parsing by scripts and viewing with Excel.
-          The first line in the file contains the (tab-separated) names of the fields.
-          Your command line is given at the end of the TSV file in a comment line
-          starting with the character '#'.
-          The names and meanings of each of the fields are described in the table below.
-          Not all fields are present for all algorithms, and the field numbers are
-          indicated for each algorithm in the first three columns of the table.
-        </p>
-        <table class="dark" style="width:100%" border=1>
-          <tr> <th colspan=3>Field Number</th> <th rowspan=2>Field<br>Name</th> <th rowspan=2>Field<br>Contents</th> </tr>
-          <tr> <th>motif-x</th> <th>MoDL</th> <th>simple</th> </tr>
-          <tr> <td>1</td> <td>1</td> <td>1</td> <td>mod</td> <td>` + get_momo_doc_text('momo-mod') + `</td> </tr>
-          <tr> <td>2</td> <td>2</td> <td>2</td> <td>motif</td> <td>` + get_momo_doc_text('momo-motif') + `</td> </tr>
-          <tr> <td>3</td> <td>3</td> <td>3</td> <td>regexp</td> <td>` + get_momo_doc_text('momo-regexp') + `</td> </tr>
-          <tr> <td>4</td> <td>4</td> <td> </td> <td>score</td> <td>` + get_momo_doc_text('momo-score') + `</td> </tr>
-          <tr> <td>5</td> <td>5</td> <td>4</td> <td>fg_match</td> <td>` + get_momo_doc_text('momo-fg') + `</td> </tr>
-          <tr> <td>6</td> <td>6</td> <td> </td> <td>fg_size</td> <td>` + get_momo_doc_text('momo-fg-size') + `</td> </tr>
-          <tr> <td>7</td> <td>7</td> <td> </td> <td>bg_match</td> <td>` + get_momo_doc_text('momo-bg') + `</td> </tr>
-          <tr> <td>8</td> <td>8</td> <td> </td> <td>bg_size</td> <td>` + get_momo_doc_text('momo-bg-size') + `</td> </tr>
-          <tr> <td>9</td> <td>9</td> <td> </td> <td>fg/bg</td> <td>` + get_momo_doc_text('momo-fold') + `</td> </tr>
-          <tr> <td>10</td> <td>10</td> <td> </td> <td>unadjusted_p-value<td>` + get_momo_doc_text('momo-unadjusted-p') + `</td> </tr>
-          <tr> <td>11</td> <td> </td> <td> </td> <td>tests</td> <td>` + get_momo_doc_text('momo-n-tests') + `</td> </tr>
-          <tr> <td>12</td> <td> </td> <td> </td> <td>adjusted_p-value</td> <td>` + get_momo_doc_text('momo-adjusted-p') + `</td> </tr>
-        </table>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-
-    case 'momo-meme-output':
-      html = `
-        <p>
-          MoMo outputs a file ('momo.txt') that contains each discovered motif
-          in <a href="` + site_url + `/doc/meme-format.html">MEME motif format</a>
-          that is suitable for use with other MEME Suite programs.
-          MoMo creates these position-frequency matrix motifs by aligning the foreground
-          peptides matching the motif and computing the position-frequency matrix.
-          No pseudo-counts are added.
-        <p>
-        </p>
-          For motif-x motifs where the adjusted
-          <i>p</i>-value can be accurately calculated (e.g., you did not specify the
-          <code>--db-background</code> option), MoMo writes the value of
-          <code>tests</code> times the <code>unadjusted_p-value</code>
-          in the <i>E</i>-value field. In all other cases, MoMo writes
-          '1' in the <i>E</i>-value field of the motif.
-        </p>
-      `;
-      document.getElementById(id).insertAdjacentHTML('beforeend', html);
-      break;
-  }
-} // print_momo_doc
 
 //
 // Function to return the HTML text of a given type.
@@ -75,9 +11,7 @@ function print_momo_doc(id, doc_type) {
 function get_momo_doc_text(doc_type, extra) {
   var html;
   if (extra == undefined) {extra = ""};
-
   switch (doc_type) {
-
     // MoMo output fields.
     case 'momo-logo':
       return(`
@@ -185,7 +119,7 @@ function get_momo_doc_text(doc_type, extra) {
     case 'momo-occurrences':
       return(`
         The modified peptides matching the motif.
-        <b>Note: </b>For motif-x, the only the the
+        <b>Note: </b>For motif-x, only the the
         occurrences that are not covered by a previous
         motif are shown, so there may be fewer occurrences
         than indicated by <code>FG</code> unless you
@@ -207,15 +141,56 @@ function get_momo_doc_text(doc_type, extra) {
         relative to the empty group (Step 0).
         </p>
       `);
+    case 'momo-tsv-description':
+      return(`
+        <p>
+          MoMo outputs a tab-separated values (TSV) file ('momo.tsv') that
+          contains one line for each motif found and that is suitable
+          for parsing by scripts and viewing with Excel.
+          The first line in the file contains the (tab-separated) names of the fields.
+          Your command line is given at the end of the TSV file in a comment line
+          starting with the character '#'.
+          The names and meanings of each of the fields are described in the table below.
+          Not all fields are present for all algorithms, and the field numbers are
+          indicated for each algorithm in the first three columns of the table.
+        </p>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th colspan=3>Field Number</th> <th rowspan=2>Field<br>Name</th> <th rowspan=2>Field<br>Contents</th> </tr>
+          <tr> <th>motif-x</th> <th>MoDL</th> <th>simple</th> </tr>
+          <tr> <td>1</td> <td>1</td> <td>1</td> <td>mod</td> <td>` + get_doc_text('momo', 'momo-mod') + `</td> </tr>
+          <tr> <td>2</td> <td>2</td> <td>2</td> <td>motif</td> <td>` + get_doc_text('momo', 'momo-motif') + `</td> </tr>
+          <tr> <td>3</td> <td>3</td> <td>3</td> <td>regexp</td> <td>` + get_doc_text('momo', 'momo-regexp') + `</td> </tr>
+          <tr> <td>4</td> <td>4</td> <td> </td> <td>score</td> <td>` + get_doc_text('momo', 'momo-score') + `</td> </tr>
+          <tr> <td>5</td> <td>5</td> <td>4</td> <td>fg_match</td> <td>` + get_doc_text('momo', 'momo-fg') + `</td> </tr>
+          <tr> <td>6</td> <td>6</td> <td> </td> <td>fg_size</td> <td>` + get_doc_text('momo', 'momo-fg-size') + `</td> </tr>
+          <tr> <td>7</td> <td>7</td> <td> </td> <td>bg_match</td> <td>` + get_doc_text('momo', 'momo-bg') + `</td> </tr>
+          <tr> <td>8</td> <td>8</td> <td> </td> <td>bg_size</td> <td>` + get_doc_text('momo', 'momo-bg-size') + `</td> </tr>
+          <tr> <td>9</td> <td>9</td> <td> </td> <td>fg/bg</td> <td>` + get_doc_text('momo', 'momo-fold') + `</td> </tr>
+          <tr> <td>10</td> <td>10</td> <td> </td> <td>unadjusted_p-value<td>` + get_doc_text('momo', 'momo-unadjusted-p') + `</td> </tr>
+          <tr> <td>11</td> <td> </td> <td> </td> <td>tests</td> <td>` + get_doc_text('momo', 'momo-n-tests') + `</td> </tr>
+          <tr> <td>12</td> <td> </td> <td> </td> <td>adjusted_p-value</td> <td>` + get_doc_text('momo', 'momo-adjusted-p') + `</td> </tr>
+        </table>
+      `);
+    case 'momo-meme-output':
+      return(`
+        <p>
+          MoMo outputs a file ('momo.txt') that contains each discovered motif
+          in <a href="` + site_url + `/doc/meme-format.html">MEME motif format</a>
+          that is suitable for use with other MEME Suite programs.
+          MoMo creates these position-frequency matrix motifs by aligning the foreground
+          peptides matching the motif and computing the position-frequency matrix.
+          No pseudo-counts are added.
+        <p>
+        </p>
+          For motif-x motifs where the adjusted
+          <i>p</i>-value can be accurately calculated (e.g., you did not specify the
+          <code>--db-background</code> option), MoMo writes the value of
+          <code>tests</code> times the <code>unadjusted_p-value</code>
+          in the <i>E</i>-value field. In all other cases, MoMo writes
+          '1' in the <i>E</i>-value field of the motif.
+        </p>
+      `);
+    default:
+      return("Error--Unrecognized momo doc_type: " + doc_type);
   }
 } // get_momo_doc_text
-
-//
-// Function to replace the innerHTML of element "id" with an HTML paragraph
-// containing the text for 'doc_type', which is known to function get_momo_doc_text.
-// This function can be used in help pop-ups.
-//
-function print_momo_doc_para(id, doc_type, extra) {
-  html = `<p>` + get_momo_doc_text(doc_type, extra) + `</p>`;
-  document.getElementById(id).insertAdjacentHTML('beforeend', html);
-} // print_momo_doc_para

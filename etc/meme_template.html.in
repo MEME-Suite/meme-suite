@@ -11,6 +11,7 @@
     <script src="motif_logo.js"></script>
     <script src="block_diagram.js"></script>
     <script src="alphabet_utilities.js"></script>
+    <script src="simple-shared-doc.js"></script>
     <script src="discovery_doc.js"></script>
     <script src="submit_or_download_motif.js"></script>
     <script src="http://meme-suite.org/meme-software/js/d3.v5.min.js"></script>
@@ -19,6 +20,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
 -->
     <script src="meme_template.js"></script>
+    <script src="template.js"></script>
     <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="block_diagram.css">
@@ -45,7 +47,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_logo">
-      <script>print_discovery_doc_para("pop_logo", "motif_logo", site_url);</script>
+      <script>print_doc_para("pop_logo", "discovery", "motif_logo", site_url);</script>
       Click on the "+" or "-" buttons to the left of the motif to see
       the forward or reverse complement of the motif if available.
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
@@ -78,11 +80,11 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_more">
-      <script>print_discovery_doc_para("pop_more", "more");</script>
+      <script>print_doc_para("pop_more", "discovery", "more");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_submit_dl">
-      <script>print_discovery_doc_para("pop_submit_dl", "submit_dl", "@SITE_URL@");</script>
+      <script>print_doc_para("pop_submit_dl", "discovery", "submit_dl", "@SITE_URL@");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -437,9 +439,9 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program Information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="meme.txt">Results in Text Format</a>&nbsp;<span id="results_txt_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+      <a class="jump" href="meme.txt">Results in Text Format</a>&nbsp;<span id="results_txt_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="meme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2">
+      <a class="jump" href="meme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>
       <script>
         make_help_button($("results_txt_help"), "pop_results_txt");
         make_help_button($("results_xml_help"), "pop_results_xml");

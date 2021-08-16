@@ -305,7 +305,7 @@ void init_meme(
 #endif
 
 #ifndef PARALLEL
-  if (np != NULL) {
+  if (np != NULL && !NO_STATUS) {
     fprintf(stderr, "Option '-p' given but Parallel MEME not configured. Running Serial MEME.\n");
   } 
 #endif
@@ -360,6 +360,11 @@ void init_meme(
   if (nmotifs < 1) {
     fprintf(stderr, "Option '-nmotifs' must be >= 1.\n");
     exit(1);
+  }
+
+  // set nmotifs to MAX_NMOTIFS if -evt was specified.
+  if (evt != BIG) {
+    nmotifs = MAX_NMOTIFS;
   }
 
   // get the objective function type
@@ -672,7 +677,6 @@ void init_meme(
     fprintf(stderr, "Too few sequences will be searched (%d); increase '-searchsize'.\n", search_size_nseqs);
     exit(1);
   }
-  //if (!NO_STATUS)fprintf(stderr, "EM: search_size %d nseqs = %d search_size_nseqs %d\n", search_size, nseqs, search_size_nseqs);
 
   // Assign the primary and control sequence groups to be used for each task.
   GROUP_T primary_groups = { .em={false,false,false}, .trim={false,false,false}, .pvalue={false,false,false}, .nsites={false,false,false} };

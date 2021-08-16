@@ -8,11 +8,13 @@
     <script src="utilities.js"></script>
     <script src="eps_context.js"></script>
     <script src="motif_logo.js"></script>
+    <script src="centrimo_doc.js"></script>
     <script src="simple-shared-doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="centrimo_graph.js"></script>
     <script src="centrimo_template.js"></script>
     <script src="citation.js"></script>
+    <script src="description_section.js"></script>
     <link rel="stylesheet" type="text/css" href="centrimo_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
@@ -24,21 +26,21 @@
     </div>
     <!-- Help popups -->
     <div class="pop_content" id="pop_alph_name">
-      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <script>print_doc_para('pop_alph_name', 'shared', 'alph-name', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_bg">
-      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_results">
-      <script>print_doc("pop_results", "centrimo-results-tsv");</script>
-      <script>print_doc("pop_results", "motif-consensus");</script>
+      <script>print_doc("pop_results", "centrimo", "centrimo-results-tsv");</script>
+      <script>print_doc("pop_results", "shared", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sites">
-      <script>print_doc("pop_sites", "centrimo-sites-txt");</script>
+      <script>print_doc("pop_sites", "centrimo", "centrimo-sites-txt");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -159,26 +161,26 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_db">
-      <script>print_doc_para('pop_db', 'motif-db', 'motif.');</script>
+      <script>print_doc_para('pop_db', 'shared', 'motif-db', 'motif.');</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_id">
       <script>
         var html2 = '<p>If more than one motif has the same ID, CentriMo uses only the first such motif.</p>';
-        print_doc_para('pop_id', 'motif-id');
+        print_doc_para('pop_id', 'shared', 'motif-id');
         document.getElementById('pop_id').insertAdjacentHTML('beforeend', html2);
       </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_name">
-      <script>print_doc_para('pop_name', 'motif-alt-id');</script>
+      <script>print_doc_para('pop_name', 'shared', 'motif-alt-id');</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_consensus">
-      <script>print_doc("pop_consensus", "motif-consensus");</script>
+      <script>print_doc("pop_consensus", 'shared', "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -206,7 +208,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_pvalue">
-      <script>print_doc_para("pop_pvalue", "centrimo-adj-pvalue", "<p>The enrichment <i>p</i>-value of a motif is <span id='ins_pop_pvalue'></span></p>");</script>
+      <script>print_doc_para("pop_pvalue", "centrimo", "centrimo-adj-pvalue", "<p>The enrichment <i>p</i>-value of a motif is <span id='ins_pop_pvalue'></span></p>");</script>
       <script>
         if (data['options']['disc']) {
 	  $("ins_pop_pvalue").innerHTML = 'calculated using Fisher\'s exact test on the enrichment of best matches in the positive sequences ("Region Matches") relative to the negative sequences ("Negative Region Matches"), corrected for the number of regions and score thresholds tested ("Multiple Tests").  The test assumes that the probability that the best match (if any) falls into a given region is the same for all positive and negative sequences.';
@@ -221,7 +223,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_evalue">
-      <script>print_doc_para("pop_evalue", "centrimo-evalue", "<span id='ins_pop_evalue'></span>");</script>
+      <script>print_doc_para("pop_evalue", "centrimo", "centrimo-evalue", "<span id='ins_pop_evalue'></span>");</script>
       <script>
 	$("ins_pop_evalue").innerHTML = (data['options']['cd'] ?
 		"optimal average distance to the sequence center as low as observed."
@@ -250,12 +252,12 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_binw">
-      <script>print_doc_para("pop_binw", "centrimo-bin-width");</script>
+      <script>print_doc_para("pop_binw", "centrimo", "centrimo-bin-width");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_bin_sites">
-      <script>print_doc_para("pop_bin_sites", "centrimo-sites-in-bin", "<span id='ins_bin_sites'></span>");</script>
+      <script>print_doc_para("pop_bin_sites", "centrimo", "centrimo-sites-in-bin", "<span id='ins_bin_sites'></span>");</script>
       <script>
 	$("ins_bin_sites").innerHTML = (data['options']['cd']) ? "is anywhere in the sequence." : "is in the reported region.";
       </script>
@@ -338,7 +340,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_nbinstested">
-      <script>print_doc_para("pop_nbinstested", "centrimo-mult-tests");</script>
+      <script>print_doc_para("pop_nbinstested", "centrimo", "centrimo-mult-tests");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -409,9 +411,9 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="centrimo.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+      <a class="jump" href="centrimo.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="site_counts.txt">Sequence position vs. number of matches for each motif</a>&nbsp;<span id="sites_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2">
+      <a class="jump" href="site_counts.txt">Sequence position vs. number of matches for each motif</a>&nbsp;<span id="sites_help">
       <script>
         make_help_button($("results_help"), "pop_results");
         make_help_button($("sites_help"), "pop_sites");
@@ -423,30 +425,12 @@
     <script>
       if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";
     </script>
+    <!-- description -->
+    <!-- write out the job description -->
+    <span id="ins_desc"></span>
+    <script>make_description($("ins_desc"), data.job_description);</script>
     <h2 class="mainh pad2">Results</h2>
     <div class="box">
-      <span id="ins_desc"></span>
-      <!-- write out the job description -->
-      <script>
-        if (data['job_description']) {
-          var node = $("ins_desc");
-          while (node.firstChild) node.removeChild(node.firstChild);
-          var header = document.createElement("h4");
-          header.id = "description";
-          header.appendChild(document.createTextNode("Description"));
-          node.appendChild(header);
-          var paragraphs = data['job_description'].split("\n\n");
-          for (var i = 0; i < paragraphs.length; i++) {
-            var p = document.createElement("p");
-            var lines = paragraphs[i].split("\n");
-            for (var j = 0; j < lines.length; j++) {
-              if (j != 0) p.appendChild(document.createElement('br'));
-              p.appendChild(document.createTextNode(lines[j]));
-            }
-            node.appendChild(p);
-          }
-        }
-      </script>
       <div>
         <div style="float:left; width:70%">
           <h4 id="graph_sec">Motif Probability Graph 
@@ -552,7 +536,7 @@
               <th class="col_consensus">Consensus&nbsp;<div class="help" 
                   onclick="help_popup(this, 'pop_consensus')"></div></th>
               <th class="col_concentration">Concentration&nbsp;<div class="help" 
-                  onclick="help_popup(this, 'pop_concentration')"></div>&nbsp;<img src="new_icon.png" alt="NEW" id="new_3"></th>
+                  onclick="help_popup(this, 'pop_concentration')"></div></th>
               <th class='col_evalue'><i>E</i>-value&nbsp;<div class="help" 
                     onclick="help_popup(this, 'pop_evalue')"></div></th>
               <th class='col_fisherpv'>Fisher <i>E</i>-value&nbsp;<div class="help" 

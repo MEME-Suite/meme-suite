@@ -5,14 +5,6 @@ EXAMPLE_OUTPUT_FILES = \
   centrimo_example_output_files/site_counts.txt \
   centrimo_example_output_files/centrimo.html \
   centrimo_example_output_files/centrimo.tsv \
-  tgene_example_output_files/HistLev+noise.H3k4me3.tsv \
-  tgene_example_output_files/tgene.html \
-  tgene_example_output_files/TrExp.tsv \
-  tgene_example_output_files/HistLev.H3k27ac.tsv \
-  tgene_example_output_files/TrExp+noise.tsv \
-  tgene_example_output_files/HistLev+noise.H3k27ac.tsv \
-  tgene_example_output_files/HistLev.H3k4me3.tsv \
-  tgene_example_output_files/links.tsv \
   dreme_example_output_files/m11nc_CATYTCC.png \
   dreme_example_output_files/m10rc_DTATTT.png \
   dreme_example_output_files/m04rc_TTTCYTY.png \
@@ -127,6 +119,7 @@ EXAMPLE_OUTPUT_FILES = \
   meme_example_output_files/logo2.png \
   memechip_example_output_files/background \
   memechip_example_output_files/streme_out/streme.xml \
+  memechip_example_output_files/streme_out/sequences.tsv \
   memechip_example_output_files/streme_out/streme.txt \
   memechip_example_output_files/streme_out/streme.html \
   memechip_example_output_files/dreme_out/m01nc_MCRCCCW.png \
@@ -244,22 +237,45 @@ EXAMPLE_OUTPUT_FILES = \
   motiph_example_output_files/cisml.css \
   motiph_example_output_files/motiph.gff \
   motiph_example_output_files/motiph.xml \
+  sea_example_output_files/sea.tsv \
+  sea_example_output_files/sequences.tsv \
+  sea_example_output_files/sea.html \
   spamo_example_output_files/spamo.tsv \
   spamo_example_output_files/spamo.html \
   streme_example_output_files/streme.xml \
+  streme_example_output_files/sequences.tsv \
   streme_example_output_files/streme.txt \
   streme_example_output_files/streme.html \
+  tgene_example_output_files/HistLev+noise.H3k4me3.tsv \
+  tgene_example_output_files/tgene.html \
+  tgene_example_output_files/TrExp.tsv \
+  tgene_example_output_files/HistLev.H3k27ac.tsv \
+  tgene_example_output_files/TrExp+noise.tsv \
+  tgene_example_output_files/HistLev+noise.H3k27ac.tsv \
+  tgene_example_output_files/HistLev.H3k4me3.tsv \
+  tgene_example_output_files/links.tsv \
   tomtom_example_output_files/tomtom.html \
   tomtom_example_output_files/tomtom.xml \
   tomtom_example_output_files/tomtom.tsv \
+  xstreme_example_output_files/fimo_out_11/fimo.tsv \
+  xstreme_example_output_files/fimo_out_11/fimo.xml \
+  xstreme_example_output_files/fimo_out_11/fimo.gff \
+  xstreme_example_output_files/fimo_out_11/fimo.html \
+  xstreme_example_output_files/fimo_out_11/cisml.xml \
   xstreme_example_output_files/background \
+  xstreme_example_output_files/fimo_out_10/fimo.tsv \
+  xstreme_example_output_files/fimo_out_10/fimo.xml \
+  xstreme_example_output_files/fimo_out_10/fimo.gff \
+  xstreme_example_output_files/fimo_out_10/fimo.html \
+  xstreme_example_output_files/fimo_out_10/cisml.xml \
   xstreme_example_output_files/streme_out/streme.xml \
+  xstreme_example_output_files/streme_out/sequences.tsv \
   xstreme_example_output_files/streme_out/streme.txt \
   xstreme_example_output_files/streme_out/streme.html \
   xstreme_example_output_files/sea_out/sea.tsv \
+  xstreme_example_output_files/sea_out/sequences.tsv \
   xstreme_example_output_files/sea_out/sea.html \
   xstreme_example_output_files/xstreme.tsv \
-  xstreme_example_output_files/seqs-shuffled \
   xstreme_example_output_files/fimo_out_1/fimo.tsv \
   xstreme_example_output_files/fimo_out_1/fimo.xml \
   xstreme_example_output_files/fimo_out_1/fimo.gff \
@@ -270,16 +286,38 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/fimo_out_6/fimo.gff \
   xstreme_example_output_files/fimo_out_6/fimo.html \
   xstreme_example_output_files/fimo_out_6/cisml.xml \
+  xstreme_example_output_files/fimo_out_8/fimo.tsv \
+  xstreme_example_output_files/fimo_out_8/fimo.xml \
+  xstreme_example_output_files/fimo_out_8/fimo.gff \
+  xstreme_example_output_files/fimo_out_8/fimo.html \
+  xstreme_example_output_files/fimo_out_8/cisml.xml \
   xstreme_example_output_files/xstreme.txt \
+  xstreme_example_output_files/fimo_out_9/fimo.tsv \
+  xstreme_example_output_files/fimo_out_9/fimo.xml \
+  xstreme_example_output_files/fimo_out_9/fimo.gff \
+  xstreme_example_output_files/fimo_out_9/fimo.html \
+  xstreme_example_output_files/fimo_out_9/cisml.xml \
+  xstreme_example_output_files/fimo_out_7/fimo.tsv \
+  xstreme_example_output_files/fimo_out_7/fimo.xml \
+  xstreme_example_output_files/fimo_out_7/fimo.gff \
+  xstreme_example_output_files/fimo_out_7/fimo.html \
+  xstreme_example_output_files/fimo_out_7/cisml.xml \
   xstreme_example_output_files/streme_tomtom_out/tomtom.html \
   xstreme_example_output_files/streme_tomtom_out/tomtom.xml \
   xstreme_example_output_files/streme_tomtom_out/tomtom.tsv \
-  xstreme_example_output_files/nrmix.nseqs.100.100bp.seed.1.fa \
+  xstreme_example_output_files/fimo_out_12/fimo.tsv \
+  xstreme_example_output_files/fimo_out_12/fimo.xml \
+  xstreme_example_output_files/fimo_out_12/fimo.gff \
+  xstreme_example_output_files/fimo_out_12/fimo.html \
+  xstreme_example_output_files/fimo_out_12/cisml.xml \
   xstreme_example_output_files/meme_tomtom_out/tomtom.html \
   xstreme_example_output_files/meme_tomtom_out/tomtom.xml \
   xstreme_example_output_files/meme_tomtom_out/tomtom.tsv \
   xstreme_example_output_files/combined.meme \
   xstreme_example_output_files/motif_alignment.txt \
+  xstreme_example_output_files/sea_disc_out/sea.tsv \
+  xstreme_example_output_files/sea_disc_out/sequences.tsv \
+  xstreme_example_output_files/sea_disc_out/sea.html \
   xstreme_example_output_files/fimo_out_5/fimo.tsv \
   xstreme_example_output_files/fimo_out_5/fimo.xml \
   xstreme_example_output_files/fimo_out_5/fimo.gff \
@@ -303,17 +341,45 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/xstreme.html \
   xstreme_example_output_files/progress_log.txt \
   xstreme_example_output_files/meme_out/meme.txt \
+  xstreme_example_output_files/meme_out/logo10.png \
+  xstreme_example_output_files/meme_out/logo9.png \
   xstreme_example_output_files/meme_out/logo_rc1.eps \
+  xstreme_example_output_files/meme_out/logo_rc8.png \
   xstreme_example_output_files/meme_out/logo1.eps \
+  xstreme_example_output_files/meme_out/logo_rc9.png \
   xstreme_example_output_files/meme_out/meme.xml \
+  xstreme_example_output_files/meme_out/logo8.png \
   xstreme_example_output_files/meme_out/logo_rc2.eps \
   xstreme_example_output_files/meme_out/logo3.eps \
   xstreme_example_output_files/meme_out/logo2.eps \
   xstreme_example_output_files/meme_out/logo_rc3.eps \
+  xstreme_example_output_files/meme_out/logo_rc7.eps \
+  xstreme_example_output_files/meme_out/logo_rc10.png \
+  xstreme_example_output_files/meme_out/logo6.eps \
+  xstreme_example_output_files/meme_out/logo7.eps \
+  xstreme_example_output_files/meme_out/logo_rc6.eps \
+  xstreme_example_output_files/meme_out/logo_rc4.eps \
+  xstreme_example_output_files/meme_out/logo5.eps \
+  xstreme_example_output_files/meme_out/logo4.eps \
+  xstreme_example_output_files/meme_out/logo_rc5.eps \
   xstreme_example_output_files/meme_out/meme.html \
+  xstreme_example_output_files/meme_out/logo_rc8.eps \
   xstreme_example_output_files/meme_out/logo_rc1.png \
+  xstreme_example_output_files/meme_out/logo9.eps \
+  xstreme_example_output_files/meme_out/logo8.eps \
+  xstreme_example_output_files/meme_out/logo_rc9.eps \
   xstreme_example_output_files/meme_out/logo1.png \
   xstreme_example_output_files/meme_out/logo3.png \
   xstreme_example_output_files/meme_out/logo_rc2.png \
   xstreme_example_output_files/meme_out/logo_rc3.png \
-  xstreme_example_output_files/meme_out/logo2.png
+  xstreme_example_output_files/meme_out/logo2.png \
+  xstreme_example_output_files/meme_out/logo6.png \
+  xstreme_example_output_files/meme_out/logo_rc10.eps \
+  xstreme_example_output_files/meme_out/logo_rc7.png \
+  xstreme_example_output_files/meme_out/logo_rc6.png \
+  xstreme_example_output_files/meme_out/logo7.png \
+  xstreme_example_output_files/meme_out/logo5.png \
+  xstreme_example_output_files/meme_out/logo_rc4.png \
+  xstreme_example_output_files/meme_out/logo_rc5.png \
+  xstreme_example_output_files/meme_out/logo4.png \
+  xstreme_example_output_files/meme_out/logo10.eps

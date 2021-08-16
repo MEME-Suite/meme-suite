@@ -10,6 +10,7 @@
     <script src="js/menu.js"></script>
     <script src="js/constants.js"></script>
     <script src="js/simple-shared-doc.js"></script>
+    <script src="js/mcast_doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -33,15 +34,15 @@
     <div id="tsv_results">
       <h3>MCAST Results TSV Format</h3>
       <p>See this <a href="examples/mcast_example_output_files/mcast.tsv">sample TSV results file</a>.</p>
-      <script>print_doc("tsv_results", "mcast-results-tsv");</script>
+      <script>print_doc("tsv_results", "mcast", "mcast-results-tsv");</script>
       <!-- The following popups are required by mcast-cluster-score -->
       <div class="pop_content" id="pop_motif_match_score"> 
-        <script>print_doc_para('pop_motif_match_score', 'motif-match-score');</script>
+        <script>print_doc_para('pop_motif_match_score', 'shared', 'motif-match-score');</script>
 	<div style="float:right; bottom:0px;">[
 	  <a href="javascript:help_popup()">close</a> ]</div>
       </div>
       <div class="pop_content" id="pop_motif_match_pvalue"> 
-        <script>print_doc_para('pop_motif_match_pvalue', 'motif-match-p-value')</script>
+        <script>print_doc_para('pop_motif_match_pvalue', 'shared', 'motif-match-p-value')</script>
 	<div style="float:right; bottom:0px;">[
 	  <a href="javascript:help_popup()">close</a> ]</div>
       </div>
@@ -50,7 +51,7 @@
     <div id="gff3_results">
       <h3>MCAST Results GFF3 Format</h3>
       <p>See this <a href="examples/mcast_example_output_files/mcast.gff">sample GFF3 results file</a>.</p>
-      <script>print_doc("gff3_results", "mcast-results-gff3");</script>
+      <script>print_doc("gff3_results", "mcast", "mcast-results-gff3");</script>
     </div>
 
   </body>

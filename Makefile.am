@@ -8,7 +8,7 @@ memelibdir = ${libdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 memedatadir = $(DESTDIR)${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 
-SUBDIRS = src scripts tests doc etc website
+SUBDIRS = etc src scripts tests doc website
 
 SEDSPEC = \
   -e 's%@catalina.home@%$(CATALINA_HOME)%' \

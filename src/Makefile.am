@@ -80,9 +80,10 @@ UTILITIES = \
   compute-uniform-priors \
   create-priors \
   dtc \
-  fasta-get-markov \
-  fasta-shuffle-letters \
   fasta-from-bed \
+  fasta-get-markov \
+  fasta-holdout-set \
+  fasta-shuffle-letters \
   fisher_exact \
   fitevd \
   gendb \
@@ -315,6 +316,10 @@ draw_mhmm_SOURCES = \
 fasta_from_bed_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_from_bed_LDADD = libcommon.la
 fasta_from_bed_SOURCES = fasta-from-bed.c
+
+fasta_holdout_set_CFLAGS = $(AM_CFLAGS)
+fasta_holdout_set_LDADD = libcommon.la
+fasta_holdout_set_SOURCES = fasta-holdout-set.c fisher_exact.c
 
 fasta_get_markov_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_get_markov_LDADD = libcommon.la

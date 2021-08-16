@@ -1,0 +1,18 @@
+RANK	DB	ID	ALT_ID	CONSENSUS	TP	TP%	FP	FP%	ENR_RATIO	SCORE_THR	PVALUE	LOG_PVALUE	EVALUE	LOG_EVALUE	QVALUE	LOG_QVALUE
+1	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	73	43.20	10	5.92	6.73	8	8.74e-16	-34.67	1.14e-14	-32.11	1.14e-14	-32.11
+2	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	45	26.63	3	1.78	11.5	8.6	1.33e-11	-25.04	1.73e-10	-22.48	8.65e-11	-23.17
+3	common/Jaspar-subset.meme	MA0309.1	GZF3	YGATAASR	59	34.91	11	6.51	5	4.2	2.22e-10	-22.23	2.89e-9	-19.66	9.62e-10	-20.76
+4	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	49	28.99	7	4.14	6.25	9.3	1.03e-9	-20.69	1.34e-8	-18.13	2.74e-9	-19.71
+5	common/Jaspar-subset.meme	MA0300.1	GAT1	YYGATAAG	55	32.54	10	5.92	5.09	5.8	1.05e-9	-20.67	1.37e-8	-18.10	2.74e-9	-19.71
+6	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	41	24.26	7	4.14	5.25	9.4	2.21e-7	-15.32	2.87e-6	-12.76	4.79e-7	-14.55
+7	common/Jaspar-subset.meme	MA0079.1	SP1	KRGGCDGGGT	52	30.77	16	9.47	3.12	7.1	5.87e-6	-12.05	7.63e-5	-9.48	1.09e-5	-11.43
+8	common/Jaspar-subset2.meme	MA0443.1	btd	AGGGGGCGGR	20	11.83	3	1.78	5.25	9.1	6.30e-4	-7.37	8.19e-3	-4.81	9.10e-4	-7.00
+9	common/Jaspar-subset.meme	MA0443.1	btd	AGGGGGCGGR	20	11.83	3	1.78	5.25	9.1	6.30e-4	-7.37	8.19e-3	-4.81	9.10e-4	-7.00
+10	common/Jaspar-subset.meme	MA0079.2	SP1	CCCCKCCCCC	36	21.30	15	8.88	2.31	7.5	6.39e-3	-5.05	8.31e-2	-2.49	8.31e-3	-4.79
+11	common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	14	8.28	4	2.37	3	7.1	6.48e-2	-2.74	8.43e-1	-0.17	7.66e-2	-2.57
+12	common/Jaspar-subset2.meme	MA0039.1	Klf4	WAARGRAAGG	33	19.53	18	10.65	1.79	7.5	7.90e-2	-2.54	1.03e0	0.03	8.56e-2	-2.46
+13	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCAAGGGGG	4	2.37	3	1.78	1.25	2.8	7.50e-1	-0.29	9.75e0	2.28	7.50e-1	-0.29
+
+# SEA (Simple Enrichment Analysis): Version 5.4.0 compiled on May 20 2021 at 11:57:56
+# The format of this file is described at https://meme-suite.org/meme/doc/sea-output-format.html.
+# sea --verbosity 1 --oc results/sea2 --p common/Klf1-200-100.fa --n common/Klf1-200-100-shuffled.py2.fa --motif-pseudo 0 --hofract 0 --m common/Jaspar-subset.meme --m common/Jaspar-subset2.meme --thresh 10

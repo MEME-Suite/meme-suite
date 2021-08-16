@@ -17,9 +17,11 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
 
 # files linked from the etc directory
 SYMLINK_FILES = \
+ ame_doc.js \
  constants.js.in \
  centrimo_graph.js \
  delay_draw.js \
+ discovery_doc.js \
  eps_context.js \
  momo_doc.js \
  motif_logo.js \

@@ -1,8 +1,7 @@
 var current_program = "MEME";
 var current_alphabet = new Alphabet(data.alphabet, data.background.freqs);
 var current_motif = 0;
-var new_icon_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC";
-
+//var new_icon_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC";
 
 var DelayLogoTask = function(logo, canvas) {
   this.logo = logo;
@@ -1138,7 +1137,7 @@ function make_blocks() {
     }
   }
   function add_block_diagram_button(container, id, buttonText, help_topic) {
-    var button, label, new_icon;
+    var button, label;
     button = document.createElement("button");
     button.id = id;
     label = document.createTextNode(buttonText);
@@ -1150,11 +1149,11 @@ function make_blocks() {
       container.appendChild(document.createTextNode("\xA0"));
       container.appendChild(help_button(help_topic));
     }
-    new_icon = document.createElement("img");
-    new_icon.src = new_icon_src;
-    new_icon.alt = "NEW";
-    container.appendChild(document.createTextNode("  "));
-    container.appendChild(new_icon);
+    //var new_icon = document.createElement("img");
+    //new_icon.src = new_icon_src;
+    //new_icon.alt = "NEW";
+    //container.appendChild(document.createTextNode("  "));
+    //container.appendChild(new_icon);
   }
   function add_blocks_header(row, title, nopad, help_topic) {
     "use strict";

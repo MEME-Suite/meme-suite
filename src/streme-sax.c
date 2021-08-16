@@ -53,6 +53,7 @@ enum parser_state {
   PS_IN_CAND,
   PS_IN_EXPERIMENTAL,
   PS_IN_TOTALLENGTH,
+  PS_IN_ALIGN,
   PS_IN_HOST,
   PS_IN_DESCRIPTION,
   PS_IN_MOTIFS,
@@ -354,7 +355,7 @@ static void st_end_ele_streme(PS_T *ps) {
  *          stop, objfun, test, minw, maxw, kmer, hofract, neval, nref,
  *          niter, patience, seed, useer, minscore, ignore_depth, 
  *	    nsubsets, min_pal_ratio, max_pal_ed, cand, experimental, 
- *          totallength, host, description?
+ *          totallength, [align], host, description?
  ****************************************************************************/
 static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   if (ps->callbacks->start_model && ps->state != PS_ERROR) {
@@ -362,6 +363,7 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   }
   streme_push_es(ps, PS_IN_DESCRIPTION, ES_ZERO_OR_ONE);
   streme_push_es(ps, PS_IN_HOST, ES_ONCE);
+  streme_push_es(ps, PS_IN_ALIGN, ES_ZERO_OR_ONE);
   streme_push_es(ps, PS_IN_TOTALLENGTH, ES_ONCE);
   streme_push_es(ps, PS_IN_EXPERIMENTAL, ES_ONCE);
   streme_push_es(ps, PS_IN_CAND, ES_ONCE);
@@ -1081,6 +1083,15 @@ static void st_end_ele_totallength(PS_T *ps) {
 }
 
 /*****************************************************************************
+ * STREME > model > /align
+ ****************************************************************************/
+static void st_end_ele_align(PS_T *ps) {
+  if (ps->callbacks->handle_host && ps->state != PS_ERROR) {
+    ps->callbacks->handle_host(ps->user_data, ps->characters.buffer);
+  }
+}
+
+/*****************************************************************************
  * STREME > model > /host
  * the name of the computer which ran STREME.
  ****************************************************************************/
@@ -1376,6 +1387,7 @@ void handle_streme_start_ele(void *ctx, const xmlChar *name, const xmlChar **att
         CHECK_START_ELE(cand, PS_IN_CAND, ALL_BUT_SPACE);
         CHECK_START_ELE(experimental, PS_IN_EXPERIMENTAL, ALL_BUT_SPACE);
         CHECK_START_ELE(totallength, PS_IN_TOTALLENGTH, ALL_BUT_SPACE);
+        CHECK_START_ELE(align, PS_IN_ALIGN, ALL_BUT_SPACE);
         CHECK_START_ELE(host, PS_IN_HOST, ALL_BUT_SPACE);
         CHECK_START_ELE(description, PS_IN_DESCRIPTION, ALL_CHARS);
         break;
@@ -1484,6 +1496,7 @@ void handle_streme_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(cand, st_end_ele_cand, PS_IN_CAND, PS_IN_MODEL);
       DO_END_ELE(experimental, st_end_ele_experimental, PS_IN_EXPERIMENTAL, PS_IN_MODEL);
       DO_END_ELE(totallength, st_end_ele_totallength, PS_IN_TOTALLENGTH, PS_IN_MODEL);
+      DO_END_ELE(align, st_end_ele_align, PS_IN_ALIGN, PS_IN_MODEL);
       DO_END_ELE(host, st_end_ele_host, PS_IN_HOST, PS_IN_MODEL);
       DO_END_ELE(description, end_ele_description, PS_IN_DESCRIPTION, PS_IN_MODEL);
       DO_END_ELE(motifs, st_end_ele_motifs, PS_IN_MOTIFS, PS_IN_STREME);

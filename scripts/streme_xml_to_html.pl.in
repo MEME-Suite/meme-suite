@@ -146,10 +146,16 @@ sub end_model {
   $wr->bool_prop("experimental", $info->{model}->{experimental});
   $wr->num_prop("totallength", $info->{model}->{totallength});
 
+  # Site distribution.  Added in version 5.4.0.
+  $wr->str_prop("align", $info->{model}->{align});
+
   $wr->property("stop");
   $wr->start_object_value();
-  if (defined($info->{model}->{stop}->{pvt})) {
-    $wr->str_prop("pvt", $info->{model}->{stop}->{pvt});
+  if (defined($info->{model}->{stop}->{thresh_type})) {
+    $wr->str_prop("thresh_type", $info->{model}->{stop}->{thresh_type});
+  }
+  if (defined($info->{model}->{stop}->{thresh})) {
+    $wr->num_prop("thresh", $info->{model}->{stop}->{thresh});
   }
   if (defined($info->{model}->{stop}->{nmotifs})) {
     $wr->num_prop("nmotifs", $info->{model}->{stop}->{nmotifs});
@@ -175,6 +181,7 @@ sub end_model {
   $wr->start_object_value();
   $wr->str_prop("file", $info->{model}->{train_positives}->{file});
   $wr->num_prop("count", $info->{model}->{train_positives}->{count});
+  $wr->num_prop("maxlen", $info->{model}->{train_positives}->{maxlen}) if $info->{model}->{train_positives}->{maxlen};
   $wr->num_prop("positions", $info->{model}->{train_positives}->{positions});
   $wr->end_object_value();
 
@@ -213,9 +220,9 @@ sub handle_command_line {
 }
 
 sub handle_train_positives {
-  my ($info, $count, $positions, $file) = @_;
+  my ($info, $count, $positions, $maxlen, $file) = @_;
   $info->{model}->{train_positives} = {
-    count => $count, positions => $positions, file => $file
+    count => $count, positions => $positions, maxlen => $maxlen, file => $file
   };
 }
 
@@ -261,8 +268,8 @@ sub handle_background_frequencies {
 }
 
 sub handle_stop {
-  my ($info, $pvt, $nmotifs, $time) = @_;
-  $info->{model}->{stop} = {pvt => $pvt, nmotifs => $nmotifs, time => $time};
+  my ($info, $thresh_type, $thresh, $nmotifs, $time) = @_;
+  $info->{model}->{stop} = {thresh_type => $thresh_type, thresh => $thresh, nmotifs => $nmotifs, time => $time};
 }
 
 sub handle_objfun {
@@ -365,6 +372,11 @@ sub handle_totallength {
   $info->{model}->{totallength} = $totallength;
 }
 
+sub handle_align {
+  my ($info, $align) = @_;
+  $info->{model}->{align} = $align;
+}
+
 sub handle_host {
   my ($info, $host) = @_;
   $info->{model}->{host} = $host;
@@ -397,8 +409,8 @@ sub end_motifs {
 sub start_motif {
   my ($info, $id, $alt, $width, $initial_width, $seed, $score_threshold, 
     $train_pos_count, $train_neg_count, $train_log_pvalue, $train_pvalue, $train_dtc, $train_bernoulli,
-    $test_pos_count, $test_neg_count, $test_log_pvalue, $test_pvalue, $test_dtc, $test_bernoulli,
-    $elapsed_time
+    $test_pos_count, $test_neg_count, $test_log_pvalue, $test_pvalue, $test_log_evalue, $test_evalue,
+    $test_dtc, $test_bernoulli, $elapsed_time, $total_sites, $site_distr, $max_sites, $site_hist
   ) = @_;
 
   my $wr = $info->{wr};
@@ -423,14 +435,24 @@ sub start_motif {
   $wr->num_prop("test_neg_count", $test_neg_count);
   $wr->num_prop("test_log_pvalue", $test_log_pvalue);
   $wr->str_prop("test_pvalue", $test_pvalue);
+  $wr->num_prop("test_log_evalue", $test_log_evalue);
+  $wr->str_prop("test_evalue", $test_evalue);
   $wr->num_prop("test_dtc", $test_dtc);
   $wr->num_prop("test_bernoulli", $test_bernoulli);
   $wr->num_prop("elapsed_time", $elapsed_time);
 
+  $wr->num_prop("total_sites", $total_sites);
+  $wr->property("site_distr");
+  $wr->num_array_value(split / /, $site_distr);
+  $wr->num_prop("max_sites", $max_sites);
+  $wr->property("site_hist");
+  $wr->num_array_value(split / /, $site_hist);
+
   # Add these dummy fields to make the MEME HTML parsers happy
   $wr->num_prop("len", $width);
   $wr->num_prop("nsites", $train_pos_count+$test_pos_count);
-  $wr->str_prop("evalue", $test_pvalue);
+  #$wr->str_prop("evalue", $test_pvalue);
+  $wr->str_prop("evalue", 0);		# not the real E-value
 
   $wr->property("pwm");
   $wr->start_array_value();
@@ -499,6 +521,7 @@ sub transform_data {
     handle_cand => \&handle_cand,
     handle_experimental => \&handle_experimental,
     handle_totallength => \&handle_totallength,
+    handle_align => \&handle_align,
     handle_host => \&handle_host,
     handle_description => \&handle_description,
     start_motifs => \&start_motifs,

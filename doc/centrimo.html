@@ -76,10 +76,11 @@
 	    this file allows interactive selection of which motifs to plot the 
 	    positional distribution for, as well as control over smoothing and other plotting parameters
           <li><a href=examples/centrimo_example_output_files/centrimo.tsv><code>centrimo.tsv</code></a> - 
-	    a TSV (tab-separated values) file that provides
+            a <a href=centrimo-output-format.html#tsv_results>TSV (tab-separated values)</a>
             the results in a format suitable for parsing by scripts and viewing with Excel
           <li><a href=examples/centrimo_example_output_files/site_counts.txt><code>site_counts.txt</code></a> -
-	    a text file that lists, for each motif and each sequence position, 
+            a <a href=centrimo-output-format.html#txt_sites>text file</a>
+	    that lists, for each motif and each sequence position, 
 	    the number of sequences where the best match of the motif occurs at the given position
         </ul>
         <p>
@@ -258,18 +259,10 @@
             <tr>
               <th colspan="4">Miscellaneous</th>
             </tr>
-            <tr>
-              <td class="popt">--desc</td><td><span class="pdat">description</span></td>
-              <td>Include the text <span class="pdat">description</span> in the HTML
-              output.</td>
-              <td>No description in the HTML output.</td>
-            </tr>
-            <tr>
-              <td class="popt">--dfile</td><td><span class="pdat">desc file</span></td>
-              <td>Include the first 500 characters of text from the file
-              <span class="pdat">desc file</span> in the HTML output.</td>
-              <td>No description in the HTML output.</td>
-            </tr>
+            <script>
+              wropt("all-desc", {"ddash": true});
+              wropt("all-dfile", {"ddash": true});
+            </script>
             <tr>
               <td class="popt">--noseq</td>
               <td>&nbsp;</td>

@@ -477,7 +477,6 @@ function download_all_contr_seqs(type) {
   prepare_download(text, mimetype, "spamo_contr_seqs." + type);
 }
 
-//FIXME_TLB
 function isArray(x) {
     return x.constructor.toString().indexOf("Array") > -1;
 }

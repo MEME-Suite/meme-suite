@@ -8,44 +8,46 @@
     <script src="utilities.js"></script>
     <script src="motif_logo.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="ame_doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="ame_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="ame_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scroll_pad()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_alph_name">
-      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <script>print_doc_para('pop_alph_name', 'shared', 'alph-name', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_bg">
-      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content_wide" id="pop_results">
-      <script>print_doc("pop_results", "ame-tsv-description");</script>
-      <script>print_doc("pop_results", "motif-consensus");</script>
+      <script>print_doc("pop_results", "ame", "ame-tsv-description");</script>
+      <script>print_doc("pop_results", "shared", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sequences">
-      <script>print_doc("pop_sequences", "ame-sequences-tsv");</script>
+      <script>print_doc("pop_sequences", "ame", "ame-sequences-tsv");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_db">
-      <script>print_doc_para("pop_db", "motif-db", "motif.");</script>
+      <script>print_doc_para("pop_db", 'shared', "motif-db", "motif.");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_id">
-      <script>print_doc_para("pop_id", "motif-id");</script>
+      <script>print_doc_para("pop_id", 'shared', "motif-id");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_name">
-      <script>print_doc_para("pop_name", "motif-alt-id");</script>
+      <script>print_doc_para("pop_name", 'shared', "motif-alt-id");</script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -105,14 +107,14 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_adj_pvalue">
-      <script>print_doc_para('pop_adj_pvalue', 'ame-adj-pvalue', 
+      <script>print_doc_para('pop_adj_pvalue', 'ame', 'ame-adj-pvalue', 
          '(The number of multiple tests is given above.)') 
       </script>
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_evalue">
-      <script>print_doc_para('pop_evalue', 'ame-evalue');</script> 
+      <script>print_doc_para('pop_evalue', 'ame', 'ame-evalue');</script> 
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -180,14 +182,14 @@
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="ame.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_1">
+      <a class="jump" href="ame.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>
       <script>
         make_help_button($("results_help"), "pop_results");
       </script>
       <script>
         if (data['options']['noseq'] == false) {
           document.write("&nbsp;&nbsp;|&nbsp;&nbsp;\n");
-          document.write('<a class="jump" href="sequences.tsv">Positive sequences for each motif</a>&nbsp;<span id="sequences_help"></span>&nbsp;<img src="new_icon.png" alt="NEW" id="new_2">\n');
+          document.write('<a class="jump" href="sequences.tsv">Positive sequences for each motif</a>&nbsp;<span id="sequences_help"></span>\n');
           make_help_button($("sequences_help"), "pop_sequences");
         }
       </script>
