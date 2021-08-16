@@ -109,8 +109,9 @@ typedef struct
   Uint pos_length;		       // Total length of positive sequences.
   Uint neg_length;		       // Total length of negative sequences.
   BOOL do_rc;			       // Reverse complements have been appended 
-  double *background;		       // 0-order background model of sequences
-  double *lcbp;			       // (kmer-1)-order log_2 backround conditional probabilites Pr(a | w)
+  double *freqs;		       // letter frequencies in sequences
+  double *background;		       // 0-order background model of sequences (may be from --bfile)
+  double *lcbp;			       // (kmer-1)-order log_2 background conditional probabilites Pr(a | w)
   int bg_order;			       // Markov order of background model
   Uint *seqstarts;		       // start position of each sequence
   Uint *seqlengths;		       // length of each sequence

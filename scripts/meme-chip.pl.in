@@ -15,7 +15,7 @@ meme-chip - Does an automated analysis of a ChIPseq DNA sequence dataset with th
 
 my $USAGE = <<"END_USAGE";
 
-meme-chip [options] [-db <motif file>]* <primary sequence file>
+meme-chip [options] <primary sequence file>
 
  Options:
   -o                <dir>   : output to the specified directory, failing if the directory exists
@@ -46,7 +46,7 @@ meme-chip [options] [-db <motif file>]* <primary sequence file>
                               background file is not given; default: $DEFAULT_ORDER 
   -seed             <seed>  : seed for the randomized selection of sequences
                               for MEME and the shuffling of sequences for STREME;
-                              default: seed randomly
+                              default: 1
   -minw             <num>   : minimum motif width; default: $DEFAULT_MINW
   -maxw             <num>   : maximum motif width; default: $DEFAULT_MAXW
   -ccut             <num>   : maximum size of a sequence before it is cut down 
@@ -244,8 +244,8 @@ sub time_allocate {
     $left = $spamo_ratio + $fimo_ratio;
     $want = $spamo_ratio;
   } elsif ($stage eq 'fimo') {
-    $left = $spamo_ratio + $fimo_ratio;
-    $want = $spamo_ratio;
+    $left = $fimo_ratio;
+    $want = $fimo_ratio;
   } else {
   # note all other stages are essential so will be left to run
   # even if it looks like we will completely run out of time
@@ -983,8 +983,6 @@ sub streme {
   # calculate the time avaliable to run STREME
   my $timeout = &time_allocate($opts, 'streme');
   my $streme_dir = catdir($opts->{OUT_DIR}, "streme_out");
-
-  my @streme_alph_arg = @{$alphabet->{args}};
 
   my @args = (
     '-verbosity', $opts->{APP_VERBOSITY}, '-oc', $streme_dir, @{$alphabet->{args}},

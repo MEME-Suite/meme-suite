@@ -19,13 +19,16 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
 SYMLINK_FILES = \
  constants.js.in \
  centrimo_graph.js \
- tgene_doc.js \
  delay_draw.js \
  eps_context.js \
+ momo_doc.js \
  motif_logo.js \
+ sea_doc.js \
  simple-shared-doc.js \
  spamo_graph.js \
- utilities.js
+ tgene_doc.js \
+ utilities.js \
+ xstreme_doc.js
 
 NORMAL_FILES = \
   Markdown.Converter.js \

@@ -11,6 +11,8 @@
     <script src="constants.js"></script>
     <script src="simple-shared-doc.js"></script>
     <script src="mcast_template.js"></script>
+    <script src="template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="block_diagram.css">
     <link rel="stylesheet" type="text/css" href="mcast_template.css">
@@ -227,15 +229,7 @@
  	To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
-      <p>If you use MCAST in your research please cite the following paper:<br>
-      <span class="citation">
-        Timothy Bailey and William Stafford Noble, 
-        "Searching for statistically significant regulatory modules", 
-        <i>Bioinformatics (Proceedings of the European Conference on Computational Biology)</i>,
-        19(Suppl. 2):ii16-ii25, 2003.
-        <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">[full text]</a>
-      </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "MCAST");</script></p>
     </div>
 
     <div id="navigation" class="pad2">
@@ -399,16 +393,7 @@
       $("release_version").textContent = data.version;
       $("release_date").textContent = data.release;
       </script>
-      <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-          Timothy Bailey and William Stafford Noble, 
-          "Searching for statistically significant regulatory modules", 
-          <i>Bioinformatics (Proceedings of the European Conference on Computational Biology)</i>,
-          19(Suppl. 2):ii16-ii25, 2003.
-          <a href="http://bioinformatics.oxfordjournals.org/cgi/content/abstract/19/suppl_2/ii16">[full text]</a>
-        </span>
-      </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "MCAST");</script></div>
       <div class="subsection">
         <h5 id="command">Command line summary</h5>
         <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly"></textarea>

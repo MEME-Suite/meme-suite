@@ -22,6 +22,7 @@
   <xsl:include href="constants.js.xsl"/>
   <xsl:include href="utilities.js.xsl"/>
   <xsl:include href="simple-shared-doc.js.xsl" />
+  <xsl:include href="citation.js.xsl" />
   <xsl:variable name="amigo_url_before" select="substring-before($amigo_url, 'GO_TERM_ID')"/>
   <xsl:variable name="amigo_url_after" select="substring-after($amigo_url, 'GO_TERM_ID')"/>
 
@@ -122,6 +123,7 @@
       <xsl:call-template name="constants.js" />
       <xsl:call-template name="utilities.js" />
       <xsl:call-template name="simple-shared-doc.js" />
+      <xsl:call-template name="citation.js" />
     </script>
   </xsl:template>
 
@@ -202,13 +204,8 @@
  	To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
       </p>
-      <p>If you use GOMo in your research, please cite the following paper:<br />
-        <span class="citation">
-          Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey,
-          &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
-          <i>Bioinformatics</i>, <b>26</b>(7), 860-866, 2010.
-          <a href="http://bioinformatics.oxfordjournals.org/content/26/7/860.full">[full text]</a>
-        </span>
+      <p id="citation">
+	<script>print_citation("citation", "GOMo");</script>
       </p>
     </div>
 
@@ -460,21 +457,9 @@
       <b>GOMo version:</b><br />
       <xsl:value-of select="/gomo/@version" /> (Release date: <xsl:value-of select="/gomo/@release" />)<br />
       <br />
-      <a name="reference"/>
-      <b>Reference:</b><br />
-      <div class="cite">
-        Mikael Bod&eacute;n and Timothy L. Bailey,
-        &quot;Associating transcription factor binding site motifs with target Go terms and target genes&quot;, 
-        <i>Nucleic Acids Research</i>, <b>36</b>, 4108-4117, 2008. 
-        <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC2475605/">[full text]</a> 
+      <div class="subsection" id="reference">
+        <script>print_citation("reference", "GOMo");</script>
       </div>
-      <br />
-      <div class="cite">
-        Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey,
-        &quot;Assigning roles to DNA regulatory motifs using comparative genomics&quot;,
-        <i>Bioinformatics</i>, <b>26</b>, 860-866, 2010.
-        <a href="http://bioinformatics.oxfordjournals.org/cgi/content/full/26/7/860">[full text]</a>
-      </div>      
       <br />
       <a name="sequences"/>
       <b>Input Data: </b><br />

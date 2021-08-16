@@ -16,7 +16,7 @@ my %params = (
   'dna_with_covalent' => ['-alph', 'common/dna_with_covalent.alph', '-nmotifs', 2]
 );
 my %obj_params = (
-  'de' => ['-objfun', 'de', '-hofract', 0.2, '-kmer', 2, '-nmotifs', 2],
+  'de' => ['-objfun', 'de', '-hofract', 0.2, '-order', 1, '-nmotifs', 2],
   'cd' => ['-objfun', 'cd', '-minw', 6, '-maxw', 10, '-pvt', 0.001, '-patience', 2]
 );
 

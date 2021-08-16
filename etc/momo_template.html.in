@@ -6,45 +6,46 @@
     <script src="momo_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>
-    <script src="simple-shared-doc.js"></script>
+    <script src="momo_doc.js"></script>
     <script src="momo_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="momo_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
   <body onload="page_loaded()" onpageshow="page_shown(event)" onresize="update_scroll_pad()">
     <!-- Help popups -->
     <div class="pop_content_wide" id="pop_tsv">
-      <script>print_doc("pop_tsv", "momo-tsv-description");</script>
+      <script>print_momo_doc("pop_tsv", "momo-tsv-description");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_meme">
-      <script>print_doc("pop_meme", "momo-meme-output");</script>
+      <script>print_momo_doc("pop_meme", "momo-meme-output");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_logo">
-      <script>print_doc_para("pop_logo", "momo-logo");</script>
+      <script>print_momo_doc_para("pop_logo", "momo-logo");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_mod">
-      <script>print_doc_para("pop_mod", "momo-mod");</script>
+      <script>print_momo_doc_para("pop_mod", "momo-mod");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif">
-      <script>print_doc_para("pop_motif", "momo-motif");</script>
+      <script>print_momo_doc_para("pop_motif", "momo-motif");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_regexp">
-      <script>print_doc_para("pop_regexp", "momo-regexp");</script>
+      <script>print_momo_doc_para("pop_regexp", "momo-regexp");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_score">
-      <script>print_doc_para("pop_score", "momo-score");</script>
+      <script>print_momo_doc_para("pop_score", "momo-score");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -52,10 +53,10 @@
       For the simple algorithm: fg_match <br>
       For the other algorithms: fg_match / fg_size <br>
       <p>
-      <script>print_doc_para("pop_fg", "momo-fg-size");</script>
+      <script>print_momo_doc_para("pop_fg", "momo-fg-size");</script>
       </p>
       <p>
-      <script>print_doc_para("pop_fg", "momo-fg");</script>
+      <script>print_momo_doc_para("pop_fg", "momo-fg");</script>
       </p>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -64,64 +65,58 @@
       For the simple algorithm: bg_match <br>
       For the other algorithms: bg_match / bg_size <br>
       <p>
-      <script>print_doc_para("pop_bg", "momo-bg-size");</script>
+      <script>print_momo_doc_para("pop_bg", "momo-bg-size");</script>
       </p>
       <p>
-      <script>print_doc_para("pop_bg", "momo-bg");</script>
+      <script>print_momo_doc_para("pop_bg", "momo-bg");</script>
       </p>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_fold">
-      <script>print_doc_para("pop_fold", "momo-fold");</script>
+      <script>print_momo_doc_para("pop_fold", "momo-fold");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_unadjusted_p">
-      <script>print_doc_para("pop_unadjusted_p", "momo-unadjusted-p");</script>
+      <script>print_momo_doc_para("pop_unadjusted_p", "momo-unadjusted-p");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_n_tests">
-      <script>print_doc_para("pop_n_tests", "momo-n-tests");</script>
+      <script>print_momo_doc_para("pop_n_tests", "momo-n-tests");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_adjusted_p">
-      <script>print_doc_para("pop_adjusted_p", "momo-adjusted-p");</script>
+      <script>print_momo_doc_para("pop_adjusted_p", "momo-adjusted-p");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_occurrences">
-      <script>print_doc_para("pop_occurrences", "momo-occurrences");</script>
+      <script>print_momo_doc_para("pop_occurrences", "momo-occurrences");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_modl_log">
-      <script>print_doc_para("pop_modl_log", "momo-modl-log");</script>
+      <script>print_momo_doc_para("pop_modl_log", "momo-modl-log");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <!-- Page start -->
-      <div class="prog_logo big">
-        <img src="momo_icon.png" alt="MoMo Logo">
-        <h1>MoMo</h1>
-        <h2>Modification Motifs</h2>
-      </div>
-      <p>
-        For further information on how to interpret these results please access
-        <a href="@SITE_URL@/doc/momo-output-format.html">@SITE_URL@/doc/momo-output-format.html</a>.<br>
-	To get a copy of the MEME software please access 
-        <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
-      </p>
-      <p>If you use MoMo in your research, please cite the following paper:<br />
-        <span class="citation">
-          Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble,
-          &quot;MoMo: Discovery of statistically significant post-translational modification motifs&quot;, <i>Bioinformatics</i>, 2018.
-          <a href=https://doi.org/10.1093/bioinformatics/bty1058>[full text]</a>
-        </span>
-      </p>
+    <div class="prog_logo big">
+      <img src="momo_icon.png" alt="MoMo Logo">
+      <h1>MoMo</h1>
+      <h2>Modification Motifs</h2>
+    </div>
+    <p>
+      For further information on how to interpret these results please access
+      <a href="@SITE_URL@/doc/momo-output-format.html">@SITE_URL@/doc/momo-output-format.html</a>.<br>
+      To get a copy of the MEME software please access 
+      <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
+    </p>
+    <p id="citation"> <script>print_citation("citation", "MoMo");</script></p>
     <!-- navigation -->
     <div class="pad2">
       <a class="jump" href="#data_sec">Discovered Motifs</a>
@@ -319,6 +314,7 @@
           $("ins_release").innerHTML = data["release"];
         </script>
       </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "MoMo");</script></div>
       <div class="subsection">
 	<h5 id="command">Command line summary</h5>
 	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">

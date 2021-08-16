@@ -772,7 +772,7 @@ void init_meme_background (
     int old_order = order;
     back = load_markov_model(dataset->alph, &order, bfile);
     if (old_order != -1 && old_order != order) {
-      fprintf(stderr, "WARNING: background order %d requested by the given file only contains order %d.\n",
+      fprintf(stderr, "WARNING: background order %d requested but the given file only contains order %d.\n",
 	order, old_order);
     }
   } else if (order != -1) {		// -markov_order given

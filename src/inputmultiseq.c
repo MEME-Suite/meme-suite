@@ -3,6 +3,7 @@
 #include <ctype.h>
 #include <limits.h>
 #include "st_multidef.h"
+#include "streme-utils.h"
 
 // Record for use in sorting sequences in alphabetical order.
 typedef struct {
@@ -64,10 +65,9 @@ void freemultiseq(
   ) {
     if (DELETEMEMORYMAP(multiseq->originalsequence) != 0) FREESPACE_TLB(multiseq->originalsequence);
   }
-  //if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE_TLB(multiseq->sequence);
   free(multiseq->sequence);
   FREESPACE_TLB(multiseq->rcsequence);
-  //if (multiseq->alph) alph_release(multiseq->alph);
+  if (multiseq->freqs) free(multiseq->freqs);
   if (multiseq->background) free(multiseq->background);
   if (multiseq->lcbp) free(multiseq->lcbp);
   if (multiseq->seqstarts) free(multiseq->seqstarts);
@@ -358,6 +358,7 @@ Sint read_fasta_to_multiseqs(
   initmultiseq(train_multiseq);
   train_multiseq->originalsequence = NULL;
   train_multiseq->alph = alph;	// MEME-style alphabet
+  train_multiseq->freqs = (double *) calloc(alen, sizeof(double));
   train_multiseq->sequence = (Uchar *) malloc(train_len * sizeof(Uchar));
   train_multiseq->numofsequences = 0;
   train_multiseq->startdesc = ALLOCSPACE_TLB(train_multiseq->startdesc, Uint, ntrain+1);
@@ -366,6 +367,7 @@ Sint read_fasta_to_multiseqs(
     initmultiseq(test_multiseq);
     test_multiseq->originalsequence = NULL;
     test_multiseq->alph = alph;	// MEME-style alphabet
+    test_multiseq->freqs = (double *) calloc(alen, sizeof(double));
     test_multiseq->sequence = (Uchar *) malloc(test_len * sizeof(Uchar));
     test_multiseq->numofsequences = 0;
     test_multiseq->startdesc = ALLOCSPACE_TLB(test_multiseq->startdesc, Uint, ntest+1);
@@ -382,6 +384,8 @@ Sint read_fasta_to_multiseqs(
   Uint test_maxlength = hofract * maxtotallength;
   int i_seq;			// sequence index in current dataset
   Uint totallength = 0;		// total length of sequences in multiseq object
+  double *freqs = (double *) calloc(alen, sizeof(double));
+  Uint nletters = 0;
   for (i=i_seq=0; i<nseqs; i++, i_seq++) {
     // The first ntrain (shuffled order) sequences are training; rest are test.
     Multiseq *multiseq = (i < ntrain) ? train_multiseq : test_multiseq;
@@ -408,11 +412,27 @@ Sint read_fasta_to_multiseqs(
       STOREINARRAY(&multiseq->markpos, Uint, 128, (Uint) (newptr - multiseq->sequence));
       *newptr++ = SEPARATOR;
     }
-    // Copy the sequence into the multiseq object.
-    for (j=0; j<sptr.seqlen; j++) *newptr++ = sptr.seq[j];
+    // Copy the sequence into the multiseq object and update the letter counts,
+    // ignoring wildcards.
+    for (j=0; j<sptr.seqlen; j++) {
+      Uchar c = sptr.seq[j];
+      *newptr++ = c;
+      Uint ci = A2I(c);
+      if (ci < alen) {
+        freqs[ci]++;
+        nletters++;
+      }
+    }
     // Record the total length of the multiseq object.
     multiseq->totallength = (Uint) (newptr - multiseq->sequence);
   } // nseqs
+
+  // Compute the letter frequencies in the sequences and put same values in train/test.
+  // Average complementary letter frequencies if required.
+  for (i=0; i<alen; i++) {
+    train_multiseq->freqs[i] = use_rc ? (freqs[i]+freqs[I2CI(i)]) / (2.0*nletters) : freqs[i] / nletters;
+    if (test_multiseq) test_multiseq->freqs[i] = train_multiseq->freqs[i];
+  }
 
   // Free test_multiseq if it has too few sequences (due to totallength constraint).
   if (test_multiseq && test_multiseq->numofsequences < min_ho_size) {
@@ -422,6 +442,7 @@ Sint read_fasta_to_multiseqs(
 
   // Free space.
   free(permuted_indices);
+  free(freqs);
   FREEARRAY_TLB(&seqptrs, Seqptr);
   DELETEMEMORYMAP(input);
 

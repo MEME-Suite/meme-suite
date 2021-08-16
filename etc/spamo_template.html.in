@@ -14,6 +14,7 @@
     <script src="alphabet_utilities.js"></script>
     <script src="spamo_graph.js"></script>
     <script src="spamo_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="meme.css">
     <link rel="stylesheet" type="text/css" href="spamo_template.css">
   </head>
@@ -447,15 +448,7 @@
 	To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
       </p>
-      <p>
-        If you use SpaMo in your research please cite the following paper:<br />
-        <span class="citation">
-          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,
-          "Inferring transcription factor complexes from ChIP-seq data",
-          <i>Nucleic Acids Research</i>, <b>39</b>(15):e98, 2011.
-          <a href="http://nar.oxfordjournals.org/content/39/15/e98">[full text]</a>
-        </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "SpaMo");</script></p>
     </div>
     <!-- navigation -->
     <div class="pad2">
@@ -914,14 +907,7 @@
         <h5>SpaMo version</h5>
         <span id="version"></span> (Release date: <span id="release"></span>)
       </div>
-      <div class="subsection">
-        <h5>Reference</h5>
-        <span class="citation">
-          Tom Whitington, Martin C. Frith, James Johnson and Timothy L. Bailey,
-          "Inferring transcription factor complexes from ChIP-seq data",
-          <i>Nucleic Acids Research</i>, <b>39</b>(15):e98, 2011.
-        </span>
-      </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "SpaMo");</script></div>
       <div class="subsection">
         <h5>Command line</h5>
         <textarea id="cmd" rows="1" style="width:100%;" readonly>asdf</textarea><br>

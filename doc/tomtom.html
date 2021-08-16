@@ -9,6 +9,7 @@
     <script src="js/menu.js"></script>
     <script src="js/simple-shared-doc.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/citation.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -50,7 +51,7 @@
         <div class="indent">
           <p>The name of a file containing one or more motifs in <a href="meme-format.html"
           >MEME format</a> or the HTML (<code>.html</code>) or plain text (<code>.txt</code>) 
-          output of MEME or DREME. Each of these motifs will be searched against the
+          output of MEME, STREME or DREME. Each of these motifs will be searched against the
           target files. If you only wish to search with a subset of these
           motifs then look into the <span class="popt">-m</span> and
           <span class="popt">-mi</span> options.</p>
@@ -58,7 +59,7 @@
         <h4><span class='popt'>&lt;target motif file&gt;+</h4>
         <div class="indent">
           <p>The names of one or more files containing <a href="meme-format.html">MEME formatted motifs</a>.
-          Outputs from MEME and DREME are supported, as well as Minimal MEME
+          Outputs from MEME, STREME and DREME are supported, as well as Minimal MEME
           Format. You can convert many other motif formats to MEME format
           using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
           available with the MEME Suite.</p>
@@ -340,17 +341,7 @@
     </div>
 
     <h3>Citing</h3>
-    <div class="indent">
-      <p>
-      If you use Tomtom in your research, please cite the following paper:<br />
-      <span class="citation">
-        Shobhit Gupta, JA Stamatoyannopolous, Timothy Bailey and William Stafford Noble,
-        &quot;Quantifying similarity between motifs&quot;,
-        <i>Genome Biology</i>, <b>8</b>(2):R24, 2007.
-        <a href="http://genomebiology.com/2007/8/2/R24">[full text]</a>
-      </span>
-      </p>
-    </div>
+    <div class=indent id="citation"><script>print_citation("citation", "Tomtom");</script></div>
 
     <script src="js/manual.js"></script>
 

@@ -58,7 +58,9 @@ SOURCE_ETC_FILES = \
   meme_template.html.in \
   momo_template.html.in \
   meme-chip_template.html.in \
+  xstreme_template.html.in \
   momo_template.html.in \
+  sea_template.html.in \
   spamo_template.html.in \
   streme_template.html.in \
   tomtom_template.html.in \
@@ -80,16 +82,15 @@ NORMAL_ETC_FILES = \
   centrimo_icon.png \
   centrimo_template.css \
   centrimo_template.js \
-  tgene_doc.js \
-  tgene_icon.png \
-  tgene_template.css \
-  tgene_template.js \
+  citation.js \
+  discovery_doc.js \
   cisml.css \
   cisml-to-gff.xsl \
   cisml-to-gff3.xsl \
   cisml-to-html.xsl \
   cisml-to-text.xsl \
   delay_draw.js \
+  description_section.js \
   dreme_icon.png \
   dreme_template.css \
   dreme_template.js \
@@ -108,16 +109,21 @@ NORMAL_ETC_FILES = \
   meme_icon.png \
   meme_template.css \
   meme_template.js \
+  meme-chip_template.css \
+  meme-chip_template.js \
+  memechip_icon.png \
   momo_icon.png \
   momo_template.css \
   momo_template.js \
-  memechip_icon.png \
-  meme-chip_template.css \
-  meme-chip_template.js \
+  momo_doc.js \
   motif_logo.js \
   new_icon.png \
   prior1.plib \
   prior30.plib \
+  sea_icon.png \
+  sea_template.css \
+  sea_template.js \
+  sea_doc.js \
   set_maxtime.pl \
   simple-shared-doc.js \
   spamo_graph.js \
@@ -127,17 +133,28 @@ NORMAL_ETC_FILES = \
   streme_template.css \
   streme_template.js \
   streme_icon.png \
+  submit_or_download_motif.js \
   template.eps \
+  template.js \
+  tgene_doc.js \
+  tgene_icon.png \
+  tgene_template.css \
+  tgene_template.js \
   tomtom_icon.png \
   tomtom_template.css \
   tomtom_template.js \
-  utilities.js
+  utilities.js \
+  xstreme_template.css \
+  xstreme_template.js \
+  xstreme_icon.png \
+  xstreme_doc.js 
 
 BUILT_ETC_FILES = \
   ame_template.html \
   beadstring.xsl \
   centrimo_template.html \
-  tgene_template.html \
+  citation.js.h \
+  citation.js.xsl \
   constants.js \
   constants.xsl \
   constants.js.xsl \
@@ -149,14 +166,20 @@ BUILT_ETC_FILES = \
   mcast_template.html \
   meme.css.xsl \
   meme_template.html \
-  momo_template.html \
   meme-chip_template.html \
+  momo_template.html \
   motif_logo_template.js \
   simple-shared-doc.js.xsl \
+  sea_template.html \
   spamo_template.html \
   streme_template.html \
+  tgene_template.html \
   tomtom_template.html \
-  utilities.js.xsl 
+  utilities.js.xsl \
+  xstreme_template.html
+
+%.h: %
+	node $? > $@
 
 %.xsl: %
 	$(SED) 's%tname%$?%' $(srcdir)/xsl-wrapper.in | $(SED) '5r $?' > $@

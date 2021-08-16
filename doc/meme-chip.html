@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/citation.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -296,19 +297,18 @@
                 and by suppressing the tables of sequence lengths, sites and block diagrams in MEME's text output.</td>
               <td>A value of 1000 is used for <span class="pdat">nbrief</span>.</td>
             </tr>
-            <tr>
-              <td class="popt">-meme-mod</td><td><span class="popt">oops</span>|<span
-                  class="popt">zoops</span>|<span class="popt">anr</span></td>
+              <td class="popt">-meme-mod</td><td><span class="pdat">oops</span>|<span
+                  class="pdat">zoops</span>|<span class="pdat">anr</span></td>
               <td>The number of motif sites that MEME will find per sequence.
               <div style="margin-left:1em;">
-                <b>oops</b> - One Occurrence Per Sequence,<br>
-                <b>zoops</b> - Zero or One Occurrence Per Sequence,<br>
-                <b>anr</b> - Any Number of Repetitions<br>
+                <span class="pdat">oops</span> - One Occurrence Per Sequence,<br>
+                <span class="pdat">zoops</span> - Zero or One Occurrence Per Sequence,<br>
+                <span class="pdat">anr</span> - Any Number of Repetitions<br>
               </div>
-              See <span class="popt">-mod</span> in the 
+              See <span class="popt">-mod</span> in the
               <a href="meme.html?man_type=cmd#site_distribution">MEME command-line documentation</a>.
               </td>
-              <td>MEME defaults to using zoops mode.</td>
+              <td>MEME defaults to using <span class=pdat>zoops</span> mode.</td>
             </tr>
             <tr>
               <td class="popt">-meme-nmotifs</td><td><span class="pdat">num</span></td>
@@ -459,16 +459,7 @@
     </div>
 
     <h3>Citing</h3>
-    <div class="indent">
-      <p>
-        If you use MEME-ChIP in your research, please cite the following paper:<br />
-        <span class="citation">
-          Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-          <i>Bioinformatics</i>, <b>27</b>12, 1696-1697, 2011.
-          <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1696.full">[full text]</a>
-        </span>
-      </p>
-    </div>
+    <div class=indent id="citation"><script>print_citation("citation", "MEME-ChIP");</script></div>
 
     <script src="js/manual.js"></script>
 

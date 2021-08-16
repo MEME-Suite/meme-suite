@@ -54,7 +54,6 @@ bool first_sig_motif = true;	// first significant motif
 
 // Options struct.
 typedef struct  {
-  ALPH_T *alphapbet; // Alphabet; not really an option
   char* alph_file; // file containing xalph
   ALPH_T *alphabet; // the alphabet
   char* bg_source; //file to get base freqs from

@@ -1,27 +1,5 @@
 var tomtom_alphabet = new Alphabet(data.alphabet, data.background);
 
-var DelayLogoTask = function(logo, canvas) {
-  this.logo = logo;
-  this.canvas = canvas;
-};
-
-DelayLogoTask.prototype.run = function () {
-  draw_logo_on_canvas(this.logo, this.canvas);
-};
-
-function make_logo(alphabet, pspm, rc, offset, className) {
-  if (rc) pspm = pspm.copy().reverse_complement(alphabet);
-  var logo = new Logo(alphabet, "");
-  logo.add_pspm(pspm, offset);
-  var canvas = document.createElement('canvas');
-  canvas.height = 50;
-  canvas.width = 0;
-  canvas.className = className;
-  size_logo_on_canvas(logo, canvas);
-  add_draw_task(canvas, new DelayLogoTask(logo, canvas));
-  return canvas;
-}
-
 function make_name(motif, should_link) {
   var name, link;
   name = motif.id + (typeof motif.alt === "string" ? " (" + motif.alt + ")" : "");
@@ -82,7 +60,7 @@ function make_preview() {
     row.querySelector(".pview_db").appendChild(document.createTextNode(data.query_dbs[query.db].name));
     row.querySelector(".pview_name").appendChild(document.createTextNode(query.id));
     if (typeof query.alt === "string") row.querySelector(".pview_alt").appendChild(document.createTextNode(query.alt));
-    row.querySelector(".pview_logo").appendChild(make_logo(tomtom_alphabet, new Pspm(query.pwm)));
+    row.querySelector(".pview_logo").appendChild(make_logo(tomtom_alphabet, new Pspm(query.pwm), -50));
     row.querySelector(".pview_matches").appendChild(document.createTextNode(matches.length));
     row_mlist = row.querySelector(".pview_list");
     for (j = 0; j < matches.length; j++) {

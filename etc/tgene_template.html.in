@@ -9,6 +9,7 @@
     <script src="tgene_doc.js"></script>
     <script src="simple-shared-doc.js"></script>
     <script src="tgene_template.js"></script>
+    <script src="citation.js"></script>
     <link rel="stylesheet" type="text/css" href="tgene_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
@@ -155,14 +156,7 @@
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
-      <p>If you use T-Gene in your research, please cite the following paper:<br />
-        <span class="citation">
-	  Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
-	  &quot;T-Gene: Improved target gene prediction&quot;,
-	  <i>Bioinformatics</i>, 36(12):3902-3904, 2020.
-	  <a href="https://academic.oup.com/bioinformatics/article/36/12/3902/5815978?guestAccessKey=aa625a49-a2aa-4d7a-858e-8bc82867a534">[Full Text]</a>
-        </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "T-Gene");</script></p>
     </div>
     <!-- navigation -->
     <table class="navigation" class="pad2">
@@ -659,6 +653,7 @@
           $("ins_release").innerHTML = data["release"];
         </script> 
       </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "T-Gene");</script></div>
       <div class="subsection">
         <a name="command" />
         <h5>Command line summary</h5>

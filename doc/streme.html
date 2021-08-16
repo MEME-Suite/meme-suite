@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/citation.js"></script>
     <style>
       div.example {
         font-family: monospace;
@@ -180,15 +181,47 @@
 		  sets have the same average length.
               </td>
               <td>If you do not provide control sequences, STREME creates them by shuffling a copy
-		  of each primary sequence, preserving the frequencies of words of length <span class="pdat">k</span>
+		  of each primary sequence, using a <span class="pdat">m</span>-order shuffle
 		  (see next option).  Shuffling also preserves the positions of non-core
 		  (e.g., ambiguous) characters in each sequence to avoid artifacts.
               <td>
             </tr>
             <tr>
+              <td class="popt">--order</td>
+	      <td><span class="pdat">m</span></td>
+              <td>If you do not provide control sequences, STREME will do an
+                  an <span class="pdat">m</span>-order shuffle of each primary sequence to
+		  to create control sequences. This preserves the frequencies of words of
+                  length <span class="pdat">m</span>+1 in each shuffled sequence.
+                  Unless you specify a background model file (see <span class="popt">--bfile</span>, below),
+		  STREME will also estimate an <span class="pdat">m</span>-order Markov background model
+                  from the control sequences (or the primary sequences if you do not provide
+		  control sequences).  STREME uses the <a href="fasta-get-markov.html"><code>fasta-get-markov</code></a> 
+		  program with a total pseudocount of 1 to create the Markov model.
+                  <span class="pdat">m</span> must be in the range [0,..,5].  
+              <td>STREME uses <span class="pdat">m</span>=2 (DNA and RNA),
+		  and <span class="pdat">m</span>=0 (Protein and Custom alphabets).
+              <td>
+            </tr>
+              <td class="popt">--bfile</td>
+              <td><span class="pdat">file</span></td>
+              <td>Specify the source of a background model
+                  in <a href="bfile-format.html">Markov Background Model Format</a>.
+                  STREME uses the <b><span class="pdat">m</span>-order portion</b> 
+		  of the background model for log-likelihood scoring of motif sites, 
+		  where <span class="pdat">m</span> is as described for the
+		  <span class="popt">--order</span> option, above.
+              </td>
+              <td>STREME estimates an <span class="pdat">m</span>-order background model 
+		  from the control sequences, or from the primary sequences if you do not 
+		  provide control sequences.
+              </td>
+            </tr>
+            <tr>
               <td class="popt">--kmer</td>
 	      <td><span class="pdat">k</span></td>
-              <td>Preserve the frequencies of words (k-mers) of this size when shuffling primary sequences
+              <td><span class="deprecated">[Deprecated: Use <span class="popt">--order</span> instead]</span>
+                  Preserve the frequencies of words (k-mers) of this size when shuffling primary sequences
 		  to create control sequences. <span class="pdat">k</span> 
 		  must be in the range [1,..,6].  STREME also estimates a background
 		  model of order <span class="pdat">k</span>-1 from the primary (positive) 
@@ -201,14 +234,15 @@
             <tr>
               <td class="popt">--hofract</td>
               <td><span class="pdat">hofract</span></td>
-              <td>The fraction of the primary sequences that STREME will randomly select
+              <td>The fraction of the primary and control sequences that STREME will randomly select
 		  and hold out for accurately estimating the significance of motifs.
 		  <br><b>Note:</b> If the hold-out set would contain fewer than 5 sequences,
 		  STREME does not create it, and the motif <i>p</i>-values will be inaccurate.
 		  <br><b>Note:</b> The letter frequencies in the final motifs reported by STREME are based 
 		  on <b>all</b> primary sequences, including those in the hold-out set.
               </td>
-              <td>STREME reserves 0.1 (10%) of the primary sequences for estimating the significance of motifs.
+              <td>STREME reserves 0.1 (10%) of the primary and control sequences for 
+		  estimating the significance of motifs.
               </td>
             </tr>
             <tr>
@@ -431,7 +465,7 @@
 	      <code>niter</code> (default=20) iterations have been performed.
 	    </p>
 	  </li> 
-	  <li><b>Motif Significance Computation.</b>
+	  <li id="significance"><b>Motif Significance Computation.</b>
 	    <p>
 	      STREME computes the unbiased statistical significance of the of
 	      the motif by using the motif and the optimal discriminative score threshold (based on the
@@ -510,14 +544,7 @@
     </div>
 
     <h3 id="citing">Citing</h3>
-    <div class=indent>
-      If you use STREME in your research, please cite the following paper:<br />
-      <div class="citation">
-	&quot;STREME: Accurate and versatile sequence motif discovery&quot;,
-	<i>bioRxiv</i>, <b>preprint</b>, Nov. 23, 2020.
-	<a href="https://www.biorxiv.org/content/10.1101/2020.11.23.394619v1.full.pdf+html">[full text]</a>
-      </div>
-    </div>
+    <div class=indent id="citation"><script>print_citation("citation", "STREME");</script></div>
 
     <script src="js/manual.js"></script>
 
