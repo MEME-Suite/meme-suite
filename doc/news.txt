@@ -1,4 +1,110 @@
 #### MEME SUITE NEWS
+* [August 2021] Release of MEME Suite 5.4.0
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li>XSTREME: Combined motif discovery and enrichment analysis.
+                Combines the results of ab initio discovery using MEME and STREME
+                with motif enrichment analysis using SEA.  Groups similar
+                ab initio motifs with each other and with known motifs.
+		XSTREME is similar to MEME-CHIP, but is more appropriate when the motifs
+                may not tend to be enriched in the centers of the input sequences, and
+                works well with protein sequences and nucleotide sequences.
+            </li>
+            <li>SEA: Simple Enrichment Analysis of motifs. Reports known motifs that are
+                enriched in your sequences relative to your control sequences or to
+                shuffled versions of your sequences.  Replaces and enhances ENR.
+            </li>
+            <li>STREME:
+              <ul>
+                <li>Added options --thresh and --evalue to allow STREME to stop
+                  looking for motifs based on their <i>E</i>-values rather than their
+                  <i>p</i>-values.  (The --thresh option replaces the --pvt option,
+                  which is still available for backward compatability.)
+                </i>
+                <li>Added motif <i>E</i>-value column in HTML output and change MEME format
+                  motif header to E= in streme.txt.
+                </li>
+                <li>Added "Positional Distribution" plots to HTML output.
+                  These plots show how the sites of each motif are distributed
+                  within the input sequences.  Alignment of sequences for the
+                  plots is controlled by the new --align option.
+                </li>
+                <li>Added output of a file (sequences.tsv) containing the names of each
+                    input sequence that contains a site of a discovered motif.
+                </li>
+                <li>Added "Matches per Sequence" plots to HTML output.
+                  These plots show the distribution of the percentage of sequences
+                  with different numbers of matches to each significant motif.
+                </li>
+                <li>The Sites column in the HTML now shows both the number of
+                  percentage of positive sequences with a site as well as the number of sequences.
+                </li>
+                <li>The meme.txt file of motifs created by STREME now shows
+                    the Score (Training Set <i>p</i>-value) rather than the Test Set <i>p</i>-value
+                    when there was no Test Set due to the input containing too few sequences.
+                    This is indicated in the motif "letter-probability matrix" line, where "P=" is
+                    now replaced by "S=".
+                </li>
+              </ul>
+            </li>
+            <li>MEME: Will now search for up to 1000 motifs if -evt is given
+                and you don't specify -nmotifs.  Previously, it would only search
+                for (up to) 1 motif.
+            </li>
+            <li>AME:
+              <ul>
+                <li>Added the motif alternate ID to the sequence.tsv output.  The
+                  new column in the TSV file is named "motif_ALT_ID".
+                <li>Added option --text to just send TSV output to standard output.
+              </ul>
+            </li>
+            <li>fasta-holdout-set: New utility for splitting primary (positive) and control
+                (negative) sequence sets into a main and holdout sets.  Input is
+                one or two FASTA sequence files.  Output is two or four FASTA sequence
+                files.  If no control sequences are given, they are created by shuffling
+                the primary sequences.  By default, each FASTA file (primary and control)
+                is split into two FASTA files containing 90% ("main file")
+                and 10% (holdout file) of the input sequences, respectively.  If either of the
+                holdout files (primary or control) would contain fewer than 10 sequences,
+                no holdout files are created and all sequences are put in the main files.
+                This utility was create for use by XSTREME.
+            </li>
+            <li>configure.ac: Added --with-mpi-nprocs to allow MPI jobs (e.g., meme) to
+                use multiple processors when run as web services.
+            </li>
+            <li>Consolidated all citations in doc/js/citation.js to remove redundancy
+                and to prevent things from getting out of sync.
+            </li>
+            <li>Added check for multiple cores to speed up "make test".  Adds dependency
+                on perl module "Sys::Info".
+            </li>
+          </ul>
+        <li><b>Bug Fixes</b>
+          <ul>
+            <li>AME: fixed bug in webserver, was ignoring advanced options "uniform" and "Model in motif".</li>
+            <li>CentriMo: fixed bug with "Download EPS (for publication)" button not working on some browsers.</li>
+            <li>GOMO: fixed links from GO terms to their descriptions at "amigo".</li>
+            <li>MAST: fixed bug in usage message.</li>
+            <li>MEME:
+              <ul>
+                <li>Fixed core dump caused with the "anr" model by very long sequences.
+                <li>The -searchsize option now also limits the length of the longest sequence allowed,
+                 unless you specify "-searchsize 0".
+              </ul>
+            </li>
+            <li>STREME:
+              <ul>
+                <li>Fixed failure to honor "T=U" in custom RNA alphabets.</li>
+                <li>Fixed error when maximum motif width is larger than average sequence length.</li>
+                <li>Fixed printing of motifs in MEME format when there were no test positives or negatives
+                but there was a hold-out set.
+              </ul>
+            <li>fasta-get-markov: was not deleting its temporary files /tmp/bfile.*.</li>
+            <li>All web servers: "Clear Input" button was no clearing "Hidden Modifications" warning on Advanced options menu header.</li>
+            <li>Scripting Access: Fixed broken links to sample scripts.</li>
+          </ul>
+      </ul>
+
 * [8 February 2021] Release of MEME Suite 5.3.2
         <li><b>Bug Fixes</b>
         <ul>

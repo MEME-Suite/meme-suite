@@ -18,18 +18,21 @@
 
     <p>
     <hr>
-      <b>MEME version 5.4.0 (2021)</b>
+      <b>MEME version 5.4.0 (August 2021)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
-            <li>SEA: Simple Enrichment Analysis of motifs. Reports known motifs that are
-		enriched in your sequences relative to your control sequences or to
-		shuffled versions of your sequences.  Replaces and enhances ENR.
-	    </li>	
 	    <li>XSTREME: Combined motif discovery and enrichment analysis.
 		Combines the results of ab initio discovery using MEME and STREME
 		with motif enrichment analysis using SEA.  Groups similar
 		ab initio motifs with each other and with known motifs.
+		XSTREME is similar to MEME-CHIP, but is more appropriate when the motifs
+		may not tend to be enriched in the centers of the input sequences, and
+		works well with protein sequences and nucleotide sequences.
+	    </li>	
+            <li>SEA: Simple Enrichment Analysis of motifs. Reports known motifs that are
+		enriched in your sequences relative to your control sequences or to
+		shuffled versions of your sequences.  Replaces and enhances ENR.
 	    </li>	
 	    <li>STREME: 
               <ul>
@@ -119,6 +122,8 @@
 	    <li>fasta-get-markov: was not deleting its temporary files /tmp/bfile.*.</li>
             <li>All web servers: "Clear Input" button was no clearing "Hidden Modifications" warning on Advanced options menu header.</li>
             <li>Scripting Access: Fixed broken links to sample scripts.</li>
+          </ul>
+        </li>
       </ul>
     </p>
 
