@@ -614,7 +614,7 @@ void init_meme(
     if (dataset->max_slength > search_size) {
       fprintf(stderr, 
         "Your (primary) dataset must not contain sequences longer than set by -searchsize: %d.\n"
-        "It contains sequence(s) of length %d.\n", search_size, dataset->max_slength);
+        "It contains sequence(s) of length %ld.\n", search_size, dataset->max_slength);
       exit(1);
     }
     search_size = MIN(dataset->total_res, search_size);

@@ -559,6 +559,10 @@ CLEANFILES = dir.h projrel.h \
 
 DISTCLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
+# files linked from the etc directory
+SYMLINK_FILES = \
+ citation.js.h
+
 EXTRA_PROGRAMS = $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
 #all the header files
@@ -773,4 +777,6 @@ EXTRA_DIST = \
   xlate-in.h \
   xml-out.h \
   xml-util.h \
-  zscore.h
+  zscore.h \
+  $(SYMLINK_FILES)
+

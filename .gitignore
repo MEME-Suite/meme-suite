@@ -11,6 +11,7 @@
 *.DS_Store
 ARCHIVE_DATE
 ARCHIVE_REVISION
+BUILD
 Makefile
 Makefile.in
 MemeSuite.properties
@@ -58,6 +59,7 @@ etc/SEA_*.xml
 etc/STREME_*.xml
 etc/TGENE_*.xml
 etc/TOMTOM_*.xml
+etc/XSTREME_*.xml
 etc/ame_template.html
 etc/beadstring.xsl
 etc/centrimo_template.html
@@ -248,3 +250,4 @@ website/templates/meme.tmpl
 website/templates/sea.tmpl
 website/templates/spamo.tmpl
 website/templates/streme.tmpl
+website/templates/xstreme.tmpl
