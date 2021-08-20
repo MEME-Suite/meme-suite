@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "version": "5.4.0",
-        "revision": "a811b14dc8b6882270e1887d7db8e534fdd55b99",
-        "release": "Tue Mar 9 17:38:20 2021 -0800",
+        "revision": "69feb327044e186cd629db061c94b8584d0ca60e",
+        "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": [
           "xstreme", "--p", "common/crp0.s", "--oc", "results/xstreme1",
           "--verbosity", "0", "--m",
@@ -25,14 +25,14 @@
             "cmd": "getsize common/crp0.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.015967,
+            "time": 0.008061,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/crp0.s results/xstreme1/background",
             "status": 0,
             "oot": false,
-            "time": 0.012837,
+            "time": 0.007878,
             "outputs": [
               {
                 "name": "Background",
@@ -44,7 +44,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme1/streme_out -dna --minw 16 --maxw 20 --order 2 --bfile results/xstreme1/background --seed 0 --align center --evalue --thresh 0.05 --p common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.763963,
+            "time": 0.491081,
             "messages_file": "streme_msgs.txt",
             "outputs": [
               {
@@ -63,7 +63,7 @@
             "cmd": "meme -oc results/xstreme1/meme_out -mod zoops -minw 16 -maxw 20 -bfile results/xstreme1/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 6 -nostatus common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.845665,
+            "time": 0.505352,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -81,7 +81,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme1/sea_disc_out --qvalue --thresh 1 --order 2 --bfile results/xstreme1/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme1/meme_out/meme.xml --m results/xstreme1/streme_out/streme.xml --p common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.041287,
+            "time": 0.033335,
             "messages_file": "sea_disc_msgs.txt",
             "outputs": [
               {
@@ -97,7 +97,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme1/sea_out --thresh 0.05 --order 2 --bfile results/xstreme1/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme1/meme_out/meme.xml --m results/xstreme1/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.14062,
+            "time": 0.110029,
             "messages_file": "sea_msgs.txt",
             "outputs": [
               {
@@ -116,14 +116,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme1/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme1/background --seed 0 --motif-pseudo 0.01 --p common/crp0.s --m results/xstreme1/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.029532,
+            "time": 0.020961,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme1/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 2.604096,
+            "time": 1.709359,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -141,7 +141,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme1/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.542167,
+            "time": 0.358631,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -159,7 +159,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme1/combined.meme results/xstreme1/combined.meme 1> results/xstreme1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.219274,
+            "time": 0.123039,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -171,7 +171,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme1/fimo_out_1 --bgfile results/xstreme1/background --motif TGTGAYBYNKTTCACA results/xstreme1/meme_out/meme.xml common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.038143,
+            "time": 0.027604,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -189,7 +189,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme1/fimo_out_2 --bgfile results/xstreme1/background --motif 3-TWTRAAAWAASCATWKMATA results/xstreme1/streme_out/streme.xml common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.03721,
+            "time": 0.025191,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -207,7 +207,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme1/fimo_out_3 --bgfile results/xstreme1/background --motif 5-TGCRSTACATMMAWGTRT results/xstreme1/streme_out/streme.xml common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.034356,
+            "time": 0.024031,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -4388,8 +4388,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -4656,7 +4655,7 @@ function get_xstreme_doc_text(doc_type, extra) {
 	of the motif because it is not adjusted for multiple tests.
         SEA estimates the <i>p</i>-value of motifs using
 	either the Fisher exact test or the Binomial test, as is described
-	<a href="https://meme-suite.org/meme/doc/sea.html#significance">here</a>.
+        <a href="` + site_url + `/doc/sea.html#significance">here</a>.
       `);
     case 'xstreme-significance':
       return(`
@@ -4669,15 +4668,15 @@ function get_xstreme_doc_text(doc_type, extra) {
         <ul>
 	  <li>SEA estimates the <i>E</i>-value of the motif using
 	  either the Fisher exact test or the Binomial test, as is described
-	  <a href="https://meme-suite.org/meme/doc/sea.html#significance">here</a>.
+	  <a href="` + site_url + `/doc/sea.html#significance">here</a>.
 	  </li>
           <li>STREME also estimates the <i>E</i>-value of the motif using
 	  either the Fisher exact test or the Binomial test, as is described
-	  <a href="https://meme-suite.org/meme/doc/streme.html#significance">here</a>.
+	  <a href="` + site_url + `/doc/streme.html#significance">here</a>.
 	  </li>
           <li>MEME estimates the <i>E</i>-value of the motif
 	  based on its log likelihood ratio,
-	  as is described <a href="https://meme-suite.org/meme/doc/meme.html#classic_objfun">here</a>.
+	  as is described <a href="` + site_url + `/doc/meme.html#objfun">here</a>.
 	  <b>Note: </b>MEME <i>E</i>-values are based on a different null model
 	  than STREME and SEA <i>E</i>-values and are therefore not directly comparable to them.
           </li>
@@ -7021,9 +7020,8 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -7067,7 +7065,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     default:
@@ -7765,8 +7762,8 @@ table.navigation * td
     <h2 class="mainh pad2" id="data_sec">Motifs</h2>
     <div class="box">
       <p><b>Enriched motifs
-      (E-value &le; <span id="ins_evt"></span> and 3 best STREME motifs).</b></p>
-      <script> $("ins_evt").innerHTML = data["evt"]; </script>
+      (E-value &le; <span id="ins_evt"></span>).</b></p>
+      <script> $("ins_evt").innerHTML = data["evt"] + (data["mea_only"] ? "" : " and 3 best STREME motifs"); </script>
       <div class="motifbox">
         <span class="action" onclick="show_all(true)">Expand All Clusters</span>
         <span class="action" onclick="show_all(false)">Collapse All Clusters</span>

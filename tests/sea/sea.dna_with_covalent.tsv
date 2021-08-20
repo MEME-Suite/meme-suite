@@ -6,6 +6,6 @@ RANK	DB	ID	ALT_ID	CONSENSUS	TP	TP%	FP	FP%	ENR_RATIO	SCORE_THR	PVALUE	LOG_PVALUE	
 5	common/Jaspar-subset.meme	MA0039.2	Klf4	DGGGYGKGGC	307	13.64	147	6.53	2.08	10	9.75e-16	-34.56	8.78e-15	-32.37	1.76e-15	-33.98
 6	common/Jaspar-subset.meme	MA0035.2	Gata1	DSAGATAAGVV	1656	73.60	1500	66.67	1.1	5.1	2.18e-7	-15.34	1.96e-6	-13.14	3.27e-7	-14.93
 
-# SEA (Simple Enrichment Analysis): Version 5.4.0 compiled on May 20 2021 at 11:57:56
+# SEA (Simple Enrichment Analysis): Version 5.4.0 compiled on Aug 20 2021 at 09:41:14
 # The format of this file is described at https://meme-suite.org/meme/doc/sea-output-format.html.
 # sea --oc results/sea3 --verbosity 1 --xalph common/dna_with_covalent.alph --inc MA00* --inc MA04* --exc MA007* --inc T* --bfile common/dna_with_covalent.bg --order 0 --qvalue --p common/dna_with_covalent.fa --m common/Jaspar-subset.meme --m common/Jaspar-subset2.meme --m common/dna_with_covalent.meme

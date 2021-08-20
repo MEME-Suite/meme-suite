@@ -543,6 +543,9 @@ void score_model_pssm(
           score += score_adj;
           if (do_rc) rc_score += rc_score_adj;
         }
+        // Round the score(s) so sorting will be consistent across platforms.
+        RND(score, RNDDIG, score);
+        if (do_rc) RND(rc_score, RNDDIG, rc_score);
         // Save position if best for sequence so far.
         if (do_rc && rc_score > score) {
           score = rc_score;
@@ -739,8 +742,14 @@ int compare_site_score(
    return(+1);
   } else if (!s1->is_positive && s2->is_positive) {
    return(-1);
+  } else if (s1->seqno > s2->seqno) {
+    return(+1);
+  } else if (s1->seqno < s2->seqno) {
+    return(-1);
+  } else if (s1->pos > s2->pos) {
+    return(+1);
   } else {
-    return(s1-s2);
+    return(-1);
   }
 } // compare_site_score
 
@@ -1049,7 +1058,7 @@ void get_passing_sequences(
   npassing = append ? model->npassing : 0;
   for (seqno=0; seqno<nseqs; seqno++) {
     if (best_score[seqno] >= score_threshold) {
-      sequences[npassing].dbno = append ? 1 : 0;		// present to allow unique sort order
+      sequences[npassing].dbno = append ? 1 : 0;	// present to allow unique sort order
       sequences[npassing].seqno = seqno;		// present to allow unique sort order
       sequences[npassing].desc = DESCRIPTIONPTR(multiseq, seqno);
       sequences[npassing].score = best_score[seqno];
@@ -1078,7 +1087,7 @@ void get_site_distr(
   Multiseq *multiseq,		// The sequences
   SEQ_ALIGN_T align		// Align sequences left, center or right.
 ) {
-  int i, offset;
+  int i, offset=0;
   int w = model->width;		// width of motif
   int npos = multiseq->npos;	// number of positive sequences
   int maxlen = multiseq->max_poslen; 	// maximum length of positive sequences

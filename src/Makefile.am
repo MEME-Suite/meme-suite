@@ -24,7 +24,7 @@ ARCHIVE_DATE = $(shell cat $(top_srcdir)/ARCHIVE_DATE)
 
 SUBDIRS = filters libxml2 libxslt . parallel
 
-BUILT_SOURCES = dir.h projrel.h
+BUILT_SOURCES = dir.h projrel.h citation.js.h
 
 dir.h: Makefile
 	echo '#define MEME_DIR "$(prefix)"' >$@
@@ -36,6 +36,9 @@ dir.h: Makefile
 projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
 	echo '#define REVISION "$(ARCHIVE_REVISION)"' > $@
 	echo '#define ARCHIVE_DATE "$(ARCHIVE_DATE)"' >> $@
+
+citation.js.h:
+	cp ../etc/citation.js.h .
 
 OBSOLETE_PROGS = \
   beadstring \
@@ -559,10 +562,6 @@ CLEANFILES = dir.h projrel.h \
 
 DISTCLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
-# files linked from the etc directory
-SYMLINK_FILES = \
- citation.js.h
-
 EXTRA_PROGRAMS = $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
 #all the header files
@@ -586,6 +585,7 @@ EXTRA_DIST = \
   buffer.h \
   build-hmm.h \
   calculate_p_y.h \
+  citation.js.h \
   ceqlogo.h \
   cisml-dtd.h \
   cisml.h \
@@ -777,6 +777,4 @@ EXTRA_DIST = \
   xlate-in.h \
   xml-out.h \
   xml-util.h \
-  zscore.h \
-  $(SYMLINK_FILES)
-
+  zscore.h 

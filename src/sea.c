@@ -332,10 +332,10 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   }
 
   // make enough space for all the command line options, with one space between each
-  int line_length = 0;
-  for (i = 0; i < argc; i++) line_length += strlen(i == 0 ? basename(argv[0]) : argv[i]);
   // add on argc to allow one char per word for separating space + terminal '\0'
-  char *commandline = (char*) malloc(sizeof(char)*(line_length+argc));
+  size_t line_length = argc;
+  for (i = 0; i < argc; i++) line_length += strlen(i == 0 ? basename(argv[0]) : argv[i]);
+  char *commandline = (char*) malloc(sizeof(char)*line_length);
   int nextpos = 0;
   for (i = 0; i < argc; i++) {
     // been here before? put in a space before adding the next word
@@ -530,7 +530,7 @@ Model *motif2streme(
 // with qsort in increasing order of test_log_pvalue.
 // Return <0 >0
 // if the second log_pvalue is <, > than the first.
-// Break ties using the motif id.
+// Break ties using the motif id, then db index.
 //
 static int compare_model_test_pvalue(
   const void *v1,
@@ -544,8 +544,12 @@ static int compare_model_test_pvalue(
     return(+1);
   } else if (m1->test_log_pvalue < m2->test_log_pvalue) {
     return(-1);
+  } else if (strcmp(m1->motif->id, m2->motif->id) > 1) {
+    return(+1);
+  } else if (strcmp(m1->motif->id, m2->motif->id) < 1) {
+    return(-1);
   } else {
-    return(strcmp(m1->motif->id, m2->motif->id));
+    return(m1->db_idx - m2->db_idx);
   }
 } // compare_model_test_pvalue
 
@@ -661,11 +665,17 @@ static void print_passing_sequences_tsv(
       "%s\t"    // Motif DB
       "%s\t"    // Motif ID
       "%s\t"    // Motif Alternate ID
+//FIXME
+      "%d\t"    // Sequence number
       "%s\t"    // Sequence ID
-      "%.2f\t"  // Score
+//FIXME
+      //"%.2f\t"  // Score
+      "%.15f\t"  // Score
       "%s\t"    // tf/fp
       "%d\n",   // holdout set?
       db->source, get_motif_id(motif), get_motif_id2(motif),
+//FIXME
+sequences[i].seqno,
       sequences[i].desc, sequences[i].score, (sequences[i].is_tp ? "tp" : "fp"),
       sequences[i].dbno
     );
@@ -1041,6 +1051,8 @@ int main(int argc, char *argv[])
       score_model_pssm(&options, test_multiseq, model, !train_multiseq, true, PASSING, true, true);
       // Adjust for multiple tests if the score threshold was optimized on the test set.
       if (!train_multiseq) model->test_log_pvalue = LOGEV(log(model->n_eff_tests), model->test_log_pvalue);
+//FIXME
+if (!train_multiseq) fprintf(stderr, "id %s n_eff_tests %d\n", get_motif_id(motif), model->n_eff_tests);
       // Compute the E-value.
       model->test_log_evalue = log(num_motifs) + model->test_log_pvalue;
       model->motif = motif;
