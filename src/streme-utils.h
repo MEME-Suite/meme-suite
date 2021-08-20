@@ -366,7 +366,7 @@ EXTERN int COMPINDEX[MAX_ALENGTH+1];
       fprintf(stderr, "ERROR: unknown objfun in %s\n", text); \
       exit(EXIT_FAILURE); \
     } \
-    RND((log_pvalue), RNDDIG, (log_pvalue)); \
+    RND((log_pvalue), 8, (log_pvalue)); \
     (log_pvalue) = MIN(0, (log_pvalue)); \
   }
 
