@@ -1040,6 +1040,7 @@ int main(int argc, char *argv[])
       MOTIF_T *motif = (MOTIF_T *) arraylst_get(motif_i, db->motifs);
       // Create the PSSM.
       Model *model = motif2streme(motif);
+      model->motif = motif;
       models[i++] = model;
       // DB index.
       model->db_idx = db_i;
@@ -1055,7 +1056,6 @@ int main(int argc, char *argv[])
 if (!train_multiseq) fprintf(stderr, "id %s n_eff_tests %d\n", get_motif_id(motif), model->n_eff_tests);
       // Compute the E-value.
       model->test_log_evalue = log(num_motifs) + model->test_log_pvalue;
-      model->motif = motif;
       // Get the total number of sequences with sites and the site count distribution.
       get_site_distr(model, test_multiseq, options.align);
       // Progress counter.

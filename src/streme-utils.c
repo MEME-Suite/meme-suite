@@ -328,12 +328,8 @@ Multiseq *read_pos_neg_seqs(
 
   // Ignore <pvt> if there is no hold-out set for computing unbiased p-values.
   if (test_multiseq == NULL && options->nmotifs == 0) {
-//FIXME
-    //DEBUG_FMT(QUIET_VERBOSE, "# Warning: Ignoring <pvt> (%g) and setting <nmotifs> to %d.\n", options->pvt, DEFAULT_NMOTIFS);
     DEBUG_FMT(QUIET_VERBOSE, "# Warning: Ignoring <thresh> (%g) and setting <nmotifs> to %d.\n", options->thresh, DEFAULT_NMOTIFS);
     options->nmotifs = DEFAULT_NMOTIFS;
-//FIXME
-    //options->pvt = DEFAULT_PVT;
     options->thresh = DEFAULT_EVT;
   }
   
@@ -544,8 +540,9 @@ void score_model_pssm(
           if (do_rc) rc_score += rc_score_adj;
         }
         // Round the score(s) so sorting will be consistent across platforms.
-        RND(score, RNDDIG, score);
-        if (do_rc) RND(rc_score, RNDDIG, rc_score);
+//FIXME
+        RND(score, 6, score);
+        if (do_rc) RND(rc_score, 6, rc_score);
         // Save position if best for sequence so far.
         if (do_rc && rc_score > score) {
           score = rc_score;
