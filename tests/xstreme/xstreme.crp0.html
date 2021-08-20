@@ -25,14 +25,14 @@
             "cmd": "getsize common/crp0.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.01035,
+            "time": 0.006933,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/crp0.s results/xstreme1/background",
             "status": 0,
             "oot": false,
-            "time": 0.006281,
+            "time": 0.006615,
             "outputs": [
               {
                 "name": "Background",
@@ -44,7 +44,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme1/streme_out -dna --minw 16 --maxw 20 --order 2 --bfile results/xstreme1/background --seed 0 --align center --evalue --thresh 0.05 --p common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.484877,
+            "time": 0.468603,
             "messages_file": "streme_msgs.txt",
             "outputs": [
               {
@@ -63,7 +63,7 @@
             "cmd": "meme -oc results/xstreme1/meme_out -mod zoops -minw 16 -maxw 20 -bfile results/xstreme1/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 6 -nostatus common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.494069,
+            "time": 0.495203,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -81,7 +81,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme1/sea_disc_out --qvalue --thresh 1 --order 2 --bfile results/xstreme1/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme1/meme_out/meme.xml --m results/xstreme1/streme_out/streme.xml --p common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.033394,
+            "time": 0.032849,
             "messages_file": "sea_disc_msgs.txt",
             "outputs": [
               {
@@ -97,7 +97,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme1/sea_out --thresh 0.05 --order 2 --bfile results/xstreme1/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme1/meme_out/meme.xml --m results/xstreme1/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.153973,
+            "time": 0.152834,
             "messages_file": "sea_msgs.txt",
             "outputs": [
               {
@@ -116,7 +116,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme1/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme1/background --seed 0 --motif-pseudo 0.01 --p common/crp0.s --m results/xstreme1/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.021666,
+            "time": 0.020456,
             "messages_file": "distr_sea_msgs.txt",
             "outputs": []
           }, {
@@ -124,7 +124,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme1/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.684692,
+            "time": 1.547949,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -142,7 +142,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme1/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.354607,
+            "time": 0.349,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -160,7 +160,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme1/combined.meme results/xstreme1/combined.meme 1> results/xstreme1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.117821,
+            "time": 0.100184,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -172,7 +172,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme1/fimo_out_1 --bgfile results/xstreme1/background --motif TGTGAYBYNKTTCACA results/xstreme1/meme_out/meme.xml common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.025559,
+            "time": 0.02551,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -190,7 +190,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme1/fimo_out_2 --bgfile results/xstreme1/background --motif 3-TWTRAAAWAASCATWKMATA results/xstreme1/streme_out/streme.xml common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.022344,
+            "time": 0.022636,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -205,10 +205,10 @@
             ]
           }, {
             "name": "fimo3",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme1/fimo_out_3 --bgfile results/xstreme1/background --motif 5-TGCRSTACATMMAWGTRT results/xstreme1/streme_out/streme.xml common/crp0.s",
+            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme1/fimo_out_3 --bgfile results/xstreme1/background --motif 4-CWWKKTGDWMTTTWMDG results/xstreme1/streme_out/streme.xml common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.022809,
+            "time": 0.022653,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -423,7 +423,7 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "2",
+                "idx": "1",
                 "id": "MA0067.1",
                 "alt": "Pax2",
                 "url": "http://jaspar2014.genereg.net?ID=MA0067.1&rm=present&collection=CORE"
@@ -477,13 +477,13 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "3",
+                "idx": "2",
                 "id": "MA0068.1",
                 "alt": "Pax4",
                 "url": "http://jaspar2014.genereg.net?ID=MA0068.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "4",
+                "idx": "3",
                 "id": "MA0112.2",
                 "alt": "ESR1",
                 "url": "http://jaspar2014.genereg.net?ID=MA0112.2&rm=present&collection=CORE"
@@ -541,7 +541,7 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "1",
+                "idx": "0",
                 "id": "MA0041.1",
                 "alt": "Foxd3",
                 "url": "http://jaspar2014.genereg.net?ID=MA0041.1&rm=present&collection=CORE"
@@ -561,11 +561,57 @@
           }, {
             "pgm": "streme",
             "db": -2,
-            "id": "4-RTTATWWVWAHYARATMSC",
-            "idx": "3",
+            "id": "4-CWWKKTGDWMTTTWMDG",
             "alt": "STREME-4",
-            "consensus": "RTTATWWVWAHYARATMSC",
-            "len": 19,
+            "consensus": "CWWKKTGDWMTTTWMDG",
+            "len": 17,
+            "sites": 3,
+            "rank": 5,
+            "sea_pvalue": "1.14e-001",
+            "sea_evalue": "",
+            "sea_qvalue": "",
+            "pgm_evalue": "1.14e-001",
+            "pgm_evalue_accurate": false,
+            "cluster": 3,
+            "seed_motif": 3,
+            "pwm": [
+              [0.0139577, 0.963101, 0.00898395, 0.0139577], 
+              [0.331997, 0.00898395, 0.00898395, 0.650035], 
+              [0.331997, 0.00898395, 0.00898395, 0.650035], 
+              [0.0139577, 0.00898395, 0.327023, 0.650035], 
+              [0.0139577, 0.00898395, 0.645062, 0.331997], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.0139577, 0.00898395, 0.963101, 0.0139577], 
+              [0.331997, 0.00898395, 0.327023, 0.331997], 
+              [0.650035, 0.00898395, 0.00898395, 0.331997], 
+              [0.650035, 0.327023, 0.00898395, 0.0139577], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.331997, 0.00898395, 0.00898395, 0.650035], 
+              [0.650035, 0.327023, 0.00898395, 0.0139577], 
+              [0.331997, 0.00898395, 0.327023, 0.331997], 
+              [0.0139577, 0.00898395, 0.963101, 0.0139577]
+            ],
+            "tomtom_matches": [],
+            "sea_total_sites": 3,
+            "sea_site_distr": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0
+            ],
+            "sea_max_sites": 1,
+            "sea_site_hist": [0, 3],
+            "fimo_gff": "fimo_out_3/fimo.gff"
+          }, {
+            "pgm": "streme",
+            "db": -2,
+            "id": "5-VTTRTWTRWAVCRVATC",
+            "alt": "STREME-5",
+            "consensus": "VTTRTWTRWAVCRVATC",
+            "len": 17,
             "sites": 3,
             "rank": 5,
             "sea_pvalue": "1.14e-001",
@@ -575,93 +621,35 @@
             "pgm_evalue_accurate": false,
             "cluster": 1,
             "pwm": [
-              [0.331997, 0.00898395, 0.645062, 0.0139577], 
-              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
-              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
-              [0.968074, 0.00898395, 0.00898395, 0.0139577], 
-              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
-              [0.331997, 0.00898395, 0.00898395, 0.650035], 
-              [0.331997, 0.00898395, 0.00898395, 0.650035], 
               [0.331997, 0.327023, 0.327023, 0.0139577], 
-              [0.650035, 0.00898395, 0.00898395, 0.331997], 
-              [0.968074, 0.00898395, 0.00898395, 0.0139577], 
-              [0.331997, 0.327023, 0.00898395, 0.331997], 
-              [0.0139577, 0.645062, 0.00898395, 0.331997], 
-              [0.968074, 0.00898395, 0.00898395, 0.0139577], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
               [0.650035, 0.00898395, 0.327023, 0.0139577], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.650035, 0.00898395, 0.00898395, 0.331997], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.331997, 0.00898395, 0.645062, 0.0139577], 
+              [0.331997, 0.00898395, 0.00898395, 0.650035], 
+              [0.968074, 0.00898395, 0.00898395, 0.0139577], 
+              [0.331997, 0.327023, 0.327023, 0.0139577], 
+              [0.0139577, 0.963101, 0.00898395, 0.0139577], 
+              [0.650035, 0.00898395, 0.327023, 0.0139577], 
+              [0.331997, 0.327023, 0.327023, 0.0139577], 
               [0.968074, 0.00898395, 0.00898395, 0.0139577], 
               [0.0139577, 0.00898395, 0.00898395, 0.968074], 
-              [0.331997, 0.645062, 0.00898395, 0.0139577], 
-              [0.0139577, 0.645062, 0.327023, 0.0139577], 
               [0.0139577, 0.963101, 0.00898395, 0.0139577]
             ],
-            "tomtom_matches": [
-              {
-                "db": 0,
-                "idx": "0",
-                "id": "MA0033.1",
-                "alt": "FOXL1",
-                "url": "http://jaspar2014.genereg.net?ID=MA0033.1&rm=present&collection=CORE"
-              }
-            ],
+            "tomtom_matches": [],
             "sea_total_sites": 3,
             "sea_site_distr": [
+              0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0
             ],
             "sea_max_sites": 1,
             "sea_site_hist": [0, 3]
-          }, {
-            "pgm": "streme",
-            "db": -2,
-            "id": "5-TGCRSTACATMMAWGTRT",
-            "alt": "STREME-5",
-            "consensus": "TGCRSTACATMMAWGTRT",
-            "len": 18,
-            "sites": 2,
-            "rank": 6,
-            "sea_pvalue": "2.43e-001",
-            "sea_evalue": "",
-            "sea_qvalue": "",
-            "pgm_evalue": "2.43e-001",
-            "pgm_evalue_accurate": false,
-            "cluster": 3,
-            "seed_motif": 3,
-            "pwm": [
-              [0.020467, 0.0131737, 0.0131737, 0.953186], 
-              [0.020467, 0.0131737, 0.945892, 0.020467], 
-              [0.020467, 0.945892, 0.0131737, 0.020467], 
-              [0.486826, 0.0131737, 0.479533, 0.020467], 
-              [0.020467, 0.479533, 0.479533, 0.020467], 
-              [0.020467, 0.0131737, 0.0131737, 0.953186], 
-              [0.953186, 0.0131737, 0.0131737, 0.020467], 
-              [0.020467, 0.945892, 0.0131737, 0.020467], 
-              [0.953186, 0.0131737, 0.0131737, 0.020467], 
-              [0.020467, 0.0131737, 0.0131737, 0.953186], 
-              [0.486826, 0.479533, 0.0131737, 0.020467], 
-              [0.486826, 0.479533, 0.0131737, 0.020467], 
-              [0.953186, 0.0131737, 0.0131737, 0.020467], 
-              [0.486826, 0.0131737, 0.0131737, 0.486826], 
-              [0.020467, 0.0131737, 0.945892, 0.020467], 
-              [0.020467, 0.0131737, 0.0131737, 0.953186], 
-              [0.486826, 0.0131737, 0.479533, 0.020467], 
-              [0.020467, 0.0131737, 0.0131737, 0.953186]
-            ],
-            "tomtom_matches": [],
-            "sea_total_sites": 2,
-            "sea_site_distr": [
-              0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0
-            ],
-            "sea_max_sites": 1,
-            "sea_site_hist": [0, 2],
-            "fimo_gff": "fimo_out_3/fimo.gff"
           }
         ],
         "groups": [
@@ -679,9 +667,9 @@
               "rc": true,
               "offset": 0
             }, {
-              "motif": 4,
+              "motif": 5,
               "rc": true,
-              "offset": 5
+              "offset": 7
             }
           ], [
             {
@@ -691,7 +679,7 @@
             }
           ], [
             {
-              "motif": 5,
+              "motif": 4,
               "rc": false,
               "offset": 0
             }
