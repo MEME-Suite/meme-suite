@@ -19,7 +19,7 @@ DECLAREARRAYSTRUCT(Seqptr);
 // Returns:
 //   +1 if s1->seq > s2->seq 
 //   -1 if s1->seq < s2->seq 
-// Breaks ties by address.
+// Breaks ties by seqlen, then sequence name, then address.
 //
 int compare_seqptrs(
   void *v1,
@@ -37,8 +37,19 @@ int compare_seqptrs(
     return(+1);
   } else if (s1->seqlen < s2->seqlen) {
     return(-1);
+  } else if (s1->idlen > s2->idlen) {
+    return(+1);
+  } else if (s1->idlen < s2->idlen) {
+    return(-1);
   } else {
-    return(s1-s2);
+    cmp = strncmp((char *) s1->id, (char *) s2->id, s1->idlen);
+    if (cmp > 0) {
+      return(+1);
+    } else if (cmp < 0) {
+      return(-1);
+    } else {
+      return(s1-s2);
+    }
   }
 } // compare_seqptrs
 
