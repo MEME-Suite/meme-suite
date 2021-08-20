@@ -540,9 +540,8 @@ void score_model_pssm(
           if (do_rc) rc_score += rc_score_adj;
         }
         // Round the score(s) so sorting will be consistent across platforms.
-//FIXME
-        RND(score, 6, score);
-        if (do_rc) RND(rc_score, 6, rc_score);
+        RND(score, RNDDIG, score);
+        if (do_rc) RND(rc_score, RNDDIG, rc_score);
         // Save position if best for sequence so far.
         if (do_rc && rc_score > score) {
           score = rc_score;
@@ -658,6 +657,10 @@ void score_model_pssm(
 	    "score_model_pssm", cache, cache_length);
 	}
       } // p-value
+
+//FIXME
+fprintf(stderr, "motif %s site %d seqno %d pos %d is_pos %d score %0.14f\n", model->motif->id, i, sites[i].seqno,
+sites[i].pos, sites[i].is_positive, sites[i].score);
 
       // Update score threshold if p-value improved.
       if (log_pvalue < best_log_pvalue) {
