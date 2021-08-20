@@ -659,8 +659,8 @@ void score_model_pssm(
       } // p-value
 
 //FIXME
-fprintf(stderr, "motif %s site %d seqno %d pos %d is_pos %d score %0.14f\n", model->motif->id, i, sites[i].seqno,
-sites[i].pos, sites[i].is_positive, sites[i].score);
+fprintf(stderr, "motif %s site %d seqno %d pos %d is_pos %d score %0.14f log_pvalue %0.14f best_log_pvalue %0.14f improved %d\n", model->motif->id, i, sites[i].seqno,
+sites[i].pos, sites[i].is_positive, sites[i].score, log_pvalue, best_log_pvalue, log_pvalue < best_log_pvalue);
 
       // Update score threshold if p-value improved.
       if (log_pvalue < best_log_pvalue) {
