@@ -207,7 +207,7 @@ sub transform_data {
       (defined $this_motif->{"sites"}) ? $this_motif->{"sites"} : " ", 
       (defined $this_motif->{"sea_pvalue"}) ? $this_motif->{"sea_pvalue"} : " ",
       (defined $this_motif->{"pgm_evalue"}) ? $this_motif->{"pgm_evalue"} : " ",
-      (defined $this_motif->{"pgm_evalue_accurate"}) ? $this_motif->{"pgm_evalue_accurate"} : " ",
+      (defined $this_motif->{"pgm_evalue_accurate"}) ? ($this_motif->{"pgm_evalue_accurate"} ? "1" : "0") : "",
       (defined $this_motif->{"best_match_source"}) ? $this_motif->{"best_match_source"} : $this_motif->{"source"}, 
       (defined $this_motif->{"best_match"}) ? $this_motif->{"best_match"} : $this_motif->{"id"}, 
       (defined $this_motif->{"url"}) ? $this_motif->{"url"} : " " 

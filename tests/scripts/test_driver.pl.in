@@ -11,15 +11,13 @@ use File::Spec::Functions qw(catfile catdir tmpdir file_name_is_absolute updir);
 use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
+use Sys::Info;
+use Sys::Info::Constants qw(:device_cpu);
 
+# Get system information.
 my %options;
-
-# Get number of cores.
-my $cores = 1;
-if (eval{require Sys::Info} && eval{require Sys::Info::Constants}) {
-  my $info = Sys::Info->new;
-  $cores = $info->device(CPU => %options)->count;
-}
+my $info = Sys::Info->new;
+my $cpu = $info->device(CPU => %options);
 
 =head1 NAME
 
@@ -107,7 +105,7 @@ my $abs_top_srcdir = "@MYDISTDIR@";
 my $color_tests = (-t STDOUT); # FALSE
 my $expect_failure = 0; # FALSE
 my $enable_hard_errors = 1; # TRUE
-#my $cores = $cpu->count;
+my $cores = $cpu->count;
 my $update = undef;
 my $update_all = undef;
 my $comprehensive = 0; # FALSE

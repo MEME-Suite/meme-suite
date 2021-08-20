@@ -665,17 +665,11 @@ static void print_passing_sequences_tsv(
       "%s\t"    // Motif DB
       "%s\t"    // Motif ID
       "%s\t"    // Motif Alternate ID
-//FIXME
-      "%d\t"    // Sequence number
       "%s\t"    // Sequence ID
-//FIXME
-      //"%.2f\t"  // Score
-      "%.15f\t"  // Score
+      "%.2f\t"  // Score
       "%s\t"    // tf/fp
       "%d\n",   // holdout set?
       db->source, get_motif_id(motif), get_motif_id2(motif),
-//FIXME
-sequences[i].seqno,
       sequences[i].desc, sequences[i].score, (sequences[i].is_tp ? "tp" : "fp"),
       sequences[i].dbno
     );
@@ -1052,8 +1046,6 @@ int main(int argc, char *argv[])
       score_model_pssm(&options, test_multiseq, model, !train_multiseq, true, PASSING, true, true);
       // Adjust for multiple tests if the score threshold was optimized on the test set.
       if (!train_multiseq) model->test_log_pvalue = LOGEV(log(model->n_eff_tests), model->test_log_pvalue);
-//FIXME
-if (!train_multiseq) fprintf(stderr, "id %s n_eff_tests %d\n", get_motif_id(motif), model->n_eff_tests);
       // Compute the E-value.
       model->test_log_evalue = log(num_motifs) + model->test_log_pvalue;
       // Get the total number of sequences with sites and the site count distribution.

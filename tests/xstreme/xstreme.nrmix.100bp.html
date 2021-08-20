@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "version": "5.4.0",
-        "revision": "a811b14dc8b6882270e1887d7db8e534fdd55b99",
-        "release": "Tue Mar 9 17:38:20 2021 -0800",
+        "revision": "69feb327044e186cd629db061c94b8584d0ca60e",
+        "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": [
           "xstreme", "--p", "common/nrmix.100bp.fa", "--oc",
           "results/xstreme7", "--verbosity", "0", "--m",
@@ -26,14 +26,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.019227,
+            "time": 0.010923,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme7/background",
             "status": 0,
             "oot": false,
-            "time": 0.016112,
+            "time": 0.008334,
             "outputs": [
               {
                 "name": "Background",
@@ -45,7 +45,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme7/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile results/xstreme7/background --seed 0 --align center --evalue --thresh 0.5 --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 18.929997,
+            "time": 5.473508,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -63,7 +63,7 @@
             "cmd": "meme -oc results/xstreme7/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme7/background -markov_order 2 -seed 0 -dna -revcomp -nmotifs 4 -p 6 -nostatus -searchsize 50000 common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 118.953629,
+            "time": 61.225177,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -81,7 +81,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/sea_disc_out --qvalue --thresh 1 --order 2 --bfile results/xstreme7/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme7/meme_out/meme.xml --m results/xstreme7/streme_out/streme.xml --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.181702,
+            "time": 0.201386,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -96,7 +96,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/sea_out --thresh 0.5 --order 2 --bfile results/xstreme7/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme7/meme_out/meme.xml --m results/xstreme7/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 1.068354,
+            "time": 1.736139,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -114,14 +114,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme7/background --seed 0 --motif-pseudo 0.01 --p common/nrmix.100bp.fa --m results/xstreme7/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.193994,
+            "time": 0.258942,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme7/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme7/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.37129,
+            "time": 0.824778,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -139,7 +139,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme7/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme7/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.364809,
+            "time": 0.862861,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -157,7 +157,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme7/combined.meme results/xstreme7/combined.meme 1> results/xstreme7/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 1.13193,
+            "time": 0.711725,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -169,7 +169,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_1 --bgfile results/xstreme7/background --motif 6-GCCACCAGRGGGCRG results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.089684,
+            "time": 0.058997,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -187,7 +187,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_2 --bgfile results/xstreme7/background --motif DHWTGCTGAGTCAT results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.176898,
+            "time": 0.114081,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -205,7 +205,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_3 --bgfile results/xstreme7/background --motif 2-CCCCTCCCCT results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.089276,
+            "time": 0.054436,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -223,7 +223,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_4 --bgfile results/xstreme7/background --motif 1-VTTATC results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.183366,
+            "time": 0.043865,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -241,7 +241,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_5 --bgfile results/xstreme7/background --motif CCDCYYCC results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.165193,
+            "time": 0.114511,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -259,7 +259,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_6 --bgfile results/xstreme7/background --motif 4-CAACCACA results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.092547,
+            "time": 0.056395,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -277,7 +277,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_7 --bgfile results/xstreme7/background --motif 5-GACTACAK results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.136269,
+            "time": 0.056937,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -295,7 +295,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_8 --bgfile results/xstreme7/background --motif WAAAAAAAAAAAVAA results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.164993,
+            "time": 0.123826,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -423,7 +423,7 @@
             "rank": 1,
             "sea_pvalue": "1.91e-009",
             "sea_evalue": "4.12e-007",
-            "sea_qvalue": "2.32e-007",
+            "sea_qvalue": "2.25e-007",
             "pgm_evalue": "3.50e+000",
             "pgm_evalue_accurate": true,
             "cluster": 1,
@@ -489,7 +489,7 @@
             "rank": 2,
             "sea_pvalue": "2.10e-008",
             "sea_evalue": "4.53e-006",
-            "sea_qvalue": "1.27e-006",
+            "sea_qvalue": "1.24e-006",
             "pgm_evalue": "4.70e-045",
             "pgm_evalue_accurate": true,
             "cluster": 2,
@@ -620,7 +620,7 @@
             "rank": 3,
             "sea_pvalue": "3.10e-007",
             "sea_evalue": "6.69e-005",
-            "sea_qvalue": "1.25e-005",
+            "sea_qvalue": "1.22e-005",
             "pgm_evalue": "5.17e-001",
             "pgm_evalue_accurate": true,
             "cluster": 3,
@@ -704,7 +704,7 @@
             "rank": 4,
             "sea_pvalue": "6.81e-006",
             "sea_evalue": "1.47e-003",
-            "sea_qvalue": "1.57e-004",
+            "sea_qvalue": "1.52e-004",
             "pgm_evalue": "1.47e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0035.3&rm=present&collection=CORE",
@@ -744,7 +744,7 @@
             "rank": 5,
             "sea_pvalue": "7.67e-006",
             "sea_evalue": "1.66e-003",
-            "sea_qvalue": "1.57e-004",
+            "sea_qvalue": "1.52e-004",
             "pgm_evalue": "1.66e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0466.1&rm=present&collection=CORE",
@@ -785,7 +785,7 @@
             "rank": 6,
             "sea_pvalue": "7.73e-006",
             "sea_evalue": "1.67e-003",
-            "sea_qvalue": "1.57e-004",
+            "sea_qvalue": "1.52e-004",
             "pgm_evalue": "1.67e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0501.1&rm=present&collection=CORE",
@@ -830,7 +830,7 @@
             "rank": 7,
             "sea_pvalue": "1.35e-005",
             "sea_evalue": "2.91e-003",
-            "sea_qvalue": "2.34e-004",
+            "sea_qvalue": "2.28e-004",
             "pgm_evalue": "1.88e-001",
             "pgm_evalue_accurate": true,
             "cluster": 5,
@@ -904,7 +904,7 @@
             "rank": 8,
             "sea_pvalue": "1.70e-005",
             "sea_evalue": "3.67e-003",
-            "sea_qvalue": "2.58e-004",
+            "sea_qvalue": "2.51e-004",
             "pgm_evalue": "3.67e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0591.1&rm=present&collection=CORE",
@@ -948,7 +948,7 @@
             "rank": 9,
             "sea_pvalue": "2.33e-005",
             "sea_evalue": "5.03e-003",
-            "sea_qvalue": "3.14e-004",
+            "sea_qvalue": "3.06e-004",
             "pgm_evalue": "5.03e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0036.2&rm=present&collection=CORE",
@@ -991,7 +991,7 @@
             "rank": 10,
             "sea_pvalue": "4.49e-005",
             "sea_evalue": "9.69e-003",
-            "sea_qvalue": "5.45e-004",
+            "sea_qvalue": "5.30e-004",
             "pgm_evalue": "9.69e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0102.3&rm=present&collection=CORE",
@@ -1031,7 +1031,7 @@
             "rank": 11,
             "sea_pvalue": "1.03e-004",
             "sea_evalue": "2.23e-002",
-            "sea_qvalue": "1.14e-003",
+            "sea_qvalue": "1.11e-003",
             "pgm_evalue": "2.23e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0478.1&rm=present&collection=CORE",
@@ -1072,7 +1072,7 @@
             "rank": 12,
             "sea_pvalue": "1.51e-004",
             "sea_evalue": "3.27e-002",
-            "sea_qvalue": "1.53e-003",
+            "sea_qvalue": "1.49e-003",
             "pgm_evalue": "4.80e-025",
             "pgm_evalue_accurate": true,
             "cluster": 1,
@@ -1148,7 +1148,7 @@
             "rank": 13,
             "sea_pvalue": "1.67e-004",
             "sea_evalue": "3.61e-002",
-            "sea_qvalue": "1.56e-003",
+            "sea_qvalue": "1.52e-003",
             "pgm_evalue": "1.60e-009",
             "pgm_evalue_accurate": true,
             "cluster": 6,
@@ -1223,7 +1223,7 @@
             "sea_total_sites": 116,
             "sea_site_distr": [
               2, 1, 2, 0, 3, 1, 4, 2, 1, 1, 0, 0, 2, 2, 1, 0, 2, 2, 2, 0, 0,
-              1, 1, 1, 2, 1, 0, 0, 1, 2, 2, 2, 1, 2, 2, 1, 1, 0, 1, 4, 1, 1,
+              1, 1, 1, 2, 1, 0, 0, 1, 2, 1, 2, 1, 2, 2, 1, 1, 0, 1, 4, 1, 1,
               2, 0, 1, 2, 1, 1, 2, 4, 1, 3, 0, 2, 1, 1, 0, 0, 1, 1, 2, 2, 1,
               3, 0, 0, 2, 1, 0, 3, 0, 1, 2, 0, 1, 1, 2, 1, 2, 3, 0, 0, 0, 2,
               3, 2, 0, 1, 0, 1, 1, 1
@@ -1242,7 +1242,7 @@
             "rank": 14,
             "sea_pvalue": "1.92e-004",
             "sea_evalue": "4.14e-002",
-            "sea_qvalue": "1.58e-003",
+            "sea_qvalue": "1.56e-003",
             "pgm_evalue": "4.14e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0062.2&rm=present&collection=CORE",
@@ -1265,7 +1265,7 @@
             "sea_site_distr": [
               0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0,
               2, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 2, 2,
-              1, 1, 0, 1, 1, 1, 2, 0, 0, 1, 0, 1, 1, 0, 1, 0, 2, 2, 0, 1, 0,
+              1, 1, 0, 1, 1, 1, 2, 0, 0, 1, 0, 0, 1, 0, 1, 0, 2, 2, 0, 1, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1,
               0, 0, 0, 0, 0
             ],
@@ -1282,7 +1282,7 @@
             "rank": 15,
             "sea_pvalue": "1.98e-004",
             "sea_evalue": "4.28e-002",
-            "sea_qvalue": "1.58e-003",
+            "sea_qvalue": "1.56e-003",
             "pgm_evalue": "4.28e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0037.2&rm=present&collection=CORE",
@@ -1315,12 +1315,12 @@
             "alt": "JUN",
             "consensus": "DDRATGATGTCAT",
             "len": 13,
-            "sites": 56,
+            "sites": 36,
             "rank": 16,
-            "sea_pvalue": "2.08e-004",
-            "sea_evalue": "4.50e-002",
-            "sea_qvalue": "1.58e-003",
-            "pgm_evalue": "4.50e-002",
+            "sea_pvalue": "2.57e-004",
+            "sea_evalue": "5.54e-002",
+            "sea_qvalue": "1.90e-003",
+            "pgm_evalue": "5.54e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0488.1&rm=present&collection=CORE",
             "cluster": 4,
@@ -1349,7 +1349,7 @@
               1, 0, 0
             ],
             "sea_max_sites": 4,
-            "sea_site_hist": [0, 39, 14, 1, 2]
+            "sea_site_hist": [0, 25, 8, 2, 1]
           }, {
             "pgm": "sea",
             "db": 0,
@@ -1361,7 +1361,7 @@
             "rank": 17,
             "sea_pvalue": "4.21e-004",
             "sea_evalue": "9.10e-002",
-            "sea_qvalue": "3.01e-003",
+            "sea_qvalue": "2.93e-003",
             "pgm_evalue": "9.10e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0491.1&rm=present&collection=CORE",
@@ -1401,7 +1401,7 @@
             "rank": 18,
             "sea_pvalue": "5.45e-004",
             "sea_evalue": "1.18e-001",
-            "sea_qvalue": "3.68e-003",
+            "sea_qvalue": "3.58e-003",
             "pgm_evalue": "1.18e-001",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0477.1&rm=present&collection=CORE",
@@ -1441,7 +1441,7 @@
             "rank": 19,
             "sea_pvalue": "6.27e-004",
             "sea_evalue": "1.35e-001",
-            "sea_qvalue": "3.79e-003",
+            "sea_qvalue": "3.68e-003",
             "pgm_evalue": "1.35e-001",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0492.1&rm=present&collection=CORE",
@@ -1486,7 +1486,7 @@
             "rank": 20,
             "sea_pvalue": "6.50e-004",
             "sea_evalue": "1.40e-001",
-            "sea_qvalue": "3.79e-003",
+            "sea_qvalue": "3.68e-003",
             "pgm_evalue": "8.48e-001",
             "pgm_evalue_accurate": true,
             "cluster": 7,
@@ -1544,7 +1544,7 @@
             "rank": 21,
             "sea_pvalue": "6.55e-004",
             "sea_evalue": "1.41e-001",
-            "sea_qvalue": "3.79e-003",
+            "sea_qvalue": "3.68e-003",
             "pgm_evalue": "1.41e-001",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0476.1&rm=present&collection=CORE",
@@ -1584,7 +1584,7 @@
             "rank": 22,
             "sea_pvalue": "8.13e-004",
             "sea_evalue": "1.76e-001",
-            "sea_qvalue": "4.49e-003",
+            "sea_qvalue": "4.37e-003",
             "pgm_evalue": "1.76e-001",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0482.1&rm=present&collection=CORE",
@@ -1624,7 +1624,7 @@
             "rank": 23,
             "sea_pvalue": "8.93e-004",
             "sea_evalue": "1.93e-001",
-            "sea_qvalue": "4.72e-003",
+            "sea_qvalue": "4.59e-003",
             "pgm_evalue": "1.93e-001",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0043.1&rm=present&collection=CORE",
@@ -1665,7 +1665,7 @@
             "rank": 24,
             "sea_pvalue": "1.05e-003",
             "sea_evalue": "2.26e-001",
-            "sea_qvalue": "5.30e-003",
+            "sea_qvalue": "5.15e-003",
             "pgm_evalue": "2.26e-001",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0140.2&rm=present&collection=CORE",
@@ -1711,7 +1711,7 @@
             "rank": 25,
             "sea_pvalue": "1.74e-003",
             "sea_evalue": "3.75e-001",
-            "sea_qvalue": "8.44e-003",
+            "sea_qvalue": "8.21e-003",
             "pgm_evalue": "3.75e-001",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0139.1&rm=present&collection=CORE",
@@ -1758,7 +1758,7 @@
             "rank": 26,
             "sea_pvalue": "2.12e-003",
             "sea_evalue": "4.57e-001",
-            "sea_qvalue": "9.89e-003",
+            "sea_qvalue": "9.62e-003",
             "pgm_evalue": "4.57e-001",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0148.3&rm=present&collection=CORE",
@@ -1904,7 +1904,7 @@
             "sea_total_sites": 30,
             "sea_site_distr": [
               1, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 2, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1,
+              1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 2, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1,
               1, 0, 0, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1,
               0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
               1, 0, 0, 0, 0, 0
@@ -5987,8 +5987,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -6255,7 +6254,7 @@ function get_xstreme_doc_text(doc_type, extra) {
 	of the motif because it is not adjusted for multiple tests.
         SEA estimates the <i>p</i>-value of motifs using
 	either the Fisher exact test or the Binomial test, as is described
-	<a href="https://meme-suite.org/meme/doc/sea.html#significance">here</a>.
+        <a href="` + site_url + `/doc/sea.html#significance">here</a>.
       `);
     case 'xstreme-significance':
       return(`
@@ -6268,15 +6267,15 @@ function get_xstreme_doc_text(doc_type, extra) {
         <ul>
 	  <li>SEA estimates the <i>E</i>-value of the motif using
 	  either the Fisher exact test or the Binomial test, as is described
-	  <a href="https://meme-suite.org/meme/doc/sea.html#significance">here</a>.
+	  <a href="` + site_url + `/doc/sea.html#significance">here</a>.
 	  </li>
           <li>STREME also estimates the <i>E</i>-value of the motif using
 	  either the Fisher exact test or the Binomial test, as is described
-	  <a href="https://meme-suite.org/meme/doc/streme.html#significance">here</a>.
+	  <a href="` + site_url + `/doc/streme.html#significance">here</a>.
 	  </li>
           <li>MEME estimates the <i>E</i>-value of the motif
 	  based on its log likelihood ratio,
-	  as is described <a href="https://meme-suite.org/meme/doc/meme.html#classic_objfun">here</a>.
+	  as is described <a href="` + site_url + `/doc/meme.html#objfun">here</a>.
 	  <b>Note: </b>MEME <i>E</i>-values are based on a different null model
 	  than STREME and SEA <i>E</i>-values and are therefore not directly comparable to them.
           </li>
@@ -8620,9 +8619,8 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -8666,7 +8664,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     default:
@@ -9364,8 +9361,8 @@ table.navigation * td
     <h2 class="mainh pad2" id="data_sec">Motifs</h2>
     <div class="box">
       <p><b>Enriched motifs
-      (E-value &le; <span id="ins_evt"></span> and 3 best STREME motifs).</b></p>
-      <script> $("ins_evt").innerHTML = data["evt"]; </script>
+      (E-value &le; <span id="ins_evt"></span>).</b></p>
+      <script> $("ins_evt").innerHTML = data["evt"] + (data["mea_only"] ? "" : " and 3 best STREME motifs"); </script>
       <div class="motifbox">
         <span class="action" onclick="show_all(true)">Expand All Clusters</span>
         <span class="action" onclick="show_all(false)">Collapse All Clusters</span>

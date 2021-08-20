@@ -14,7 +14,7 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 13	1	6	MEME	CCDCYYCC	MEME-4	CCDCYYCC	8	116	1.67e-004	1.60e-009	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0079.3 (SP1)	http://jaspar2014.genereg.net?ID=MA0079.3&rm=present&collection=CORE
 14	0	6	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0062.2	GABPA	CCGGAAGTGVV	11	49	1.92e-004	4.14e-002	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0062.2	http://jaspar2014.genereg.net?ID=MA0062.2&rm=present&collection=CORE
 15	0	5	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0037.2	GATA3	AGATAAGA	8	28	1.98e-004	4.28e-002	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0037.2	http://jaspar2014.genereg.net?ID=MA0037.2&rm=present&collection=CORE
-16	0	4	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0488.1	JUN	DDRATGATGTCAT	13	56	2.08e-004	4.50e-002	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0488.1	http://jaspar2014.genereg.net?ID=MA0488.1&rm=present&collection=CORE
+16	0	4	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0488.1	JUN	DDRATGATGTCAT	13	36	2.57e-004	5.54e-002	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0488.1	http://jaspar2014.genereg.net?ID=MA0488.1&rm=present&collection=CORE
 17	0	2	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0491.1	JUND	DRTGASTCATS	11	47	4.21e-004	9.10e-002	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0491.1	http://jaspar2014.genereg.net?ID=MA0491.1&rm=present&collection=CORE
 18	0	2	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0477.1	FOSL1	RRTGASTCAKV	11	52	5.45e-004	1.18e-001	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0477.1	http://jaspar2014.genereg.net?ID=MA0477.1&rm=present&collection=CORE
 19	0	4	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0492.1	JUND	DDDRATGABGTCATN	15	53	6.27e-004	1.35e-001	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0492.1	http://jaspar2014.genereg.net?ID=MA0492.1&rm=present&collection=CORE
@@ -30,6 +30,6 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 29	0	2	STREME	3-ATGACTCAGCAWDH	STREME-3	ATGACTCAGCAWDH	14	50	1.66e-002	8.48e-001	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0501.1 (NFE2::MAF)	http://jaspar2014.genereg.net?ID=MA0501.1&rm=present&collection=CORE
 30	1	10	MEME	WAAAAAAAAAAAVAA	MEME-2	WAAAAAAAAAAAVAA	15	24	3.91e-001	1.70e-024	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0481.1 (FOXP1)	http://jaspar2014.genereg.net?ID=MA0481.1&rm=present&collection=CORE
 
-# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.4.0 released on Tue Mar 9 17:38:20 2021 -0800
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.4.0 released on Mon Aug 16 16:18:19 2021 -0700
 # The format of this file is described at https://meme-suite.org/meme/doc/xstreme-output-format.html
 # xstreme --p common/nrmix.100bp.fa --oc results/xstreme7 --verbosity 0 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme -evt 0.5 --meme-nmotifs 4 --meme-searchsize 50000 --meme-p 6
