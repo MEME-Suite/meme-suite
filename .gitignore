@@ -178,6 +178,7 @@ src/ama
 src/ame
 src/centrimo
 src/ceqlogo
+src/citation.js.h
 src/clustalw2fasta
 src/clustalw2phylip
 src/compute-prior-dist
