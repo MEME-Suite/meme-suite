@@ -1,4 +1,4 @@
-<STREME version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
+<STREME version="5.4.0" release="Mon Aug 16 16:18:19 2021 -0700">
   <model>
     <command_line>streme -p common/Klf1-200.fa -oc results/streme9 -objfun cd -minw 6 -maxw 10 -pvt 0.001 -patience 2 -dna -nref 5 -hofract 0.2 -verbosity 1</command_line>
     <train_positives count="160" positions="80000" maxlen="500" file="common/Klf1-200.fa"/>
@@ -83,5 +83,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because 2 consecutive motifs exceeded the p-value threshold (0.001).</reason_for_stopping>
-  <run_time cpu="0.83"/>
+  <run_time cpu="0.87"/>
 </STREME>

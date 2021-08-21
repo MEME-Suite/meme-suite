@@ -8,7 +8,7 @@
       var data = {
         "program": "streme",
         "version": "5.4.0",
-        "release": "Tue Mar 9 17:38:20 2021 -0800",
+        "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": [
           "streme", "-p", "common/farntrans5.s", "-oc", "results/streme5",
           "-objfun", "de", "-order", "1", "-nmotifs", "2", "-protein",
@@ -476,7 +476,7 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 0.20
+          "cpu": 0.21
         }
       };
     </script>
@@ -492,6 +492,11 @@ var site_url = "https://meme-suite.org/meme";
 function $(el) {
   return document.getElementById(el);
 }
+
+/*
+	"new" icon
+*/
+var new_icon_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC";
 
 /*
  * See http://stackoverflow.com/a/5450113/66387
@@ -1025,10 +1030,19 @@ function add_cell(row, node, cls, click_action) {
  *
  * Add a header cell to the table row.
  */
-function add_header_cell(row, node, help_topic, cls, colspan) {
+function add_header_cell(row, node, help_topic, cls, colspan, is_new) {
   var th = document.createElement("th");
   if (node) th.appendChild(node);
   if (help_topic && help_topic !== "") th.appendChild(help_button(help_topic));
+  if (is_new && is_new !== "") {
+    var br = document.createElement("span");
+    br.innerHTML = "<br>";
+    th.appendChild(br);
+    var new_icon = document.createElement("img");
+    new_icon.src = new_icon_src;
+    new_icon.alt = "NEW";
+    th.appendChild(new_icon);
+  }
   if (cls && cls !== "") th.className = cls;
   if (typeof colspan == "number" && colspan > 1) th.colSpan = colspan;
   row.appendChild(th);
@@ -1050,7 +1064,7 @@ function add_text_cell(row, text, cls, action) {
  *
  * Add a text header cell to the table row.
  */
-function add_text_header_cell(row, text, help_topic, cls, action, colspan) {
+function add_text_header_cell(row, text, help_topic, cls, action, colspan, is_new) {
   var node = null;
   if (typeof(text) != 'undefined') {
     var nbsp = (help_topic ? "\u00A0" : "");
@@ -1077,7 +1091,7 @@ function add_text_header_cell(row, text, help_topic, cls, action, colspan) {
       node.style.cursor = "pointer";
     }
   }
-  add_header_cell(row, node, help_topic, cls, colspan);
+  add_header_cell(row, node, help_topic, cls, colspan, is_new);
 }
 
 function setup_help() {
@@ -4741,7 +4755,7 @@ function make_motif_header() {
   }
   if (is_test_set) {
     add_text_header_cell(row, "P-value", "pop_motif_test_pvalue", "motif_pvalue");
-    add_text_header_cell(row, "E-value", "pop_motif_test_evalue", "motif_evalue");
+    add_text_header_cell(row, "E-value", "pop_motif_test_evalue", "motif_evalue", "", "", 1);
   } else {
     add_text_header_cell(row, "Score", "pop_motif_train_pvalue", "motif_score");
   }
@@ -4749,8 +4763,8 @@ function make_motif_header() {
   add_text_header_cell(row, "More", "pop_more", "motif_more");
   add_text_header_cell(row, "Submit/Download", "pop_submit_dl", "motif_submit");
   row.className = "more";
-  add_text_header_cell(row, "Positional Distribution", "pop_site_distr", "col_distribution");
-  add_text_header_cell(row, "Matches per Sequence", "pop_site_hist", "col_histogram");
+  add_text_header_cell(row, "Positional Distribution", "pop_site_distr", "col_distribution", "", "", 1);
+  add_text_header_cell(row, "Matches per Sequence", "pop_site_hist", "col_histogram", "", "", 1);
   return row;
 } // make_motif_header
 
@@ -5204,8 +5218,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -7399,9 +7412,8 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -7445,7 +7457,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     default:
@@ -8446,7 +8457,7 @@ tbody.collapsed *.less {
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="streme.txt">Motifs in MEME Text Format</a>&nbsp;<span id="results_txt_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="sequences.tsv">Matching Sequences</a>&nbsp;<span id="sequences_help"></span>
+      <a class="jump" href="sequences.tsv">Matching Sequences</a>&nbsp;<span id="sequences_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_1">
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="streme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>
       <script>

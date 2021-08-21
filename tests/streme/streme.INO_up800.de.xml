@@ -1,4 +1,4 @@
-<STREME version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
+<STREME version="5.4.0" release="Mon Aug 16 16:18:19 2021 -0700">
   <model>
     <command_line>streme -p common/INO_up800.s -oc results/streme4 -objfun de -order 1 -nmotifs 2 -dna -hofract 0.2 -verbosity 1</command_line>
     <train_positives count="7" positions="5600" maxlen="800" file="common/INO_up800.s"/>
@@ -86,5 +86,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.34"/>
+  <run_time cpu="0.33"/>
 </STREME>

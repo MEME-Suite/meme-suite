@@ -1,4 +1,4 @@
-<STREME version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
+<STREME version="5.4.0" release="Mon Aug 16 16:18:19 2021 -0700">
   <model>
     <command_line>streme -p common/Puf3p.s -oc results/streme7 -objfun de -order 1 -nmotifs 2 -rna -pvt 1e-10 -hofract 0.2 -verbosity 1</command_line>
     <train_positives count="989" positions="98900" maxlen="100" file="common/Puf3p.s"/>
@@ -82,7 +82,7 @@
       <pos A="0.881715" C="0.000170355" G="0.000144223" U="0.117971"/>
       <pos A="0.0344978" C="0.176454" G="0.00707349" U="0.781975"/>
     </motif>
-    <motif id="3-GAAGAAGC" alt="STREME-3" width="8" initial_width="7" seed="GAAGAAGC" score_threshold="8.51728" train_pos_count="111" train_neg_count="29" train_log_pvalue="-12.8707" train_pvalue="1.3e-013" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="29" test_neg_count="11" test_log_pvalue="-2.64678" test_pvalue="2.3e-003" test_log_evalue="-2.04472" test_evalue="9.0e-003" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="n/a" elapsed_time="4.0" total_sites="111" site_distr=" 3 0 2 1 4 1 5 2 2 3 1 0 2 3 4 0 1 1 1 3 3 1 1 2 1 1 1 0 3 0 0 0 1 1 0 0 0 1 0 0 2 0 1 1 0 0 0 0 0 1 0 1 0 1 0 0 3 1 0 1 3 0 1 1 1 2 2 1 1 0 1 2 2 1 3 0 2 1 1 1 1 0 2 2 0 2 0 2 0 3 1 3" max_sites="4" site_hist=" 0 98 12 0 1">
+    <motif id="3-GAAGAAGC" alt="STREME-3" width="8" initial_width="7" seed="GAAGAAGC" score_threshold="8.51728" train_pos_count="111" train_neg_count="29" train_log_pvalue="-12.8707" train_pvalue="1.3e-013" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="29" test_neg_count="11" test_log_pvalue="-2.64678" test_pvalue="2.3e-003" test_log_evalue="-2.04472" test_evalue="9.0e-003" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="n/a" elapsed_time="3.8" total_sites="111" site_distr=" 3 0 2 1 4 1 5 2 2 3 1 0 2 3 4 0 1 1 1 3 3 1 1 2 1 1 1 0 3 0 0 0 1 1 0 0 0 1 0 0 2 0 1 1 0 0 0 0 0 1 0 1 0 1 0 0 3 1 0 1 3 0 1 1 1 2 2 1 1 0 1 2 2 1 3 0 2 1 1 1 1 0 2 2 0 2 0 2 0 3 1 3" max_sites="4" site_hist=" 0 98 12 0 1">
       <pos A="0.0557077" C="0.0556574" G="0.788239" U="0.100396"/>
       <pos A="0.856823" C="0.00580968" G="0.0768032" U="0.0605646"/>
       <pos A="0.806709" C="0.111034" G="0.000230989" U="0.0820259"/>
@@ -92,7 +92,7 @@
       <pos A="0.0254173" C="0.00486614" G="0.969154" U="0.000562457"/>
       <pos A="0.199438" C="0.560508" G="0.105508" U="0.134546"/>
     </motif>
-    <motif id="4-UUUUCUUYYUC" alt="STREME-4" width="11" initial_width="7" seed="UUUUCUUUUUC" score_threshold="9.12266" train_pos_count="135" train_neg_count="32" train_log_pvalue="-17.0967" train_pvalue="8.0e-018" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="25" test_neg_count="11" test_log_pvalue="-1.93447" test_pvalue="1.2e-002" test_log_evalue="-1.33241" test_evalue="4.7e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="n/a" elapsed_time="3.0" total_sites="135" site_distr=" 2 0 2 3 2 1 3 5 2 3 2 1 0 1 3 1 2 1 1 2 0 1 0 1 2 2 1 0 2 3 2 1 0 1 0 2 2 4 2 2 0 1 5 4 1 0 1 1 2 3 3 3 0 1 1 1 0 0 1 2 1 0 2 1 2 1 2 0 0 1 1 0 1 2 2 3 1 3 1 1 3 0 0 2 0 3 1 1 2" max_sites="16" site_hist=" 0 109 20 4 1 0 0 0 0 0 0 0 0 0 0 0 1">
+    <motif id="4-UUUUCUUYYUC" alt="STREME-4" width="11" initial_width="7" seed="UUUUCUUUUUC" score_threshold="9.12266" train_pos_count="135" train_neg_count="32" train_log_pvalue="-17.0967" train_pvalue="8.0e-018" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="25" test_neg_count="11" test_log_pvalue="-1.93447" test_pvalue="1.2e-002" test_log_evalue="-1.33241" test_evalue="4.7e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="n/a" elapsed_time="2.9" total_sites="135" site_distr=" 2 0 2 3 2 1 3 5 2 3 2 1 0 1 3 1 2 1 1 2 0 1 0 1 2 2 1 0 2 3 2 1 0 1 0 2 2 4 2 2 0 1 5 4 1 0 1 1 2 3 3 3 0 1 1 1 0 0 1 2 1 0 2 1 2 1 2 0 0 1 1 0 1 2 2 3 1 3 1 1 3 0 0 2 0 3 1 1 2" max_sites="16" site_hist=" 0 109 20 4 1 0 0 0 0 0 0 0 0 0 0 0 1">
       <pos A="0.0853433" C="0.190242" G="0.000147741" U="0.724267"/>
       <pos A="0.000339825" C="0.190816" G="0.000147741" U="0.808697"/>
       <pos A="0.000339825" C="0.0991547" G="0.0922236" U="0.808282"/>
@@ -107,5 +107,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because 3 consecutive motifs exceeded the p-value threshold (1e-10).</reason_for_stopping>
-  <run_time cpu="4.00"/>
+  <run_time cpu="3.90"/>
 </STREME>

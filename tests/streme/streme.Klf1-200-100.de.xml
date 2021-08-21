@@ -1,4 +1,4 @@
-<STREME version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
+<STREME version="5.4.0" release="Mon Aug 16 16:18:19 2021 -0700">
   <model>
     <command_line>streme -p common/Klf1-200-100.fa -oc results/streme3 -objfun de -order 1 -nmotifs 2 -dna -neval 20 -useer -hofract 0.2 -verbosity 1</command_line>
     <train_positives count="136" positions="13600" maxlen="100" file="common/Klf1-200-100.fa"/>
@@ -84,5 +84,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.61"/>
+  <run_time cpu="0.60"/>
 </STREME>
