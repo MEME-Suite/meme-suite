@@ -23,7 +23,8 @@ PROGRAM_ICONS = \
   sea_icon.png \
   spamo_icon.png \
   streme_icon.png \
-  tomtom_icon.png
+  tomtom_icon.png \
+  xstreme_icon.png
 
 OTHER_IMAGES = \
   exp4b.dna.memory.seqlen.png \
