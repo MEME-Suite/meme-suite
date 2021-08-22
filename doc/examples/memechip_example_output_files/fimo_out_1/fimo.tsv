@@ -656,6 +656,6 @@ WGGGTGTGGYYS	MEME-1	chr9	24715433	24715444	+	10.0986	9.89e-05	0.0974	AGGGAGGGGCC
 WGGGTGTGGYYS	MEME-1	chr11	84637031	84637042	-	10.0845	9.95e-05	0.0977	TGGGCGGGGATC
 WGGGTGTGGYYS	MEME-1	chr1	136638671	136638682	-	10.0845	9.95e-05	0.0977	AGGGTGGGGGAA
 
-# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on May 20 2021 at 11:57:50
+# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on Aug 21 2021 at 15:31:52
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_1 --bgfile memechip_example_output_files/background --motif WGGGTGTGGYYS memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna

@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>XSTREME</title>
+    <title>XSTREME Results</title>
     <script src="xstreme_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>

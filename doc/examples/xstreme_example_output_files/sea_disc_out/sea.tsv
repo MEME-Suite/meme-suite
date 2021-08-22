@@ -18,6 +18,6 @@ RANK	DB	ID	ALT_ID	CONSENSUS	TP	TP%	FP	FP%	ENR_RATIO	SCORE_THR	PVALUE	LOG_PVALUE	
 17	xstreme_example_output_files/meme_out/meme.xml	TGCACTCCAGCCTGG	MEME-7	TGCACTCCAGCCTGG	20	1.06	3	0.16	5.25	2.4	2.35e-4	-8.35	4.24e-3	-5.46	2.49e-4	-8.30
 18	xstreme_example_output_files/meme_out/meme.xml	RGCTCACTGCAGCCT	MEME-10	RGCTCACTGCAGCCT	41	2.17	16	0.85	2.47	0.67	5.81e-4	-7.45	1.05e-2	-4.56	5.81e-4	-7.45
 
-# SEA (Simple Enrichment Analysis): Version 5.4.0 compiled on May 23 2021 at 09:19:24
+# SEA (Simple Enrichment Analysis): Version 5.4.0 compiled on Aug 21 2021 at 15:31:59
 # The format of this file is described at https://meme-suite.org/meme/doc/sea-output-format.html.
 # sea --verbosity 1 --oc xstreme_example_output_files/sea_disc_out --qvalue --thresh 1 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m xstreme_example_output_files/meme_out/meme.xml --m xstreme_example_output_files/streme_out/streme.xml --p nrmix.nseqs.100.100bp.seed.1.fa

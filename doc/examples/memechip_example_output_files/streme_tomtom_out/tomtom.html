@@ -8,7 +8,7 @@
       var data = {
         "program": "Tomtom",
         "version": "5.4.0",
-        "release": "Tue Mar 9 17:38:20 2021 -0800",
+        "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": [
           "tomtom", "-verbosity", "1", "-oc",
           "memechip_example_output_files/streme_tomtom_out", "-min-overlap",
@@ -104,7 +104,7 @@
             "name": "streme.xml",
             "loaded": 6,
             "excluded": 0,
-            "last_modified": "Sat May 22 13:38:33 2021"
+            "last_modified": "Sat Aug 21 17:40:48 2021"
           }
         ],
         "target_dbs": [
@@ -113,7 +113,7 @@
             "name": "JASPAR2018_CORE_non-redundant",
             "loaded": 1404,
             "excluded": 0,
-            "last_modified": "Sun Feb 28 16:39:39 2021"
+            "last_modified": "Mon Aug 16 16:20:49 2021"
           }
         ],
         "queries": [
@@ -219,7 +219,7 @@
             "nsites": 24,
             "evalue": "4.9e-008",
             "pwm": [
-              [0.691203, 0.131578, 0.174643, 0.00257695], 
+              [0.691203, 0.131578, 0.174642, 0.00257695], 
               [0.992227, 0.00259803, 0.00259803, 0.00257695], 
               [0.777054, 0.21777, 0.00259803, 0.00257695], 
               [0.00257695, 0.992248, 0.00259803, 0.00257695], 
@@ -1398,9 +1398,9 @@
         ],
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "when": "Sat May 22 13:38:50 2021",
-          "cycles": 2601920,
-          "seconds": 2.602
+          "when": "Sat Aug 21 17:41:09 2021",
+          "cycles": 3122389,
+          "seconds": 3.122
         }
       };
     </script>
@@ -2199,8 +2199,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -5739,9 +5738,8 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -5785,7 +5783,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     default:

@@ -2,13 +2,13 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MEME</title>
+    <title>MEME Results</title>
     <script>
       // @JSON_VAR data
       var data = {
         "program": "MEME",
         "version": "5.4.0",
-        "release": "Tue Mar 9 17:38:20 2021 -0800",
+        "release": "Mon Aug 16 16:18:19 2021 -0700",
         "stop_reason": "Stopped because requested number of motifs (3) found.",
         "cmd": [
           "meme", "lex0.fna", "-oc", "meme_example_output_files", "-dna",
@@ -210,7 +210,7 @@
             "re": 24.8,
             "llr": 241,
             "bt": 8.86057,
-            "time": 0.298262,
+            "time": 0.814575,
             "psm": [
               [-102, -1045, -1045, 156], [156, -1045, -156, -202], 
               [-1045, 225, -1045, -1045], [-1045, -1045, -1045, 179], 
@@ -368,7 +368,7 @@
             "re": 60.9,
             "llr": 169,
             "bt": 9.9419,
-            "time": 0.621064,
+            "time": 1.601371,
             "psm": [
               [-865, -865, -865, 178], [-865, -865, -865, 178], 
               [-865, -865, 125, 79], [-865, 225, -865, -865], 
@@ -486,7 +486,7 @@
             "re": 40.0,
             "llr": 166,
             "bt": 8.32394,
-            "time": 0.925820,
+            "time": 2.314748,
             "psm": [
               [-923, 166, -923, 20], [-80, -923, -923, 152], 
               [-80, -923, -33, 120], [-923, 125, 125, -923], 
@@ -5680,8 +5680,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -8438,9 +8437,8 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -8484,7 +8482,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     default:

@@ -1,4 +1,4 @@
-MEME version 5.4.0 (Tue Mar 9 17:38:20 2021 -0800)
+MEME version 5.4.0 (Mon Aug 16 16:18:19 2021 -0700)
 
 ALPHABET= ACGT
 
@@ -652,7 +652,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 30 E= 0.0e+000
 MOTIF 44 6-AAACGCCCW-STREME-6
 
 letter-probability matrix: alength= 4 w= 9 nsites= 24 E= 6.0e+000
-  0.693041	  0.131085	  0.174329	  0.001546	
+  0.693041	  0.131085	  0.174328	  0.001546	
   0.995320	  0.001567	  0.001567	  0.001546	
   0.779250	  0.217636	  0.001567	  0.001546	
   0.001546	  0.995341	  0.001567	  0.001546	

@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MEME-ChIP</title>
+    <title>MEME-ChIP Results</title>
     <script src="meme-chip_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>

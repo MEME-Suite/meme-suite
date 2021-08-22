@@ -163,6 +163,6 @@ motif_id	motif_alt_id	sequence_name	start	stop	strand	score	p-value	q-value	matc
 8-GGTCACGTGABBS	STREME-8	X	13510427	13510439	+	9.49438	9.75e-05	0.222	GGTCATGTGTCCA
 8-GGTCACGTGABBS	STREME-8	17	73029785	73029797	+	9.44944	9.96e-05	0.226	GGCCACGTGCCCC
 
-# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on May 23 2021 at 09:19:18
+# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on Aug 21 2021 at 15:31:52
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_9 --bgfile xstreme_example_output_files/background --motif 8-GGTCACGTGABBS xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa

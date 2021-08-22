@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MEME</title>
+    <title>MEME Results</title>
     <script src="meme_data.js"></script>
     <script src="constants.js"></script>
     <script src="utilities.js"></script>

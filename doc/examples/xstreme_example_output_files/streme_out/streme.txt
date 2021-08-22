@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.4.0 (Release date: Tue Mar 9 17:38:20 2021 -0800)
+MEME version 5.4.0 (Release date: Mon Aug 16 16:18:19 2021 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -84,7 +84,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 87 E= 4.3e-002
  0.026780 0.972269 0.000529 0.000422
  0.000422 0.998627 0.000529 0.000422
  0.000422 0.013708 0.211416 0.774454
- 0.119033 0.099503 0.781042 0.000422
+ 0.119033 0.099502 0.781042 0.000422
  0.167523 0.054813 0.295981 0.481683
  0.184946 0.199818 0.182858 0.432378
 
@@ -148,5 +148,5 @@ COMMAND:	streme --verbosity 1 --oc xstreme_example_output_files/streme_out -dna 
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	21.45 seconds
+FINALTIME:	21.87 seconds
 ********************************************************************************

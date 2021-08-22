@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<tomtom version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
+<tomtom version="5.4.0" release="Mon Aug 16 16:18:19 2021 -0700">
   <model>
     <command_line>tomtom -verbosity 1 -oc memechip_example_output_files/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme</command_line>
     <distance_measure value="pearson"/>
@@ -24,13 +24,13 @@
     <strands>both</strands>
     <background from="--query--" A="0.25" C="0.25" G="0.25" T="0.25"/>
     <host>Timothys-Mac-Mini.local</host>
-    <when>Sat May 22 13:38:50 2021</when>
+    <when>Sat Aug 21 17:41:09 2021</when>
   </model>
   <query_dbs>
-    <db source="memechip_example_output_files/streme_out/streme.xml" name="streme.xml" loaded="6" excluded="0" last_mod_date="Sat May 22 13:38:33 2021"/>
+    <db source="memechip_example_output_files/streme_out/streme.xml" name="streme.xml" loaded="6" excluded="0" last_mod_date="Sat Aug 21 17:40:48 2021"/>
   </query_dbs>
   <target_dbs>
-    <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Sun Feb 28 16:39:39 2021"/>
+    <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Mon Aug 16 16:20:49 2021"/>
   </target_dbs>
   <queries>
     <motif db="0" id="1-RCCACACCCWD" alt="STREME-1" length="11" nsites="262" evalue="6.3e-007">
@@ -93,7 +93,7 @@
       <pos A="0.856601" C="0.0927388" G="0.0478071" T="0.00285333"/>
     </motif>
     <motif db="0" id="6-AAACGCCCW" alt="STREME-6" length="9" nsites="24" evalue="4.9e-008">
-      <pos A="0.691203" C="0.131578" G="0.174643" T="0.00257695"/>
+      <pos A="0.691203" C="0.131578" G="0.174642" T="0.00257695"/>
       <pos A="0.992227" C="0.00259803" G="0.00259803" T="0.00257695"/>
       <pos A="0.777054" C="0.21777" G="0.00259803" T="0.00257695"/>
       <pos A="0.00257695" C="0.992248" G="0.00259803" T="0.00257695"/>
@@ -772,5 +772,5 @@
       <target idx="34" rc="y" off="8" pv="6.97e-04" ev="9.79e-01" qv="2.01e-01"/>
     </query>
   </matches>
-  <runtime cycles="2601920" seconds="2.602"/>
+  <runtime cycles="3122389" seconds="3.122"/>
 </tomtom>

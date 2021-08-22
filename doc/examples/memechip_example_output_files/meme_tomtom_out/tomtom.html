@@ -8,7 +8,7 @@
       var data = {
         "program": "Tomtom",
         "version": "5.4.0",
-        "release": "Tue Mar 9 17:38:20 2021 -0800",
+        "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": [
           "tomtom", "-verbosity", "1", "-oc",
           "memechip_example_output_files/meme_tomtom_out", "-min-overlap",
@@ -104,7 +104,7 @@
             "name": "meme.xml",
             "loaded": 3,
             "excluded": 0,
-            "last_modified": "Sat May 22 13:38:27 2021"
+            "last_modified": "Sat Aug 21 17:40:40 2021"
           }
         ],
         "target_dbs": [
@@ -113,7 +113,7 @@
             "name": "JASPAR2018_CORE_non-redundant",
             "loaded": 1404,
             "excluded": 0,
-            "last_modified": "Sun Feb 28 16:39:39 2021"
+            "last_modified": "Mon Aug 16 16:20:49 2021"
           }
         ],
         "queries": [
@@ -976,9 +976,9 @@
         ],
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "when": "Sat May 22 13:38:47 2021",
-          "cycles": 2543157,
-          "seconds": 2.543
+          "when": "Sat Aug 21 17:41:05 2021",
+          "cycles": 3077462,
+          "seconds": 3.077
         }
       };
     </script>
@@ -1777,8 +1777,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -5317,9 +5316,8 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -5363,7 +5361,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     default:

@@ -2,15 +2,15 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>XSTREME</title>
+    <title>XSTREME Results</title>
     <script>
       // @JSON_VAR data
       var data = {
         "version": "5.4.0",
-        "revision": "a811b14dc8b6882270e1887d7db8e534fdd55b99",
-        "release": "Tue Mar 9 17:38:20 2021 -0800",
+        "revision": "69feb327044e186cd629db061c94b8584d0ca60e",
+        "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": [
-          "xstreme", "-oc", "xstreme_example_output_files", "--meme-p", "6",
+          "xstreme", "-oc", "xstreme_example_output_files", "--meme-p", "1",
           "--p", "nrmix.nseqs.100.100bp.seed.1.fa", "--m",
           "JASPAR2018_CORE_non-redundant.meme"
         ],
@@ -24,14 +24,14 @@
             "cmd": "getsize nrmix.nseqs.100.100bp.seed.1.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.019662,
+            "time": 0.016766,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 nrmix.nseqs.100.100bp.seed.1.fa xstreme_example_output_files/background",
             "status": 0,
             "oot": false,
-            "time": 0.007943,
+            "time": 0.012367,
             "outputs": [
               {
                 "name": "Background",
@@ -43,7 +43,7 @@
             "cmd": "streme --verbosity 1 --oc xstreme_example_output_files/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --evalue --thresh 0.05 --p nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 21.464221,
+            "time": 21.880334,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -58,10 +58,10 @@
             ]
           }, {
             "name": "meme",
-            "cmd": "meme -oc xstreme_example_output_files/meme_out -mod zoops -minw 6 -maxw 15 -bfile xstreme_example_output_files/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 6 -nostatus nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "meme -oc xstreme_example_output_files/meme_out -mod zoops -minw 6 -maxw 15 -bfile xstreme_example_output_files/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 1 -nostatus nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 764.583313,
+            "time": 1857.895271,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -79,7 +79,7 @@
             "cmd": "sea --verbosity 1 --oc xstreme_example_output_files/sea_disc_out --qvalue --thresh 1 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m xstreme_example_output_files/meme_out/meme.xml --m xstreme_example_output_files/streme_out/streme.xml --p nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.308822,
+            "time": 0.626809,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -94,7 +94,7 @@
             "cmd": "sea --verbosity 1 --oc xstreme_example_output_files/sea_out --thresh 0.05 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --motif-pseudo 0.01 --m xstreme_example_output_files/meme_out/meme.xml --m xstreme_example_output_files/streme_out/streme.xml --m JASPAR2018_CORE_non-redundant.meme --p nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 15.321883,
+            "time": 46.223604,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -112,14 +112,14 @@
             "cmd": "sea --verbosity 1 --oc xstreme_example_output_files/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile xstreme_example_output_files/background --seed 0 --motif-pseudo 0.01 --p nrmix.nseqs.100.100bp.seed.1.fa --m xstreme_example_output_files/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 2.764963,
+            "time": 7.047636,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc xstreme_example_output_files/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc xstreme_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 5.671756,
+            "time": 5.578491,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -137,7 +137,7 @@
             "cmd": "tomtom -verbosity 1 -oc xstreme_example_output_files/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc xstreme_example_output_files/meme_out/meme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 9.233508,
+            "time": 9.112495,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -155,7 +155,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 xstreme_example_output_files/combined.meme xstreme_example_output_files/combined.meme 1> xstreme_example_output_files/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 22.91938,
+            "time": 23.056456,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -167,7 +167,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_1 --bgfile xstreme_example_output_files/background --motif 2-GCTGAGTCATN xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.166832,
+            "time": 0.181171,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -185,7 +185,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_2 --bgfile xstreme_example_output_files/background --motif CCASYAGRKGGCRSY xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.152932,
+            "time": 0.177892,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -203,7 +203,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_3 --bgfile xstreme_example_output_files/background --motif 5-AGATAAGG xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.151826,
+            "time": 0.178748,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -221,7 +221,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_4 --bgfile xstreme_example_output_files/background --motif SCCCCGCCCCC xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.154799,
+            "time": 0.184492,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -239,7 +239,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_5 --bgfile xstreme_example_output_files/background --motif 3-GCGCATGCGCAC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.14985,
+            "time": 0.176886,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -257,7 +257,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_6 --bgfile xstreme_example_output_files/background --motif 4-CACTTCCTGKT xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.150398,
+            "time": 0.178465,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -275,7 +275,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_7 --bgfile xstreme_example_output_files/background --motif GACTACAWYTCCCAG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.157109,
+            "time": 0.177291,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -293,7 +293,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_8 --bgfile xstreme_example_output_files/background --motif TTTTYTTTTYTTTYW xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.152017,
+            "time": 0.179759,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -311,7 +311,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_9 --bgfile xstreme_example_output_files/background --motif 8-GGTCACGTGABBS xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.15075,
+            "time": 0.177816,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -329,7 +329,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_10 --bgfile xstreme_example_output_files/background --motif 7-CAAGATGGC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.150654,
+            "time": 0.176813,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -347,7 +347,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_11 --bgfile xstreme_example_output_files/background --motif TGCACTCCAGCCTGG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.15778,
+            "time": 0.179054,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -365,7 +365,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_12 --bgfile xstreme_example_output_files/background --motif RGCTCACTGCAGCCT xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.149138,
+            "time": 0.178522,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -463,7 +463,7 @@
           "source": "nrmix.nseqs.100.100bp.seed.1.fa",
           "count": 2100,
           "maxlen": 100,
-          "file": "../../../../../../../../Users/t.bailey/meme_git/meme-xstreme/doc/examples/example-datasets/nrmix.nseqs.100.100bp.seed.1.fa"
+          "file": "../../../../../../../../Users/t.bailey/meme_git/meme/doc/examples/example-datasets/nrmix.nseqs.100.100bp.seed.1.fa"
         },
         "neg_sequence_db": {
           "source": "2-order shuffled primary sequences",
@@ -1004,7 +1004,7 @@
             "rank": 7,
             "sea_pvalue": "2.45e-033",
             "sea_evalue": "3.49e-030",
-            "sea_qvalue": "3.64e-031",
+            "sea_qvalue": "3.63e-031",
             "pgm_evalue": "3.49e-030",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0490.1",
@@ -1085,7 +1085,7 @@
             "rank": 9,
             "sea_pvalue": "2.11e-030",
             "sea_evalue": "3.01e-027",
-            "sea_qvalue": "2.44e-028",
+            "sea_qvalue": "2.43e-028",
             "pgm_evalue": "3.01e-027",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0476.1",
@@ -1430,7 +1430,7 @@
             "rank": 13,
             "sea_pvalue": "1.21e-028",
             "sea_evalue": "1.73e-025",
-            "sea_qvalue": "9.67e-027",
+            "sea_qvalue": "9.66e-027",
             "pgm_evalue": "1.73e-025",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0489.1",
@@ -1457,7 +1457,7 @@
               0, 3, 3, 0, 2, 1, 0, 1, 3, 3, 2, 2, 1, 2, 4, 3, 2, 0, 0, 5, 3,
               2, 6, 5, 2, 5, 3, 9, 4, 4, 5, 4, 6, 8, 5, 4, 6, 5, 6, 4, 5, 2,
               6, 5, 0, 1, 4, 6, 5, 2, 2, 4, 5, 5, 7, 4, 2, 3, 6, 7, 2, 6, 2,
-              4, 2, 2, 4, 3, 0, 6, 1, 4, 0, 2, 2, 1, 1, 3, 3, 1, 0, 3, 1, 3,
+              4, 2, 2, 4, 3, 0, 6, 1, 4, 0, 2, 2, 1, 1, 2, 3, 1, 0, 3, 1, 3,
               3, 3
             ],
             "sea_max_sites": 5,
@@ -1514,7 +1514,7 @@
             "rank": 15,
             "sea_pvalue": "4.68e-028",
             "sea_evalue": "6.66e-025",
-            "sea_qvalue": "3.24e-026",
+            "sea_qvalue": "3.23e-026",
             "pgm_evalue": "6.66e-025",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1128.1",
@@ -1595,7 +1595,7 @@
             "rank": 17,
             "sea_pvalue": "8.64e-027",
             "sea_evalue": "1.23e-023",
-            "sea_qvalue": "5.27e-025",
+            "sea_qvalue": "5.26e-025",
             "pgm_evalue": "1.23e-023",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1138.1",
@@ -1634,7 +1634,7 @@
             "rank": 18,
             "sea_pvalue": "1.72e-026",
             "sea_evalue": "2.45e-023",
-            "sea_qvalue": "9.91e-025",
+            "sea_qvalue": "9.90e-025",
             "pgm_evalue": "2.45e-023",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1130.1",
@@ -1796,7 +1796,7 @@
             "rank": 22,
             "sea_pvalue": "1.98e-024",
             "sea_evalue": "2.81e-021",
-            "sea_qvalue": "9.31e-023",
+            "sea_qvalue": "9.30e-023",
             "pgm_evalue": "4.99e-002",
             "pgm_evalue_accurate": true,
             "cluster": 3,
@@ -2213,7 +2213,7 @@
             "rank": 29,
             "sea_pvalue": "1.30e-021",
             "sea_evalue": "1.85e-018",
-            "sea_qvalue": "4.64e-020",
+            "sea_qvalue": "4.63e-020",
             "pgm_evalue": "1.85e-018",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0036.3",
@@ -2237,7 +2237,7 @@
               2, 3, 1, 1, 4, 3, 1, 4, 2, 2, 0, 2, 4, 1, 2, 1, 2, 6, 2, 5, 4,
               2, 1, 7, 2, 1, 2, 3, 4, 2, 6, 1, 4, 3, 1, 3, 4, 6, 1, 3, 1, 2,
               1, 3, 0, 2, 4, 1, 2, 2, 2, 2, 2, 2, 2, 2, 8, 2, 0, 2, 2, 8, 1,
-              4, 3, 3, 3, 4, 0, 4, 1, 5, 0, 5, 2, 2, 2, 4, 6, 2, 2, 5, 1, 2,
+              4, 3, 2, 3, 4, 0, 4, 1, 5, 0, 5, 2, 2, 2, 4, 6, 2, 2, 5, 1, 2,
               3, 5, 1, 5, 4
             ],
             "sea_max_sites": 3,
@@ -2253,7 +2253,7 @@
             "rank": 30,
             "sea_pvalue": "2.14e-021",
             "sea_evalue": "3.04e-018",
-            "sea_qvalue": "7.38e-020",
+            "sea_qvalue": "7.37e-020",
             "pgm_evalue": "3.04e-018",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0841.1",
@@ -2293,7 +2293,7 @@
             "rank": 31,
             "sea_pvalue": "2.90e-021",
             "sea_evalue": "4.12e-018",
-            "sea_qvalue": "9.69e-020",
+            "sea_qvalue": "9.68e-020",
             "pgm_evalue": "4.12e-018",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0272.1",
@@ -2432,7 +2432,7 @@
             "sea_site_distr": [
               4, 2, 2, 1, 0, 2, 3, 2, 3, 2, 2, 0, 0, 4, 0, 1, 2, 2, 5, 2, 3,
               3, 2, 2, 2, 3, 1, 0, 3, 2, 2, 4, 5, 4, 4, 2, 1, 3, 3, 3, 1, 4,
-              1, 2, 3, 1, 1, 1, 3, 1, 2, 1, 3, 3, 4, 0, 2, 4, 6, 4, 2, 1, 5,
+              1, 2, 3, 1, 1, 1, 3, 1, 1, 1, 3, 3, 4, 0, 2, 4, 6, 4, 2, 1, 5,
               5, 2, 3, 2, 2, 6, 1, 0, 2, 2, 1, 2, 1, 1, 0, 4, 2, 4, 2, 3, 4,
               1, 3, 2, 3, 3, 5, 3, 3
             ],
@@ -2473,7 +2473,7 @@
               3, 0, 1, 2, 1, 1, 1, 1, 2, 1, 2, 1, 0, 1, 0, 1, 2, 2, 3, 2, 3,
               1, 2, 1, 3, 2, 4, 1, 4, 3, 0, 1, 1, 2, 1, 1, 2, 2, 3, 0, 1, 1,
               0, 0, 3, 0, 1, 0, 1, 3, 3, 0, 0, 1, 0, 3, 4, 1, 1, 1, 4, 2, 5,
-              3, 2, 1, 0, 0, 4, 0, 1, 0, 2, 1, 1, 2, 3, 3, 2, 1, 1, 1, 2, 1,
+              3, 1, 1, 0, 0, 4, 0, 1, 0, 2, 1, 1, 2, 3, 3, 2, 1, 1, 1, 2, 1,
               3, 1, 6, 1, 1
             ],
             "sea_max_sites": 2,
@@ -2489,7 +2489,7 @@
             "rank": 36,
             "sea_pvalue": "2.47e-017",
             "sea_evalue": "3.51e-014",
-            "sea_qvalue": "7.12e-016",
+            "sea_qvalue": "7.11e-016",
             "pgm_evalue": "3.51e-014",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1104.1",
@@ -2514,7 +2514,7 @@
             "sea_site_distr": [
               2, 1, 0, 3, 2, 1, 2, 2, 2, 0, 1, 2, 0, 2, 2, 2, 5, 2, 3, 3, 3,
               0, 4, 2, 3, 1, 3, 4, 1, 5, 1, 4, 2, 0, 1, 4, 5, 1, 2, 2, 3, 1,
-              2, 0, 3, 2, 1, 3, 1, 1, 1, 2, 1, 2, 2, 8, 3, 0, 2, 3, 7, 1, 2,
+              2, 0, 3, 2, 1, 2, 1, 1, 1, 2, 1, 2, 2, 8, 3, 0, 2, 3, 7, 1, 2,
               3, 1, 1, 3, 0, 2, 1, 3, 0, 3, 1, 3, 1, 4, 5, 2, 2, 5, 1, 3, 3,
               5, 1, 6
             ],
@@ -2531,7 +2531,7 @@
             "rank": 37,
             "sea_pvalue": "2.14e-016",
             "sea_evalue": "3.05e-013",
-            "sea_qvalue": "6.01e-015",
+            "sea_qvalue": "6.00e-015",
             "pgm_evalue": "3.05e-013",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0766.1",
@@ -2551,7 +2551,7 @@
             "sea_site_distr": [
               4, 2, 6, 3, 2, 5, 4, 4, 5, 3, 6, 3, 1, 5, 2, 3, 3, 2, 7, 3, 4,
               6, 3, 4, 4, 5, 2, 1, 3, 5, 3, 4, 8, 4, 7, 2, 1, 5, 3, 8, 2, 5,
-              2, 2, 4, 1, 1, 3, 5, 1, 5, 4, 4, 3, 4, 1, 4, 5, 6, 5, 3, 2, 5,
+              2, 2, 4, 1, 1, 3, 5, 1, 4, 4, 4, 3, 4, 1, 4, 5, 6, 5, 3, 2, 5,
               7, 5, 4, 3, 4, 8, 1, 1, 5, 4, 1, 2, 1, 1, 0, 4, 6, 8, 3, 4, 6,
               1, 4, 4, 5, 5, 6, 7, 5
             ],
@@ -2592,7 +2592,7 @@
               2, 3, 1, 2, 5, 3, 3, 5, 4, 3, 1, 2, 4, 1, 2, 2, 2, 4, 1, 4, 5,
               1, 1, 6, 2, 3, 2, 4, 5, 2, 4, 1, 6, 3, 1, 2, 4, 4, 3, 2, 1, 1,
               1, 2, 0, 3, 0, 1, 2, 2, 2, 2, 3, 1, 1, 2, 5, 3, 1, 2, 2, 6, 2,
-              3, 4, 2, 2, 3, 0, 4, 0, 4, 1, 2, 2, 1, 1, 5, 5, 3, 2, 4, 2, 3,
+              3, 4, 1, 2, 3, 0, 4, 0, 4, 1, 2, 2, 1, 1, 5, 5, 3, 2, 4, 2, 3,
               5, 4, 2, 7, 4
             ],
             "sea_max_sites": 4,
@@ -2974,8 +2974,8 @@
             "sea_total_sites": 82,
             "sea_site_distr": [
               1, 0, 3, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 2, 5, 0, 0, 3, 0, 1,
-              1, 0, 1, 3, 0, 0, 0, 1, 0, 0, 2, 1, 2, 1, 2, 0, 0, 2, 2, 0, 0,
-              1, 0, 0, 0, 0, 3, 1, 1, 1, 0, 1, 2, 2, 3, 1, 1, 2, 1, 0, 2, 3,
+              1, 0, 1, 3, 0, 0, 0, 1, 0, 0, 2, 1, 1, 1, 2, 0, 0, 2, 2, 0, 0,
+              1, 0, 0, 0, 0, 3, 1, 1, 1, 0, 1, 2, 2, 3, 1, 1, 1, 1, 0, 2, 3,
               0, 1, 0, 1, 2, 1, 1, 2, 0, 1, 0, 1, 0, 1, 0, 2, 1, 0, 2, 1, 0,
               1, 0, 0, 0
             ],
@@ -3020,7 +3020,7 @@
               0, 0, 0, 1, 2, 0, 3, 0, 2, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 2,
               1, 1, 4, 2, 2, 2, 3, 0, 3, 1, 0, 2, 1, 1, 2, 2, 2, 2, 0, 2, 2,
               0, 3, 7, 3, 3, 1, 5, 1, 2, 2, 1, 2, 3, 1, 7, 0, 1, 0, 3, 1, 1,
-              0, 1, 2, 0, 4, 5, 0, 3, 0, 1, 1, 1, 0, 0, 1, 2, 2, 4, 0, 1, 2,
+              0, 1, 2, 0, 4, 5, 0, 3, 0, 1, 1, 1, 0, 0, 1, 2, 1, 4, 0, 1, 2,
               0, 3
             ],
             "sea_max_sites": 3,
@@ -3083,7 +3083,7 @@
             "rank": 44,
             "sea_pvalue": "1.75e-014",
             "sea_evalue": "2.49e-011",
-            "sea_qvalue": "4.13e-013",
+            "sea_qvalue": "4.12e-013",
             "pgm_evalue": "2.49e-011",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0685.1",
@@ -3128,7 +3128,7 @@
             "rank": 45,
             "sea_pvalue": "1.92e-014",
             "sea_evalue": "2.73e-011",
-            "sea_qvalue": "4.43e-013",
+            "sea_qvalue": "4.42e-013",
             "pgm_evalue": "2.73e-011",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0495.2",
@@ -3177,7 +3177,7 @@
             "rank": 46,
             "sea_pvalue": "1.97e-014",
             "sea_evalue": "2.81e-011",
-            "sea_qvalue": "4.45e-013",
+            "sea_qvalue": "4.44e-013",
             "pgm_evalue": "2.81e-011",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0871.1",
@@ -3216,7 +3216,7 @@
             "rank": 47,
             "sea_pvalue": "2.36e-014",
             "sea_evalue": "3.35e-011",
-            "sea_qvalue": "5.20e-013",
+            "sea_qvalue": "5.19e-013",
             "pgm_evalue": "3.35e-011",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0443.1",
@@ -3302,7 +3302,7 @@
             "rank": 49,
             "sea_pvalue": "1.95e-013",
             "sea_evalue": "2.77e-010",
-            "sea_qvalue": "4.13e-012",
+            "sea_qvalue": "4.12e-012",
             "pgm_evalue": "1.10e-014",
             "pgm_evalue_accurate": true,
             "cluster": 3,
@@ -3487,7 +3487,7 @@
             "rank": 51,
             "sea_pvalue": "2.98e-013",
             "sea_evalue": "4.23e-010",
-            "sea_qvalue": "6.05e-012",
+            "sea_qvalue": "6.04e-012",
             "pgm_evalue": "4.23e-010",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0076.2",
@@ -3510,7 +3510,7 @@
             "sea_site_distr": [
               1, 2, 3, 1, 2, 2, 3, 1, 1, 6, 3, 2, 3, 1, 2, 2, 0, 3, 0, 1, 4,
               4, 4, 1, 3, 1, 2, 3, 4, 3, 2, 5, 1, 1, 2, 2, 2, 1, 2, 5, 6, 2,
-              3, 5, 5, 2, 3, 3, 2, 8, 3, 2, 3, 1, 4, 1, 4, 6, 5, 5, 6, 1, 1,
+              3, 5, 5, 2, 3, 3, 2, 8, 3, 2, 3, 1, 3, 1, 4, 6, 5, 5, 6, 1, 1,
               2, 3, 4, 2, 2, 1, 1, 3, 0, 3, 0, 2, 0, 3, 1, 4, 3, 1, 1, 0, 0,
               1, 2, 3, 1, 4
             ],
@@ -3528,7 +3528,7 @@
             "rank": 52,
             "sea_pvalue": "3.18e-013",
             "sea_evalue": "4.52e-010",
-            "sea_qvalue": "6.33e-012",
+            "sea_qvalue": "6.32e-012",
             "pgm_evalue": "3.10e-003",
             "pgm_evalue_accurate": true,
             "cluster": 5,
@@ -3575,8 +3575,8 @@
             "sea_total_sites": 76,
             "sea_site_distr": [
               1, 0, 2, 0, 2, 1, 1, 0, 1, 0, 0, 1, 1, 0, 1, 4, 1, 0, 2, 0, 1,
-              1, 1, 0, 0, 1, 1, 0, 2, 1, 0, 1, 0, 3, 0, 1, 0, 1, 0, 2, 0, 0,
-              0, 0, 0, 1, 0, 0, 1, 3, 0, 0, 1, 2, 3, 1, 1, 1, 2, 2, 0, 2, 4,
+              1, 1, 0, 0, 1, 1, 0, 2, 1, 0, 1, 0, 2, 0, 1, 0, 1, 0, 2, 0, 0,
+              0, 0, 0, 1, 0, 0, 1, 3, 0, 0, 1, 2, 3, 1, 1, 1, 2, 1, 0, 2, 4,
               1, 0, 0, 1, 1, 0, 0, 2, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 2, 0, 1,
               0, 1, 0, 0, 1
             ],
@@ -3890,7 +3890,7 @@
             "rank": 55,
             "sea_pvalue": "2.50e-012",
             "sea_evalue": "3.55e-009",
-            "sea_qvalue": "4.71e-011",
+            "sea_qvalue": "4.70e-011",
             "pgm_evalue": "3.55e-009",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0309.1",
@@ -3910,7 +3910,7 @@
             "sea_site_distr": [
               5, 1, 2, 1, 0, 1, 4, 5, 2, 2, 4, 1, 0, 5, 0, 3, 3, 3, 3, 3, 3,
               4, 2, 1, 2, 3, 1, 0, 3, 2, 2, 3, 5, 4, 4, 1, 1, 3, 3, 3, 2, 4,
-              1, 2, 4, 2, 1, 3, 3, 3, 5, 2, 3, 2, 5, 0, 3, 5, 4, 5, 2, 1, 6,
+              1, 2, 4, 2, 1, 3, 3, 3, 4, 2, 3, 2, 5, 0, 3, 5, 4, 5, 2, 1, 6,
               5, 3, 3, 2, 2, 5, 1, 0, 3, 2, 1, 3, 1, 1, 0, 5, 1, 4, 3, 3, 5,
               1, 3, 3, 3, 3, 5, 4, 2
             ],
@@ -3927,7 +3927,7 @@
             "rank": 56,
             "sea_pvalue": "5.35e-012",
             "sea_evalue": "7.60e-009",
-            "sea_qvalue": "9.90e-011",
+            "sea_qvalue": "9.89e-011",
             "pgm_evalue": "7.60e-009",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0965.1",
@@ -3988,7 +3988,7 @@
             "sea_total_sites": 88,
             "sea_site_distr": [
               0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 1,
-              0, 1, 3, 1, 1, 0, 2, 2, 1, 0, 2, 2, 1, 3, 1, 2, 3, 1, 3, 0, 1,
+              0, 1, 3, 1, 1, 0, 2, 2, 1, 0, 2, 1, 1, 3, 1, 2, 3, 1, 3, 0, 1,
               0, 0, 1, 2, 4, 1, 1, 3, 1, 1, 2, 1, 3, 2, 2, 1, 0, 1, 0, 0, 3,
               0, 2, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0, 2, 1, 2, 1, 1, 0, 0, 0,
               1, 2, 3, 0, 2
@@ -4188,7 +4188,7 @@
             "sea_site_distr": [
               0, 0, 0, 1, 0, 3, 1, 1, 3, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1, 3, 1,
               0, 1, 2, 2, 1, 1, 1, 2, 2, 3, 1, 1, 1, 0, 2, 0, 0, 2, 1, 2, 1,
-              2, 0, 0, 4, 0, 0, 2, 4, 4, 1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 0, 0,
+              2, 0, 0, 4, 0, 0, 2, 4, 4, 1, 1, 1, 1, 0, 2, 1, 1, 2, 1, 0, 0,
               0, 2, 1, 2, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 2, 0, 0, 0,
               1, 1, 1, 1, 0
             ],
@@ -4248,7 +4248,7 @@
             "rank": 60,
             "sea_pvalue": "1.27e-011",
             "sea_evalue": "1.81e-008",
-            "sea_qvalue": "2.19e-010",
+            "sea_qvalue": "2.18e-010",
             "pgm_evalue": "1.81e-008",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0289.1",
@@ -4265,9 +4265,9 @@
             "tomtom_matches": [],
             "sea_total_sites": 197,
             "sea_site_distr": [
-              2, 3, 0, 2, 0, 0, 2, 2, 3, 3, 3, 1, 0, 2, 2, 1, 2, 2, 1, 3, 2,
+              2, 3, 0, 2, 0, 0, 2, 2, 3, 3, 3, 1, 0, 2, 2, 1, 2, 2, 1, 2, 2,
               3, 5, 1, 0, 3, 1, 2, 1, 1, 3, 2, 2, 2, 5, 2, 1, 2, 3, 2, 1, 3,
-              3, 2, 0, 3, 0, 2, 4, 0, 2, 3, 2, 2, 3, 2, 0, 3, 6, 3, 2, 2, 2,
+              3, 2, 0, 3, 0, 2, 4, 0, 1, 3, 2, 2, 3, 2, 0, 3, 6, 3, 2, 2, 2,
               3, 1, 5, 3, 2, 3, 2, 0, 3, 0, 3, 0, 1, 1, 0, 2, 4, 2, 2, 2, 3,
               1, 2, 2, 5, 3, 4, 2, 4, 2
             ],
@@ -4284,7 +4284,7 @@
             "rank": 61,
             "sea_pvalue": "1.29e-011",
             "sea_evalue": "1.83e-008",
-            "sea_qvalue": "2.19e-010",
+            "sea_qvalue": "2.18e-010",
             "pgm_evalue": "1.83e-008",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0300.1",
@@ -4304,7 +4304,7 @@
             "sea_site_distr": [
               1, 2, 1, 1, 0, 1, 2, 1, 2, 3, 1, 1, 3, 0, 3, 0, 2, 3, 2, 1, 3,
               3, 3, 0, 4, 2, 2, 2, 0, 2, 4, 2, 2, 3, 2, 2, 1, 2, 3, 2, 2, 3,
-              2, 0, 1, 2, 2, 3, 2, 1, 1, 4, 2, 2, 1, 2, 1, 4, 7, 1, 1, 3, 3,
+              2, 0, 1, 2, 2, 3, 2, 0, 1, 4, 2, 2, 1, 2, 1, 4, 7, 1, 1, 3, 3,
               3, 4, 5, 3, 2, 1, 1, 2, 0, 0, 5, 1, 2, 0, 2, 2, 4, 2, 2, 3, 1,
               2, 2, 4, 6, 4, 2, 3, 2
             ],
@@ -4342,7 +4342,7 @@
             "sea_total_sites": 64,
             "sea_site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 4, 0, 0, 1, 1,
-              0, 1, 0, 2, 1, 0, 2, 2, 0, 1, 0, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1,
+              0, 1, 0, 2, 1, 0, 2, 2, 0, 1, 0, 1, 1, 1, 2, 2, 1, 1, 1, 1, 1,
               0, 0, 0, 0, 3, 2, 0, 0, 1, 0, 2, 0, 2, 1, 1, 2, 0, 0, 0, 0, 2,
               2, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 2, 1, 0, 2, 1, 1, 1, 1, 0, 0,
               1, 0, 2, 0, 1, 1
@@ -4360,7 +4360,7 @@
             "rank": 63,
             "sea_pvalue": "2.69e-011",
             "sea_evalue": "3.83e-008",
-            "sea_qvalue": "4.43e-010",
+            "sea_qvalue": "4.42e-010",
             "pgm_evalue": "3.83e-008",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0079.3",
@@ -4400,7 +4400,7 @@
             "rank": 64,
             "sea_pvalue": "4.05e-011",
             "sea_evalue": "5.76e-008",
-            "sea_qvalue": "6.56e-010",
+            "sea_qvalue": "6.55e-010",
             "pgm_evalue": "5.76e-008",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0956.1",
@@ -4437,7 +4437,7 @@
             "rank": 65,
             "sea_pvalue": "5.21e-011",
             "sea_evalue": "7.41e-008",
-            "sea_qvalue": "8.31e-010",
+            "sea_qvalue": "8.30e-010",
             "pgm_evalue": "7.41e-008",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0506.1",
@@ -4459,8 +4459,8 @@
             "sea_total_sites": 107,
             "sea_site_distr": [
               1, 0, 3, 2, 2, 0, 1, 1, 1, 0, 0, 1, 0, 2, 0, 4, 2, 1, 0, 2, 0,
-              2, 0, 1, 0, 2, 3, 0, 1, 0, 0, 1, 3, 2, 0, 3, 1, 0, 1, 4, 1, 2,
-              0, 0, 0, 2, 0, 0, 3, 2, 1, 1, 1, 1, 4, 1, 2, 2, 0, 4, 0, 2, 3,
+              2, 0, 1, 0, 2, 3, 0, 1, 0, 0, 1, 3, 1, 0, 3, 1, 0, 1, 4, 1, 2,
+              0, 0, 0, 2, 0, 0, 3, 2, 1, 1, 1, 1, 4, 1, 2, 2, 0, 3, 0, 2, 3,
               1, 0, 1, 0, 2, 0, 0, 2, 2, 1, 1, 1, 0, 1, 2, 1, 3, 1, 2, 1, 0,
               0, 0, 2, 0, 2
             ],
@@ -4477,7 +4477,7 @@
             "rank": 66,
             "sea_pvalue": "5.60e-011",
             "sea_evalue": "7.96e-008",
-            "sea_qvalue": "8.80e-010",
+            "sea_qvalue": "8.79e-010",
             "pgm_evalue": "7.96e-008",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0526.2",
@@ -4659,7 +4659,7 @@
             "sea_total_sites": 88,
             "sea_site_distr": [
               2, 0, 1, 1, 1, 2, 1, 2, 2, 0, 0, 0, 0, 0, 1, 0, 1, 1, 2, 2, 1,
-              2, 0, 3, 0, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 2,
+              2, 0, 3, 0, 2, 1, 1, 2, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 2,
               1, 0, 2, 0, 3, 2, 0, 2, 4, 2, 0, 4, 1, 1, 0, 1, 2, 1, 0, 1, 1,
               2, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 2, 0, 0,
               0, 1, 3, 0, 1
@@ -4710,64 +4710,15 @@
           }, {
             "pgm": "sea",
             "db": 0,
-            "id": "MA1360.1",
-            "alt": "bHLH74",
-            "consensus": "CGTGANDVBCACGTGMBNNCW",
-            "len": 21,
-            "sites": 80,
-            "rank": 69,
-            "sea_pvalue": "1.33e-010",
-            "sea_evalue": "1.89e-007",
-            "sea_qvalue": "2.00e-009",
-            "pgm_evalue": "1.89e-007",
-            "pgm_evalue_accurate": true,
-            "url": "http://jaspar2018.genereg.net/matrix/MA1360.1",
-            "cluster": 14,
-            "pwm": [
-              [0.126268, 0.52019, 0.237376, 0.116167], 
-              [0.212121, 0.0909185, 0.50504, 0.191921], 
-              [0.191921, 0.151521, 0.12122, 0.535338], 
-              [0.111117, 0.202024, 0.626245, 0.0606141], 
-              [0.505037, 0.11617, 0.151521, 0.227273], 
-              [0.303026, 0.161622, 0.292928, 0.242423], 
-              [0.323227, 0.11617, 0.242426, 0.318177], 
-              [0.36868, 0.186874, 0.31818, 0.126268], 
-              [0.131318, 0.247477, 0.363632, 0.257574], 
-              [1.12065e-05, 0.974712, 0.0252658, 1.12065e-05], 
-              [0.999961, 1.40447e-05, 1.40447e-05, 1.12065e-05], 
-              [1.12065e-05, 0.999964, 1.40447e-05, 1.12065e-05], 
-              [0.00506195, 1.40447e-05, 0.964611, 0.0303127], 
-              [1.12065e-05, 1.40447e-05, 1.40447e-05, 0.999961], 
-              [1.12065e-05, 1.40447e-05, 0.999964, 1.12065e-05], 
-              [0.373729, 0.343431, 0.161622, 0.121217], 
-              [0.156569, 0.33333, 0.262627, 0.247474], 
-              [0.323227, 0.191923, 0.242426, 0.242423], 
-              [0.191921, 0.303029, 0.212124, 0.292925], 
-              [0.196971, 0.439386, 0.181823, 0.18182], 
-              [0.419182, 0.0555672, 0.0909185, 0.434332]
-            ],
-            "tomtom_matches": [],
-            "sea_total_sites": 99,
-            "sea_site_distr": [
-              0, 2, 0, 0, 1, 0, 2, 2, 0, 1, 2, 1, 1, 1, 0, 1, 2, 2, 2, 1, 0,
-              2, 1, 0, 3, 1, 1, 0, 1, 1, 5, 5, 1, 0, 0, 2, 2, 0, 4, 3, 3, 3,
-              2, 1, 1, 0, 1, 1, 5, 3, 0, 0, 2, 0, 1, 2, 1, 0, 1, 3, 3, 2, 0,
-              0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 2, 1, 2, 0, 1
-            ],
-            "sea_max_sites": 4,
-            "sea_site_hist": [0, 66, 9, 4, 1]
-          }, {
-            "pgm": "sea",
-            "db": 0,
             "id": "MA0475.2",
             "alt": "FLI1",
             "consensus": "ACCGGAARTR",
             "len": 10,
             "sites": 250,
-            "rank": 70,
+            "rank": 69,
             "sea_pvalue": "1.53e-010",
             "sea_evalue": "2.17e-007",
-            "sea_qvalue": "2.26e-009",
+            "sea_qvalue": "2.29e-009",
             "pgm_evalue": "2.17e-007",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0475.2",
@@ -4789,7 +4740,7 @@
             "sea_site_distr": [
               3, 4, 3, 3, 4, 2, 4, 3, 2, 4, 8, 3, 3, 1, 1, 4, 5, 2, 5, 1, 7,
               3, 4, 5, 2, 3, 4, 3, 3, 4, 5, 4, 2, 4, 0, 3, 6, 2, 1, 3, 6, 2,
-              4, 3, 5, 4, 3, 5, 3, 4, 7, 4, 2, 3, 0, 7, 4, 7, 5, 4, 2, 3, 1,
+              4, 3, 5, 4, 3, 5, 3, 4, 7, 4, 2, 3, 0, 6, 4, 7, 5, 4, 2, 3, 1,
               2, 1, 8, 3, 4, 1, 1, 5, 0, 1, 3, 1, 1, 1, 2, 2, 6, 3, 2, 3, 1,
               1, 1, 2, 4, 2, 1
             ],
@@ -4803,10 +4754,10 @@
             "consensus": "YCACGTGC",
             "len": 8,
             "sites": 106,
-            "rank": 71,
+            "rank": 70,
             "sea_pvalue": "2.04e-010",
             "sea_evalue": "2.90e-007",
-            "sea_qvalue": "2.98e-009",
+            "sea_qvalue": "3.02e-009",
             "pgm_evalue": "2.90e-007",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1021.1",
@@ -4825,7 +4776,7 @@
             "sea_total_sites": 134,
             "sea_site_distr": [
               1, 0, 1, 0, 0, 0, 0, 1, 0, 2, 1, 0, 3, 0, 2, 3, 0, 2, 2, 2, 0,
-              0, 1, 1, 3, 2, 1, 0, 0, 3, 4, 0, 2, 1, 1, 3, 3, 2, 5, 4, 1, 2,
+              0, 1, 1, 3, 2, 1, 0, 0, 3, 4, 0, 2, 1, 1, 3, 3, 2, 4, 4, 1, 2,
               0, 4, 1, 1, 4, 4, 2, 2, 1, 1, 1, 2, 2, 0, 3, 2, 0, 1, 3, 0, 2,
               2, 3, 2, 1, 2, 0, 2, 0, 1, 1, 1, 1, 1, 1, 2, 0, 2, 1, 1, 0, 0,
               2, 0, 3, 1, 2, 0, 3, 1
@@ -4840,10 +4791,10 @@
             "consensus": "WDWRGATAAGRTTWD",
             "len": 15,
             "sites": 212,
-            "rank": 72,
+            "rank": 71,
             "sea_pvalue": "2.74e-010",
             "sea_evalue": "3.90e-007",
-            "sea_qvalue": "3.95e-009",
+            "sea_qvalue": "4.00e-009",
             "pgm_evalue": "3.90e-007",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1192.1",
@@ -4884,10 +4835,10 @@
             "consensus": "NKCACGTGMN",
             "len": 10,
             "sites": 86,
-            "rank": 73,
+            "rank": 72,
             "sea_pvalue": "2.80e-010",
             "sea_evalue": "3.98e-007",
-            "sea_qvalue": "3.98e-009",
+            "sea_qvalue": "4.03e-009",
             "pgm_evalue": "3.98e-007",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0966.1",
@@ -4923,10 +4874,10 @@
             "consensus": "AACCCGGAAGTR",
             "len": 12,
             "sites": 299,
-            "rank": 74,
+            "rank": 73,
             "sea_pvalue": "3.17e-010",
             "sea_evalue": "4.50e-007",
-            "sea_qvalue": "4.44e-009",
+            "sea_qvalue": "4.49e-009",
             "pgm_evalue": "4.50e-007",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0641.1",
@@ -4950,7 +4901,7 @@
             "sea_site_distr": [
               4, 2, 2, 3, 3, 2, 4, 5, 3, 1, 0, 0, 1, 3, 2, 3, 0, 2, 3, 2, 1,
               2, 1, 3, 2, 4, 2, 1, 3, 5, 4, 3, 4, 1, 1, 1, 0, 3, 1, 2, 4, 2,
-              5, 2, 2, 3, 2, 2, 4, 1, 5, 2, 3, 2, 2, 7, 7, 4, 4, 3, 4, 3, 2,
+              5, 2, 2, 3, 2, 2, 4, 1, 5, 2, 3, 2, 2, 6, 7, 4, 4, 3, 4, 3, 2,
               4, 0, 2, 4, 1, 3, 1, 3, 1, 0, 0, 2, 0, 2, 4, 1, 2, 2, 0, 1, 0,
               1, 2, 1, 0
             ],
@@ -4964,10 +4915,10 @@
             "consensus": "ATTRCGCAAY",
             "len": 10,
             "sites": 62,
-            "rank": 75,
+            "rank": 74,
             "sea_pvalue": "3.21e-010",
             "sea_evalue": "4.57e-007",
-            "sea_qvalue": "4.44e-009",
+            "sea_qvalue": "4.50e-009",
             "pgm_evalue": "4.57e-007",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0838.1",
@@ -5003,10 +4954,10 @@
             "consensus": "NVCACGTGBN",
             "len": 10,
             "sites": 92,
-            "rank": 76,
+            "rank": 75,
             "sea_pvalue": "4.88e-010",
             "sea_evalue": "6.93e-007",
-            "sea_qvalue": "6.65e-009",
+            "sea_qvalue": "6.73e-009",
             "pgm_evalue": "6.93e-007",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0988.1",
@@ -5042,10 +4993,10 @@
             "consensus": "CACGTG",
             "len": 6,
             "sites": 102,
-            "rank": 77,
+            "rank": 76,
             "sea_pvalue": "5.63e-010",
             "sea_evalue": "8.00e-007",
-            "sea_qvalue": "7.58e-009",
+            "sea_qvalue": "7.67e-009",
             "pgm_evalue": "8.00e-007",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0004.1",
@@ -5063,8 +5014,8 @@
             "sea_site_distr": [
               1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 2, 1, 0, 2, 0, 2, 1, 0, 2, 2, 2,
               0, 0, 1, 1, 3, 2, 1, 0, 0, 2, 4, 0, 2, 1, 1, 3, 2, 1, 4, 4, 1,
-              2, 0, 4, 1, 1, 3, 3, 2, 2, 1, 1, 1, 1, 2, 0, 3, 2, 1, 1, 3, 0,
-              2, 2, 3, 4, 1, 2, 0, 2, 0, 1, 1, 1, 1, 1, 1, 2, 0, 2, 1, 1, 0,
+              2, 0, 4, 1, 1, 3, 3, 2, 2, 1, 1, 1, 1, 2, 0, 3, 2, 1, 0, 3, 0,
+              2, 2, 3, 3, 1, 2, 0, 2, 0, 1, 1, 1, 1, 1, 1, 2, 0, 2, 1, 1, 0,
               0, 2, 0, 3, 1, 2, 0, 2, 0, 2
             ],
             "sea_max_sites": 3,
@@ -5077,10 +5028,10 @@
             "consensus": "RYCACGTGAC",
             "len": 10,
             "sites": 106,
-            "rank": 78,
+            "rank": 77,
             "sea_pvalue": "8.64e-010",
             "sea_evalue": "1.23e-006",
-            "sea_qvalue": "1.15e-008",
+            "sea_qvalue": "1.16e-008",
             "pgm_evalue": "1.23e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0692.1",
@@ -5116,10 +5067,10 @@
             "consensus": "NRTTACGTAAYV",
             "len": 12,
             "sites": 171,
-            "rank": 79,
+            "rank": 78,
             "sea_pvalue": "8.81e-010",
             "sea_evalue": "1.25e-006",
-            "sea_qvalue": "1.15e-008",
+            "sea_qvalue": "1.16e-008",
             "pgm_evalue": "1.25e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0639.1",
@@ -5144,7 +5095,7 @@
               2, 0, 1, 1, 2, 1, 3, 1, 2, 2, 1, 1, 0, 1, 1, 2, 0, 0, 0, 1, 0,
               1, 2, 1, 4, 8, 0, 5, 1, 1, 3, 1, 1, 2, 3, 4, 3, 2, 2, 1, 7, 3,
               3, 2, 1, 1, 2, 3, 1, 1, 1, 2, 2, 3, 4, 6, 2, 2, 3, 7, 3, 0, 3,
-              2, 3, 1, 2, 0, 0, 3, 2, 0, 3, 2, 2, 2, 1, 1, 2, 1, 2, 1, 0, 2,
+              2, 3, 1, 2, 0, 0, 3, 2, 0, 3, 2, 2, 2, 0, 1, 2, 1, 2, 1, 0, 2,
               1, 0, 1, 2
             ],
             "sea_max_sites": 3,
@@ -5157,10 +5108,10 @@
             "consensus": "CCGGAAR",
             "len": 7,
             "sites": 235,
-            "rank": 80,
+            "rank": 79,
             "sea_pvalue": "8.87e-010",
             "sea_evalue": "1.26e-006",
-            "sea_qvalue": "1.15e-008",
+            "sea_qvalue": "1.16e-008",
             "pgm_evalue": "1.26e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0026.1",
@@ -5179,8 +5130,8 @@
             "sea_site_distr": [
               5, 2, 2, 2, 1, 4, 3, 2, 3, 4, 3, 2, 2, 0, 1, 3, 2, 3, 2, 0, 4,
               4, 1, 2, 2, 6, 1, 4, 3, 5, 2, 5, 3, 1, 3, 2, 2, 4, 4, 2, 3, 3,
-              4, 5, 5, 3, 3, 5, 3, 4, 4, 3, 3, 4, 1, 3, 2, 7, 6, 5, 2, 6, 4,
-              3, 2, 1, 4, 1, 5, 1, 1, 3, 0, 1, 1, 2, 0, 2, 0, 2, 2, 5, 4, 1,
+              4, 5, 5, 3, 3, 5, 3, 4, 4, 3, 3, 4, 1, 3, 2, 6, 6, 5, 1, 6, 4,
+              3, 2, 1, 4, 1, 5, 1, 1, 3, 0, 1, 1, 1, 0, 2, 0, 2, 2, 5, 4, 1,
               2, 2, 1, 3, 4, 4, 1, 1, 3
             ],
             "sea_max_sites": 3,
@@ -5193,10 +5144,10 @@
             "consensus": "WACCCGGAAGTAR",
             "len": 13,
             "sites": 337,
-            "rank": 81,
+            "rank": 80,
             "sea_pvalue": "1.34e-009",
             "sea_evalue": "1.91e-006",
-            "sea_qvalue": "1.72e-008",
+            "sea_qvalue": "1.74e-008",
             "pgm_evalue": "1.91e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0640.1",
@@ -5235,10 +5186,10 @@
             "consensus": "HWWAWYCTTATCYWH",
             "len": 15,
             "sites": 262,
-            "rank": 82,
+            "rank": 81,
             "sea_pvalue": "1.39e-009",
             "sea_evalue": "1.98e-006",
-            "sea_qvalue": "1.76e-008",
+            "sea_qvalue": "1.78e-008",
             "pgm_evalue": "1.98e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1186.1",
@@ -5279,10 +5230,10 @@
             "consensus": "NVCCGGAAGTGSV",
             "len": 13,
             "sites": 264,
-            "rank": 83,
+            "rank": 82,
             "sea_pvalue": "1.63e-009",
             "sea_evalue": "2.32e-006",
-            "sea_qvalue": "2.04e-008",
+            "sea_qvalue": "2.06e-008",
             "pgm_evalue": "2.32e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0750.2",
@@ -5307,7 +5258,7 @@
             "sea_site_distr": [
               2, 3, 3, 3, 2, 6, 2, 2, 4, 3, 3, 2, 1, 1, 2, 0, 2, 0, 4, 3, 2,
               4, 1, 5, 1, 4, 2, 4, 3, 2, 5, 1, 1, 2, 2, 2, 1, 2, 5, 7, 2, 3,
-              6, 5, 3, 3, 2, 1, 6, 3, 2, 2, 0, 4, 2, 3, 7, 7, 6, 6, 1, 3, 4,
+              6, 5, 3, 3, 2, 1, 6, 3, 2, 2, 0, 3, 2, 3, 7, 7, 6, 6, 1, 3, 4,
               2, 5, 1, 2, 1, 1, 3, 0, 3, 1, 2, 0, 4, 0, 4, 5, 1, 3, 0, 1, 1,
               2, 2, 4
             ],
@@ -5321,10 +5272,10 @@
             "consensus": "AACCCGGAAGTR",
             "len": 12,
             "sites": 309,
-            "rank": 84,
+            "rank": 83,
             "sea_pvalue": "1.73e-009",
             "sea_evalue": "2.46e-006",
-            "sea_qvalue": "2.14e-008",
+            "sea_qvalue": "2.16e-008",
             "pgm_evalue": "2.46e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0473.2",
@@ -5348,7 +5299,7 @@
             "sea_site_distr": [
               6, 3, 4, 5, 3, 2, 4, 7, 3, 2, 2, 0, 2, 4, 3, 3, 1, 1, 7, 3, 4,
               2, 3, 7, 2, 4, 2, 2, 4, 5, 5, 1, 5, 2, 1, 2, 2, 5, 2, 2, 7, 5,
-              4, 1, 4, 5, 4, 8, 4, 4, 8, 5, 2, 3, 3, 9, 5, 6, 4, 3, 3, 3, 2,
+              4, 1, 4, 5, 4, 8, 4, 4, 8, 5, 2, 3, 3, 8, 5, 6, 4, 3, 3, 3, 2,
               4, 1, 5, 4, 3, 5, 2, 1, 2, 0, 1, 1, 4, 1, 5, 2, 3, 4, 1, 2, 2,
               0, 2, 5, 3
             ],
@@ -5362,10 +5313,10 @@
             "consensus": "WWWNTGCTGASTCAGCAHWWW",
             "len": 21,
             "sites": 227,
-            "rank": 85,
+            "rank": 84,
             "sea_pvalue": "2.02e-009",
             "sea_evalue": "2.87e-006",
-            "sea_qvalue": "2.46e-008",
+            "sea_qvalue": "2.49e-008",
             "pgm_evalue": "2.87e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0659.1",
@@ -5411,10 +5362,10 @@
             "consensus": "DDRATGATGTCAT",
             "len": 13,
             "sites": 90,
-            "rank": 86,
+            "rank": 85,
             "sea_pvalue": "2.64e-009",
             "sea_evalue": "3.76e-006",
-            "sea_qvalue": "3.18e-008",
+            "sea_qvalue": "3.22e-008",
             "pgm_evalue": "3.76e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0488.1",
@@ -5440,7 +5391,7 @@
               0, 3, 0, 1, 1, 1, 2, 1, 0, 0, 1, 0, 2, 0, 1, 1, 1, 0, 2, 0, 0,
               2, 1, 1, 1, 3, 0, 0, 1, 2, 1, 0, 0, 2, 1, 1, 1, 1, 3, 0, 1, 0,
               0, 3, 3, 1, 3, 1, 2, 2, 1, 2, 2, 1, 2, 1, 3, 4, 0, 2, 0, 0, 1,
-              0, 3, 3, 1, 2, 0, 0, 0, 1, 2, 3, 2, 1, 1, 1, 0, 2, 0, 0, 0, 0,
+              0, 3, 3, 1, 2, 0, 0, 0, 1, 2, 3, 1, 1, 1, 1, 0, 2, 0, 0, 0, 0,
               2, 0, 0
             ],
             "sea_max_sites": 4,
@@ -5453,10 +5404,10 @@
             "consensus": "VKCACGTGMC",
             "len": 10,
             "sites": 128,
-            "rank": 87,
+            "rank": 86,
             "sea_pvalue": "3.12e-009",
             "sea_evalue": "4.44e-006",
-            "sea_qvalue": "3.72e-008",
+            "sea_qvalue": "3.76e-008",
             "pgm_evalue": "4.44e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0464.2",
@@ -5492,10 +5443,10 @@
             "consensus": "AVCACGTGNY",
             "len": 10,
             "sites": 94,
-            "rank": 88,
+            "rank": 87,
             "sea_pvalue": "4.23e-009",
             "sea_evalue": "6.02e-006",
-            "sea_qvalue": "4.99e-008",
+            "sea_qvalue": "5.04e-008",
             "pgm_evalue": "6.02e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0058.3",
@@ -5531,10 +5482,10 @@
             "consensus": "ACCGGAARTV",
             "len": 10,
             "sites": 232,
-            "rank": 89,
+            "rank": 88,
             "sea_pvalue": "4.67e-009",
             "sea_evalue": "6.64e-006",
-            "sea_qvalue": "5.44e-008",
+            "sea_qvalue": "5.49e-008",
             "pgm_evalue": "6.64e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0474.2",
@@ -5556,7 +5507,7 @@
             "sea_site_distr": [
               2, 5, 3, 3, 4, 2, 4, 4, 4, 4, 8, 3, 2, 1, 1, 4, 5, 2, 5, 1, 6,
               2, 3, 5, 2, 2, 4, 3, 2, 4, 5, 4, 2, 3, 0, 3, 4, 1, 1, 3, 6, 2,
-              2, 3, 5, 3, 2, 5, 3, 4, 7, 4, 2, 2, 0, 6, 5, 7, 4, 5, 2, 2, 1,
+              2, 3, 5, 3, 2, 5, 3, 4, 7, 4, 2, 2, 0, 5, 5, 7, 4, 5, 2, 2, 1,
               2, 1, 6, 3, 4, 2, 0, 3, 0, 1, 3, 1, 1, 1, 2, 2, 6, 3, 2, 4, 0,
               1, 1, 2, 5, 2, 0
             ],
@@ -5570,10 +5521,10 @@
             "consensus": "RWDWNGBCACGTGMK",
             "len": 15,
             "sites": 67,
-            "rank": 90,
+            "rank": 89,
             "sea_pvalue": "4.90e-009",
             "sea_evalue": "6.97e-006",
-            "sea_qvalue": "5.64e-008",
+            "sea_qvalue": "5.70e-008",
             "pgm_evalue": "6.97e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1362.1",
@@ -5614,10 +5565,10 @@
             "consensus": "NNCCACGTGCNB",
             "len": 12,
             "sites": 95,
-            "rank": 91,
+            "rank": 90,
             "sea_pvalue": "5.63e-009",
             "sea_evalue": "8.00e-006",
-            "sea_qvalue": "6.41e-008",
+            "sea_qvalue": "6.47e-008",
             "pgm_evalue": "8.00e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0147.3",
@@ -5655,10 +5606,10 @@
             "consensus": "GACTACAWYTCCCAG",
             "len": 15,
             "sites": 23,
-            "rank": 92,
+            "rank": 91,
             "sea_pvalue": "6.84e-009",
             "sea_evalue": "9.73e-006",
-            "sea_qvalue": "7.71e-008",
+            "sea_qvalue": "7.78e-008",
             "pgm_evalue": "8.90e-014",
             "pgm_evalue_accurate": true,
             "cluster": 8,
@@ -5700,10 +5651,10 @@
             "consensus": "RTTRCGCAAY",
             "len": 10,
             "sites": 246,
-            "rank": 93,
+            "rank": 92,
             "sea_pvalue": "1.01e-008",
             "sea_evalue": "1.44e-005",
-            "sea_qvalue": "1.13e-007",
+            "sea_qvalue": "1.14e-007",
             "pgm_evalue": "1.44e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0836.1",
@@ -5739,10 +5690,10 @@
             "consensus": "RTCACGTGAC",
             "len": 10,
             "sites": 42,
-            "rank": 94,
+            "rank": 93,
             "sea_pvalue": "1.03e-008",
             "sea_evalue": "1.46e-005",
-            "sea_qvalue": "1.13e-007",
+            "sea_qvalue": "1.14e-007",
             "pgm_evalue": "1.46e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0636.1",
@@ -5778,10 +5729,10 @@
             "consensus": "VCCACGCCCMC",
             "len": 11,
             "sites": 505,
-            "rank": 95,
+            "rank": 94,
             "sea_pvalue": "1.17e-008",
             "sea_evalue": "1.66e-005",
-            "sea_qvalue": "1.27e-007",
+            "sea_qvalue": "1.28e-007",
             "pgm_evalue": "1.66e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0746.1",
@@ -5818,10 +5769,10 @@
             "consensus": "GATGACGT",
             "len": 8,
             "sites": 309,
-            "rank": 96,
+            "rank": 95,
             "sea_pvalue": "1.58e-008",
             "sea_evalue": "2.25e-005",
-            "sea_qvalue": "1.71e-007",
+            "sea_qvalue": "1.72e-007",
             "pgm_evalue": "2.25e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0605.1",
@@ -5840,10 +5791,10 @@
             "sea_total_sites": 680,
             "sea_site_distr": [
               1, 3, 9, 2, 7, 11, 10, 6, 6, 5, 5, 4, 5, 9, 8, 3, 7, 8, 2, 9, 7,
-              7, 8, 6, 6, 10, 7, 7, 8, 13, 7, 8, 11, 7, 5, 5, 11, 12, 10, 13,
+              7, 8, 6, 6, 10, 7, 7, 8, 13, 7, 7, 11, 7, 5, 5, 11, 12, 10, 13,
               12, 8, 13, 11, 9, 7, 7, 8, 6, 7, 8, 9, 8, 12, 10, 9, 10, 7, 7,
-              10, 7, 7, 8, 10, 5, 5, 8, 10, 5, 7, 5, 6, 5, 8, 8, 5, 6, 5, 8,
-              4, 6, 5, 8, 6, 4, 6, 5, 0, 5, 6, 7, 16
+              10, 7, 6, 8, 10, 5, 5, 8, 10, 5, 7, 5, 6, 5, 8, 8, 5, 6, 5, 8,
+              4, 5, 5, 8, 6, 4, 6, 5, 0, 5, 6, 7, 16
             ],
             "sea_max_sites": 5,
             "sea_site_hist": [0, 260, 39, 7, 2, 1]
@@ -5855,10 +5806,10 @@
             "consensus": "GMCACGCCCCC",
             "len": 11,
             "sites": 119,
-            "rank": 97,
+            "rank": 96,
             "sea_pvalue": "1.68e-008",
             "sea_evalue": "2.39e-005",
-            "sea_qvalue": "1.80e-007",
+            "sea_qvalue": "1.82e-007",
             "pgm_evalue": "2.39e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0741.1",
@@ -5896,10 +5847,10 @@
             "consensus": "TTTTYTTTTYTTTYW",
             "len": 15,
             "sites": 154,
-            "rank": 98,
+            "rank": 97,
             "sea_pvalue": "1.90e-008",
             "sea_evalue": "2.70e-005",
-            "sea_qvalue": "2.01e-007",
+            "sea_qvalue": "2.03e-007",
             "pgm_evalue": "2.70e-059",
             "pgm_evalue_accurate": true,
             "cluster": 9,
@@ -6009,10 +5960,10 @@
             "consensus": "BCACGTGK",
             "len": 8,
             "sites": 92,
-            "rank": 99,
+            "rank": 98,
             "sea_pvalue": "2.00e-008",
             "sea_evalue": "2.84e-005",
-            "sea_qvalue": "2.09e-007",
+            "sea_qvalue": "2.11e-007",
             "pgm_evalue": "2.84e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0622.1",
@@ -6046,10 +5997,10 @@
             "consensus": "CCACGTGM",
             "len": 8,
             "sites": 80,
-            "rank": 100,
+            "rank": 99,
             "sea_pvalue": "2.28e-008",
             "sea_evalue": "3.25e-005",
-            "sea_qvalue": "2.37e-007",
+            "sea_qvalue": "2.39e-007",
             "pgm_evalue": "3.25e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1074.1",
@@ -6068,7 +6019,7 @@
             "sea_total_sites": 132,
             "sea_site_distr": [
               1, 0, 1, 0, 0, 0, 0, 1, 0, 2, 1, 0, 2, 0, 2, 3, 0, 2, 2, 2, 0,
-              0, 1, 1, 3, 2, 1, 0, 0, 2, 4, 0, 2, 1, 1, 3, 3, 2, 5, 5, 1, 2,
+              0, 1, 1, 3, 2, 1, 0, 0, 2, 4, 0, 2, 1, 1, 3, 3, 2, 4, 5, 1, 2,
               0, 4, 1, 1, 4, 4, 2, 2, 1, 1, 1, 2, 2, 0, 3, 2, 0, 1, 3, 0, 1,
               2, 3, 2, 1, 2, 0, 2, 0, 1, 1, 1, 1, 1, 1, 2, 0, 2, 1, 1, 0, 0,
               2, 0, 3, 1, 2, 0, 3, 1
@@ -6083,10 +6034,10 @@
             "consensus": "VVCCACGTGGBB",
             "len": 12,
             "sites": 90,
-            "rank": 101,
+            "rank": 100,
             "sea_pvalue": "2.33e-008",
             "sea_evalue": "3.31e-005",
-            "sea_qvalue": "2.39e-007",
+            "sea_qvalue": "2.41e-007",
             "pgm_evalue": "3.31e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0104.4",
@@ -6124,10 +6075,10 @@
             "consensus": "VTTRCGCAAY",
             "len": 10,
             "sites": 259,
-            "rank": 102,
+            "rank": 101,
             "sea_pvalue": "2.55e-008",
             "sea_evalue": "3.63e-005",
-            "sea_qvalue": "2.59e-007",
+            "sea_qvalue": "2.62e-007",
             "pgm_evalue": "3.63e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0837.1",
@@ -6163,10 +6114,10 @@
             "consensus": "ACCGGAAGTN",
             "len": 10,
             "sites": 264,
-            "rank": 103,
+            "rank": 102,
             "sea_pvalue": "3.53e-008",
             "sea_evalue": "5.02e-005",
-            "sea_qvalue": "3.55e-007",
+            "sea_qvalue": "3.59e-007",
             "pgm_evalue": "5.02e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0156.2",
@@ -6188,7 +6139,7 @@
             "sea_site_distr": [
               3, 5, 3, 3, 3, 2, 4, 3, 3, 3, 3, 3, 2, 1, 1, 4, 4, 2, 3, 1, 4,
               1, 3, 6, 2, 2, 3, 4, 3, 4, 4, 4, 2, 4, 1, 2, 7, 2, 2, 3, 7, 1,
-              3, 3, 5, 2, 3, 5, 3, 4, 5, 4, 2, 2, 0, 7, 4, 7, 5, 5, 4, 3, 2,
+              3, 3, 5, 2, 3, 5, 3, 4, 5, 4, 2, 2, 0, 6, 4, 7, 5, 5, 4, 3, 2,
               2, 1, 6, 2, 4, 2, 0, 3, 0, 1, 1, 1, 1, 1, 2, 1, 7, 3, 2, 3, 0,
               1, 1, 2, 4, 2, 0
             ],
@@ -6202,10 +6153,10 @@
             "consensus": "NNBGCACGTGCN",
             "len": 12,
             "sites": 73,
-            "rank": 104,
+            "rank": 103,
             "sea_pvalue": "5.15e-008",
             "sea_evalue": "7.32e-005",
-            "sea_qvalue": "5.13e-007",
+            "sea_qvalue": "5.18e-007",
             "pgm_evalue": "7.32e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1025.1",
@@ -6227,7 +6178,7 @@
             "sea_total_sites": 116,
             "sea_site_distr": [
               0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 2, 2, 0, 4, 3, 1, 1, 0, 2,
-              2, 0, 2, 2, 0, 1, 1, 1, 3, 0, 1, 3, 2, 2, 5, 3, 0, 3, 0, 1, 1,
+              2, 0, 2, 2, 0, 1, 1, 1, 3, 0, 1, 3, 1, 2, 5, 3, 0, 3, 0, 1, 1,
               3, 0, 3, 4, 2, 2, 2, 0, 1, 1, 1, 3, 1, 2, 0, 1, 0, 2, 1, 2, 4,
               2, 3, 1, 1, 1, 1, 0, 0, 1, 1, 1, 3, 1, 1, 0, 1, 1, 1, 1, 0, 2,
               1, 2, 0, 3
@@ -6242,10 +6193,10 @@
             "consensus": "GCACGTGC",
             "len": 8,
             "sites": 191,
-            "rank": 105,
+            "rank": 104,
             "sea_pvalue": "5.22e-008",
             "sea_evalue": "7.42e-005",
-            "sea_qvalue": "5.15e-007",
+            "sea_qvalue": "5.19e-007",
             "pgm_evalue": "7.42e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0957.1",
@@ -6279,10 +6230,10 @@
             "consensus": "VMMYBRRCCAATCAG",
             "len": 15,
             "sites": 88,
-            "rank": 106,
+            "rank": 105,
             "sea_pvalue": "5.36e-008",
             "sea_evalue": "7.62e-005",
-            "sea_qvalue": "5.24e-007",
+            "sea_qvalue": "5.28e-007",
             "pgm_evalue": "7.62e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0502.1",
@@ -6310,7 +6261,7 @@
             "sea_site_distr": [
               2, 0, 1, 1, 2, 0, 1, 0, 1, 1, 2, 2, 3, 1, 1, 0, 2, 1, 1, 1, 0,
               2, 1, 1, 0, 1, 0, 1, 3, 0, 0, 1, 3, 0, 1, 0, 2, 1, 1, 2, 0, 2,
-              1, 0, 0, 1, 2, 1, 0, 0, 1, 0, 1, 1, 3, 1, 2, 1, 1, 2, 0, 0, 2,
+              1, 0, 0, 1, 2, 1, 0, 0, 1, 0, 1, 1, 3, 1, 1, 1, 1, 2, 0, 0, 2,
               1, 2, 2, 1, 2, 3, 1, 2, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 2, 0, 1,
               0
             ],
@@ -6324,10 +6275,10 @@
             "consensus": "VCACGTGB",
             "len": 8,
             "sites": 105,
-            "rank": 107,
+            "rank": 106,
             "sea_pvalue": "6.02e-008",
             "sea_evalue": "8.57e-005",
-            "sea_qvalue": "5.80e-007",
+            "sea_qvalue": "5.85e-007",
             "pgm_evalue": "8.57e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0568.1",
@@ -6361,10 +6312,10 @@
             "consensus": "TGACGTCA",
             "len": 8,
             "sites": 39,
-            "rank": 108,
+            "rank": 107,
             "sea_pvalue": "6.04e-008",
             "sea_evalue": "8.59e-005",
-            "sea_qvalue": "5.80e-007",
+            "sea_qvalue": "5.85e-007",
             "pgm_evalue": "8.59e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0967.1",
@@ -6382,10 +6333,10 @@
             "tomtom_matches": [],
             "sea_total_sites": 57,
             "sea_site_distr": [
-              0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 2, 0, 0, 1, 1, 0, 1, 1, 0, 0,
+              0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0,
               1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0,
               0, 1, 2, 2, 0, 0, 3, 1, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1, 1,
-              1, 0, 2, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 2, 1, 1, 1, 1, 0, 0,
+              1, 0, 2, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 2, 0, 1, 1, 1, 0, 0,
               0, 2, 1, 0, 2, 0, 0, 1
             ],
             "sea_max_sites": 3,
@@ -6398,10 +6349,10 @@
             "consensus": "RVCACGTGMH",
             "len": 10,
             "sites": 92,
-            "rank": 109,
+            "rank": 108,
             "sea_pvalue": "7.46e-008",
             "sea_evalue": "1.06e-004",
-            "sea_qvalue": "7.10e-007",
+            "sea_qvalue": "7.15e-007",
             "pgm_evalue": "1.06e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0825.1",
@@ -6437,10 +6388,10 @@
             "consensus": "CACGTGSC",
             "len": 8,
             "sites": 98,
-            "rank": 110,
+            "rank": 109,
             "sea_pvalue": "8.32e-008",
             "sea_evalue": "1.18e-004",
-            "sea_qvalue": "7.84e-007",
+            "sea_qvalue": "7.91e-007",
             "pgm_evalue": "1.18e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0561.1",
@@ -6458,11 +6409,11 @@
             "tomtom_matches": [],
             "sea_total_sites": 111,
             "sea_site_distr": [
-              0, 3, 0, 1, 0, 0, 2, 1, 2, 1, 0, 1, 0, 3, 2, 0, 1, 1, 2, 0, 1,
-              0, 0, 1, 3, 1, 0, 1, 1, 1, 2, 2, 0, 1, 3, 0, 2, 4, 1, 1, 2, 0,
+              0, 3, 0, 1, 0, 0, 2, 1, 2, 1, 0, 1, 0, 3, 2, 0, 1, 0, 2, 0, 1,
+              0, 0, 1, 3, 1, 0, 1, 0, 1, 2, 2, 0, 1, 3, 0, 2, 4, 1, 1, 2, 0,
               1, 0, 2, 3, 2, 1, 2, 3, 2, 1, 0, 1, 1, 2, 1, 1, 1, 1, 1, 2, 1,
-              2, 3, 2, 2, 0, 3, 0, 2, 0, 0, 1, 2, 1, 1, 0, 1, 1, 1, 0, 0, 0,
-              0, 4, 1, 0, 0, 2, 0, 4
+              1, 2, 2, 2, 0, 2, 0, 2, 0, 0, 1, 2, 1, 1, 0, 1, 1, 1, 0, 0, 0,
+              0, 4, 1, 0, 0, 1, 0, 4
             ],
             "sea_max_sites": 4,
             "sea_site_hist": [0, 57, 36, 3, 2]
@@ -6474,10 +6425,10 @@
             "consensus": "SDKRDWGCCACGTGG",
             "len": 15,
             "sites": 63,
-            "rank": 111,
+            "rank": 110,
             "sea_pvalue": "8.53e-008",
             "sea_evalue": "1.21e-004",
-            "sea_qvalue": "7.97e-007",
+            "sea_qvalue": "8.03e-007",
             "pgm_evalue": "1.21e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1364.1",
@@ -6518,10 +6469,10 @@
             "consensus": "RTTACGTAAY",
             "len": 10,
             "sites": 180,
-            "rank": 112,
+            "rank": 111,
             "sea_pvalue": "8.70e-008",
             "sea_evalue": "1.24e-004",
-            "sea_qvalue": "8.05e-007",
+            "sea_qvalue": "8.12e-007",
             "pgm_evalue": "1.24e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0447.1",
@@ -6544,7 +6495,7 @@
               0, 2, 0, 0, 1, 1, 1, 3, 1, 1, 2, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1,
               0, 0, 2, 1, 2, 6, 1, 3, 2, 1, 4, 1, 2, 2, 4, 4, 1, 2, 0, 2, 7,
               1, 4, 2, 3, 1, 1, 3, 1, 1, 0, 1, 1, 3, 3, 5, 2, 2, 3, 7, 3, 0,
-              2, 1, 3, 1, 2, 0, 0, 2, 2, 0, 3, 2, 2, 2, 1, 3, 1, 1, 2, 2, 0,
+              2, 1, 3, 1, 2, 0, 0, 2, 2, 0, 3, 2, 2, 2, 0, 3, 1, 1, 2, 2, 0,
               0, 1, 0, 1, 2, 1
             ],
             "sea_max_sites": 4,
@@ -6557,10 +6508,10 @@
             "consensus": "AMSMGGAAGTD",
             "len": 11,
             "sites": 523,
-            "rank": 113,
+            "rank": 112,
             "sea_pvalue": "8.78e-008",
             "sea_evalue": "1.25e-004",
-            "sea_qvalue": "8.06e-007",
+            "sea_qvalue": "8.12e-007",
             "pgm_evalue": "1.25e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0136.2",
@@ -6583,7 +6534,7 @@
             "sea_site_distr": [
               2, 6, 5, 4, 3, 5, 3, 5, 6, 3, 2, 1, 2, 4, 4, 4, 1, 0, 6, 3, 3,
               2, 4, 3, 2, 3, 4, 3, 3, 7, 7, 3, 4, 3, 1, 3, 2, 2, 2, 2, 5, 4,
-              2, 4, 2, 5, 2, 1, 3, 5, 8, 3, 2, 2, 4, 5, 7, 4, 3, 4, 3, 4, 1,
+              2, 4, 2, 5, 2, 1, 3, 5, 8, 3, 2, 2, 4, 4, 7, 4, 3, 4, 3, 4, 1,
               3, 3, 2, 4, 2, 2, 4, 1, 1, 3, 0, 2, 3, 0, 4, 5, 3, 4, 2, 3, 2,
               5, 2, 1, 3, 0
             ],
@@ -6597,10 +6548,10 @@
             "consensus": "KRCCACGCCCMCYT",
             "len": 14,
             "sites": 93,
-            "rank": 114,
+            "rank": 113,
             "sea_pvalue": "9.41e-008",
             "sea_evalue": "1.34e-004",
-            "sea_qvalue": "8.55e-007",
+            "sea_qvalue": "8.62e-007",
             "pgm_evalue": "1.34e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0740.1",
@@ -6640,10 +6591,10 @@
             "consensus": "RTTRCGCAAY",
             "len": 10,
             "sites": 250,
-            "rank": 115,
+            "rank": 114,
             "sea_pvalue": "1.00e-007",
             "sea_evalue": "1.43e-004",
-            "sea_qvalue": "9.04e-007",
+            "sea_qvalue": "9.11e-007",
             "pgm_evalue": "1.43e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0466.2",
@@ -6679,10 +6630,10 @@
             "consensus": "AWWNTGCTGACD",
             "len": 12,
             "sites": 68,
-            "rank": 116,
+            "rank": 115,
             "sea_pvalue": "1.02e-007",
             "sea_evalue": "1.44e-004",
-            "sea_qvalue": "9.08e-007",
+            "sea_qvalue": "9.15e-007",
             "pgm_evalue": "1.44e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0117.2",
@@ -6721,10 +6672,10 @@
             "consensus": "AWYCTTATCYTNWTH",
             "len": 15,
             "sites": 290,
-            "rank": 117,
+            "rank": 116,
             "sea_pvalue": "1.14e-007",
             "sea_evalue": "1.62e-004",
-            "sea_qvalue": "1.01e-006",
+            "sea_qvalue": "1.02e-006",
             "pgm_evalue": "1.62e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1196.1",
@@ -6765,10 +6716,10 @@
             "consensus": "DDDRATGABGTCATN",
             "len": 15,
             "sites": 153,
-            "rank": 118,
+            "rank": 117,
             "sea_pvalue": "1.33e-007",
             "sea_evalue": "1.90e-004",
-            "sea_qvalue": "1.17e-006",
+            "sea_qvalue": "1.18e-006",
             "pgm_evalue": "1.90e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0492.1",
@@ -6796,7 +6747,7 @@
               4, 1, 0, 1, 1, 2, 1, 0, 0, 1, 0, 2, 0, 1, 1, 1, 1, 2, 2, 0, 2,
               0, 0, 0, 4, 2, 2, 1, 1, 0, 0, 1, 4, 1, 0, 0, 1, 2, 0, 1, 0, 0,
               2, 3, 1, 1, 1, 2, 2, 2, 1, 2, 1, 2, 0, 3, 4, 0, 1, 1, 3, 1, 1,
-              3, 2, 1, 2, 0, 0, 1, 1, 3, 2, 1, 1, 1, 1, 1, 2, 1, 2, 0, 0, 1,
+              3, 2, 1, 2, 0, 0, 1, 1, 3, 2, 1, 1, 1, 0, 1, 2, 1, 2, 0, 0, 1,
               0
             ],
             "sea_max_sites": 6,
@@ -6809,7 +6760,7 @@
             "consensus": "CCGGAAGTGVV",
             "len": 11,
             "sites": 478,
-            "rank": 119,
+            "rank": 118,
             "sea_pvalue": "1.47e-007",
             "sea_evalue": "2.09e-004",
             "sea_qvalue": "1.28e-006",
@@ -6835,7 +6786,7 @@
             "sea_site_distr": [
               1, 2, 2, 0, 3, 1, 0, 3, 3, 1, 4, 4, 1, 1, 0, 0, 3, 0, 1, 1, 3,
               4, 2, 2, 1, 3, 1, 5, 3, 1, 3, 3, 2, 1, 1, 1, 1, 1, 3, 2, 5, 4,
-              1, 4, 4, 2, 3, 2, 4, 2, 2, 3, 0, 5, 2, 2, 2, 4, 9, 5, 1, 5, 0,
+              1, 4, 4, 2, 3, 2, 4, 2, 2, 3, 0, 4, 2, 2, 2, 4, 9, 5, 1, 5, 0,
               1, 4, 2, 3, 0, 1, 0, 0, 5, 0, 3, 0, 3, 0, 3, 2, 1, 3, 1, 0, 1,
               1, 2, 1, 0, 4
             ],
@@ -6849,7 +6800,7 @@
             "consensus": "RRCCACACCCW",
             "len": 11,
             "sites": 395,
-            "rank": 120,
+            "rank": 119,
             "sea_pvalue": "1.49e-007",
             "sea_evalue": "2.11e-004",
             "sea_qvalue": "1.28e-006",
@@ -6889,7 +6840,7 @@
             "consensus": "NVTTACRTAAYH",
             "len": 12,
             "sites": 190,
-            "rank": 121,
+            "rank": 120,
             "sea_pvalue": "1.49e-007",
             "sea_evalue": "2.12e-004",
             "sea_qvalue": "1.28e-006",
@@ -6917,7 +6868,7 @@
               2, 0, 0, 1, 2, 1, 3, 0, 1, 1, 1, 1, 0, 1, 1, 1, 0, 0, 0, 1, 0,
               0, 1, 0, 3, 6, 0, 3, 1, 1, 3, 1, 1, 3, 2, 4, 1, 1, 0, 1, 6, 1,
               4, 2, 2, 1, 1, 3, 0, 1, 0, 1, 1, 3, 3, 5, 1, 1, 2, 5, 2, 0, 3,
-              1, 2, 1, 2, 0, 0, 2, 2, 0, 3, 2, 2, 1, 1, 0, 1, 1, 1, 1, 0, 1,
+              1, 2, 1, 2, 0, 0, 2, 2, 0, 3, 2, 2, 1, 0, 0, 1, 1, 1, 1, 0, 1,
               1, 0, 0, 2
             ],
             "sea_max_sites": 3,
@@ -6930,10 +6881,10 @@
             "consensus": "ATTAGTAAKCA",
             "len": 11,
             "sites": 174,
-            "rank": 122,
+            "rank": 121,
             "sea_pvalue": "1.58e-007",
             "sea_evalue": "2.25e-004",
-            "sea_qvalue": "1.34e-006",
+            "sea_qvalue": "1.35e-006",
             "pgm_evalue": "2.25e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0419.1",
@@ -6970,10 +6921,10 @@
             "consensus": "NNDRGTCACGTGACYHNN",
             "len": 18,
             "sites": 199,
-            "rank": 123,
+            "rank": 122,
             "sea_pvalue": "2.18e-007",
             "sea_evalue": "3.11e-004",
-            "sea_qvalue": "1.84e-006",
+            "sea_qvalue": "1.85e-006",
             "pgm_evalue": "3.11e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0620.2",
@@ -7016,10 +6967,10 @@
             "consensus": "NTTDCCWWWWHDGGWAAN",
             "len": 18,
             "sites": 39,
-            "rank": 124,
+            "rank": 123,
             "sea_pvalue": "2.35e-007",
             "sea_evalue": "3.34e-004",
-            "sea_qvalue": "1.96e-006",
+            "sea_qvalue": "1.98e-006",
             "pgm_evalue": "3.34e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0585.1",
@@ -7063,10 +7014,10 @@
             "consensus": "GKATGAYGCAATM",
             "len": 13,
             "sites": 211,
-            "rank": 125,
+            "rank": 124,
             "sea_pvalue": "2.71e-007",
             "sea_evalue": "3.85e-004",
-            "sea_qvalue": "2.23e-006",
+            "sea_qvalue": "2.25e-006",
             "pgm_evalue": "3.85e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0833.1",
@@ -7092,7 +7043,7 @@
               3, 1, 1, 1, 3, 2, 3, 2, 1, 1, 1, 3, 2, 0, 1, 1, 2, 3, 1, 2, 0,
               1, 3, 1, 5, 3, 3, 2, 3, 7, 4, 3, 1, 2, 5, 1, 1, 1, 1, 6, 5, 3,
               4, 1, 4, 3, 4, 5, 2, 1, 6, 1, 2, 5, 6, 4, 1, 5, 5, 0, 2, 2, 3,
-              3, 1, 1, 2, 0, 2, 1, 3, 2, 3, 1, 1, 2, 0, 0, 2, 2, 2, 2, 1, 3,
+              3, 1, 1, 2, 0, 2, 1, 3, 2, 3, 1, 1, 1, 0, 0, 2, 2, 2, 2, 1, 3,
               1, 0, 1
             ],
             "sea_max_sites": 4,
@@ -7105,10 +7056,10 @@
             "consensus": "YGCACGTGTGR",
             "len": 11,
             "sites": 84,
-            "rank": 126,
+            "rank": 125,
             "sea_pvalue": "2.74e-007",
             "sea_evalue": "3.89e-004",
-            "sea_qvalue": "2.23e-006",
+            "sea_qvalue": "2.25e-006",
             "pgm_evalue": "3.89e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1333.1",
@@ -7145,10 +7096,10 @@
             "consensus": "DRTGACGTCAKCAW",
             "len": 14,
             "sites": 84,
-            "rank": 126,
+            "rank": 125,
             "sea_pvalue": "2.74e-007",
             "sea_evalue": "3.89e-004",
-            "sea_qvalue": "2.23e-006",
+            "sea_qvalue": "2.25e-006",
             "pgm_evalue": "3.89e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1336.1",
@@ -7174,8 +7125,8 @@
             "sea_site_distr": [
               2, 0, 2, 0, 1, 2, 0, 0, 2, 1, 0, 0, 1, 2, 1, 0, 1, 1, 0, 0, 0,
               2, 3, 4, 1, 0, 1, 2, 2, 1, 1, 1, 1, 1, 1, 2, 2, 0, 2, 3, 1, 2,
-              1, 1, 4, 3, 1, 0, 1, 0, 1, 0, 0, 3, 3, 0, 0, 3, 3, 1, 0, 1, 1,
-              2, 2, 0, 0, 1, 2, 0, 2, 0, 1, 2, 1, 2, 4, 1, 1, 0, 1, 1, 0, 1,
+              1, 1, 4, 3, 1, 0, 1, 0, 0, 0, 0, 3, 3, 0, 0, 3, 3, 1, 0, 1, 1,
+              2, 2, 0, 0, 1, 2, 0, 2, 0, 1, 2, 1, 2, 3, 1, 1, 0, 0, 1, 0, 1,
               2, 0
             ],
             "sea_max_sites": 5,
@@ -7188,10 +7139,10 @@
             "consensus": "GATGACGTCAYC",
             "len": 12,
             "sites": 43,
-            "rank": 127,
+            "rank": 126,
             "sea_pvalue": "2.92e-007",
             "sea_evalue": "4.15e-004",
-            "sea_qvalue": "2.37e-006",
+            "sea_qvalue": "2.38e-006",
             "pgm_evalue": "4.15e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0656.1",
@@ -7216,7 +7167,7 @@
               2, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 2, 0, 0, 0,
               0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 2, 1, 0, 0, 0, 0, 0, 0,
               3, 2, 0, 1, 3, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0,
-              2, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 2, 1, 1, 2, 1, 0, 0, 0, 1,
+              2, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 2, 0, 1, 2, 1, 0, 0, 0, 1,
               0, 0, 1, 0
             ],
             "sea_max_sites": 2,
@@ -7229,10 +7180,10 @@
             "consensus": "AACCGGAAATR",
             "len": 11,
             "sites": 400,
-            "rank": 128,
+            "rank": 127,
             "sea_pvalue": "4.48e-007",
             "sea_evalue": "6.37e-004",
-            "sea_qvalue": "3.60e-006",
+            "sea_qvalue": "3.63e-006",
             "pgm_evalue": "6.37e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0762.1",
@@ -7255,7 +7206,7 @@
             "sea_site_distr": [
               2, 5, 3, 3, 1, 3, 1, 5, 4, 5, 4, 1, 2, 3, 4, 4, 3, 0, 7, 4, 3,
               2, 4, 3, 2, 2, 4, 1, 2, 5, 7, 2, 3, 4, 1, 6, 4, 2, 2, 3, 3, 2,
-              4, 3, 3, 3, 2, 4, 5, 2, 6, 1, 2, 1, 1, 5, 6, 5, 3, 4, 1, 3, 1,
+              4, 3, 3, 3, 2, 4, 5, 2, 6, 1, 2, 1, 1, 4, 6, 5, 3, 4, 1, 3, 1,
               2, 3, 4, 4, 2, 1, 4, 0, 0, 1, 2, 0, 2, 0, 3, 4, 6, 2, 3, 1, 0,
               4, 1, 2, 3, 0
             ],
@@ -7269,10 +7220,10 @@
             "consensus": "NSCACGTGTN",
             "len": 10,
             "sites": 95,
-            "rank": 129,
+            "rank": 128,
             "sea_pvalue": "4.68e-007",
             "sea_evalue": "6.65e-004",
-            "sea_qvalue": "3.73e-006",
+            "sea_qvalue": "3.76e-006",
             "pgm_evalue": "6.65e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0626.1",
@@ -7308,10 +7259,10 @@
             "consensus": "TKCCAAAAATGGMAA",
             "len": 15,
             "sites": 42,
-            "rank": 130,
+            "rank": 129,
             "sea_pvalue": "5.00e-007",
             "sea_evalue": "7.10e-004",
-            "sea_qvalue": "3.95e-006",
+            "sea_qvalue": "3.98e-006",
             "pgm_evalue": "7.10e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1203.1",
@@ -7352,10 +7303,10 @@
             "consensus": "GRTGACGTMAT",
             "len": 11,
             "sites": 74,
-            "rank": 131,
+            "rank": 130,
             "sea_pvalue": "6.10e-007",
             "sea_evalue": "8.67e-004",
-            "sea_qvalue": "4.79e-006",
+            "sea_qvalue": "4.82e-006",
             "pgm_evalue": "8.67e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1131.1",
@@ -7379,7 +7330,7 @@
               0, 2, 0, 0, 0, 2, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0,
               0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 2, 0, 1, 0, 3, 0, 0, 0, 1, 0, 0,
               2, 1, 1, 0, 4, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 0, 0, 2, 0, 2, 1,
-              0, 2, 0, 0, 0, 0, 0, 1, 1, 1, 0, 2, 1, 1, 1, 0, 2, 1, 0, 0, 0,
+              0, 2, 0, 0, 0, 0, 0, 1, 1, 1, 0, 2, 1, 0, 1, 0, 2, 1, 0, 0, 0,
               0, 0, 0, 0, 0
             ],
             "sea_max_sites": 4,
@@ -7392,10 +7343,10 @@
             "consensus": "GATAA",
             "len": 5,
             "sites": 430,
-            "rank": 132,
+            "rank": 131,
             "sea_pvalue": "6.41e-007",
             "sea_evalue": "9.11e-004",
-            "sea_qvalue": "4.99e-006",
+            "sea_qvalue": "5.03e-006",
             "pgm_evalue": "9.11e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0307.1",
@@ -7410,10 +7361,10 @@
             "tomtom_matches": [],
             "sea_total_sites": 435,
             "sea_site_distr": [
-              3, 5, 5, 6, 7, 1, 3, 5, 4, 6, 4, 8, 2, 2, 3, 4, 3, 5, 5, 1, 5,
-              7, 7, 7, 2, 5, 10, 3, 6, 3, 4, 7, 3, 6, 3, 8, 5, 3, 6, 7, 7, 3,
-              5, 3, 4, 2, 5, 0, 4, 7, 1, 7, 5, 3, 2, 4, 3, 0, 3, 7, 6, 3, 3,
-              2, 11, 2, 8, 5, 3, 6, 7, 1, 3, 2, 4, 6, 4, 2, 4, 2, 9, 8, 3, 4,
+              3, 5, 5, 6, 7, 1, 3, 5, 4, 6, 4, 8, 2, 2, 3, 4, 3, 5, 5, 1, 4,
+              7, 7, 7, 2, 5, 10, 3, 6, 3, 4, 6, 3, 6, 3, 8, 5, 3, 6, 7, 7, 3,
+              5, 3, 4, 2, 5, 0, 4, 7, 1, 6, 5, 3, 2, 4, 3, 0, 3, 7, 5, 3, 3,
+              2, 11, 2, 8, 4, 3, 6, 7, 1, 3, 2, 4, 6, 4, 2, 4, 2, 9, 8, 3, 4,
               6, 3, 4, 3, 8, 6, 6, 7, 4, 1, 4
             ],
             "sea_max_sites": 3,
@@ -7426,10 +7377,10 @@
             "consensus": "RTCACGTGAT",
             "len": 10,
             "sites": 195,
-            "rank": 133,
+            "rank": 132,
             "sea_pvalue": "6.47e-007",
             "sea_evalue": "9.19e-004",
-            "sea_qvalue": "5.00e-006",
+            "sea_qvalue": "5.03e-006",
             "pgm_evalue": "9.19e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0664.1",
@@ -7465,10 +7416,10 @@
             "consensus": "DWWNTGCTGAC",
             "len": 11,
             "sites": 205,
-            "rank": 134,
+            "rank": 133,
             "sea_pvalue": "6.75e-007",
             "sea_evalue": "9.60e-004",
-            "sea_qvalue": "5.18e-006",
+            "sea_qvalue": "5.22e-006",
             "pgm_evalue": "9.60e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0842.1",
@@ -7505,10 +7456,10 @@
             "consensus": "GCCACGTGD",
             "len": 9,
             "sites": 120,
-            "rank": 135,
+            "rank": 134,
             "sea_pvalue": "7.18e-007",
             "sea_evalue": "1.02e-003",
-            "sea_qvalue": "5.47e-006",
+            "sea_qvalue": "5.51e-006",
             "pgm_evalue": "1.02e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0608.1",
@@ -7528,7 +7479,7 @@
             "sea_total_sites": 64,
             "sea_site_distr": [
               0, 2, 0, 0, 0, 0, 1, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
-              1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 2, 1, 1, 1, 3, 2, 2, 1, 1, 1,
+              1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 2, 1, 0, 1, 3, 2, 2, 1, 1, 1,
               1, 1, 0, 2, 0, 2, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0,
               3, 3, 2, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 2, 1, 1, 1, 1, 0, 0,
               0, 1, 1, 0, 1, 0, 1
@@ -7543,10 +7494,10 @@
             "consensus": "CACGTGAY",
             "len": 8,
             "sites": 83,
-            "rank": 136,
+            "rank": 135,
             "sea_pvalue": "7.57e-007",
             "sea_evalue": "1.08e-003",
-            "sea_qvalue": "5.73e-006",
+            "sea_qvalue": "5.76e-006",
             "pgm_evalue": "1.08e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0831.2",
@@ -7565,9 +7516,9 @@
             "sea_total_sites": 55,
             "sea_site_distr": [
               1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 0, 0, 0,
-              1, 0, 1, 0, 2, 1, 0, 2, 2, 0, 1, 0, 3, 1, 0, 1, 1, 1, 1, 0, 1,
-              2, 0, 0, 0, 0, 4, 1, 0, 0, 1, 0, 1, 0, 2, 0, 1, 1, 0, 0, 0, 1,
-              2, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 3, 0, 1, 0, 1, 0,
+              1, 0, 1, 0, 2, 1, 0, 2, 2, 0, 1, 0, 2, 1, 0, 1, 1, 1, 1, 0, 1,
+              1, 0, 0, 0, 0, 3, 1, 0, 0, 1, 0, 1, 0, 2, 0, 1, 1, 0, 0, 0, 1,
+              2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 0, 1, 0, 1, 0,
               0, 1, 0, 2, 0, 1, 0, 0
             ],
             "sea_max_sites": 6,
@@ -7580,14 +7531,14 @@
             "consensus": "MYAAAAAWRGAAA",
             "len": 13,
             "sites": 65,
-            "rank": 137,
+            "rank": 136,
             "sea_pvalue": "8.29e-007",
             "sea_evalue": "1.18e-003",
-            "sea_qvalue": "6.19e-006",
+            "sea_qvalue": "6.23e-006",
             "pgm_evalue": "1.18e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0940.1",
-            "cluster": 12,
+            "cluster": 9,
             "pwm": [
               [0.452527, 0.492601, 0.0197306, 0.0351432], 
               [0.051789, 0.580146, 0.0240456, 0.344019], 
@@ -7622,10 +7573,10 @@
             "consensus": "ACCGGAAGTD",
             "len": 10,
             "sites": 330,
-            "rank": 138,
+            "rank": 137,
             "sea_pvalue": "8.30e-007",
             "sea_evalue": "1.18e-003",
-            "sea_qvalue": "6.19e-006",
+            "sea_qvalue": "6.23e-006",
             "pgm_evalue": "1.18e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0761.1",
@@ -7647,7 +7598,7 @@
             "sea_site_distr": [
               3, 3, 4, 3, 4, 1, 4, 3, 2, 2, 3, 3, 2, 1, 0, 4, 3, 2, 3, 1, 3,
               1, 4, 4, 2, 2, 4, 3, 2, 4, 4, 5, 2, 4, 1, 2, 3, 2, 3, 3, 4, 1,
-              1, 3, 4, 4, 2, 3, 1, 4, 5, 4, 3, 1, 0, 4, 4, 6, 5, 4, 6, 3, 3,
+              1, 3, 4, 4, 2, 3, 1, 4, 5, 4, 3, 1, 0, 3, 4, 6, 5, 4, 6, 3, 3,
               2, 2, 7, 4, 4, 1, 0, 3, 1, 1, 0, 1, 1, 1, 2, 2, 7, 4, 2, 1, 1,
               1, 1, 1, 3, 3, 0
             ],
@@ -7661,10 +7612,10 @@
             "consensus": "NATGACGTCAYH",
             "len": 12,
             "sites": 32,
-            "rank": 139,
+            "rank": 138,
             "sea_pvalue": "8.77e-007",
             "sea_evalue": "1.25e-003",
-            "sea_qvalue": "6.49e-006",
+            "sea_qvalue": "6.53e-006",
             "pgm_evalue": "1.25e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0840.1",
@@ -7689,7 +7640,7 @@
               2, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0,
               0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 1, 1, 2, 1, 0, 0, 0, 0, 0, 0,
               3, 2, 0, 1, 3, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0,
-              2, 0, 0, 2, 0, 0, 1, 1, 0, 1, 1, 0, 2, 1, 1, 1, 1, 0, 0, 0, 0,
+              2, 0, 0, 2, 0, 0, 1, 1, 0, 1, 1, 0, 2, 0, 1, 1, 1, 0, 0, 0, 0,
               0, 0, 1, 0
             ],
             "sea_max_sites": 2,
@@ -7702,10 +7653,10 @@
             "consensus": "VKTWCCAWWWATAGWWMN",
             "len": 18,
             "sites": 63,
-            "rank": 140,
+            "rank": 139,
             "sea_pvalue": "9.48e-007",
             "sea_evalue": "1.35e-003",
-            "sea_qvalue": "6.97e-006",
+            "sea_qvalue": "7.01e-006",
             "pgm_evalue": "1.35e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0001.2",
@@ -7748,10 +7699,10 @@
             "consensus": "GCACGTGK",
             "len": 8,
             "sites": 94,
-            "rank": 141,
+            "rank": 140,
             "sea_pvalue": "1.17e-006",
             "sea_evalue": "1.67e-003",
-            "sea_qvalue": "8.54e-006",
+            "sea_qvalue": "8.59e-006",
             "pgm_evalue": "1.67e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0962.1",
@@ -7769,7 +7720,7 @@
             "tomtom_matches": [],
             "sea_total_sites": 206,
             "sea_site_distr": [
-              1, 1, 2, 1, 0, 1, 0, 3, 0, 3, 2, 0, 3, 1, 4, 2, 0, 2, 1, 2, 2,
+              1, 1, 2, 0, 0, 1, 0, 3, 0, 3, 2, 0, 3, 1, 4, 2, 0, 2, 1, 2, 2,
               0, 1, 2, 3, 2, 3, 1, 2, 5, 5, 0, 3, 1, 2, 4, 4, 4, 5, 8, 1, 1,
               0, 4, 2, 2, 4, 4, 2, 3, 2, 3, 3, 2, 3, 2, 3, 3, 1, 2, 3, 1, 4,
               4, 5, 3, 1, 3, 1, 2, 1, 1, 2, 1, 4, 4, 3, 3, 0, 3, 1, 3, 1, 0,
@@ -7785,10 +7736,10 @@
             "consensus": "GGCACGTGCC",
             "len": 10,
             "sites": 74,
-            "rank": 142,
+            "rank": 141,
             "sea_pvalue": "1.18e-006",
             "sea_evalue": "1.67e-003",
-            "sea_qvalue": "8.54e-006",
+            "sea_qvalue": "8.59e-006",
             "pgm_evalue": "1.67e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0960.1",
@@ -7824,10 +7775,10 @@
             "consensus": "WACCCGGAAGTA",
             "len": 12,
             "sites": 447,
-            "rank": 143,
+            "rank": 142,
             "sea_pvalue": "1.19e-006",
             "sea_evalue": "1.69e-003",
-            "sea_qvalue": "8.56e-006",
+            "sea_qvalue": "8.61e-006",
             "pgm_evalue": "1.69e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0598.2",
@@ -7865,10 +7816,10 @@
             "consensus": "ACCGGAAGTD",
             "len": 10,
             "sites": 337,
-            "rank": 144,
+            "rank": 143,
             "sea_pvalue": "1.35e-006",
             "sea_evalue": "1.92e-003",
-            "sea_qvalue": "9.67e-006",
+            "sea_qvalue": "9.72e-006",
             "pgm_evalue": "1.92e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0759.1",
@@ -7890,7 +7841,7 @@
             "sea_site_distr": [
               3, 4, 3, 3, 4, 1, 4, 4, 4, 7, 3, 3, 2, 1, 2, 5, 4, 3, 3, 2, 3,
               2, 3, 5, 3, 2, 5, 3, 2, 6, 4, 4, 2, 3, 3, 2, 5, 2, 4, 4, 7, 3,
-              4, 4, 6, 4, 2, 4, 2, 4, 5, 4, 2, 2, 0, 4, 4, 8, 6, 5, 7, 3, 4,
+              4, 4, 6, 4, 2, 4, 2, 4, 5, 4, 2, 2, 0, 3, 4, 8, 6, 5, 7, 3, 4,
               2, 1, 7, 3, 4, 1, 0, 3, 0, 1, 0, 2, 1, 1, 3, 1, 5, 5, 2, 3, 0,
               1, 1, 2, 5, 2, 0
             ],
@@ -7904,10 +7855,10 @@
             "consensus": "TCACGTGS",
             "len": 8,
             "sites": 57,
-            "rank": 145,
+            "rank": 144,
             "sea_pvalue": "1.37e-006",
             "sea_evalue": "1.95e-003",
-            "sea_qvalue": "9.73e-006",
+            "sea_qvalue": "9.79e-006",
             "pgm_evalue": "1.95e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0562.1",
@@ -7926,7 +7877,7 @@
             "sea_total_sites": 89,
             "sea_site_distr": [
               0, 0, 0, 0, 0, 0, 0, 2, 0, 2, 1, 0, 1, 0, 1, 1, 0, 0, 2, 1, 0,
-              0, 1, 1, 2, 1, 0, 0, 0, 1, 3, 0, 1, 1, 1, 3, 2, 2, 4, 4, 0, 1,
+              0, 1, 1, 2, 1, 0, 0, 0, 1, 3, 0, 1, 1, 1, 3, 2, 2, 3, 4, 0, 1,
               0, 2, 1, 1, 2, 2, 3, 0, 4, 1, 1, 0, 1, 0, 3, 4, 0, 0, 1, 0, 3,
               2, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 0, 2, 0, 0, 1, 1, 1, 0,
               1, 0, 2, 0, 1, 1, 1, 0
@@ -7941,10 +7892,10 @@
             "consensus": "TGMTGACGTCAYHHHHY",
             "len": 17,
             "sites": 55,
-            "rank": 146,
+            "rank": 145,
             "sea_pvalue": "1.53e-006",
             "sea_evalue": "2.18e-003",
-            "sea_qvalue": "1.08e-005",
+            "sea_qvalue": "1.09e-005",
             "pgm_evalue": "2.18e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1342.1",
@@ -7974,7 +7925,7 @@
               0, 1, 0, 1, 0, 2, 0, 0, 1, 1, 1, 0, 2, 0, 1, 0, 1, 0, 1, 1, 1,
               0, 0, 4, 2, 0, 1, 0, 0, 1, 1, 2, 1, 1, 0, 1, 1, 1, 1, 1, 1, 3,
               2, 2, 0, 2, 2, 0, 0, 1, 1, 1, 0, 0, 1, 3, 0, 1, 0, 4, 0, 0, 1,
-              0, 1, 0, 1, 0, 2, 1, 0, 2, 1, 1, 0, 1, 2, 1, 1, 0, 1, 0, 1
+              0, 1, 0, 1, 0, 2, 1, 0, 2, 1, 1, 0, 0, 2, 1, 1, 0, 1, 0, 1
             ],
             "sea_max_sites": 5,
             "sea_site_hist": [0, 24, 25, 1, 4, 1]
@@ -7986,10 +7937,10 @@
             "consensus": "RTGACGTMAY",
             "len": 10,
             "sites": 203,
-            "rank": 147,
+            "rank": 146,
             "sea_pvalue": "1.56e-006",
             "sea_evalue": "2.22e-003",
-            "sea_qvalue": "1.09e-005",
+            "sea_qvalue": "1.10e-005",
             "pgm_evalue": "2.22e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1143.1",
@@ -8012,7 +7963,7 @@
               4, 3, 3, 6, 7, 7, 5, 5, 4, 4, 6, 6, 5, 4, 4, 4, 4, 7, 7, 1, 5,
               1, 3, 3, 10, 4, 9, 10, 11, 5, 6, 13, 4, 12, 7, 8, 12, 11, 9, 5,
               9, 10, 6, 10, 5, 6, 8, 12, 3, 4, 6, 5, 11, 8, 7, 9, 10, 6, 5,
-              12, 9, 9, 3, 4, 7, 7, 1, 5, 8, 3, 6, 9, 6, 6, 5, 4, 7, 4, 7, 8,
+              12, 9, 9, 3, 4, 7, 7, 1, 5, 8, 3, 6, 9, 6, 6, 5, 4, 7, 3, 7, 8,
               5, 3, 3, 6, 3, 6, 6, 5, 3, 6
             ],
             "sea_max_sites": 4,
@@ -8025,10 +7976,10 @@
             "consensus": "MSCGGAAGTR",
             "len": 10,
             "sites": 70,
-            "rank": 148,
+            "rank": 147,
             "sea_pvalue": "1.62e-006",
             "sea_evalue": "2.31e-003",
-            "sea_qvalue": "1.13e-005",
+            "sea_qvalue": "1.14e-005",
             "pgm_evalue": "2.31e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0645.1",
@@ -8050,7 +8001,7 @@
             "sea_site_distr": [
               3, 3, 1, 5, 2, 1, 6, 3, 2, 7, 6, 3, 1, 2, 4, 5, 1, 1, 3, 4, 3,
               3, 2, 8, 4, 1, 3, 4, 5, 3, 4, 2, 4, 3, 2, 3, 2, 4, 2, 7, 6, 4,
-              3, 3, 4, 4, 4, 4, 2, 4, 9, 3, 2, 2, 2, 4, 1, 9, 4, 5, 6, 4, 1,
+              3, 3, 4, 4, 4, 4, 2, 4, 9, 3, 2, 2, 2, 3, 1, 9, 4, 5, 6, 4, 1,
               2, 2, 5, 3, 3, 1, 2, 4, 0, 1, 0, 3, 1, 3, 3, 1, 4, 4, 0, 0, 0,
               2, 4, 3, 3, 3, 1
             ],
@@ -8064,7 +8015,7 @@
             "consensus": "MCGCCCACGCA",
             "len": 11,
             "sites": 502,
-            "rank": 149,
+            "rank": 148,
             "sea_pvalue": "1.94e-006",
             "sea_evalue": "2.75e-003",
             "sea_qvalue": "1.34e-005",
@@ -8104,10 +8055,10 @@
             "consensus": "RRCCAATCAGM",
             "len": 11,
             "sites": 74,
-            "rank": 150,
+            "rank": 149,
             "sea_pvalue": "2.21e-006",
             "sea_evalue": "3.15e-003",
-            "sea_qvalue": "1.52e-005",
+            "sea_qvalue": "1.53e-005",
             "pgm_evalue": "3.15e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0060.3",
@@ -8129,8 +8080,8 @@
             "sea_total_sites": 72,
             "sea_site_distr": [
               0, 1, 0, 2, 0, 2, 0, 0, 1, 1, 0, 1, 0, 2, 0, 0, 0, 3, 1, 1, 0,
-              2, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 3, 1, 0, 1, 2, 0, 0, 1, 2,
-              0, 0, 2, 1, 0, 0, 0, 0, 0, 1, 2, 0, 0, 2, 0, 1, 2, 1, 0, 0, 2,
+              2, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 3, 1, 0, 1, 1, 0, 0, 1, 2,
+              0, 0, 2, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 1, 0, 1, 2, 1, 0, 0, 2,
               3, 1, 1, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 2, 0, 0, 0, 1, 0, 1, 0,
               1, 1, 2, 0, 0
             ],
@@ -8144,10 +8095,10 @@
             "consensus": "GMTGACGTCAY",
             "len": 11,
             "sites": 50,
-            "rank": 151,
+            "rank": 150,
             "sea_pvalue": "2.97e-006",
             "sea_evalue": "4.23e-003",
-            "sea_qvalue": "2.03e-005",
+            "sea_qvalue": "2.04e-005",
             "pgm_evalue": "4.23e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1348.1",
@@ -8171,7 +8122,7 @@
               2, 0, 0, 0, 2, 0, 1, 0, 0, 0, 2, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0,
               1, 0, 0, 2, 2, 0, 0, 1, 1, 0, 1, 1, 0, 2, 1, 1, 1, 0, 0, 3, 1,
               1, 2, 1, 0, 2, 2, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0,
-              0, 2, 0, 0, 0, 0, 1, 0, 2, 0, 2, 0, 1, 1, 2, 1, 2, 1, 0, 0, 1,
+              0, 2, 0, 0, 0, 0, 1, 0, 2, 0, 2, 0, 1, 1, 1, 1, 2, 1, 0, 0, 1,
               0, 0, 1, 0, 1
             ],
             "sea_max_sites": 4,
@@ -8184,10 +8135,10 @@
             "consensus": "DBCCACGTGR",
             "len": 10,
             "sites": 68,
-            "rank": 152,
+            "rank": 151,
             "sea_pvalue": "3.65e-006",
             "sea_evalue": "5.19e-003",
-            "sea_qvalue": "2.47e-005",
+            "sea_qvalue": "2.49e-005",
             "pgm_evalue": "5.19e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0560.1",
@@ -8223,10 +8174,10 @@
             "consensus": "NRTGACGTCA",
             "len": 10,
             "sites": 63,
-            "rank": 153,
+            "rank": 152,
             "sea_pvalue": "3.91e-006",
             "sea_evalue": "5.56e-003",
-            "sea_qvalue": "2.63e-005",
+            "sea_qvalue": "2.65e-005",
             "pgm_evalue": "5.56e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1070.1",
@@ -8250,7 +8201,7 @@
               11, 5, 15, 7, 8, 7, 9, 14, 15, 9, 9, 11, 8, 10, 10, 10, 10, 18,
               19, 8, 12, 13, 15, 17, 12, 7, 8, 11, 9, 11, 6, 9, 19, 8, 7, 16,
               12, 11, 10, 12, 14, 9, 11, 8, 10, 11, 10, 7, 11, 7, 8, 10, 11,
-              13, 8, 13, 10, 8, 6, 6, 5, 13, 9, 13, 9, 8, 9, 8, 5, 9, 16
+              13, 8, 13, 10, 7, 6, 6, 5, 12, 9, 13, 9, 8, 8, 8, 5, 9, 16
             ],
             "sea_max_sites": 5,
             "sea_site_hist": [0, 36, 20, 3, 3, 1]
@@ -8262,10 +8213,10 @@
             "consensus": "THAGTTTCRKTTTCY",
             "len": 15,
             "sites": 102,
-            "rank": 154,
+            "rank": 153,
             "sea_pvalue": "4.10e-006",
             "sea_evalue": "5.83e-003",
-            "sea_qvalue": "2.74e-005",
+            "sea_qvalue": "2.76e-005",
             "pgm_evalue": "5.83e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0517.1",
@@ -8307,10 +8258,10 @@
             "consensus": "DRTGACGTCATHNDTN",
             "len": 16,
             "sites": 86,
-            "rank": 155,
+            "rank": 154,
             "sea_pvalue": "4.20e-006",
             "sea_evalue": "5.98e-003",
-            "sea_qvalue": "2.79e-005",
+            "sea_qvalue": "2.81e-005",
             "pgm_evalue": "5.98e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1126.1",
@@ -8339,7 +8290,7 @@
               3, 0, 1, 1, 3, 1, 1, 0, 1, 2, 2, 1, 0, 1, 0, 0, 1, 2, 0, 2, 1,
               2, 0, 1, 0, 0, 2, 1, 0, 0, 2, 1, 2, 2, 2, 3, 3, 1, 3, 3, 1, 1,
               1, 1, 1, 0, 3, 3, 1, 0, 0, 0, 1, 2, 2, 2, 2, 1, 3, 0, 0, 1, 1,
-              3, 1, 0, 3, 2, 0, 1, 1, 1, 3, 0, 1, 2, 0, 2, 1, 0, 3, 0, 1, 1
+              3, 1, 0, 3, 2, 0, 1, 1, 1, 2, 0, 1, 2, 0, 2, 1, 0, 3, 0, 1, 1
             ],
             "sea_max_sites": 4,
             "sea_site_hist": [0, 54, 24, 2, 6]
@@ -8351,10 +8302,10 @@
             "consensus": "AAAAAGCGGAAGTW",
             "len": 14,
             "sites": 69,
-            "rank": 156,
+            "rank": 155,
             "sea_pvalue": "4.60e-006",
             "sea_evalue": "6.54e-003",
-            "sea_qvalue": "3.04e-005",
+            "sea_qvalue": "3.05e-005",
             "pgm_evalue": "6.54e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0080.4",
@@ -8394,10 +8345,10 @@
             "consensus": "ATGACGTCAT",
             "len": 10,
             "sites": 54,
-            "rank": 157,
+            "rank": 156,
             "sea_pvalue": "5.21e-006",
             "sea_evalue": "7.41e-003",
-            "sea_qvalue": "3.42e-005",
+            "sea_qvalue": "3.44e-005",
             "pgm_evalue": "7.41e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1129.1",
@@ -8420,7 +8371,7 @@
               0, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 2, 0, 0,
               0, 0, 0, 1, 0, 2, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 2, 0,
               0, 3, 1, 0, 1, 3, 0, 0, 0, 0, 0, 1, 3, 1, 2, 1, 0, 2, 2, 1, 1,
-              0, 2, 0, 0, 2, 0, 0, 1, 2, 0, 1, 1, 1, 2, 1, 1, 2, 1, 1, 0, 0,
+              0, 2, 0, 0, 2, 0, 0, 1, 2, 0, 1, 1, 1, 2, 0, 1, 2, 1, 1, 0, 0,
               0, 1, 0, 0, 0, 0
             ],
             "sea_max_sites": 2,
@@ -8433,10 +8384,10 @@
             "consensus": "NGCACGTGCD",
             "len": 10,
             "sites": 67,
-            "rank": 158,
+            "rank": 157,
             "sea_pvalue": "5.44e-006",
             "sea_evalue": "7.73e-003",
-            "sea_qvalue": "3.52e-005",
+            "sea_qvalue": "3.54e-005",
             "pgm_evalue": "7.73e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1411.1",
@@ -8472,10 +8423,10 @@
             "consensus": "RTGACGTCAY",
             "len": 10,
             "sites": 94,
-            "rank": 159,
+            "rank": 158,
             "sea_pvalue": "5.47e-006",
             "sea_evalue": "7.78e-003",
-            "sea_qvalue": "3.52e-005",
+            "sea_qvalue": "3.54e-005",
             "pgm_evalue": "7.78e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1140.1",
@@ -8498,7 +8449,7 @@
               0, 2, 0, 0, 1, 3, 2, 2, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, 2, 0, 0,
               0, 1, 0, 1, 0, 4, 1, 2, 0, 0, 3, 1, 1, 0, 2, 2, 0, 1, 0, 3, 3,
               1, 3, 2, 1, 1, 3, 0, 0, 0, 1, 1, 1, 2, 1, 2, 1, 1, 2, 3, 2, 1,
-              0, 2, 1, 0, 2, 1, 0, 1, 3, 0, 1, 1, 1, 3, 1, 2, 2, 2, 2, 0, 0,
+              0, 2, 1, 0, 2, 1, 0, 1, 3, 0, 1, 1, 1, 3, 0, 2, 2, 2, 2, 0, 0,
               1, 1, 0, 3, 0, 0
             ],
             "sea_max_sites": 4,
@@ -8511,10 +8462,10 @@
             "consensus": "CRCGTKWWHCACGTGKN",
             "len": 17,
             "sites": 94,
-            "rank": 159,
+            "rank": 158,
             "sea_pvalue": "5.47e-006",
             "sea_evalue": "7.78e-003",
-            "sea_qvalue": "3.52e-005",
+            "sea_qvalue": "3.54e-005",
             "pgm_evalue": "7.78e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1361.1",
@@ -8556,10 +8507,10 @@
             "consensus": "AMCCGGATGTR",
             "len": 11,
             "sites": 231,
-            "rank": 160,
+            "rank": 159,
             "sea_pvalue": "5.52e-006",
             "sea_evalue": "7.85e-003",
-            "sea_qvalue": "3.53e-005",
+            "sea_qvalue": "3.55e-005",
             "pgm_evalue": "7.85e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0686.1",
@@ -8596,10 +8547,10 @@
             "consensus": "TTWCCAAAAAWRGWAAAW",
             "len": 18,
             "sites": 62,
-            "rank": 161,
+            "rank": 160,
             "sea_pvalue": "5.90e-006",
             "sea_evalue": "8.40e-003",
-            "sea_qvalue": "3.75e-005",
+            "sea_qvalue": "3.77e-005",
             "pgm_evalue": "8.40e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1204.1",
@@ -8642,10 +8593,10 @@
             "consensus": "ACCGGAAGTR",
             "len": 10,
             "sites": 319,
-            "rank": 162,
+            "rank": 161,
             "sea_pvalue": "6.27e-006",
             "sea_evalue": "8.91e-003",
-            "sea_qvalue": "3.96e-005",
+            "sea_qvalue": "3.98e-005",
             "pgm_evalue": "8.91e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0028.2",
@@ -8667,7 +8618,7 @@
             "sea_site_distr": [
               3, 1, 3, 4, 4, 1, 5, 4, 4, 5, 3, 2, 2, 1, 2, 5, 4, 2, 3, 2, 3,
               2, 3, 4, 3, 3, 5, 3, 2, 6, 2, 4, 2, 2, 1, 2, 1, 2, 4, 4, 4, 3,
-              4, 4, 5, 4, 3, 3, 2, 4, 5, 3, 1, 2, 1, 5, 4, 7, 6, 4, 7, 3, 3,
+              4, 4, 5, 4, 3, 3, 2, 4, 5, 3, 1, 2, 1, 4, 4, 7, 6, 4, 7, 3, 3,
               2, 2, 6, 4, 4, 1, 0, 3, 0, 1, 0, 3, 1, 1, 3, 1, 6, 4, 2, 1, 2,
               2, 1, 2, 5, 3, 0
             ],
@@ -8681,10 +8632,10 @@
             "consensus": "HWTWCCAWAWWTRGWAAK",
             "len": 18,
             "sites": 74,
-            "rank": 163,
+            "rank": 162,
             "sea_pvalue": "7.27e-006",
             "sea_evalue": "1.03e-002",
-            "sea_qvalue": "4.57e-005",
+            "sea_qvalue": "4.59e-005",
             "pgm_evalue": "1.03e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0584.1",
@@ -8727,10 +8678,10 @@
             "consensus": "NATGACGTCA",
             "len": 10,
             "sites": 44,
-            "rank": 164,
+            "rank": 163,
             "sea_pvalue": "9.11e-006",
             "sea_evalue": "1.30e-002",
-            "sea_qvalue": "5.66e-005",
+            "sea_qvalue": "5.68e-005",
             "pgm_evalue": "1.30e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1069.1",
@@ -8753,7 +8704,7 @@
               0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 2, 1, 0, 0, 0, 2,
               0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0,
-              0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 2, 0, 1, 0, 0, 0,
+              0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 0, 0,
               0, 0, 0, 0, 1, 0
             ],
             "sea_max_sites": 5,
@@ -8766,10 +8717,10 @@
             "consensus": "DWTGMTGACGTCAYH",
             "len": 15,
             "sites": 44,
-            "rank": 164,
+            "rank": 163,
             "sea_pvalue": "9.11e-006",
             "sea_evalue": "1.30e-002",
-            "sea_qvalue": "5.66e-005",
+            "sea_qvalue": "5.68e-005",
             "pgm_evalue": "1.30e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1346.1",
@@ -8797,7 +8748,7 @@
               1, 2, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0,
               0, 1, 0, 0, 0, 2, 2, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 4, 1, 0,
               1, 3, 0, 1, 1, 0, 0, 0, 0, 1, 2, 2, 0, 1, 1, 0, 0, 0, 0, 0, 0,
-              2, 0, 0, 1, 1, 0, 0, 1, 0, 2, 1, 1, 2, 2, 1, 1, 0, 0, 0, 0, 2,
+              2, 0, 0, 1, 1, 0, 0, 1, 0, 2, 1, 1, 2, 1, 1, 1, 0, 0, 0, 0, 2,
               0
             ],
             "sea_max_sites": 4,
@@ -8810,10 +8761,10 @@
             "consensus": "WNWWDCCMAAAATRGAAAGWW",
             "len": 21,
             "sites": 64,
-            "rank": 165,
+            "rank": 164,
             "sea_pvalue": "9.55e-006",
             "sea_evalue": "1.36e-002",
-            "sea_qvalue": "5.89e-005",
+            "sea_qvalue": "5.92e-005",
             "pgm_evalue": "1.36e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0558.1",
@@ -8859,10 +8810,10 @@
             "consensus": "AWYCTTATCTTHWY",
             "len": 14,
             "sites": 475,
-            "rank": 166,
+            "rank": 165,
             "sea_pvalue": "1.18e-005",
             "sea_evalue": "1.68e-002",
-            "sea_qvalue": "7.24e-005",
+            "sea_qvalue": "7.27e-005",
             "pgm_evalue": "1.68e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1188.1",
@@ -8902,10 +8853,10 @@
             "consensus": "DATGACGTCATH",
             "len": 12,
             "sites": 80,
-            "rank": 167,
+            "rank": 166,
             "sea_pvalue": "1.24e-005",
             "sea_evalue": "1.77e-002",
-            "sea_qvalue": "7.58e-005",
+            "sea_qvalue": "7.62e-005",
             "pgm_evalue": "1.77e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1139.1",
@@ -8930,7 +8881,7 @@
               2, 0, 0, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0,
               0, 0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 2, 1, 0, 0, 0, 2, 1, 1,
               3, 2, 0, 1, 3, 0, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 2, 1, 1, 0, 0,
-              2, 0, 0, 2, 0, 0, 1, 2, 0, 1, 1, 1, 1, 1, 1, 2, 1, 0, 0, 0, 1,
+              2, 0, 0, 2, 0, 0, 1, 2, 0, 1, 1, 1, 1, 0, 1, 2, 1, 0, 0, 0, 1,
               0, 0, 1, 0
             ],
             "sea_max_sites": 3,
@@ -8943,10 +8894,10 @@
             "consensus": "ACCGGAAGTR",
             "len": 10,
             "sites": 158,
-            "rank": 168,
+            "rank": 167,
             "sea_pvalue": "1.33e-005",
             "sea_evalue": "1.89e-002",
-            "sea_qvalue": "8.05e-005",
+            "sea_qvalue": "8.08e-005",
             "pgm_evalue": "1.89e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0763.1",
@@ -8968,7 +8919,7 @@
             "sea_site_distr": [
               0, 1, 2, 3, 2, 2, 2, 1, 1, 1, 3, 2, 1, 1, 0, 2, 2, 1, 3, 1, 2,
               1, 2, 3, 2, 1, 3, 1, 3, 2, 2, 3, 2, 1, 0, 3, 3, 0, 1, 2, 2, 0,
-              0, 3, 2, 2, 2, 2, 0, 2, 3, 1, 1, 0, 0, 2, 1, 4, 4, 3, 3, 0, 0,
+              0, 3, 2, 2, 2, 2, 0, 2, 3, 1, 1, 0, 0, 1, 1, 4, 4, 3, 3, 0, 0,
               2, 1, 6, 2, 4, 0, 0, 2, 0, 1, 1, 0, 1, 2, 1, 1, 3, 0, 2, 0, 0,
               0, 1, 1, 1, 2, 0
             ],
@@ -8982,10 +8933,10 @@
             "consensus": "RRCACGTGTHWAAWDTD",
             "len": 17,
             "sites": 217,
-            "rank": 169,
+            "rank": 168,
             "sea_pvalue": "1.46e-005",
             "sea_evalue": "2.08e-002",
-            "sea_qvalue": "8.81e-005",
+            "sea_qvalue": "8.85e-005",
             "pgm_evalue": "2.08e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1207.1",
@@ -9027,10 +8978,10 @@
             "consensus": "GCACGTGA",
             "len": 8,
             "sites": 133,
-            "rank": 170,
+            "rank": 169,
             "sea_pvalue": "1.51e-005",
             "sea_evalue": "2.15e-002",
-            "sea_qvalue": "9.08e-005",
+            "sea_qvalue": "9.12e-005",
             "pgm_evalue": "2.15e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0281.1",
@@ -9065,7 +9016,7 @@
             "consensus": "GGTCACGTGABBS",
             "len": 13,
             "sites": 59,
-            "rank": 171,
+            "rank": 170,
             "sea_pvalue": "1.76e-005",
             "sea_evalue": "2.50e-002",
             "sea_qvalue": "1.05e-004",
@@ -9658,9 +9609,9 @@
             "sea_total_sites": 92,
             "sea_site_distr": [
               0, 0, 0, 0, 2, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1,
-              1, 2, 2, 1, 0, 0, 2, 2, 2, 0, 2, 3, 3, 1, 2, 2, 2, 0, 1, 0, 3,
+              1, 2, 2, 1, 0, 0, 2, 2, 2, 0, 1, 3, 3, 1, 2, 2, 2, 0, 1, 0, 3,
               1, 1, 1, 4, 1, 0, 1, 0, 1, 1, 0, 2, 1, 1, 2, 1, 0, 1, 1, 0, 4,
-              0, 1, 1, 1, 0, 0, 3, 0, 0, 1, 0, 4, 0, 3, 3, 2, 1, 0, 0, 0, 1,
+              0, 1, 1, 1, 0, 0, 3, 0, 0, 1, 0, 4, 0, 2, 3, 2, 1, 0, 0, 0, 1,
               1, 1, 2
             ],
             "sea_max_sites": 8,
@@ -9674,10 +9625,10 @@
             "consensus": "RCACGTGC",
             "len": 8,
             "sites": 70,
-            "rank": 172,
+            "rank": 171,
             "sea_pvalue": "1.83e-005",
             "sea_evalue": "2.60e-002",
-            "sea_qvalue": "1.08e-004",
+            "sea_qvalue": "1.09e-004",
             "pgm_evalue": "2.60e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0569.1",
@@ -9696,7 +9647,7 @@
             "sea_total_sites": 214,
             "sea_site_distr": [
               4, 2, 3, 4, 0, 1, 1, 3, 0, 2, 1, 1, 2, 0, 3, 2, 2, 4, 4, 4, 1,
-              1, 2, 3, 4, 2, 1, 0, 3, 5, 4, 2, 3, 2, 1, 3, 6, 3, 5, 3, 1, 3,
+              1, 2, 3, 4, 2, 1, 0, 3, 5, 4, 2, 3, 2, 1, 3, 6, 3, 4, 3, 1, 3,
               1, 6, 3, 3, 6, 4, 3, 2, 2, 2, 1, 1, 3, 0, 3, 3, 1, 2, 3, 2, 4,
               2, 3, 3, 2, 3, 1, 3, 1, 1, 1, 2, 2, 3, 1, 2, 0, 3, 3, 1, 0, 0,
               2, 0, 5, 2, 2, 2, 3, 1
@@ -9711,10 +9662,10 @@
             "consensus": "NGCACGTGCN",
             "len": 10,
             "sites": 200,
-            "rank": 173,
+            "rank": 172,
             "sea_pvalue": "1.92e-005",
             "sea_evalue": "2.74e-002",
-            "sea_qvalue": "1.13e-004",
+            "sea_qvalue": "1.14e-004",
             "pgm_evalue": "2.74e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1412.1",
@@ -9750,10 +9701,10 @@
             "consensus": "RDVKKAGCACGTGCYYDNWH",
             "len": 20,
             "sites": 190,
-            "rank": 174,
+            "rank": 173,
             "sea_pvalue": "2.02e-005",
             "sea_evalue": "2.87e-002",
-            "sea_qvalue": "1.18e-004",
+            "sea_qvalue": "1.19e-004",
             "pgm_evalue": "2.87e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0376.1",
@@ -9798,10 +9749,10 @@
             "consensus": "NGMCACGTGK",
             "len": 10,
             "sites": 80,
-            "rank": 175,
+            "rank": 174,
             "sea_pvalue": "2.07e-005",
             "sea_evalue": "2.94e-002",
-            "sea_qvalue": "1.20e-004",
+            "sea_qvalue": "1.21e-004",
             "pgm_evalue": "2.94e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0931.1",
@@ -9822,7 +9773,7 @@
             "sea_total_sites": 124,
             "sea_site_distr": [
               2, 0, 0, 0, 0, 1, 2, 2, 1, 0, 1, 1, 2, 2, 0, 0, 2, 2, 1, 1, 1,
-              0, 3, 3, 1, 1, 2, 0, 3, 2, 1, 0, 2, 0, 2, 4, 4, 2, 2, 2, 1, 3,
+              0, 3, 3, 1, 1, 2, 0, 3, 2, 1, 0, 2, 0, 1, 4, 4, 2, 2, 2, 1, 3,
               0, 1, 3, 1, 1, 2, 3, 0, 2, 0, 0, 0, 3, 0, 0, 4, 2, 0, 2, 0, 3,
               1, 4, 4, 0, 2, 2, 1, 1, 2, 2, 1, 0, 0, 0, 3, 0, 1, 2, 1, 0, 0,
               2, 0, 3, 0, 2, 2
@@ -9837,10 +9788,10 @@
             "consensus": "MRCACGTGKSV",
             "len": 11,
             "sites": 74,
-            "rank": 176,
+            "rank": 175,
             "sea_pvalue": "2.18e-005",
             "sea_evalue": "3.09e-002",
-            "sea_qvalue": "1.26e-004",
+            "sea_qvalue": "1.27e-004",
             "pgm_evalue": "3.09e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0549.1",
@@ -9878,10 +9829,10 @@
             "consensus": "CAAGATGGC",
             "len": 9,
             "sites": 58,
-            "rank": 177,
+            "rank": 176,
             "sea_pvalue": "2.47e-005",
             "sea_evalue": "3.51e-002",
-            "sea_qvalue": "1.42e-004",
+            "sea_qvalue": "1.43e-004",
             "pgm_evalue": "1.80e+000",
             "pgm_evalue_accurate": true,
             "cluster": 15,
@@ -9931,7 +9882,7 @@
             "consensus": "RTCACGTGAT",
             "len": 10,
             "sites": 154,
-            "rank": 178,
+            "rank": 177,
             "sea_pvalue": "2.66e-005",
             "sea_evalue": "3.79e-002",
             "sea_qvalue": "1.53e-004",
@@ -9970,10 +9921,10 @@
             "consensus": "DCTAWAAATAGM",
             "len": 12,
             "sites": 38,
-            "rank": 179,
+            "rank": 178,
             "sea_pvalue": "2.78e-005",
             "sea_evalue": "3.96e-002",
-            "sea_qvalue": "1.58e-004",
+            "sea_qvalue": "1.59e-004",
             "pgm_evalue": "3.96e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0773.1",
@@ -10012,10 +9963,10 @@
             "consensus": "CAARATGGCBGC",
             "len": 12,
             "sites": 100,
-            "rank": 180,
+            "rank": 179,
             "sea_pvalue": "2.93e-005",
             "sea_evalue": "4.17e-002",
-            "sea_qvalue": "1.66e-004",
+            "sea_qvalue": "1.67e-004",
             "pgm_evalue": "4.17e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0095.2",
@@ -10053,7 +10004,7 @@
             "consensus": "TGCACTCCAGCCTGG",
             "len": 15,
             "sites": 15,
-            "rank": 181,
+            "rank": 180,
             "sea_pvalue": "2.35e-004",
             "sea_evalue": "",
             "sea_qvalue": "",
@@ -10098,7 +10049,7 @@
             "consensus": "RGCTCACTGCAGCCT",
             "len": 15,
             "sites": 20,
-            "rank": 182,
+            "rank": 181,
             "sea_pvalue": "5.81e-004",
             "sea_evalue": "",
             "sea_qvalue": "",
@@ -10264,15 +10215,15 @@
               "rc": true,
               "offset": 7
             }, {
-              "motif": 84,
+              "motif": 83,
               "rc": false,
               "offset": 0
             }, {
-              "motif": 121,
+              "motif": 120,
               "rc": true,
               "offset": 4
             }, {
-              "motif": 124,
+              "motif": 123,
               "rc": true,
               "offset": 4
             }
@@ -10348,23 +10299,23 @@
               "rc": false,
               "offset": 10
             }, {
-              "motif": 71,
+              "motif": 70,
               "rc": false,
               "offset": 8
             }, {
-              "motif": 81,
+              "motif": 80,
               "rc": true,
               "offset": 9
             }, {
-              "motif": 116,
+              "motif": 115,
               "rc": true,
               "offset": 6
             }, {
-              "motif": 132,
+              "motif": 131,
               "rc": false,
               "offset": 12
             }, {
-              "motif": 168,
+              "motif": 167,
               "rc": true,
               "offset": 7
             }
@@ -10398,19 +10349,19 @@
               "rc": false,
               "offset": 3
             }, {
-              "motif": 94,
+              "motif": 93,
               "rc": false,
               "offset": 3
             }, {
-              "motif": 96,
+              "motif": 95,
               "rc": false,
               "offset": 3
             }, {
-              "motif": 113,
+              "motif": 112,
               "rc": false,
               "offset": 2
             }, {
-              "motif": 119,
+              "motif": 118,
               "rc": false,
               "offset": 2
             }
@@ -10428,11 +10379,11 @@
               "rc": false,
               "offset": 0
             }, {
-              "motif": 149,
+              "motif": 148,
               "rc": false,
               "offset": 0
             }, {
-              "motif": 175,
+              "motif": 174,
               "rc": true,
               "offset": 1
             }
@@ -10450,51 +10401,55 @@
               "rc": true,
               "offset": 3
             }, {
-              "motif": 69,
+              "motif": 68,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 73,
+              "motif": 72,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 79,
+              "motif": 78,
               "rc": true,
               "offset": 4
             }, {
-              "motif": 80,
+              "motif": 79,
               "rc": true,
               "offset": 1
             }, {
+              "motif": 81,
+              "rc": true,
+              "offset": 0
+            }, {
               "motif": 82,
               "rc": true,
-              "offset": 0
+              "offset": 2
             }, {
-              "motif": 83,
+              "motif": 87,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 88,
+              "motif": 101,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 102,
+              "motif": 111,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 112,
-              "rc": true,
-              "offset": 2
-            }, {
-              "motif": 118,
+              "motif": 117,
               "rc": true,
               "offset": 0
             }, {
-              "motif": 128,
+              "motif": 127,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 138,
+              "motif": 137,
+              "rc": true,
+              "offset": 2
+            }, {
+              "motif": 142,
               "rc": true,
               "offset": 2
             }, {
@@ -10502,27 +10457,23 @@
               "rc": true,
               "offset": 2
             }, {
-              "motif": 144,
+              "motif": 147,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 148,
+              "motif": 155,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 156,
+              "motif": 160,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 161,
+              "motif": 162,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 163,
-              "rc": true,
-              "offset": 2
-            }, {
-              "motif": 170,
+              "motif": 169,
               "rc": true,
               "offset": 2
             }
@@ -10532,385 +10483,381 @@
               "rc": false,
               "offset": 0
             }, {
-              "motif": 74,
+              "motif": 73,
               "rc": true,
               "offset": 0
+            }, {
+              "motif": 91,
+              "rc": true,
+              "offset": 0
+            }, {
+              "motif": 100,
+              "rc": true,
+              "offset": 0
+            }, {
+              "motif": 113,
+              "rc": true,
+              "offset": 0
+            }
+          ], [
+            {
+              "motif": 90,
+              "rc": false,
+              "offset": 0
+            }
+          ], [
+            {
+              "motif": 96,
+              "rc": false,
+              "offset": 0
+            }, {
+              "motif": 136,
+              "rc": true,
+              "offset": 0
+            }
+          ], [
+            {
+              "motif": 104,
+              "rc": false,
+              "offset": 0
+            }, {
+              "motif": 149,
+              "rc": false,
+              "offset": 5
+            }
+          ], [
+            {
+              "motif": 114,
+              "rc": false,
+              "offset": 0
+            }, {
+              "motif": 133,
+              "rc": false,
+              "offset": 0
+            }
+          ], [
+            {
+              "motif": 122,
+              "rc": false,
+              "offset": 2
+            }, {
+              "motif": 129,
+              "rc": false,
+              "offset": 4
+            }, {
+              "motif": 139,
+              "rc": true,
+              "offset": 2
+            }, {
+              "motif": 161,
+              "rc": false,
+              "offset": 3
+            }, {
+              "motif": 163,
+              "rc": false,
+              "offset": 2
+            }, {
+              "motif": 166,
+              "rc": true,
+              "offset": 0
+            }
+          ], [
+            {
+              "motif": 153,
+              "rc": false,
+              "offset": 0
+            }
+          ], [
+            {
+              "motif": 172,
+              "rc": false,
+              "offset": 5
+            }, {
+              "motif": 45,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 55,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 56,
+              "rc": true,
+              "offset": 5
+            }, {
+              "motif": 61,
+              "rc": false,
+              "offset": 5
+            }, {
+              "motif": 63,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 65,
+              "rc": false,
+              "offset": 2
+            }, {
+              "motif": 69,
+              "rc": true,
+              "offset": 7
+            }, {
+              "motif": 71,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 74,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 75,
+              "rc": false,
+              "offset": 8
+            }, {
+              "motif": 76,
+              "rc": true,
+              "offset": 6
+            }, {
+              "motif": 77,
+              "rc": false,
+              "offset": 5
+            }, {
+              "motif": 84,
+              "rc": false,
+              "offset": 3
+            }, {
+              "motif": 85,
+              "rc": true,
+              "offset": 6
+            }, {
+              "motif": 86,
+              "rc": true,
+              "offset": 6
+            }, {
+              "motif": 88,
+              "rc": false,
+              "offset": 1
+            }, {
+              "motif": 89,
+              "rc": false,
+              "offset": 5
             }, {
               "motif": 92,
               "rc": true,
-              "offset": 0
+              "offset": 6
             }, {
-              "motif": 101,
-              "rc": true,
-              "offset": 0
-            }, {
-              "motif": 114,
-              "rc": true,
-              "offset": 0
-            }
-          ], [
-            {
-              "motif": 91,
+              "motif": 94,
               "rc": false,
-              "offset": 0
-            }
-          ], [
-            {
+              "offset": 5
+            }, {
               "motif": 97,
               "rc": false,
-              "offset": 0
-            }
-          ], [
-            {
+              "offset": 7
+            }, {
+              "motif": 98,
+              "rc": true,
+              "offset": 7
+            }, {
+              "motif": 99,
+              "rc": false,
+              "offset": 5
+            }, {
+              "motif": 102,
+              "rc": true,
+              "offset": 6
+            }, {
+              "motif": 103,
+              "rc": false,
+              "offset": 7
+            }, {
               "motif": 105,
               "rc": false,
+              "offset": 7
+            }, {
+              "motif": 106,
+              "rc": false,
+              "offset": 7
+            }, {
+              "motif": 107,
+              "rc": true,
+              "offset": 6
+            }, {
+              "motif": 108,
+              "rc": true,
+              "offset": 6
+            }, {
+              "motif": 109,
+              "rc": false,
               "offset": 0
+            }, {
+              "motif": 110,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 116,
+              "rc": true,
+              "offset": 5
+            }, {
+              "motif": 119,
+              "rc": true,
+              "offset": 5
+            }, {
+              "motif": 121,
+              "rc": false,
+              "offset": 2
+            }, {
+              "motif": 124,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 125,
+              "rc": true,
+              "offset": 3
+            }, {
+              "motif": 126,
+              "rc": true,
+              "offset": 5
+            }, {
+              "motif": 128,
+              "rc": true,
+              "offset": 6
+            }, {
+              "motif": 130,
+              "rc": false,
+              "offset": 5
+            }, {
+              "motif": 132,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 134,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 135,
+              "rc": true,
+              "offset": 6
+            }, {
+              "motif": 138,
+              "rc": true,
+              "offset": 5
+            }, {
+              "motif": 140,
+              "rc": false,
+              "offset": 7
+            }, {
+              "motif": 141,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 144,
+              "rc": true,
+              "offset": 7
+            }, {
+              "motif": 145,
+              "rc": false,
+              "offset": 4
+            }, {
+              "motif": 146,
+              "rc": false,
+              "offset": 6
             }, {
               "motif": 150,
               "rc": false,
               "offset": 5
-            }
-          ], [
-            {
-              "motif": 115,
-              "rc": false,
-              "offset": 0
-            }, {
-              "motif": 134,
-              "rc": false,
-              "offset": 0
-            }
-          ], [
-            {
-              "motif": 123,
-              "rc": false,
-              "offset": 2
-            }, {
-              "motif": 130,
-              "rc": false,
-              "offset": 4
-            }, {
-              "motif": 137,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 140,
-              "rc": true,
-              "offset": 2
-            }, {
-              "motif": 162,
-              "rc": false,
-              "offset": 3
-            }, {
-              "motif": 164,
-              "rc": false,
-              "offset": 2
-            }, {
-              "motif": 167,
-              "rc": true,
-              "offset": 0
-            }
-          ], [
-            {
-              "motif": 154,
-              "rc": false,
-              "offset": 0
-            }
-          ], [
-            {
-              "motif": 173,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 45,
-              "rc": false,
-              "offset": 7
-            }, {
-              "motif": 55,
-              "rc": false,
-              "offset": 7
-            }, {
-              "motif": 56,
-              "rc": true,
-              "offset": 6
-            }, {
-              "motif": 61,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 63,
-              "rc": false,
-              "offset": 7
-            }, {
-              "motif": 65,
-              "rc": false,
-              "offset": 3
-            }, {
-              "motif": 68,
-              "rc": false,
-              "offset": 0
-            }, {
-              "motif": 70,
-              "rc": true,
-              "offset": 8
-            }, {
-              "motif": 72,
-              "rc": false,
-              "offset": 7
-            }, {
-              "motif": 75,
-              "rc": false,
-              "offset": 7
-            }, {
-              "motif": 76,
-              "rc": false,
-              "offset": 9
-            }, {
-              "motif": 77,
-              "rc": true,
-              "offset": 7
-            }, {
-              "motif": 78,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 85,
-              "rc": false,
-              "offset": 4
-            }, {
-              "motif": 86,
-              "rc": true,
-              "offset": 7
-            }, {
-              "motif": 87,
-              "rc": true,
-              "offset": 7
-            }, {
-              "motif": 89,
-              "rc": false,
-              "offset": 2
-            }, {
-              "motif": 90,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 93,
-              "rc": true,
-              "offset": 7
-            }, {
-              "motif": 95,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 98,
-              "rc": false,
-              "offset": 8
-            }, {
-              "motif": 99,
-              "rc": true,
-              "offset": 8
-            }, {
-              "motif": 100,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 103,
-              "rc": true,
-              "offset": 7
-            }, {
-              "motif": 104,
-              "rc": false,
-              "offset": 8
-            }, {
-              "motif": 106,
-              "rc": false,
-              "offset": 8
-            }, {
-              "motif": 107,
-              "rc": false,
-              "offset": 8
-            }, {
-              "motif": 108,
-              "rc": true,
-              "offset": 7
-            }, {
-              "motif": 109,
-              "rc": true,
-              "offset": 7
-            }, {
-              "motif": 110,
-              "rc": false,
-              "offset": 1
-            }, {
-              "motif": 111,
-              "rc": false,
-              "offset": 7
-            }, {
-              "motif": 117,
-              "rc": true,
-              "offset": 6
-            }, {
-              "motif": 120,
-              "rc": true,
-              "offset": 6
-            }, {
-              "motif": 122,
-              "rc": false,
-              "offset": 3
-            }, {
-              "motif": 125,
-              "rc": false,
-              "offset": 7
-            }, {
-              "motif": 126,
-              "rc": true,
-              "offset": 4
-            }, {
-              "motif": 127,
-              "rc": true,
-              "offset": 6
-            }, {
-              "motif": 129,
-              "rc": true,
-              "offset": 7
-            }, {
-              "motif": 131,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 133,
-              "rc": false,
-              "offset": 7
-            }, {
-              "motif": 135,
-              "rc": false,
-              "offset": 7
-            }, {
-              "motif": 136,
-              "rc": true,
-              "offset": 7
-            }, {
-              "motif": 139,
-              "rc": true,
-              "offset": 6
-            }, {
-              "motif": 141,
-              "rc": false,
-              "offset": 8
-            }, {
-              "motif": 142,
-              "rc": false,
-              "offset": 7
-            }, {
-              "motif": 145,
-              "rc": true,
-              "offset": 8
-            }, {
-              "motif": 146,
-              "rc": false,
-              "offset": 5
-            }, {
-              "motif": 147,
-              "rc": false,
-              "offset": 7
             }, {
               "motif": 151,
               "rc": false,
-              "offset": 6
+              "offset": 5
             }, {
               "motif": 152,
               "rc": false,
-              "offset": 6
+              "offset": 5
             }, {
-              "motif": 153,
+              "motif": 154,
               "rc": false,
-              "offset": 6
+              "offset": 5
             }, {
-              "motif": 155,
+              "motif": 156,
               "rc": false,
               "offset": 6
             }, {
               "motif": 157,
-              "rc": false,
-              "offset": 7
+              "rc": true,
+              "offset": 6
             }, {
               "motif": 158,
-              "rc": true,
-              "offset": 7
+              "rc": false,
+              "offset": 6
             }, {
               "motif": 159,
-              "rc": false,
-              "offset": 7
+              "rc": true,
+              "offset": 6
             }, {
-              "motif": 160,
+              "motif": 164,
               "rc": true,
               "offset": 7
             }, {
               "motif": 165,
               "rc": false,
-              "offset": 6
+              "offset": 2
             }, {
-              "motif": 166,
-              "rc": false,
-              "offset": 3
+              "motif": 168,
+              "rc": true,
+              "offset": 5
             }, {
-              "motif": 169,
+              "motif": 170,
               "rc": false,
               "offset": 6
             }, {
               "motif": 171,
+              "rc": true,
+              "offset": 7
+            }, {
+              "motif": 173,
               "rc": false,
               "offset": 7
             }, {
-              "motif": 172,
-              "rc": true,
-              "offset": 8
-            }, {
-              "motif": 174,
+              "motif": 175,
               "rc": false,
-              "offset": 8
+              "offset": 1
             }, {
               "motif": 176,
               "rc": false,
-              "offset": 2
+              "offset": 5
             }, {
               "motif": 177,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 178,
               "rc": true,
-              "offset": 6
+              "offset": 5
             }, {
-              "motif": 180,
-              "rc": false,
-              "offset": 7
-            }
-          ], [
-            {
               "motif": 179,
               "rc": false,
-              "offset": 0
-            }, {
-              "motif": 182,
-              "rc": false,
-              "offset": 0
+              "offset": 6
             }
           ], [
             {
+              "motif": 178,
+              "rc": false,
+              "offset": 0
+            }, {
               "motif": 181,
               "rc": false,
               "offset": 0
             }
           ], [
             {
-              "motif": 183,
+              "motif": 180,
               "rc": false,
               "offset": 0
             }
           ], [
             {
-              "motif": 184,
+              "motif": 182,
+              "rc": false,
+              "offset": 0
+            }
+          ], [
+            {
+              "motif": 183,
               "rc": false,
               "offset": 0
             }
@@ -17240,7 +17187,7 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
         </span>
       `);

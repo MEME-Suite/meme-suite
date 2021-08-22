@@ -8,7 +8,7 @@
       var data = {
         "program": "streme",
         "version": "5.4.0",
-        "release": "Tue Mar 9 17:38:20 2021 -0800",
+        "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": ["streme", "--oc", "streme_example_output_files", "--p", "Klf1.fna"],
         "options": {
           "strands": "both",
@@ -162,7 +162,7 @@
             "test_evalue": "1.6e-008",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 3.6,
+            "elapsed_time": 5.1,
             "total_sites": 291,
             "site_distr": [
               1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0,
@@ -234,7 +234,7 @@
             "test_evalue": "2.1e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 15.3,
+            "elapsed_time": 20.6,
             "total_sites": 38,
             "site_distr": [
               0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -301,7 +301,7 @@
             "test_evalue": "3.1e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 8.1,
+            "elapsed_time": 11.0,
             "total_sites": 307,
             "site_distr": [
               0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0,
@@ -370,7 +370,7 @@
             "test_evalue": "3.3e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 12.0,
+            "elapsed_time": 16.3,
             "total_sites": 348,
             "site_distr": [
               2, 2, 0, 1, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0, 1, 0,
@@ -437,7 +437,7 @@
             "test_evalue": "1.5e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 18.9,
+            "elapsed_time": 25.3,
             "total_sites": 327,
             "site_distr": [
               0, 1, 1, 3, 2, 2, 0, 2, 2, 1, 0, 0, 0, 2, 1, 0, 2, 0, 0, 0, 1,
@@ -507,7 +507,7 @@
             "test_evalue": "4.2e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 21.8,
+            "elapsed_time": 29.3,
             "total_sites": 156,
             "site_distr": [
               0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 2, 0, 1, 0, 1, 0, 0, 3, 0, 1,
@@ -573,7 +573,7 @@
             "test_evalue": "7.0e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 24.8,
+            "elapsed_time": 33.4,
             "total_sites": 34,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -626,7 +626,7 @@
         "stop_reason": "Stopped because 3 consecutive motifs exceeded the p-value threshold (0.05).",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 25.15
+          "cpu": 33.88
         }
       };
     </script>
@@ -5368,8 +5368,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -7563,9 +7562,8 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -7609,7 +7607,6 @@ function get_citation_text(doc_type, extra) {
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
           <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
         </span>
       `);
     default:

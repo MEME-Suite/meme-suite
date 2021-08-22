@@ -272,6 +272,7 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/streme_out/sequences.tsv \
   xstreme_example_output_files/streme_out/streme.txt \
   xstreme_example_output_files/streme_out/streme.html \
+  xstreme_example_output_files/sea_disc_msgs.txt \
   xstreme_example_output_files/sea_out/sea.tsv \
   xstreme_example_output_files/sea_out/sequences.tsv \
   xstreme_example_output_files/sea_out/sea.html \
@@ -297,6 +298,7 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/fimo_out_9/fimo.gff \
   xstreme_example_output_files/fimo_out_9/fimo.html \
   xstreme_example_output_files/fimo_out_9/cisml.xml \
+  xstreme_example_output_files/distr_sea_msgs.txt \
   xstreme_example_output_files/fimo_out_7/fimo.tsv \
   xstreme_example_output_files/fimo_out_7/fimo.xml \
   xstreme_example_output_files/fimo_out_7/fimo.gff \
@@ -305,6 +307,7 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/streme_tomtom_out/tomtom.html \
   xstreme_example_output_files/streme_tomtom_out/tomtom.xml \
   xstreme_example_output_files/streme_tomtom_out/tomtom.tsv \
+  xstreme_example_output_files/sea_msgs.txt \
   xstreme_example_output_files/fimo_out_12/fimo.tsv \
   xstreme_example_output_files/fimo_out_12/fimo.xml \
   xstreme_example_output_files/fimo_out_12/fimo.gff \

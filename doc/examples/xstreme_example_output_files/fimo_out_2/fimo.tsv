@@ -276,6 +276,6 @@ CCASYAGRKGGCRSY	MEME-4	7	5492570	5492584	+	9.52778	9.65e-05	0.126	TCACTGGGTGGTAC
 CCASYAGRKGGCRSY	MEME-4	5	138738229	138738243	-	9.52778	9.65e-05	0.126	TCCCTAGAGGGCGCC
 CCASYAGRKGGCRSY	MEME-4	20	49050199	49050213	-	9.47222	9.86e-05	0.129	CCACTAGGTGACTGG
 
-# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on May 23 2021 at 09:19:18
+# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on Aug 21 2021 at 15:31:52
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_2 --bgfile xstreme_example_output_files/background --motif CCASYAGRKGGCRSY xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa
