@@ -13,5 +13,6 @@ sea_webservice [options] <sequences> <motifs>+
     </info>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/sea_webservice</binaryLocation>
+  <drmaaQueue>@drmaa_queue@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>

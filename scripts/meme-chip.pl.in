@@ -1106,7 +1106,7 @@ sub centrimo {
     }
     my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
     # MEME motifs will be undefined under ID, so look up under ALT_ID.
-    if (! $motif) { $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{alt}}; }
+    if (! $motif && defined $info_motif->{alt}) { $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{alt}}; }
     if ($motif) {
       if ($log10_evalue <= $log10_thresh) {
         $motif->{centrimo_sites} = $info_motif->{sites};
