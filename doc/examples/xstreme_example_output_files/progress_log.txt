@@ -1,94 +1,94 @@
 Invoking:
   getsize nrmix.nseqs.100.100bp.seed.1.fa 1> $metrics
 Finished invoke:
-  name: count_primary_seqs  status: 0  time: 0.016766
+  name: count_primary_seqs  status: 0  time: 0.027325
 Invoking:
   fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 nrmix.nseqs.100.100bp.seed.1.fa xstreme_example_output_files/background
 Finished invoke:
-  name: bg  status: 0  time: 0.012367
+  name: bg  status: 0  time: 0.016597
 Invoking:
   streme --verbosity 1 --oc xstreme_example_output_files/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --evalue --thresh 0.05 --p nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: streme  status: 0  time: 21.880334
+  name: streme  status: 0  time: 22.364541
 Invoking:
   meme -oc xstreme_example_output_files/meme_out -mod zoops -minw 6 -maxw 15 -bfile xstreme_example_output_files/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 1 -nostatus nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: meme  status: 0  time: 1857.895271
+  name: meme  status: 0  time: 1806.290679
 Invoking:
   sea --verbosity 1 --oc xstreme_example_output_files/sea_disc_out --qvalue --thresh 1 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m xstreme_example_output_files/meme_out/meme.xml --m xstreme_example_output_files/streme_out/streme.xml --p nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: sea_disc  status: 0  time: 0.626809
+  name: sea_disc  status: 0  time: 0.631667
 Invoking:
   sea --verbosity 1 --oc xstreme_example_output_files/sea_out --thresh 0.05 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --motif-pseudo 0.01 --m xstreme_example_output_files/meme_out/meme.xml --m xstreme_example_output_files/streme_out/streme.xml --m JASPAR2018_CORE_non-redundant.meme --p nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: sea  status: 0  time: 46.223604
+  name: sea  status: 0  time: 44.479377
 Invoking:
   sea --verbosity 1 --oc xstreme_example_output_files/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile xstreme_example_output_files/background --seed 0 --motif-pseudo 0.01 --p nrmix.nseqs.100.100bp.seed.1.fa --m xstreme_example_output_files/combined.meme
 Finished invoke:
-  name: distr_sea  status: 0  time: 7.047636
+  name: distr_sea  status: 0  time: 7.602077
 Invoking:
   tomtom -verbosity 1 -oc xstreme_example_output_files/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc xstreme_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme
 Finished invoke:
-  name: streme_tomtom  status: 0  time: 5.578491
+  name: streme_tomtom  status: 0  time: 5.787056
 Invoking:
   tomtom -verbosity 1 -oc xstreme_example_output_files/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc xstreme_example_output_files/meme_out/meme.xml JASPAR2018_CORE_non-redundant.meme
 Finished invoke:
-  name: meme_tomtom  status: 0  time: 9.112495
+  name: meme_tomtom  status: 0  time: 9.066081
 Invoking:
   tomtom -verbosity 1 -text -thresh 0.1 xstreme_example_output_files/combined.meme xstreme_example_output_files/combined.meme 1> xstreme_example_output_files/motif_alignment.txt
 Finished invoke:
-  name: align_tomtom  status: 0  time: 23.056456
+  name: align_tomtom  status: 0  time: 22.482749
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_1 --bgfile xstreme_example_output_files/background --motif 2-GCTGAGTCATN xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo1  status: 0  time: 0.181171
+  name: fimo1  status: 0  time: 0.185664
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_2 --bgfile xstreme_example_output_files/background --motif CCASYAGRKGGCRSY xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo2  status: 0  time: 0.177892
+  name: fimo2  status: 0  time: 0.174821
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_3 --bgfile xstreme_example_output_files/background --motif 5-AGATAAGG xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo3  status: 0  time: 0.178748
+  name: fimo3  status: 0  time: 0.177963
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_4 --bgfile xstreme_example_output_files/background --motif SCCCCGCCCCC xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo4  status: 0  time: 0.184492
+  name: fimo4  status: 0  time: 0.179813
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_5 --bgfile xstreme_example_output_files/background --motif 3-GCGCATGCGCAC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo5  status: 0  time: 0.176886
+  name: fimo5  status: 0  time: 0.176272
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_6 --bgfile xstreme_example_output_files/background --motif 4-CACTTCCTGKT xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo6  status: 0  time: 0.178465
+  name: fimo6  status: 0  time: 0.172985
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_7 --bgfile xstreme_example_output_files/background --motif GACTACAWYTCCCAG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo7  status: 0  time: 0.177291
+  name: fimo7  status: 0  time: 0.17611
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_8 --bgfile xstreme_example_output_files/background --motif TTTTYTTTTYTTTYW xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo8  status: 0  time: 0.179759
+  name: fimo8  status: 0  time: 0.175518
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_9 --bgfile xstreme_example_output_files/background --motif 8-GGTCACGTGABBS xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo9  status: 0  time: 0.177816
+  name: fimo9  status: 0  time: 0.173588
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_10 --bgfile xstreme_example_output_files/background --motif 7-CAAGATGGC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo10  status: 0  time: 0.176813
+  name: fimo10  status: 0  time: 0.174006
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_11 --bgfile xstreme_example_output_files/background --motif TGCACTCCAGCCTGG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo11  status: 0  time: 0.179054
+  name: fimo11  status: 0  time: 0.176104
 Invoking:
   fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_12 --bgfile xstreme_example_output_files/background --motif RGCTCACTGCAGCCT xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa
 Finished invoke:
-  name: fimo12  status: 0  time: 0.178522
+  name: fimo12  status: 0  time: 0.172813
 Writing output
 Invoking:
   xstreme_html_to_tsv xstreme_example_output_files/xstreme.html xstreme_example_output_files/xstreme.tsv "xstreme -oc xstreme_example_output_files --meme-p 1 --p nrmix.nseqs.100.100bp.seed.1.fa --m JASPAR2018_CORE_non-redundant.meme" 5.4.0 "Mon Aug 16 16\:18\:19 2021 -0700"
 Finished invoke:
-  name: summary  status: 0  time: 0.443567
+  name: summary  status: 0  time: 0.454986
 Done
