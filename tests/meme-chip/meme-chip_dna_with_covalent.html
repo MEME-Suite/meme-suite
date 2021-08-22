@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MEME-ChIP</title>
+    <title>MEME-ChIP Results</title>
     <script>
       // @JSON_VAR data
       var data = {
@@ -23,21 +23,21 @@
             "cmd": "getsize results/meme-chip2/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.057783,
+            "time": 0.104074,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip2/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.052371,
+            "time": 0.102338,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -alph results/meme-chip2/dna_with_covalent.alph -len 100 < results/meme-chip2/dna_with_covalent.fa 1> results/meme-chip2/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.070739,
+            "time": 0.149273,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -49,7 +49,7 @@
             "cmd": "meme results/meme-chip2/seqs-centered -oc results/meme-chip2/meme_out -mod zoops -nmotifs 1 -minw 6 -maxw 15 -bfile results/meme-chip2/dna_with_covalent.bg -alph results/meme-chip2/dna_with_covalent.alph -p 6 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 170.743189,
+            "time": 397.539795,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -67,7 +67,7 @@
             "cmd": "streme --verbosity 1 --oc results/meme-chip2/streme_out -alph results/meme-chip2/dna_with_covalent.alph --p results/meme-chip2/seqs-centered --minw 6 --maxw 15 --order 2",
             "status": 0,
             "oot": false,
-            "time": 37.563207,
+            "time": 82.145598,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -85,7 +85,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip2/centrimo_out -bfile results/meme-chip2/dna_with_covalent.bg -xalph results/meme-chip2/dna_with_covalent.alph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.928331,
+            "time": 1.174478,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -100,7 +100,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip2/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -xalph results/meme-chip2/meme_out/meme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.126596,
+            "time": 0.143923,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -118,7 +118,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip2/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -xalph results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.273575,
+            "time": 0.348812,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -136,7 +136,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip2/combined.meme results/meme-chip2/combined.meme 1> results/meme-chip2/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.1027,
+            "time": 0.128642,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -148,7 +148,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_1 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary m1CWGN -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/meme_out/meme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.719604,
+            "time": 0.935196,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -160,7 +160,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_2 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 3-CTGAGGCWGM -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.251952,
+            "time": 0.313261,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -172,7 +172,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_3 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 14-GGTGATGGGm1AGC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.156232,
+            "time": 0.190884,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -184,7 +184,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_4 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 2-CAGACAGCm1GCCAC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.172416,
+            "time": 0.21375,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -196,7 +196,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_5 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 11-GCAGTGTTTTGGA -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.164652,
+            "time": 0.206233,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -208,7 +208,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_6 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 4-CCATTACTA -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.16913,
+            "time": 0.213421,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -220,7 +220,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_1 --bgfile results/meme-chip2/dna_with_covalent.bg --motif m1CWGN results/meme-chip2/meme_out/meme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.788228,
+            "time": 0.968909,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -238,7 +238,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_2 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 3-CTGAGGCWGM results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.776154,
+            "time": 0.964393,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -256,7 +256,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_3 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 14-GGTGATGGGm1AGC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.789686,
+            "time": 0.963352,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -274,7 +274,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_4 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 2-CAGACAGCm1GCCAC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.801153,
+            "time": 0.972242,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -292,7 +292,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_5 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 11-GCAGTGTTTTGGA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.783553,
+            "time": 0.972489,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -310,7 +310,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip2/fimo_out_6 --bgfile results/meme-chip2/dna_with_covalent.bg --motif 4-CCATTACTA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.780101,
+            "time": 0.990788,
             "outputs": [
               {
                 "name": "FIMO GFF",

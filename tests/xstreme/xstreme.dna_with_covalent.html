@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>XSTREME</title>
+    <title>XSTREME Results</title>
     <script>
       // @JSON_VAR data
       var data = {
@@ -27,14 +27,14 @@
             "cmd": "getsize common/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.058752,
+            "time": 0.104285,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -alph results/xstreme4/dna_with_covalent.alph -len 100 < common/dna_with_covalent.fa 1> results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.070789,
+            "time": 0.152115,
             "outputs": [
               {
                 "name": "Trimmed Primary Sequences",
@@ -46,7 +46,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme4/streme_out -alph results/xstreme4/dna_with_covalent.alph --minw 6 --maxw 15 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --evalue --nmotifs 2 --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 14.054159,
+            "time": 48.153132,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -64,7 +64,7 @@
             "cmd": "meme -oc results/xstreme4/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme4/dna_with_covalent.bg -markov_order 0 -seed 0 -alph results/xstreme4/dna_with_covalent.alph -revcomp -nmotifs 3 -p 6 -nostatus -searchsize 10000 results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 3.755443,
+            "time": 7.171586,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -82,7 +82,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/sea_disc_out --qvalue --thresh 1 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme4/meme_out/meme.xml --m results/xstreme4/streme_out/streme.xml --xalph results/xstreme4/dna_with_covalent.alph --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.146664,
+            "time": 0.230459,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -97,7 +97,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/sea_out --thresh 0.05 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme4/meme_out/meme.xml --m results/xstreme4/streme_out/streme.xml --m common/Jaspar-subset.meme --m common/dna_with_covalent.meme --xalph results/xstreme4/dna_with_covalent.alph --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.640469,
+            "time": 1.076328,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -115,14 +115,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/distr_out --pvalue --thresh 1 --hofract 0 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --motif-pseudo 0.01 --xalph results/xstreme4/dna_with_covalent.alph --p common/dna_with_covalent.fa --m results/xstreme4/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 2.471583,
+            "time": 4.150937,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme4/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc -xalph results/xstreme4/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.120125,
+            "time": 0.216527,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -140,7 +140,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme4/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc -xalph results/xstreme4/meme_out/meme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.124254,
+            "time": 0.218819,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -158,7 +158,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme4/combined.meme results/xstreme4/combined.meme 1> results/xstreme4/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.097128,
+            "time": 0.157781,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -170,7 +170,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme4/fimo_out_1 --bgfile results/xstreme4/dna_with_covalent.bg --motif 1-Sm1BCMWS results/xstreme4/streme_out/streme.xml common/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.818492,
+            "time": 1.25511,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -188,7 +188,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme4/fimo_out_2 --bgfile results/xstreme4/dna_with_covalent.bg --motif 2-KCWGCWGM results/xstreme4/streme_out/streme.xml common/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.793026,
+            "time": 1.323463,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -6394,7 +6394,11 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   // Site Distribution Plot
   add_cell(row, make_distribution(seq_len, motif), "col_distribution");
   // Site Histogram Plot
-  add_cell(row, make_histogram(motif), "col_histogram");
+  if (typeof motif["sea_site_hist"] === "undefined") {
+    add_cell(row, "", "col_histogram");
+  } else {
+    add_cell(row, make_histogram(motif), "col_histogram");
+  }
   // Similar Known Motifs
   if (motif["db"] < 0) { 		// MEME or STREME motif
     cell = document.createElement("td");

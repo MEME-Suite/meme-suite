@@ -1005,7 +1005,14 @@ sub run_sea {
   for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
     my $motif = $motifs->[$i];
     $m_map{$motif->{db}} = {} unless defined($m_map{$motif->{db}});
-    $m_map{$motif->{db}}->{$motif->{id}} = $motif;
+    # MEME IDs are not unique, so use ALT_ID.
+    if ($motif->{pgm} eq "meme") {
+      $m_map{$motif->{db}}->{$motif->{alt}} = $motif;
+    } else {
+      $m_map{$motif->{db}}->{$motif->{id}} = $motif;
+    }
+    # Set this in case the motif is skipped by SEA.
+    $motif->{sea_log_pvalue} = 1;
   }
 
   # Run SEA on just the discovered motifs to get information on all of them.
@@ -1054,7 +1061,8 @@ sub run_sea {
     for (my $i=0; $i<scalar(@{$info_motifs}); $i++) {
       my $info_motif = $info_motifs->[$i];
       my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
-      my $info_motifs = $info->{data}->{motifs};
+      # MEME motifs will be undefined under ID, so look up under ALT_ID.
+      if (! $motif) { $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{alt}}; }
       $motif->{sea_log_pvalue} = $info_motif->{log_pvalue};
       # Set E-value and q-value if there are no known motifs.
       if ($n_known_dbs == 0) {
@@ -1064,7 +1072,7 @@ sub run_sea {
       $motif->{sea_max_sites} = $info_motif->{max_sites};
       $motif->{sea_site_hist} = $info_motif->{site_hist};
     }
-  } # discovered or all motifs
+  } # discovered motifs
 
   # Run SEA on the discovered and known motifs limiting to E-value threshold.
   if ($n_known_dbs > 0) {
@@ -1113,6 +1121,8 @@ sub run_sea {
     for (my $i=0; $i<scalar(@{$info_motifs}); $i++) {
       my $info_motif = $info_motifs->[$i];
       my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
+      # MEME motifs will be undefined under ID, so look up under ALT_ID.
+      if (! $motif && defined $info_motif->{alt}) { $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{alt}}; }
       if ($motif) {
 	# Discovered motif.
 	$motif->{sea_log_pvalue} = $info_motif->{log_pvalue};

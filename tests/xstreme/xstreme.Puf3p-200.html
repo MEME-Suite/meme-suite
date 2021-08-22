@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>XSTREME</title>
+    <title>XSTREME Results</title>
     <script>
       // @JSON_VAR data
       var data = {
@@ -24,14 +24,14 @@
             "cmd": "getsize common/Puf3p-200.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.009075,
+            "time": 0.021853,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -rna -m 2 -pseudo 1 common/Puf3p-200.s results/xstreme3/background",
             "status": 0,
             "oot": false,
-            "time": 0.007557,
+            "time": 0.021177,
             "outputs": [
               {
                 "name": "Background",
@@ -43,7 +43,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme3/streme_out -rna --minw 6 --maxw 15 --order 2 --bfile results/xstreme3/background --seed 0 --align center --evalue --thresh 0.2 --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 1.220709,
+            "time": 4.218352,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -61,7 +61,7 @@
             "cmd": "meme -oc results/xstreme3/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme3/background -markov_order 2 -seed 0 -rna -evt 0.05 -p 6 -nostatus common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 3.626028,
+            "time": 7.387048,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -79,7 +79,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/sea_out --qvalue --thresh 1 --order 2 --bfile results/xstreme3/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme3/meme_out/meme.xml --m results/xstreme3/streme_out/streme.xml --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.072087,
+            "time": 0.134546,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -94,14 +94,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme3/background --seed 0 --motif-pseudo 0.01 --p common/Puf3p-200.s --m results/xstreme3/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.030876,
+            "time": 0.05886,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme3/combined.meme results/xstreme3/combined.meme 1> results/xstreme3/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.024359,
+            "time": 0.047696,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -113,7 +113,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_1 --bgfile results/xstreme3/background --motif UHWWCHUGUAAAUA results/xstreme3/meme_out/meme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.049345,
+            "time": 0.096851,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -131,7 +131,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_2 --bgfile results/xstreme3/background --motif 2-UUAAUAAAAWWAAW results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.027322,
+            "time": 0.050247,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -149,7 +149,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_3 --bgfile results/xstreme3/background --motif 3-UUUUUCUCU results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.028398,
+            "time": 0.050268,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -167,7 +167,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_4 --bgfile results/xstreme3/background --motif 4-GAUGACA results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.028528,
+            "time": 0.0499,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -4889,7 +4889,11 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   // Site Distribution Plot
   add_cell(row, make_distribution(seq_len, motif), "col_distribution");
   // Site Histogram Plot
-  add_cell(row, make_histogram(motif), "col_histogram");
+  if (typeof motif["sea_site_hist"] === "undefined") {
+    add_cell(row, "", "col_histogram");
+  } else {
+    add_cell(row, make_histogram(motif), "col_histogram");
+  }
   // Similar Known Motifs
   if (motif["db"] < 0) { 		// MEME or STREME motif
     cell = document.createElement("td");

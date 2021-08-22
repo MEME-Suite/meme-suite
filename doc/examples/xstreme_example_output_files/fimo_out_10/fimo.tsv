@@ -99,6 +99,6 @@ motif_id	motif_alt_id	sequence_name	start	stop	strand	score	p-value	q-value	matc
 7-CAAGATGGC	STREME-7	22	22832560	22832568	+	9.94898	9.16e-05	0.358	CAAAATGGT
 7-CAAGATGGC	STREME-7	21	40721592	40721600	-	9.94898	9.16e-05	0.358	CAAAATGGT
 
-# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on Aug 21 2021 at 15:31:52
+# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on Aug 22 2021 at 08:32:45
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_10 --bgfile xstreme_example_output_files/background --motif 7-CAAGATGGC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa

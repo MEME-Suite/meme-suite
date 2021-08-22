@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>MEME-ChIP</title>
+    <title>MEME-ChIP Results</title>
     <script>
       // @JSON_VAR data
       var data = {
@@ -21,21 +21,21 @@
             "cmd": "getsize results/meme-chip1/Klf1.100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.018803,
+            "time": 0.02789,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip1/Klf1.100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.047669,
+            "time": 0.093888,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < results/meme-chip1/Klf1.100.fa 1> results/meme-chip1/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.053543,
+            "time": 0.106229,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -47,7 +47,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 results/meme-chip1/Klf1.100.fa results/meme-chip1/background",
             "status": 0,
             "oot": false,
-            "time": 0.008989,
+            "time": 0.021851,
             "outputs": [
               {
                 "name": "Background",
@@ -59,7 +59,7 @@
             "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile results/meme-chip1/background -dna -p 6 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 2.464891,
+            "time": 5.647331,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -77,7 +77,7 @@
             "cmd": "streme --verbosity 1 --oc results/meme-chip1/streme_out -dna --p results/meme-chip1/seqs-centered --minw 6 --maxw 15 --order 2",
             "status": 0,
             "oot": false,
-            "time": 0.972579,
+            "time": 3.123827,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -95,7 +95,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip1/centrimo_out -bfile results/meme-chip1/background results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.511548,
+            "time": 1.06904,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -110,7 +110,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.504119,
+            "time": 1.053708,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -128,7 +128,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.472424,
+            "time": 0.952794,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -146,7 +146,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip1/combined.meme results/meme-chip1/combined.meme 1> results/meme-chip1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.072883,
+            "time": 0.135906,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -158,7 +158,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_1 -bgfile results/meme-chip1/background -keepprimary -primary WGGGTGTGGY results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.092423,
+            "time": 0.166686,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -170,7 +170,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --motif WGGGTGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.065489,
+            "time": 0.115452,
             "outputs": [
               {
                 "name": "FIMO GFF",

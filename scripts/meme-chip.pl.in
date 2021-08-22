@@ -1074,7 +1074,12 @@ sub centrimo {
   for (my $i = 0; $i < scalar(@{$motifs}); $i++) {
     my $motif = $motifs->[$i];
     $m_map{$motif->{db}} = {} unless defined($m_map{$motif->{db}});
-    $m_map{$motif->{db}}->{$motif->{id}} = $motif;
+    # MEME IDs are not unique, so use ALT_ID.
+    if ($motif->{prog} eq "meme") {
+      $m_map{$motif->{db}}->{$motif->{alt}} = $motif;
+    } else {
+      $m_map{$motif->{db}}->{$motif->{id}} = $motif;
+    }
   }
 
   my $parser = new JsonRdr();
@@ -1100,6 +1105,8 @@ sub centrimo {
       $log10_evalue = ($info_peak->{log_adj_pvalue} + $log_tested) / log(10);
     }
     my $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{id}};
+    # MEME motifs will be undefined under ID, so look up under ALT_ID.
+    if (! $motif) { $motif = $m_map{$db_map[$info_motif->{db}]}->{$info_motif->{alt}}; }
     if ($motif) {
       if ($log10_evalue <= $log10_thresh) {
         $motif->{centrimo_sites} = $info_motif->{sites};

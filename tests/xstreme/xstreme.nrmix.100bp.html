@@ -2,7 +2,7 @@
 <html>
   <head>
     <meta charset="UTF-8">
-    <title>XSTREME</title>
+    <title>XSTREME Results</title>
     <script>
       // @JSON_VAR data
       var data = {
@@ -26,14 +26,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.010923,
+            "time": 0.022139,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme7/background",
             "status": 0,
             "oot": false,
-            "time": 0.008334,
+            "time": 0.016331,
             "outputs": [
               {
                 "name": "Background",
@@ -45,7 +45,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme7/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile results/xstreme7/background --seed 0 --align center --evalue --thresh 0.5 --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 5.473508,
+            "time": 22.275857,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -63,7 +63,7 @@
             "cmd": "meme -oc results/xstreme7/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme7/background -markov_order 2 -seed 0 -dna -revcomp -nmotifs 4 -p 6 -nostatus -searchsize 50000 common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 61.225177,
+            "time": 132.040267,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -81,7 +81,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/sea_disc_out --qvalue --thresh 1 --order 2 --bfile results/xstreme7/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme7/meme_out/meme.xml --m results/xstreme7/streme_out/streme.xml --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.201386,
+            "time": 0.297656,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -96,7 +96,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/sea_out --thresh 0.5 --order 2 --bfile results/xstreme7/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme7/meme_out/meme.xml --m results/xstreme7/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 1.736139,
+            "time": 2.824082,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -114,14 +114,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme7/background --seed 0 --motif-pseudo 0.01 --p common/nrmix.100bp.fa --m results/xstreme7/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.258942,
+            "time": 0.40683,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme7/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme7/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.824778,
+            "time": 1.282328,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -139,7 +139,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme7/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme7/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.862861,
+            "time": 1.298755,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -157,7 +157,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme7/combined.meme results/xstreme7/combined.meme 1> results/xstreme7/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.711725,
+            "time": 1.073339,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -169,7 +169,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_1 --bgfile results/xstreme7/background --motif 6-GCCACCAGRGGGCRG results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.058997,
+            "time": 0.095503,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -187,7 +187,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_2 --bgfile results/xstreme7/background --motif DHWTGCTGAGTCAT results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.114081,
+            "time": 0.184406,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -205,7 +205,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_3 --bgfile results/xstreme7/background --motif 2-CCCCTCCCCT results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.054436,
+            "time": 0.093807,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -223,7 +223,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_4 --bgfile results/xstreme7/background --motif 1-VTTATC results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.043865,
+            "time": 0.073903,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -241,7 +241,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_5 --bgfile results/xstreme7/background --motif CCDCYYCC results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.114511,
+            "time": 0.172033,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -259,7 +259,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_6 --bgfile results/xstreme7/background --motif 4-CAACCACA results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.056395,
+            "time": 0.092267,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -277,7 +277,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_7 --bgfile results/xstreme7/background --motif 5-GACTACAK results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.056937,
+            "time": 0.090419,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -295,7 +295,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_8 --bgfile results/xstreme7/background --motif WAAAAAAAAAAAVAA results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.123826,
+            "time": 0.183479,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -6673,7 +6673,11 @@ function make_alignment_row(alphabet, seq_len, motifs, tbody, align_len, align, 
   // Site Distribution Plot
   add_cell(row, make_distribution(seq_len, motif), "col_distribution");
   // Site Histogram Plot
-  add_cell(row, make_histogram(motif), "col_histogram");
+  if (typeof motif["sea_site_hist"] === "undefined") {
+    add_cell(row, "", "col_histogram");
+  } else {
+    add_cell(row, make_histogram(motif), "col_histogram");
+  }
   // Similar Known Motifs
   if (motif["db"] < 0) { 		// MEME or STREME motif
     cell = document.createElement("td");
