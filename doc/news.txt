@@ -1,5 +1,12 @@
 #### MEME SUITE NEWS
-* [August 2021] Release of MEME Suite 5.4.0
+* [August 25, 2021] Release of MEME version 5.4.1
+        <li><b>Bug Fixes</b></li>
+        <ul>
+          <li>Fixed bug in MEME HTML output files that caused the "Motif Locations"
+          download buttons to fail when the file was on the server.</li>
+        </ul>
+
+* [August 22, 2021] Release of MEME Suite 5.4.0
         <li><b>New Features and Enhancements</b>
           <ul>
             <li>XSTREME: Combined motif discovery and enrichment analysis.
