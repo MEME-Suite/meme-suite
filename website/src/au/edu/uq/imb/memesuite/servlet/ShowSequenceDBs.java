@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.AlphStd;
+import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.*;
 import au.edu.uq.imb.memesuite.io.fasta.FastaIndexException;
 import au.edu.uq.imb.memesuite.io.fasta.FastaIndexParser;
@@ -15,13 +15,14 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import java.io.IOException;
+import java.io.*;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CONFIG_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.SEQUENCE_DB_KEY;
 
 /**
@@ -56,7 +57,7 @@ public class ShowSequenceDBs extends HttpServlet {
     } else if (request.getParameter("sequence") != null) {
       outputJsonPriorsOfSequence(response, getId(request, "sequence"));
     } else if (request.getParameter("sequence_index") != null) {
-      outputJsonIndexOfSequence(response, getIndexPath(request, "sequence_index"));
+      outputJsonIndexOfSequence(response, getSequenceFileIndexPathById(request, "sequence_index"));
     } else {
       display(response);
     }
@@ -100,12 +101,32 @@ public class ShowSequenceDBs extends HttpServlet {
     return id;
   }
 
-  private String getIndexPath(HttpServletRequest request, String name) throws ServletException {
-    String indexName = request.getParameter(name);
-    if (indexName == null) {
+  private String getSequenceFileIndexPathById(HttpServletRequest request, String name) throws ServletException {
+    String sequenceFileIndexPath;
+    String value = request.getParameter(name).toString();
+    if (value == null) {
       throw new ServletException("Parameter '" + name + "' was not set.");
     }
-    return indexName;
+    long id;
+    MemeSuiteProperties msp = (MemeSuiteProperties)context.getAttribute(CONFIG_KEY);
+    String dbDir = msp.getDbDir().toString();
+    try {
+      id = Long.parseLong(value, 10);
+      SequenceDBList sequenceDBList = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);
+      sequenceFileIndexPath = dbDir + "/fasta_databases/" + sequenceDBList.getSequenceFileIndexNameById(id);
+    } catch (NumberFormatException e) {
+      throw new ServletException("Parameter '" + name + "' is not a integer value.", e);
+    } catch (SQLException e) {
+      throw new ServletException(e);
+    }
+    File db = new File(sequenceFileIndexPath);
+    if (db.exists() && db.isFile()) {
+       logger.log(Level.INFO, "Loading sequence index from \"" + db + "\"");
+    } else {
+      logger.log(Level.SEVERE, "Unable to find sequence file:\n" + sequenceFileIndexPath);
+      sequenceFileIndexPath = "";
+    }
+    return sequenceFileIndexPath;
   }
 
   private boolean isShortOnly(HttpServletRequest request) throws ServletException{
@@ -256,21 +277,21 @@ public class ShowSequenceDBs extends HttpServlet {
 
   }
 
-  private void outputJsonIndexOfSequence(HttpServletResponse response, String indexName) throws IOException, ServletException {
+  private void outputJsonIndexOfSequence(HttpServletResponse response, String fileName) throws IOException, ServletException {
     response.setContentType("application/json; charset=UTF-8");
     try {
       FastaIndexParser parser = new FastaIndexParser();
-      HashMap<String, Long> fastaIndex = FastaIndexParser.parse(indexName);
+      HashMap<String, Long> fastaIndex = FastaIndexParser.parse(fileName);
       JsonWr out = new JsonWr(response.getWriter());
       out.start();
-      out.property("sequence_index", indexName);
+      out.property("sequence_index", fileName);
       out.property("index_entries");
       out.startArray();
       Iterator fastaIndexIterator = fastaIndex.entrySet().iterator();
       while (fastaIndexIterator.hasNext()) {
         Map.Entry mapElement = (Map.Entry)fastaIndexIterator.next();
         String chrom = (String)mapElement.getKey();
-        Long length = (Long)mapElement.getKey();
+        Long length = (Long)mapElement.getValue();
         out.startObject();
         out.property("chromosome", chrom);
         out.property("length", length);
@@ -279,7 +300,7 @@ public class ShowSequenceDBs extends HttpServlet {
       out.endArray();
       out.end();
     } catch (FastaIndexException e) {
-      // FIXME deal with exception
+      throw new IOException(e);
     } catch (IOException e) {
       throw new IOException(e);
     }

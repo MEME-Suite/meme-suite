@@ -1,11 +1,8 @@
-var BedCheckerUtil = {};
-
 //******************************************************************************
 // BED format Checker
 //******************************************************************************
 var BedChecker = function (handler) {
   "use strict";
-  var i;
   // store a reference to the handler
   this.handler = handler;
   // current parsing function
@@ -29,7 +26,7 @@ BedChecker.prototype._signal_stop = function() {
 // Public functions
 //******************************************************************************
 
-BedChecker.prototype.process_file = function (file_input) {
+BedChecker.prototype.process_file = function (file_input, sequence_index) {
   "use strict";
   var err, me, message, num_comments, reader;
   me = this;
@@ -92,6 +89,22 @@ BedChecker.prototype.process_file = function (file_input) {
               return
             }
           }
+          var chrom = tabs[0].trim();
+          if (!sequence_index.has(chrom)) {
+            err = true;
+            error = {
+              name: "Invalid BED file", 
+              type: FileType.INVALID_BED,
+              message: "Line "  + (line+1) + ": sequence " + chrom + " not found in genome database."
+            };
+            // report error and stop scan as we don't have a chance of understanding this file
+            if (typeof me.handler.error_format == "function") {
+              me.handler.error_format(error);
+              me._signal_stop();
+              return
+            }
+          }
+          var length = Number(sequence_index.get(chrom));
           var start = Number(tabs[1].trim());
           var stop = Number(tabs[2].trim());
             // The 2nd field thould be a positive integer
@@ -125,6 +138,28 @@ BedChecker.prototype.process_file = function (file_input) {
               name: "Invalid BED file", 
               type: FileType.INVALID_BED,
               message: "Line " + (line+1) + ": field 2 (start) must be less than field 3 (stop)."
+            };
+            me.handler.error_format(error);
+            me._signal_stop();
+            return;
+          }
+          if (start > length) {
+            err = true;
+            error = {
+              name: "Invalid BED file", 
+              type: FileType.INVALID_BED,
+              message: "Line " + (line+1) + ": field 2 (start) must be less than chromosome length (" + length + ")."
+            };
+            me.handler.error_format(error);
+            me._signal_stop();
+            return;
+          }
+          if (stop > length) {
+            err = true;
+            error = {
+              name: "Invalid BED file", 
+              type: FileType.INVALID_BED,
+              message: "Line " + (line+1) + ": field 3 (start) must be less than chromosome length (" + length + ")."
             };
             me.handler.error_format(error);
             me._signal_stop();
@@ -182,6 +217,11 @@ BedHandler.prototype.configure = function (options) {
   } else {
     this.max_name_length = null;
   }
+};
+
+BedHandler.prototype.guess_alphabets = function() {
+  "use strict";
+  return AlphabetUtil.guess(this.alphabets, this.file_symbols, this.file_counts, true);
 };
 
 BedHandler.prototype.reset = function () {

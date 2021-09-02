@@ -347,6 +347,10 @@ public final class SQL {
     "ORDER BY s.edition DESC LIMIT 1";
 
   /** So we can check that the listed files actually exist */
+ public static final String SELECT_SEQUENCE_FILE_INDEX_BY_ID =
+     "SELECT fileSeqIndex FROM tblSequenceFile WHERE id = ?";
+
+  /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_SEQUENCE_FILES =
      "SELECT id, alphabet, fileSeq, fileBg FROM tblSequenceFile";
 

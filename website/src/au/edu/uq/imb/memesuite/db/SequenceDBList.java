@@ -177,6 +177,42 @@ public class SequenceDBList extends DBList {
     return sequenceDB;
   }
 
+  public String getSequenceFileIndexNameById(long id) throws SQLException {
+    Connection conn = null;
+    PreparedStatement pstmt = null;
+    ResultSet rset = null;
+    String sequenceFileIndexName;
+    try {
+      conn = ds.getConnection();
+      // get the name and description
+      pstmt = conn.prepareStatement(SQL.SELECT_SEQUENCE_FILE_INDEX_BY_ID);
+      pstmt.setLong(1, id);
+      rset = pstmt.executeQuery();
+      if (!rset.next()) throw new SQLException("No sequence file with that ID");
+      sequenceFileIndexName = rset.getString(1);
+      rset.close(); rset = null;
+      pstmt.close(); pstmt = null;
+      conn.close(); conn = null;
+    } finally {
+      if (rset != null) {
+        try {
+          rset.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (pstmt != null) {
+        try {
+          pstmt.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (conn != null) {
+        try {
+          conn.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+    }
+    return sequenceFileIndexName;
+  }
+
   public List<SequencePrior> getPriors(long sequenceId) throws SQLException {
     List<SequencePrior> priors = new ArrayList<SequencePrior>();
     Connection conn = null;

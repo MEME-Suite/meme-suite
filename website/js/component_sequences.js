@@ -124,25 +124,25 @@ FIH.prototype.end = function () {
 /******************************************************************************
  * Create a BED file upload indicator handler.
  ******************************************************************************/
-var BIH = function (container, indicator, popup, options, change_handler) {
+var BEDIH = function (container, indicator, popup, options, change_handler) {
   "use strict";
   this.container = container;
   this.indicator = indicator;
   this.popup = popup;
   this.change_handler = change_handler;
   this.update_timer = null;
-  this.display_error = false;
+  this.display_error = true;
   this.display_warn = false;
   BedHandler.call(this, options);
 };
 
-BIH.prototype = Object.create(BedHandler.prototype);
-BIH.prototype.constructor = BIH;
+BEDIH.prototype = Object.create(BedHandler.prototype);
+BEDIH.prototype.constructor = BEDIH;
 
 /******************************************************************************
  * Clears all the indicators.
  ******************************************************************************/
-BIH.prototype.clear_indicators = function() {
+BEDIH.prototype.clear_indicators = function() {
   "use strict";
   if (this.update_timer) {
     clearInterval(this.update_timer);
@@ -154,7 +154,7 @@ BIH.prototype.clear_indicators = function() {
   this.display_type = 0;
 };
 
-BIH.prototype._update_display = function () {
+BEDIH.prototype._update_display = function () {
   "use strict";
   var table, summary, i, j, msg;
   var row, cell, i, ul, li;
@@ -204,7 +204,7 @@ BIH.prototype._update_display = function () {
 
 }
 
-BIH.prototype.configure = function (options) {
+BEDIH.prototype.configure = function (options) {
   if (typeof options != "object" || options == null) options = {};
   // configure maximum file size
   if (typeof options.file_max == "number") {
@@ -232,14 +232,14 @@ BIH.prototype.configure = function (options) {
   }
 }
 
-BIH.prototype.reset = function () {
+BEDIH.prototype.reset = function () {
   "use strict";
   BedHandler.prototype.reset.apply(this, arguments);
   this.clear_indicators();
 };
 
 
-BIH.prototype.begin = function () {
+BEDIH.prototype.begin = function () {
   "use strict";
   var me;
   BedHandler.prototype.begin.apply(this, arguments);
@@ -252,7 +252,7 @@ BIH.prototype.begin = function () {
 /******************************************************************************
  *
  ******************************************************************************/
-BIH.prototype.end = function () {
+BEDIH.prototype.end = function () {
   "use strict";
   BedHandler.prototype.end.apply(this, arguments);
   if (this.update_timer) {
@@ -541,7 +541,7 @@ var SequenceInput = function(container, options) {
     this.bed_file_genome = container.querySelector("select.bed_file_genome");
     this.bed_file_db_listing = container.querySelector("select.bed_file_db.listing");
     this.bed_file_db_version = container.querySelector("select.bed_file_db.version");
-    this.bed_file_dbh = new BIH(this.bed_file_surround, this.bed_file_indicator, this.bed_file_popup, options, function() {
+    this.bed_file_dbh = new BEDIH(this.bed_file_surround, this.bed_file_indicator, this.bed_file_popup, options, function() {
       me._fire_sequences_checked_event();
     });
   }
@@ -980,7 +980,7 @@ SequenceInput.prototype._file_validate = function() {
  *
  ******************************************************************************/
 SequenceInput.prototype._bed_file_validate = function() {
-  var file;
+  var alph, file, sequence_id, sequences, sequence_index, version_opt;
   if (this.parser) this.parser.cancel();
   if (!(file = this.bed_file_input.files[0])) {
     this.bed_file_dbh.clear_indicators();
@@ -988,8 +988,13 @@ SequenceInput.prototype._bed_file_validate = function() {
     return;
   }
   this.bed_file_dbh.configure(this.options);
+  version_opt = this.bed_file_db_version.options[this.bed_file_db_version.selectedIndex];
+  sequences = (version_opt != null ? JSON.parse(version_opt.getAttribute("data-sequences")) : {});
+  alph = this.alph_info.innerText;
+  sequence_id = sequences[alph].id;
+  sequence_index = load_sequence_index(sequence_id);
   this.parser = new BedChecker(this.bed_file_dbh);
-  this.parser.process_file(file);
+  this.parser.process_file(file, sequence_index);
 };
 
 /******************************************************************************
@@ -1216,6 +1221,7 @@ SequenceInput.prototype._load_bed_file_versions = function(listing_id) {
     }
     // re-enable the list
     list.disabled = false;
+    me._update_db_alphabets();
   }, false);
   request.open("GET", url, true);
   request.send();
@@ -1228,7 +1234,9 @@ SequenceInput.prototype._update_db_alphabets = function() {
   "use strict";
   var filter, opt, sequences;
   filter = this.prior_filter != null && this.prior_filter.checked;
-  opt = this.db_version.options[this.db_version.selectedIndex];
+  if (this.db_version) {
+    opt = this.db_version.options[this.db_version.selectedIndex];
+  }
   if (opt != null) {
     sequences = JSON.parse(opt.getAttribute("data-sequences"));
     this.db_alphabets = JSON.parse(opt.getAttribute("data-alphabets")).filter(
@@ -1307,4 +1315,26 @@ SequenceInput.prototype._load_priors = function() {
   } else {
     optgroup.appendChild(new Option("Awaiting motifs with matching alphabet...", ""));
   }
+}
+
+/*****************************************************************************
+ * 
+ ****************************************************************************/
+function load_sequence_index(sequence_id) {
+  "use strict";
+  var i;
+  var index = new Map();
+  // now send the request
+  var url = "../db/sequences?sequence_index=" + sequence_id;
+  var request = new XMLHttpRequest();
+  request.addEventListener("load", function(evt) {
+    var data;
+    data = JSON.parse(request.responseText);
+    for (i = 0; i < data.index_entries.length; i++) {
+      index.set(data.index_entries[i].chromosome, data.index_entries[i].length);
+    }
+  }, false);
+  request.open("GET", url, false);
+  request.send();
+  return index;
 }
