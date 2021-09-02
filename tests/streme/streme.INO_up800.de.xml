@@ -1,11 +1,10 @@
-<STREME version="5.3.2" release="Fri Feb 5 17:50:07 2021 -0800">
+<STREME version="5.4.0" release="Mon Aug 16 16:18:19 2021 -0700">
   <model>
-    <command_line>streme -p common/INO_up800.s -oc results/streme4 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -dna -verbosity 1</command_line>
-    <train_positives count="7" positions="5606" file="common/INO_up800.s"/>
-    <train_negatives count="7" positions="5606" from="shuffled"/>
+    <command_line>streme -p common/INO_up800.s -oc results/streme4 -objfun de -order 1 -nmotifs 2 -dna -hofract 0.2 -verbosity 1</command_line>
+    <train_positives count="7" positions="5600" maxlen="800" file="common/INO_up800.s"/>
+    <train_negatives count="7" positions="5600" from="shuffled"/>
     <test_positives count="0" positions="0"/>
     <test_negatives count="0" positions="0"/>
-    <sequence_db/>
     <alphabet name="DNA" like="dna">
       <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
       <letter id="C" symbol="C" complement="G" name="Cytosine" colour="0000CC"/>
@@ -24,7 +23,15 @@
       <letter id="K" symbol="K" equals="GT" name="Keto"/>
     </alphabet>
     <strands>both</strands>
-    <background A="0.304" C="0.196" G="0.196" T="0.304" from="dataset"/>
+    <sequence_db A="0.304" C="0.196" G="0.196" T="0.304"/>
+    <background_frequencies source="--negatives--" order="1">
+      <alphabet_array>
+        <value letter_id="A">0.304</value>
+        <value letter_id="C">0.196</value>
+        <value letter_id="G">0.196</value>
+        <value letter_id="T">0.304</value>
+      </alphabet_array>
+    </background_frequencies>
     <stop nmotifs="2"/>
     <objfun>Differential Enrichment</objfun>
     <test>Fisher Exact Test</test>
@@ -46,10 +53,11 @@
     <cand>no</cand>
     <experimental>no</experimental>
     <totallength>0</totallength>
+    <align>center</align>
     <host>Timothys-Mac-Mini.local</host>
   </model>
   <motifs>
-    <motif id="1-AAAAACAACAA" alt="STREME-1" width="11" initial_width="11" seed="AAAAACAACAA" score_threshold="13.23" train_pos_count="7" train_neg_count="0" train_log_pvalue="-3.53555" train_pvalue="2.9e-004" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.3">
+    <motif id="1-AAAAACAACAA" alt="STREME-1" width="11" initial_width="11" seed="AAAAACAACAA" score_threshold="13.23" train_pos_count="7" train_neg_count="0" train_log_pvalue="-3.53555" train_pvalue="2.9e-004" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_log_evalue="0.30103" test_evalue="2.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.3" total_sites="7" site_distr=" 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" max_sites="1" site_hist=" 0 7">
       <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
       <pos A="0.572925" C="0.00390098" G="0.141647" T="0.281527"/>
       <pos A="0.848417" C="0.00390098" G="0.00390098" T="0.143781"/>
@@ -62,7 +70,7 @@
       <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
       <pos A="0.986163" C="0.00390098" G="0.00390098" T="0.00603529"/>
     </motif>
-    <motif id="2-CATGTGAARAKT" alt="STREME-2" width="12" initial_width="9" seed="CATGTGAAGAGT" score_threshold="5.82455" train_pos_count="7" train_neg_count="0" train_log_pvalue="-3.53555" train_pvalue="2.9e-004" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.2">
+    <motif id="2-CATGTGAARAKT" alt="STREME-2" width="12" initial_width="9" seed="CATGTGAAGAGT" score_threshold="5.82455" train_pos_count="7" train_neg_count="0" train_log_pvalue="-3.53555" train_pvalue="2.9e-004" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_log_evalue="0.30103" test_evalue="2.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.2" total_sites="7" site_distr=" 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" max_sites="2" site_hist=" 0 5 2">
       <pos A="0.00851718" C="0.97746" G="0.00550517" T="0.00851718"/>
       <pos A="0.980472" C="0.00550517" G="0.00550517" T="0.00851718"/>
       <pos A="0.00851718" C="0.00550517" G="0.00550517" T="0.980472"/>

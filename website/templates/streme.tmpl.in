@@ -124,13 +124,13 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" id="pop_kmer">
+    <div class="pop_content" id="pop_order">
       <p>If you do not specify a set of control sequences, STREME will 
 	create one by shuffling each primary sequences while preserving
-	the frequencies of all k-mers it contains.
-	STREME also creates a Markov model of order k-1 from the control sequences
+	the frequencies of all words of length <i>order</i>+1 that it contains.
+	STREME also creates a Markov model of the given <i>order</i> from the control sequences
 	that you provide, or from the shuffled primary sequences.
-	Check this box and set the value of k if you want to override
+	Check this box and set the value of <i>order</i> if you want to override
 	the default value that STREME uses.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -155,15 +155,23 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
-    <div class="pop_content" style="display:none" id="pop_rna">
-      <p>Check this box if you want STREME to treat your DNA
-      sequences as single-stranded RNA.  STREME will convert
-      your sequences from the DNA to the RNA alphabet.
-      If your sequences are already in the RNA alphabet, or if they are neither RNA
-      nor DNA sequences, this box has no effect.
+    <div class="pop_content" id="pop_dna2rna">
+      <p>When your sequences are in the DNA alphabet but you want
+      them to be treated as single-stranded RNA, check this box.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_align">
+      <p>For the site positional distribution diagrams, align the sequences
+         on their left ends, on their centers, or on their right ends.
+         For visualizing motif distributions, center alignment is
+         ideal for ChIP-seq and similar data; right alignment
+         for sequences upstream of transcription start sites; left
+         alignment for many proteins or 3' UTR sequences.
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
     <!-- Content Starts -->
     <div class="content_box">
       <!--{header}-->
@@ -179,6 +187,7 @@
           <legend>Data Submission Form</legend>
           <p class="meme">Perform discriminative motif discovery in sequence datasets (including in very <b>large</b> datasets).
           The sequences may be in the DNA, RNA or protein alphabet, or in a custom alphabet.</p>
+
           <!-- mode -->
           <h2 class="meme">Select the type of control sequences to use</h2>
           <div class="subcontent">
@@ -197,11 +206,6 @@
           <!--{register}-->register_component<!--{/register}-->
           </p>
           <!--{/alphabet}-->
-          <!-- rna -->
-	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input class="meme" type="checkbox" id="rna" name="rna" value="1">
-	    <label for="rna">Convert DNA sequences to RNA.</label>
-	    <div class="help" data-topic="pop_rna"></div>
-          <!-- rna -->
 
           <!--{sequences}-->
           <p style="border: 1px solid black">
@@ -219,6 +223,7 @@
           </p>
           <!--{disable_bed/}-->
           <!--{/sequences}-->
+
           <div id="discr_sequences_area" style="display:none">
             <!--{control}-->
             <p style="border: 1px solid black">
@@ -236,6 +241,15 @@
             <!--{/control}-->
           </div>
 
+          <div id="dna2rna_area" style="display:none">
+            <p>
+              <h3 class="meme top">Convert DNA sequences to RNA?</h3>
+              &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" value="1" id="dna2rna" name="dna2rna">
+              <label for="dna2rna">Convert DNA to RNA</label>
+              <div class="help" data-topic="pop_dna2rna"></div>
+            </p>
+          </div>
+
           <!--{job_details/}-->
 
           <!-- Advanced Options -->
@@ -245,7 +259,7 @@
             <!-- motif width -->
             <h3 class="meme">How wide can motifs be?</h3>
             <span class="pad">
-            <label for="minw">Minimum width:</label>
+            <label for="minw">&nbsp;&nbsp;Minimum width:</label>
             <input class="meme intonly sz2" type="number" name="minw" value="8"
             step="1" min="3" max="30" size="2" id="minw">
             </span>
@@ -257,25 +271,35 @@
             <!-- limits -->
             <h3 class="meme top">How should the search be limited?</h3>
 	    <span class="selectopt pad">
-	      <input type="radio" name="srch_limit" id="enable_pvt" value="enable_pvt" checked>
-	      <label for="pvt"><i>p</i>-value threshold:</label>
-	      <input class="meme numonly sz4" type="text" name="pvt" id="pvt" value="0.05" step="any" min="0" size="4">
+	      <input type="radio" name="srch_limit" id="enable_thresh" value="enable_thresh" checked>
+	      <label for="thresh"><i>p</i>-value threshold:</label>
+	      <input class="meme numonly sz4" type="text" name="thresh" id="thresh" value="0.05" step="any" min="0" size="4">
 	      <input type="radio" name="srch_limit" id="enable_nmotifs" value="enable_nmotifs">
-	      <label for="nmotifs">motif count:</label>
+	      <label for="nmotifs">Number of motifs:</label>
 	      <input class="meme intonly sz2" type="number" name="nmotifs" id="nmotifs" value="10" step="1" min="1" size="2">
 	    </span>
             <div class="help" data-topic="pop_srch_limit"></div>
             <!-- /limits -->
-            <!-- kmer -->
-            <h3 class="meme">What value of k should be used for shuffling and Markov model creation?</h3>
+            <!-- order -->
+            <h3 class="meme">What Markov order should be used for shuffling sequences and background model creation?</h3>
             <span class="enabopt">
-            <input type="checkbox" value="1" name="kmer_enable" id="kmer_enable">
-            <label for="kmer">k: </label>
-            <input class="meme intonly sz2" type="number" name="kmer" value="1"
-            step="1" min="1" max="5" size="2" id="kmer">
+            <input type="checkbox" value="1" name="order_enable" id="order_enable">
+            <label for="order">order: </label>
+            <input class="meme intonly sz2" type="number" name="order" value="0"
+            step="1" min="0" max="4" size="2" id="order">
             </span>
-            <div class="help" data-topic="pop_kmer"></div>
-            <!-- /kmer -->
+            <div class="help" data-topic="pop_order"></div>
+            <!-- /order -->
+            <h3 class="meme">How should sequences be aligned for site positional diagrams?</h3>
+              <label for="align">&nbsp;&nbsp;Align sequences on their:</label>
+              <input type="radio" name="align" id="align_left" value="left">
+              <label for="left"><b>Left Ends</b></label>
+              <input type="radio" name="align" id="align_center" value="center" checked>
+              <label for="left"><b>Centers</b></label>
+              <input type="radio" name="align" id="align_right" value="right">
+              <label for="right"><b>Right Ends</b></label>
+              <div class="help" data-topic="pop_align"></div>
+            </div>
           </div>
 
           <!-- Search and clear buttons -->

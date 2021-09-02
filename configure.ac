@@ -5,66 +5,85 @@
 ##
 
 AC_PREREQ([2.69])
-AC_INIT([meme],[5.3.3])
+AC_INIT([meme],[5.4.0])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_SRCDIR(src/alphtype.c)
 AC_CONFIG_AUX_DIR(config)
 AC_CONFIG_MACRO_DIR([m4])
 AC_CONFIG_LINKS([ \
  etc/alphabet_utilities.js:etc/alphabet_utilities.js \
+ etc/ame_doc.js:etc/ame_doc.js \
  etc/ame_icon.png:etc/ame_icon.png \
  etc/ame_template.js:etc/ame_template.js \
+ etc/ame_template.css:etc/ame_template.css \
+ etc/block_diagram.css:etc/block_diagram.css \
  etc/block_diagram.js:etc/block_diagram.js \
- etc/centrimo_graph.js:etc/centrimo_graph.js \
+ etc/centrimo_doc.js:etc/centrimo_doc.js \
  etc/centrimo_icon.png:etc/centrimo_icon.png \
+ etc/centrimo_graph.js:etc/centrimo_graph.js \
+ etc/centrimo_template.css:etc/centrimo_template.css \
  etc/centrimo_template.js:etc/centrimo_template.js \
+ etc/cisml.css:etc/cisml.css \
  etc/cisml-to-gff.xsl:etc/cisml-to-gff.xsl \
  etc/cisml-to-gff3.xsl:etc/cisml-to-gff3.xsl \
  etc/cisml-to-html.xsl:etc/cisml-to-html.xsl \
  etc/cisml-to-text.xsl:etc/cisml-to-text.xsl \
+ etc/citation.js:etc/citation.js \
  etc/delay_draw.js:etc/delay_draw.js \
  etc/dreme_icon.png:etc/dreme_icon.png \
+ etc/dreme_template.css:etc/dreme_template.css \
  etc/dreme_template.js:etc/dreme_template.js \
  etc/eps_context.js:etc/eps_context.js \
+ etc/fimo_doc.js:etc/fimo_doc.js \
+ etc/gomo_doc.js:etc/gomo_doc.js \
  etc/mast_template.js:etc/mast_template.js \
- etc/mcast_template.js:etc/mcast_template.js \
- etc/memechip_icon.png:etc/memechip_icon.png \
- etc/meme-chip_template.js:etc/meme-chip_template.js \
- etc/meme_template.js:etc/meme_template.js \
- etc/momo_template.js:etc/momo_template.js \
- etc/motif_logo.js:etc/motif_logo.js \
- etc/simple-shared-doc.js:etc/simple-shared-doc.js \
- etc/spamo_graph.js:etc/spamo_graph.js \
- etc/spamo_template.js:etc/spamo_template.js \
- etc/streme_template.js:etc/streme_template.js \
- etc/tgene_doc.js:etc/tgene_doc.js \
- etc/tgene_template.js:etc/tgene_template.js \
- etc/utilities.js:etc/utilities.js \
- etc/ame_template.css:etc/ame_template.css \
- etc/block_diagram.css:etc/block_diagram.css \
- etc/centrimo_template.css:etc/centrimo_template.css \
- etc/cisml.css:etc/cisml.css \
- etc/dreme_template.css:etc/dreme_template.css \
  etc/mast_template.css:etc/mast_template.css \
+ etc/mcast_doc.js:etc/mcast_doc.js \
  etc/mcast_template.css:etc/mcast_template.css \
+ etc/mcast_template.js:etc/mcast_template.js \
  etc/meme.css:etc/meme.css \
+ etc/meme-chip_doc.js:etc/meme-chip_doc.js \
+ etc/memechip_icon.png:etc/memechip_icon.png \
  etc/meme-chip_template.css:etc/meme-chip_template.css \
+ etc/meme-chip_template.js:etc/meme-chip_template.js \
  etc/meme_icon.png:etc/meme_icon.png \
+ etc/meme_template.js:etc/meme_template.js \
  etc/meme_template.css:etc/meme_template.css \
+ etc/momo_doc.js:etc/momo_doc.js \
  etc/momo_icon.png:etc/momo_icon.png \
  etc/momo_template.css:etc/momo_template.css \
+ etc/momo_template.js:etc/momo_template.js \
+ etc/motif_logo.js:etc/motif_logo.js \
  etc/new_icon.png:etc/new_icon.png \
  etc/prior30.plib:etc/prior30.plib \
- etc/spamo_icon.png:etc/spamo_icon.png \
- etc/spamo_template.css:etc/spamo_template.css \
+ etc/sea_doc.js:etc/sea_doc.js \
+ etc/sea_icon.png:etc/sea_icon.png \
+ etc/sea_template.css:etc/sea_template.css \
+ etc/sea_template.js:etc/sea_template.js \
+ etc/simple-shared-doc.js:etc/simple-shared-doc.js \
+ etc/streme_doc.js:etc/streme_doc.js \
  etc/streme_icon.png:etc/streme_icon.png \
  etc/streme_template.css:etc/streme_template.css \
- etc/template.eps:etc/template.eps \
- etc/tgene_template.css:etc/tgene_template.css \
+ etc/streme_template.js:etc/streme_template.js \
+ etc/spamo_doc.js:etc/spamo_doc.js \
+ etc/spamo_graph.js:etc/spamo_graph.js \
+ etc/spamo_icon.png:etc/spamo_icon.png \
+ etc/spamo_template.css:etc/spamo_template.css \
+ etc/spamo_template.js:etc/spamo_template.js \
+ etc/tgene_doc.js:etc/tgene_doc.js \
  etc/tgene_icon.png:etc/tgene_icon.png \
+ etc/tgene_template.js:etc/tgene_template.js \
+ etc/tgene_template.css:etc/tgene_template.css \
+ etc/tomtom_doc.js:etc/tomtom_doc.js \
+ etc/tomtom_icon.png:etc/tomtom_icon.png \
  etc/tomtom_template.css:etc/tomtom_template.css \
  etc/tomtom_template.js:etc/tomtom_template.js \
- etc/tomtom_icon.png:etc/tomtom_icon.png \
+ etc/utilities.js:etc/utilities.js \
+ etc/template.eps:etc/template.eps \
+ etc/xstreme_doc.js:etc/xstreme_doc.js \
+ etc/xstreme_icon.png:etc/xstreme_icon.png \
+ etc/xstreme_template.css:etc/xstreme_template.css \
+ etc/xstreme_template.js:etc/xstreme_template.js \
  scripts/Alphabet.pm:scripts/Alphabet.pm \
  scripts/CheckingSAX.pm:scripts/CheckingSAX.pm \
  scripts/CombDynProg.pm:scripts/CombDynProg.pm \
@@ -81,7 +100,7 @@ AC_CONFIG_LINKS([ \
  scripts/MotifInDremeXML.pm:scripts/MotifInDremeXML.pm \
  scripts/MotifInMemeXML.pm:scripts/MotifInMemeXML.pm \
  scripts/MotifInStremeXML.pm:scripts/MotifInStremeXML.pm \
- scripts/MotifUtils.pm:scripts/MotifUtils.pm \
+ scripts/MotifUtils.pm.in:scripts/MotifUtils.pm.in \
  scripts/PriorUtils.pm:scripts/PriorUtils.pm \
  scripts/ReadFastaFile.pm:scripts/ReadFastaFile.pm \
  scripts/TomtomSAX.pm:scripts/TomtomSAX.pm \
@@ -764,6 +783,13 @@ MY_ARG_WITH(
     [1e6],
     [1e6])
 
+# set the number of parallel processors available for mpi.
+MY_ARG_WITH(
+    mpi-nprocs,
+    [Set the number of parallel processors available for MPI jobs.],
+    [1],
+    [1])
+
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"
 MEME_DIRECTORY="\${prefix}"
@@ -782,6 +808,7 @@ AC_SUBST(MPI_CMD)
 AC_SUBST(MPILIBDIR)
 AC_SUBST(MPIFLAGS)
 AC_SUBST(MPITYPE)
+AC_SUBST(MPI_NPROCS)
 AC_SUBST(VERSION)
 AC_SUBST(LD)
 AC_SUBST(LAMBIN)
@@ -868,12 +895,14 @@ AC_CONFIG_FILES([Makefile \
     tests/psp-gen/Makefile \
     tests/qvalue/Makefile \
     tests/scaffold/Makefile \
+    tests/sea/Makefile \
     tests/spamo/Makefile \
     tests/streme/Makefile \
     tests/scripts/Makefile \
     tests/tgene/Makefile \
     tests/tomtom/Makefile \
     tests/web/Makefile \
+    tests/xstreme/Makefile \
     website/Makefile \
     website/templates/Makefile])
 AC_OUTPUT
@@ -912,12 +941,13 @@ echo \
   C compiler flags:           ${CFLAGS}
   Linker:                     ${LD}
   Special Libs:               ${LIBS}
-  MPICC                       ${MPICC}
-  MPIRUN                      ${MPIRUN}
-  MPI_CMD                     ${MPI_CMD}
-  MPIINC                      ${MPIINC}
-  MPILIBDIR                   ${MPILIBDIR}
-  MPIFLAGS                    ${MPIFLAGS}
+  MPICC:                      ${MPICC}
+  MPIRUN:                     ${MPIRUN}
+  MPI_CMD:                    ${MPI_CMD}
+  MPIINC:                     ${MPIINC}
+  MPILIBDIR:                  ${MPILIBDIR}
+  MPIFLAGS:                   ${MPIFLAGS}
+  MPI_NPROCS:                 ${MPI_NPROCS}
   OPAL URL:                   ${OPAL_URL}
   OPAL DEPLOY DIRECTORY:      ${OPAL_DEPLOY}
   BUILD LIBXML2:              ${build_libxml2}

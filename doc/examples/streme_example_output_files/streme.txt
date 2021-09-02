@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.3.2 (Release date: Fri Feb 5 17:50:07 2021 -0800)
+MEME version 5.4.0 (Release date: Mon Aug 16 16:18:19 2021 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -15,8 +15,8 @@ REFERENCE
 If you use this program in your research, please cite:
 
 Timothy L. Bailey,
-"STREME: Accurate and versatile sequence motif discovery",
-bioRxiv, (preprint), Nov. 23, 2020.
+"STREME: accurate and versatile sequence motif discovery",
+Bioinformatics, Mar. 24, 2021.
 ********************************************************************************
 
 
@@ -28,7 +28,7 @@ Background letter frequencies
 A 0.256 C 0.244 G 0.244 T 0.256 
 
 MOTIF 1-RGCCACACCCWNNBY STREME-1
-letter-probability matrix: alength= 4 w= 15 nsites= 325 P= 2.3e-009
+letter-probability matrix: alength= 4 w= 15 nsites= 325 E= 1.6e-008
  0.413723 0.130724 0.317318 0.138235
  0.261341 0.049866 0.676240 0.012554
  0.077862 0.831729 0.034317 0.056092
@@ -46,7 +46,7 @@ letter-probability matrix: alength= 4 w= 15 nsites= 325 P= 2.3e-009
  0.189816 0.390134 0.143162 0.276888
 
 MOTIF 2-CTCCACCCAK STREME-2
-letter-probability matrix: alength= 4 w= 10 nsites= 43 P= 3.0e-002
+letter-probability matrix: alength= 4 w= 10 nsites= 43 E= 2.1e-001
  0.000985 0.917050 0.000938 0.081028
  0.000985 0.054277 0.000938 0.943800
  0.012040 0.932698 0.000938 0.054323
@@ -59,7 +59,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 43 P= 3.0e-002
  0.000985 0.080981 0.345478 0.572556
 
 MOTIF 3-RGAGATAAGRVD STREME-3
-letter-probability matrix: alength= 4 w= 12 nsites= 336 P= 4.5e-002
+letter-probability matrix: alength= 4 w= 12 nsites= 336 E= 3.1e-001
  0.310705 0.013961 0.476235 0.199099
  0.229819 0.161173 0.476225 0.132783
  0.725081 0.059957 0.000162 0.214800
@@ -74,7 +74,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 336 P= 4.5e-002
  0.276965 0.142762 0.223999 0.356273
 
 MOTIF 4-CCCKCCCTYC STREME-4
-letter-probability matrix: alength= 4 w= 10 nsites= 378 P= 4.7e-002
+letter-probability matrix: alength= 4 w= 10 nsites= 378 E= 3.3e-001
  0.121215 0.751342 0.060711 0.066732
  0.151159 0.742154 0.106541 0.000145
  0.009092 0.810456 0.125524 0.054927
@@ -87,7 +87,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 378 P= 4.7e-002
  0.008025 0.937802 0.042531 0.011641
 
 MOTIF 5-AAAATRAAANMCA STREME-5
-letter-probability matrix: alength= 4 w= 13 nsites= 361 P= 2.2e-001
+letter-probability matrix: alength= 4 w= 13 nsites= 361 E= 1.5e+000
  0.763170 0.061416 0.098659 0.076755
  0.844226 0.065798 0.026365 0.063611
  0.855179 0.032937 0.013221 0.098662
@@ -103,7 +103,7 @@ letter-probability matrix: alength= 4 w= 13 nsites= 361 P= 2.2e-001
  0.808079 0.028556 0.026365 0.137000
 
 MOTIF 6-CCCCACCCC STREME-6
-letter-probability matrix: alength= 4 w= 9 nsites= 165 P= 6.0e-001
+letter-probability matrix: alength= 4 w= 9 nsites= 165 E= 4.2e+000
  0.006025 0.924231 0.069369 0.000376
  0.015386 0.759125 0.208186 0.017304
  0.034330 0.853919 0.073280 0.038471
@@ -115,7 +115,7 @@ letter-probability matrix: alength= 4 w= 9 nsites= 165 P= 6.0e-001
  0.022659 0.802329 0.062591 0.112421
 
 MOTIF 7-AAAACAAACCTAG STREME-7
-letter-probability matrix: alength= 4 w= 13 nsites= 34 P= 1.0e+000
+letter-probability matrix: alength= 4 w= 13 nsites= 34 E= 7.0e+000
  0.627635 0.222356 0.111810 0.038198
  0.922370 0.001297 0.074972 0.001361
  0.922338 0.075005 0.001297 0.001361
@@ -133,9 +133,9 @@ letter-probability matrix: alength= 4 w= 13 nsites= 34 P= 1.0e+000
 ********************************************************************************
 Stopped because 3 consecutive motifs exceeded the p-value threshold (0.05).
 ********************************************************************************
-COMMAND:	streme -oc streme_example_output_files -p Klf1.fna
+COMMAND:	streme --oc streme_example_output_files --p Klf1.fna
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	27.55 seconds
+FINALTIME:	34.00 seconds
 ********************************************************************************

@@ -1,11 +1,11 @@
-# DREME 5.3.2
+# DREME 5.4.0
 #     command: dreme -oc dreme_example_output_files -png -p Klf1.fna
-#   positives: 904 from Klf1.fna (Sun Mar 01 14:58:12 PST 2020)
+#   positives: 904 from Klf1.fna (Sun Feb 28 16:39:39 PST 2021)
 #   negatives: 904 from shuffled positives
 #        host: Timothys-Mac-Mini.local
-#        when: Fri Feb 05 18:22:54 PST 2021
+#        when: Sat May 22 13:31:44 PDT 2021
 
-MEME version 5.3.2
+MEME version 5.4.0
 
 ALPHABET "DNA" DNA-LIKE
 A "Adenine" CC0000 ~ T "Thymine" 008000
@@ -303,4 +303,4 @@ letter-probability matrix: alength= 4 w= 7 nsites= 44 E= 3.0e-002
 
 
 # Stopping reason: E-value threshold exceeded
-#    Running time: 276.45 seconds
+#    Running time: 267.43 seconds

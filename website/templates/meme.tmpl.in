@@ -281,7 +281,7 @@
             <input type="radio" name="disc_mode" id="psp" value="psp">
             <label for="psp">Discriminative mode</label>
             <input type="radio" name="disc_mode" id="de" value="de">
-            <label for="de">Differential Enrichment mode</label>&nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1">
+            <label for="de">Differential Enrichment mode</label>
           </div>
           <!-- /mode -->
 
@@ -360,7 +360,7 @@
 
 	      <h3 class="meme">How wide can motifs be?</h3>
 	      <span class="pad">
-	      <label for="minw">Minimum width:</label>
+	      <label for="minw">&nbsp;Minimum width:</label>
 	      <input class="meme intonly sz2" type="number" name="minw" value="6"
 	      step="1" min="2" max="300" size="2" id="minw">
 	      </span>

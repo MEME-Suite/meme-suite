@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/citation.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -50,13 +51,9 @@
       <p>If the input file contains more than one motif, the motifs will be
       processed consecutively.</p>
       <p><b>Note:</b> AMA does not score sequence positions that contain ambiguous characters.</p>
-      <p>Full details are given in the supplement to the GOMO paper:</p>
-      <span class="citation">
-      Fabian A. Buske, Mikael Bod&eacute;n, Denis C. Bauer and Timothy L. Bailey, 
-      "<a href="http://bioinformatics.oxfordjournals.org/content/26/7/860.full"
-      >Assigning roles to DNA regulatory motifs using comparative genomics</a>",
-      <em>Bioinformatics</em>, 26(7):860-866, 2010.
-      </span>
+      <p id="cite">Full details are given in the supplement to the GOMO paper:<br>
+        <script>print_citation("cite", "GOMo");</script>
+      </p>
     </div>
     <h3>Inputs</h3>
     <div class="indent">
@@ -222,6 +219,10 @@
           </tr>
         </tbody>
       </table>
+    </div>
+    <h3 id="citing">Citing</h3>
+    <div class=indent id="citation">
+      <script>print_citation("citation", "AMA");</script>
     </div>
   </body>
 </html>

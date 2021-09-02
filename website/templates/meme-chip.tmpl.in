@@ -347,7 +347,7 @@
           <div id="dna2rna_area" style="display:none">
             <p>
 	    <h3 class="meme top">Convert DNA sequences to RNA?
-              &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_3"></h3>
+              &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1"></h3>
 	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" value="1" id="dna2rna" name="dna2rna">
 	    <label for="dna2rna">Convert DNA to RNA</label>
 	    <div class="help" data-topic="pop_dna2rna"></div>
@@ -371,7 +371,7 @@
 
 	  <!--{universal_opts}-->
 	    <!--{prefix}-->universal_opts<!--{/prefix}-->
-            <!--{title}-->Universal options &nbsp;<img src='../images/new_icon.png' alt='NEW' id='new_4'><!--{/title}-->
+            <!--{title}-->Universal options<!--{/title}-->
 	    <!--{change_fn}-->general_changed<!--{/change_fn}-->
 	    <!--{reset_fn}-->general_reset<!--{/reset_fn}-->
 	  <!--{/universal_opts}-->
@@ -387,8 +387,7 @@
 	      <!--{register}-->register_component<!--{/register}-->
 	    <!--{/bfile}-->
 
-            <h3 class="meme">What width motifs should MEME and STREME find?
-              &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1"></h3>
+            <h3 class="meme">What width motifs should MEME and STREME find?</h3>
             <span class="pad">
             <label for="minw">Minimum width:</label>
             <input class="meme intonly sz2" type="number" name="minw" value="6"
@@ -452,7 +451,7 @@
 
           <!--{streme_opts}-->
             <!--{prefix}-->streme_opts<!--{/prefix}-->
-            <!--{title}-->STREME options &nbsp;<img src='../images/new_icon.png' alt='NEW' id='new_2'><!--{/title}-->
+            <!--{title}-->STREME options<!--{/title}-->
             <!--{change_fn}-->streme_changed<!--{/change_fn}-->
             <!--{reset_fn}-->streme_reset<!--{/reset_fn}-->
           <!--{/streme_opts}-->
@@ -468,6 +467,7 @@
             </span>
             <div class="help" data-topic="pop_streme_limits"></div>
           </div>
+
           <!--{centrimo_opts}-->
             <!--{prefix}-->centrimo_opts<!--{/prefix}-->
             <!--{title}-->CentriMo options<!--{/title}-->

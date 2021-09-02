@@ -452,7 +452,7 @@ int meme_main(
     snprintf(
       stopping_reason,
       MAX_REASON_LENGTH,
-      "Stopped because motif E-value > %8.2e.",
+      "Stopped because the next motif E-value > %8.2e.",
       dataset->evt
     );
   }

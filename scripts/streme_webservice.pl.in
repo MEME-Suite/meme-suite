@@ -11,9 +11,10 @@ streme_webservice [options] <positive sequences file>
     -n <file>         	file containing negative sequences
     -minw <minw>	minimum motif width
     -maxw <maxw>	maximum motif width
-    -pvt <pvt>        	maximum motif pvalue
+    -thresh <thresh>    maximum motif p-value
     -nmotifs <nmotifs>	maximum motif count
-    -kmer <kmer>	size of kmer to preserve when shuffling
+    -order <order>	Markov order for shuffling and background
+    -align <align>	how to align sequences for site position diagrams
     -help             	brief help message
 
 =cut
@@ -32,15 +33,9 @@ use Globals;
 my $bin_dir = '@BINDIR@';
 # required parameters
 my $positives;
-# option defaults
-my $alpha = 'DNA';
-my $alphf = undef;
-my $negatives = undef;
-my $minw = undef;
-my $maxw = undef;
-my $pvt = undef;
-my $nmotifs = undef;
-my $kmer = undef;
+# Optional parameters.
+my ($alpha, $alphf, $negatives, $minw, $maxw, $thresh, $nmotifs, $order, $align);
+$alpha = 'DNA';
 #status page
 my $status = new StatusPage('STREME', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -55,9 +50,10 @@ my $opts_ok = do {
   'n=s' => opt_uploaded(\$negatives), 
   'minw=i' => opt_integer(\$minw), 
   'maxw=i' => opt_integer(\$maxw), 
-  'pvt=f' => opt_pvalue(\$pvt), 
+  'thresh=f' => opt_pvalue(\$thresh), 
   'nmotifs=i' => opt_integer(\$nmotifs),
-  'kmer=i' => opt_integer(\$kmer)
+  'order=i' => opt_integer(\$order),
+  'align=s' => \$align
   );
 };
 # add additional error messages for missing sequences and motifs
@@ -92,16 +88,17 @@ my $maxtotallength = @maxmemory@ * @streme_length_factor@;
 
 # construct the arguments to streme
 my @streme_args = ('--verbosity', 1, '--oc', '.', @alph_args);
-push(@streme_args, '--p', $positives);
-push(@streme_args, '--n', $negatives) if $negatives;
-push(@streme_args, '--minw', $minw) if defined($minw);
-push(@streme_args, '--maxw', $maxw) if defined($maxw);
-push(@streme_args, '--pvt', $pvt) if defined($pvt);
-push(@streme_args, '--nmotifs', $nmotifs) if defined($nmotifs);
-push(@streme_args, '--kmer', $kmer) if defined($kmer);
-push(@streme_args, '--dfile', 'description') if (-e 'description');
 push(@streme_args, '--totallength', $maxtotallength); 
 push(@streme_args, '--time', $status->remaining_time());
+push(@streme_args, '--minw', $minw) if defined($minw);
+push(@streme_args, '--maxw', $maxw) if defined($maxw);
+push(@streme_args, '--thresh', $thresh) if defined($thresh);
+push(@streme_args, '--nmotifs', $nmotifs) if defined($nmotifs);
+push(@streme_args, '--order', $order) if defined($order);
+push(@streme_args, '--align', $align) if defined($align);
+push(@streme_args, '--dfile', 'description') if (-e 'description');
+push(@streme_args, '--p', $positives);
+push(@streme_args, '--n', $negatives) if $negatives;
 # run STREME (let STREME manage the timeout)
 $status->run(PROG => 'streme', BIN => $bin_dir, ARGS => \@streme_args, TIMEOUT => 0);
 # done

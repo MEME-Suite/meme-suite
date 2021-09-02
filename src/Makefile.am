@@ -24,7 +24,7 @@ ARCHIVE_DATE = $(shell cat $(top_srcdir)/ARCHIVE_DATE)
 
 SUBDIRS = filters libxml2 libxslt . parallel
 
-BUILT_SOURCES = dir.h projrel.h
+BUILT_SOURCES = dir.h projrel.h citation.js.h
 
 dir.h: Makefile
 	echo '#define MEME_DIR "$(prefix)"' >$@
@@ -36,6 +36,9 @@ dir.h: Makefile
 projrel.h: ../ARCHIVE_REVISION ../ARCHIVE_DATE
 	echo '#define REVISION "$(ARCHIVE_REVISION)"' > $@
 	echo '#define ARCHIVE_DATE "$(ARCHIVE_DATE)"' >> $@
+
+citation.js.h:
+	cp ../etc/citation.js.h .
 
 OBSOLETE_PROGS = \
   beadstring \
@@ -57,7 +60,6 @@ USELESS_PROGS = \
 PROGS = \
   ame \
   centrimo \
-  enr \
   fimo \
   glam2 \
   glam2scan \
@@ -65,6 +67,7 @@ PROGS = \
   mast \
   mcast \
   momo \
+  sea \
   streme \
   spamo \
   tgene \
@@ -81,7 +84,9 @@ UTILITIES = \
   compute-uniform-priors \
   create-priors \
   dtc \
+  fasta-from-bed \
   fasta-get-markov \
+  fasta-holdout-set \
   fasta-shuffle-letters \
   fisher_exact \
   fitevd \
@@ -316,6 +321,10 @@ bed2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
 bed2fasta_LDADD = libcommon.la
 bed2fasta_SOURCES = bed2fasta.c
 
+fasta_holdout_set_CFLAGS = $(AM_CFLAGS)
+fasta_holdout_set_LDADD = libcommon.la
+fasta_holdout_set_SOURCES = fasta-holdout-set.c fisher_exact.c
+
 fasta_get_markov_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_get_markov_LDADD = libcommon.la
 fasta_get_markov_SOURCES = fasta-get-markov.c
@@ -493,9 +502,9 @@ streme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 streme_LDADD = libcommon.la $(LIBXML2_LIBS)
 streme_SOURCES = streme.c fisher_exact.c 
 
-enr_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-enr_LDADD = libcommon.la $(LIBXML2_LIBS)
-enr_SOURCES = enr.c fisher_exact.c 
+sea_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+sea_LDADD = libcommon.la $(LIBXML2_LIBS)
+sea_SOURCES = sea.c fisher_exact.c 
 
 llr_CFLAGS = -DMAIN $(AM_CFLAGS)
 llr_LDADD = libcommon.la 
@@ -577,6 +586,7 @@ EXTRA_DIST = \
   buffer.h \
   build-hmm.h \
   calculate_p_y.h \
+  citation.js.h \
   ceqlogo.h \
   cisml-dtd.h \
   cisml.h \
@@ -768,4 +778,4 @@ EXTRA_DIST = \
   xlate-in.h \
   xml-out.h \
   xml-util.h \
-  zscore.h
+  zscore.h 

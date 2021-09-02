@@ -10,8 +10,11 @@
     <script src="centrimo_graph.js"></script>
     <script src="delay_draw.js"></script>
     <script src="simple-shared-doc.js"></script>
+    <script src="meme-chip_doc.js"></script>
     <script src="alphabet_utilities.js"></script>
     <script src="meme-chip_template.js"></script>
+    <script src="citation.js"></script>
+    <script src="description_section.js"></script>
     <link rel="stylesheet" type="text/css" href="meme-chip_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
@@ -19,21 +22,21 @@
     onresize="page_resize()" onscroll="delayed_process_draw_tasks()">
     <!-- Help popups -->
     <div class="pop_content" id="pop_alph_name">
-      <script>print_doc_para('pop_alph_name', 'alph-name', 'The ');</script>
+      <script>print_doc_para('pop_alph_name', 'shared', 'alph-name', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_bg">
-      <script>print_doc_para('pop_alph_bg', 'alph-bg', 'The ');</script>
+      <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_summary">
-      <script>print_doc("pop_summary", "meme-chip-results-tsv");</script>
-      <script>print_doc("pop_summary", "motif-consensus");</script>
+      <script>print_doc("pop_summary", "meme-chip", "meme-chip-results-tsv");</script>
+      <script>print_doc("pop_summary", 'shared', "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 
 	<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_combined">
-      <script>print_doc("pop_combined", "meme-chip-combined-motifs");</script>
+      <script>print_doc("pop_combined", "meme-chip", "meme-chip-combined-motifs");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -84,7 +87,7 @@
       sorted in order of significance of the motif according to the 
       particular motif discovery (e.g., MEME) or motif enrichment 
       (e.g., CentriMo) program that reported it.</p>
-      <p>To cluster the motifs MEME ChIP does the following:</p>
+      <p>To cluster the motifs MEME-ChIP does the following:</p>
       <ol>
         <li>Start with no groups and all significant reported motifs.</li>
         <li>Run TOMTOM with all significant reported motifs to determine 
@@ -156,14 +159,7 @@
       To get a copy of the MEME software please access
       <a href="@SOURCE_URL@">@SOURCE_URL@</a>.
     </p>
-    <p>
-      If you use MEME-ChIP in your research, please cite the following paper:<br />
-      <span class="citation">
-        Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>(12), 1696-1697, 2011.
-        <a href="http://bioinformatics.oxfordjournals.org/content/27/12/1696.full">[full text]</a>
-      </span>
-    </p>
+    <p id="citation"> <script>print_citation("citation", "MEME-ChIP");</script></p>
     <!-- navigation -->
     <div class="pad2">
       <a class="jump" href="#data_sec">Motifs</a>
@@ -237,18 +233,12 @@
         $("ins_version").innerHTML = data["version"];
         $("ins_release").innerHTML = data["release"];
       </script>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "MEME-ChIP");</script></div>
       <div class="subsection">
-        <h5 id="reference">Reference</h5>
-        <span class="citation">
-        Philip Machanick and Timothy L. Bailey, "MEME-ChIP: motif analysis of large DNA datasets",
-        <i>Bioinformatics</i>, <b>27</b>(12), 1696-1697, 2011.
-        </span>
-        <div class="subsection">
-          <h5 id="command">Command line summary</h5>
-          <textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
-          </textarea>
-          <script>$("cmd").value = data["cmd"].join(" ");</script>
-        </div>
+	<h5 id="command">Command line summary</h5>
+	<textarea id="cmd" rows="5" style="width:100%;" readonly="readonly">
+	</textarea>
+	<script>$("cmd").value = data["cmd"].join(" ");</script>
       </div>
     </div>
     <div id="scrollpad"></div>

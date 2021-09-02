@@ -1,6 +1,6 @@
 FROM registry.access.redhat.com/ubi8
 
-ENV meme_version 5.1.1
+ENV meme_version 5.3.3
 
 RUN dnf clean packages && \
     dnf install -y \
@@ -39,15 +39,16 @@ RUN cpan \
 # Install Ant
 ENV ANT_HOME /opt/ant
 RUN mkdir ${ANT_HOME}  && \
-    wget -O ant.tar.gz http://apache-mirror.rbc.ru/pub/apache/ant/binaries/apache-ant-1.9.14-bin.tar.gz && \
+    wget -O ant.tar.gz https://apache.osuosl.org/ant/binaries/apache-ant-1.9.15-bin.tar.gz && \
     tar xf ant.tar.gz -C ${ANT_HOME} --strip-components=1 && \
     rm ant.tar.gz
 ENV PATH ${PATH}:${ANT_HOME}/bin
 
 # Install Tomcat
+ENV CATALINA_BASE /opt/tomcat9
 ENV CATALINA_HOME /opt/tomcat9
 RUN mkdir ${CATALINA_HOME} && \
-    wget -O tomcat.tar.gz ftp://apache.cs.utah.edu/apache.org/tomcat/tomcat-9/v9.0.35/bin/apache-tomcat-9.0.35.tar.gz && \
+    wget -O tomcat.tar.gz ftp://apache.cs.utah.edu/apache.org/tomcat/tomcat-9/v9.0.44/bin/apache-tomcat-9.0.44.tar.gz && \
     tar xf tomcat.tar.gz -C ${CATALINA_HOME} --strip-components=1  && \
     rm tomcat.tar.gz
  

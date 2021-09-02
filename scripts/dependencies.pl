@@ -83,6 +83,9 @@ check_module("XML::Simple",
 check_module("XML::Parser::Expat", 
 ); # MEME, DREME parsers and DiffXML for smoke test
 
+check_module("Sys::Info", 
+); # general
+
 print "\n";
 
 print "Checking Optional Modules:\n";

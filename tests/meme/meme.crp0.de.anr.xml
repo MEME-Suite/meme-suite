@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.3.2" release="Fri Feb 5 17:50:07 2021 -0800">
+<MEME version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
 <training_set primary_sequences="common/crp0.s" primary_count="18" primary_positions="1890" control_sequences="Primary sequences shuffled preserving 3-mers" control_count="18" control_positions="1890">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -260,7 +260,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="HCAVMTCACAWW" alt="MEME-1" width="12" sites="17" ic="11.4" re="11.4" llr="134" p_value="6.6e-001" e_value="6.6e-001" bayes_threshold="7.30945" elapsed_time="0.196740">
+<motif id="motif_1" name="HCAVMTCACAWW" alt="MEME-1" width="12" sites="17" ic="11.4" re="11.4" llr="134" p_value="6.6e-001" e_value="6.6e-001" bayes_threshold="7.30945" elapsed_time="0.216323">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -725,7 +725,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="ATMAMSAWRYTM" alt="MEME-2" width="12" sites="6" ic="16.2" re="15.0" llr="62" p_value="4.9e-001" e_value="4.9e-001" bayes_threshold="8.58325" elapsed_time="0.359424">
+<motif id="motif_2" name="ATMAMSAWRYTM" alt="MEME-2" width="12" sites="6" ic="16.2" re="15.0" llr="62" p_value="4.9e-001" e_value="4.9e-001" bayes_threshold="8.58325" elapsed_time="0.382645">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

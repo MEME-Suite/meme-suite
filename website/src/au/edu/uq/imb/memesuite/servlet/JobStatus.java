@@ -160,11 +160,13 @@ public class JobStatus extends HttpServlet {
     reports.put("MEME", cache.loadAndCache("/WEB-INF/templates/meme_verify.tmpl"));
     reports.put("MEMECHIP", cache.loadAndCache("/WEB-INF/templates/meme-chip_verify.tmpl"));
     reports.put("MOMO", cache.loadAndCache("/WEB-INF/templates/momo_verify.tmpl"));
+    reports.put("SEA", cache.loadAndCache("/WEB-INF/templates/sea_verify.tmpl"));
     reports.put("SPAMO", cache.loadAndCache("/WEB-INF/templates/spamo_verify.tmpl"));
     reports.put("STREME", cache.loadAndCache("/WEB-INF/templates/streme_verify.tmpl"));
     reports.put("TGENE", cache.loadAndCache("/WEB-INF/templates/tgene_verify.tmpl"));
     reports.put("TOMTOM", cache.loadAndCache("/WEB-INF/templates/tomtom_verify.tmpl"));
     reports.put("BED2FASTA", cache.loadAndCache("/WEB-INF/templates/bed2fasta_verify.tmpl"));
+    reports.put("XSTREME", cache.loadAndCache("/WEB-INF/templates/xstreme_verify.tmpl"));
     statusQueryLimiter = new RateLimit(10, 2);
   }
 

@@ -189,6 +189,10 @@
         <include name="doc/examples/example-datasets/"/>
         <include name="doc/examples/**_files/*"/>
         <include name="doc/examples/**_files/**/*"/>
+        <include name="doc/examples/sample_opal_scripts/*.pl"/>
+        <include name="doc/examples/sample_opal_scripts/*.py"/>
+        <include name="doc/examples/sample_opal_scripts/*.fasta"/>
+        <include name="doc/examples/sample_opal_scripts/*.xml"/>
       </fileset>
     </copy>
     <!-- Copy the server version of the menu-path.js file -->
@@ -249,6 +253,10 @@
         <include name="doc/examples/example-datasets/STRGGTCAN.meme"/>
         <include name="doc/examples/**_files/*"/>
         <include name="doc/examples/**_files/**/*"/>
+        <include name="doc/examples/sample_opal_scripts/*.pl"/>
+        <include name="doc/examples/sample_opal_scripts/*.py"/>
+        <include name="doc/examples/sample_opal_scripts/*.fasta"/>
+        <include name="doc/examples/sample_opal_scripts/*.xml"/>
       </fileset>
     </war>
     <delete dir="${temp.dir}"/>

@@ -5,10 +5,59 @@
 <body>
 <h1>Installing a New Version of MEME Suite on the server</h1>
 These are the steps to install a new version of the MEME Suite on a server are.
-For the sake of concreteness, we'll assume that we are installing version 5.2.0.
+For the sake of concreteness, we'll assume that we are installing version 5.4.0.
 <ol>
 <li>
-Copy the tarball for the new version into the ~meme/src directory on the server
+scp the tarball for the new version to noble-meme via nexus.gs.washington.edu.
+</li>
+<li>
+ssh to noble-meme
+</li>
+<li>
+sudo su - apache-tomcat-meme
+</li>
+<li>
+cd meme_instance/work/src
+</li>
+<li>
+edit a new copy of the last configure file to refer to the new distribution;
+call it configure-5.4.0.sh
+</li>
+<li>
+cp ~yourname/meme-5.4.0.tar.gz .
+</li>
+<li>
+Remove any existing <code>~meme/src/meme-5.4.0</code> directory
+</li>
+<li>
+tar xzvf meme-5.4.0.tar.gz
+</li>
+<li>
+cd meme-5.4.0
+</li>
+<li>
+./configure-5.4.0.sh
+</li>
+<li>
+make
+</li>
+<li>
+make test
+</li>
+<li>
+cd tests/scripts
+</li>
+<li>
+make check TFLAGS='--comprehensive'
+</li>
+<li>
+cd ../..
+</li>
+<li>
+make install
+</li>
+<li>
+perform manual tests on the webserver via https://meme-suite.org/meme/meme_5.4.0
 </li>
 <li>
 <code>cd</code> to ~meme/tomcat
@@ -23,28 +72,7 @@ but it’s not strictly neccesary)
 <code>cd</code> to the <code>~meme/src</code> directory
 </li>
 <li>
-Remove any existing <code>~meme/src/meme-5.2.0</code> directory
-</li>
-<li>
-Extract the tarball: <code>tar xvf meme-5.2.0.tar.gz</code>
-</li>
-<li>
-<code>cd</code> to <code>meme-5.2.0</code>
-</li>
-<li>
-Run <code>../configure_meme_5.2.0.sh</code>
-</li>
-<li>
-Run <code>make</code>
-</li>
-<li>
-Run <code>make check</code>
-</li>
-<li>
-Run <code>make install</code>
-</li>
-<li>
-<code>cd</code> to <code>~meme/tomcat</code>
+<code>FIXME cd</code> to <code>~meme/tomcat</code>
 </li>
 <li>
 Run <code>bin/startup.sh</code> to restart Tomcat.
@@ -52,26 +80,17 @@ Run <code>bin/startup.sh</code> to restart Tomcat.
 </ol>
 <p/>
 If this was the first time you were installing a new version,
-there would be a couple of extra steps:
-
+there would be an extra step:
 <ol>
-<li>
-Before step 8, create a new configuration script by copying an existing one
-and then editing to update the version numbers:
-<pre>
-cp ~meme/src/configure_meme_5.2.0.sh ~meme/src/configure_meme_5.2.x
-(edit ~meme/src/configure_meme_5.2.x to accommodate the new version)
-</pre>
-</li>
 <li>
 After you’ve run <code>make install</code>,
 but before you’ve re-started tomcat,
 in <code>~meme/tomcat/webapps</code> remove the existing <code>ROOT</code> directory
 and <code>ROOT.war</code> file.
-Create a new <code>ROOT.war</code> file by linking <code>meme_5.2.0.war</code> 
+Create a new <code>ROOT.war</code> file by linking <code>meme_5.4.0.war</code> 
 to <code>ROOT.war</code>:
 <pre>
-ln -s meme_5.2.0.war ROOT.war
+ln -s meme_5.4.0.war ROOT.war
 </pre>
 </li>
 </ol>

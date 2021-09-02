@@ -17,15 +17,29 @@ SEDSPEC = -e 's%\@VERSION\@%$(VERSION)%g' \
 
 # files linked from the etc directory
 SYMLINK_FILES = \
+ ame_doc.js \
  constants.js.in \
+ centrimo_doc.js \
  centrimo_graph.js \
- tgene_doc.js \
+ citation.js \
  delay_draw.js \
+ discovery_doc.js \
  eps_context.js \
+ fimo_doc.js \
+ gomo_doc.js \
+ mcast_doc.js \
+ meme-chip_doc.js \
+ momo_doc.js \
  motif_logo.js \
+ sea_doc.js \
  simple-shared-doc.js \
+ spamo_doc.js \
  spamo_graph.js \
- utilities.js
+ streme_doc.js \
+ tgene_doc.js \
+ tomtom_doc.js \
+ utilities.js \
+ xstreme_doc.js
 
 NORMAL_FILES = \
   Markdown.Converter.js \

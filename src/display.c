@@ -1854,9 +1854,7 @@ static void print_meme_model_xml(
   FILE* outfile          // output file IN 
 ) {
   char evt_string[20];
-  STR_T *b;
- 
-  b = str_create(10);
+  STR_T *b = str_create(10);
 
   if (dataset->evt == BIG) {
     strcpy(evt_string, "inf");

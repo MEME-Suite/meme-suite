@@ -1,0 +1,1 @@
+../../etc/gomo_doc.js

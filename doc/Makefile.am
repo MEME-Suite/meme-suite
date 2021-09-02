@@ -68,7 +68,6 @@ NORMAL_FILES = \
   dreme-tutorial.html \
   dust.html \
   elm2meme.html \
-  enr.html \
   fasta-center.html \
   fasta-dinucleotide-shuffle.html \
   fasta-fetch.html \
@@ -76,6 +75,7 @@ NORMAL_FILES = \
   fasta-get-markov.html \
   fasta-grep.html \
   fasta-hamming-enrich.html \
+  fasta-holdout-set.html \
   fasta-io.html \
   fasta-make-index.html \
   fasta-most.html \
@@ -100,6 +100,7 @@ NORMAL_FILES = \
   gomo.html \
   gomo-output-format.html \
   gomo_highlight.html \
+  ismb94.pdf \
   iupac.html \
   iupac2meme.html \
   jaspar2meme.html \
@@ -148,10 +149,13 @@ NORMAL_FILES = \
   scpd2meme.html \
   server_down.html \
   shadow.html \
+  sea.html \
+  sea-output-format.html \
   sites2meme.html \
   spamo.html \
   spamo-output-format.html \
   streme.html \
+  streme-output-format.html \
   streme-tutorial.html \
   taipale2meme.html \
   tamo2meme.html \
@@ -161,7 +165,7 @@ NORMAL_FILES = \
   transfac-format.html \
   uniprobe2meme.html \
   update-sequence-db.html \
-  ismb94.pdf
+  xstreme.html
 
 SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g'
 

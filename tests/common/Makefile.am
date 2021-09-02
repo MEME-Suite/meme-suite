@@ -47,6 +47,7 @@ DATAFILES = \
 	mini-drosoph.s \
 	non-uniform.bg \
 	noq.s \
+        nrmix.100bp.fa \
 	nr.freq \
 	nt.freq \
 	psp_test.psp \

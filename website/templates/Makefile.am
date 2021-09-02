@@ -13,8 +13,10 @@ dreme.tmpl.in \
 glam2.tmpl.in \
 meme-chip.tmpl.in \
 meme.tmpl.in \
+sea.tmpl.in \
 spamo.tmpl.in \
-streme.tmpl.in
+streme.tmpl.in \
+xstreme.tmpl.in
 
 NORMAL_TMPL_FILES = \
 ame.tmpl \
@@ -54,6 +56,7 @@ meme_verify.tmpl \
 momo.tmpl \
 momo_verify.tmpl \
 request_redirect.tmpl \
+sea_verify.tmpl \
 show_gomo_dbs.tmpl \
 show_motif_dbs.tmpl \
 show_sequence_dbs.tmpl \
@@ -63,7 +66,8 @@ streme_verify.tmpl \
 tomtom.tmpl \
 tomtom_verify.tmpl \
 verify.tmpl \
-whine.tmpl
+whine.tmpl \
+xstreme_verify.tmpl
 
 BUILT_TMPL_FILES = \
 centrimo.tmpl \
@@ -72,8 +76,10 @@ dreme.tmpl \
 glam2.tmpl \
 meme-chip.tmpl \
 meme.tmpl \
+sea.tmpl \
 spamo.tmpl \
-streme.tmpl
+streme.tmpl \
+xstreme.tmpl
 
 SED_URLS = -e 's%\@SITE_URL\@%$(URL)%g'
 

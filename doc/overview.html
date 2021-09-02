@@ -50,18 +50,25 @@
 
     <p>
       The MEME Suite supports motif-based analysis of DNA, RNA 
-      and protein sequences.  It provides motif 
-      discovery algorithms using both probabilistic (MEME) and 
-      discrete models (MEME), which have complementary strengths.  
+      and protein sequences.  You can also us it with sequences
+      over novel sequence alphabets that you define.
+      The Suite provides motif discovery algorithms using both probabilistic (MEME) and 
+      discrete models (STREME), which have complementary strengths.  
       It also allows discovery of motifs with arbitrary insertions 
-      and deletions (GLAM2).  In addition to motif discovery, the MEME 
-      Suite provides tools for scanning sequences for matches to motifs
-      (FIMO, MAST and GLAM2Scan), scanning for clusters of motifs (MCAST),
-      comparing motifs to known motifs (Tomtom), finding preferred spacings
-      between motifs (SpaMo), predicting the biological roles of 
-      motifs (GOMo), measuring the positional enrichment of sequences for
-      known motifs (CentriMo), and analyzing ChIP-seq and other large
-      datasets (MEME-ChIP).
+      and deletions (GLAM2).  The MEME Suite provides three tools for 
+      motif enrichment analysis--measuring the enrichment of known motifs 
+      in sets of sequences.  The motif enrichment may be anywhere in the sequences (SEA, AME),
+      or concentrated in the central regions of the sequences (CentriMo).  
+      The Suite also provides an algorithm for measuring the similarity between motifs (Tomtom).
+      These three types of analysis are combined in a pipeline in two 
+      MEME Suite tools--XSTREME and MEME-ChIP--that perform comprehensive motif
+      analysis in general sequences (XSTREME) or in ChIP-seq peaks (MEME-ChIP).
+      In addition to motif discovery, the MEME Suite provides tools for 
+      scanning sequences for matches to motifs (FIMO, MAST and GLAM2Scan), 
+      scanning for clusters of motifs (MCAST),
+      finding preferred spacings between motifs (SpaMo), 
+      predicting the biological roles of motifs (GOMo), and predicting
+      the regulatory targets of transcription factors.
     </p>
 
     <p>The MEME Suite is comprised of a collection of tools that work
@@ -101,15 +108,6 @@
       </tr>
 
       <tr>
-        <td><a href="meme-chip.html">MEME-ChIP</a></td>
-        <td>Comprehensive motif analysis of large nucleotide datasets such as
-        those from ChIP-seq or CLIP-seq experiments.</td>
-        <td>
-          <a href="examples/memechip_example_output_files/meme-chip.html">Sample</a>
-        </td>
-      </tr>
-
-      <tr>
         <td><a href="streme.html">STREME</a></td>
         <td>Find ungapped motifs in <b>large</b> sets of sequences in the
         DNA, RNA, protein or a custom alphabet that are relativel enriched
@@ -117,6 +115,24 @@
         </td>
         <td>
           <a href="examples/streme_example_output_files/streme.html">Sample</a>
+        </td>
+      </tr>
+
+      <tr>
+        <td><a href="xstreme.html">XSTREME</a></td>
+        <td>Comprehensive motif analysis of datasets where the
+	motifs can be anywhere in the sequences.</td>
+        <td>
+          <a href="examples/xstreme/xstreme.html">Sample</a>
+        </td>
+      </tr>
+
+      <tr>
+        <td><a href="meme-chip.html">MEME-ChIP</a></td>
+        <td>Comprehensive motif analysis of datasets where the motifs tend to
+        be centrally located, such as those from ChIP-seq experiments.</td>
+        <td>
+          <a href="examples/memechip_example_output_files/meme-chip.html">Sample</a>
         </td>
       </tr>
 
@@ -154,8 +170,8 @@
       </tr>
 
       <tr>
-        <td><a href="ame.html">AME</a></td>
-        <td>Motif Enrichment Analysis: find known DNA or RNA motifs 
+        <td><a href="sea.html">SEA</a></td>
+        <td>Simple Motif Enrichment Analysis: find known DNA, RNA or protein motifs 
         that are relatively enriched in the input sequences compared to
         shuffled version of those sequences or control sequences.</td>
         <td><a href="examples/ame_example_output_files/ame.html">Sample</a></td>
@@ -168,6 +184,16 @@
         <td>
           <a href="examples/centrimo_example_output_files/centrimo.html">Sample</a>
         </td>
+      </tr>
+
+      <tr>
+        <td><a href="ame.html">AME</a></td>
+        <td>Motif Enrichment Analysis: find known DNA, RNA or protein motifs 
+        that are relatively enriched in the input sequences compared to
+        shuffled version of those sequences or control sequences, or that are
+	enriched in sequences with <b>small</b> values of scores that you can
+	specify with your input sequences.</td>
+        <td><a href="examples/ame_example_output_files/ame.html">Sample</a></td>
       </tr>
 
       <tr>
@@ -290,17 +316,6 @@
         <td>Print the Average Motif Affinity score of each sequence in a database.  
         The score is calculated by averaging the likelihood ratio scores for all
         feasible binding events to the given sequence and to its reverse strand. 
-        </td>
-      </tr>
-      <tr>
-        <td><a href="enr.html">ENR</a></td>
-        <td>Print the enrichment of each of the input motifs in the
-	input sequences.  ENR evaluates motif enrichment using exactly the
-	same objective function as STREME, so it can be used to compare STREME
-	motifs to motifs found by other algorithms.
-        </td>
-        <td>
-          <a href="examples/enr_example_output_files/enr.tsv">Sample</a>
         </td>
       </tr>
     </tbody>
@@ -473,6 +488,13 @@
         </tr>
 
         <tr>
+          <td><a href="fasta-holdout-set.html">fasta-holdout-set</a></td>
+          <td>Split primary and control sequences into training and testing sets.
+		Control sequences are generated by shuffling if not specified.
+        	Primary sequences will be centrally trimmed to a specified length if requested.
+        </tr>
+
+        <tr>
           <td><a href="fasta-io.html">fasta-io</a></td>
           <td>Read and write FASTA files.</td>
         </tr>
@@ -592,12 +614,12 @@
 
         <tr>
           <td><a href="meme2alph.html">meme2alph</a></td>
-          <td>Extract the sequence alphabet definition from a MEME Motif Format file (e.g., MEME or DREME output).</td>
+          <td>Extract the sequence alphabet definition from a MEME Motif Format file (e.g., MEME, STREME or DREME output).</td>
         </tr>
 
         <tr>
           <td><a href="meme2images.html">meme2images</a></td>
-          <td>Create motif logos from a MEME Motif Format file (e.g., MEME or DREME output).</td>
+          <td>Create motif logos from a MEME Motif Format file (e.g., MEME, STREME or DREME output).</td>
         </tr>
 
         <tr>
@@ -768,7 +790,7 @@
       </tbody>
 
       <tbody>
-        <tr><th colspan="3" id="formats">File Formats</th></tr>
+        <tr><th colspan="3" id="formats">Input File Formats</th></tr>
         <tr>
           <td><a href="meme-format.html">MEME Motif</a></td>
           <td>The motif format which is supported by the MEME Suite.</td>
@@ -820,49 +842,68 @@
           <td>A file format which stores the structure of the Gene Ontology so
             it can be used to improve GOMo output.</td>
         </tr>
+
+        <tr><th colspan="3" id="formats">Motif Discovery Output Formats</th></tr>
         <tr>
-          <td><a href="ame-output-format.html">AME Output Formats</a></td>
-          <td>The file formats output by the AME tool.</td>
+          <td><a href="streme-output-format.html">STREME Output Formats</a></td>
+          <td>The file formats output by the STREME tool.</td>
         </tr>
         <tr>
-          <td><a href="centrimo-output-format.html">CentriMo Output Formats</a></td>
-          <td>The file formats output by the CentriMo tool.</td>
-        </tr>
-        <tr>
-          <td><a href="fimo-output-format.html">FIMO Output Formats</a></td>
-          <td>The file formats output by the FIMO tool.</td>
-        </tr>
-        <tr>
-          <td><a href="gomo-output-format.html">GOMo Output Formats</a></td>
-          <td>The file formats output by the GOMo tool.</td>
+          <td><a href="xstreme-output-format.html">XSTREME Output Formats</a></td>
+          <td>The file formats output by the XSTREME tool.</td>
         </tr>
         <tr>
           <td><a href="meme-chip-output-format.html">MEME-ChIP Output Formats</a></td>
           <td>The file formats output by the MEME-ChIP tool.</td>
         </tr>
         <tr>
-          <td><a href="mcast-output-format.html">MCAST Output Formats</a></td>
-          <td>The file formats output by the MCAST tool.</td>
-        </tr>
-        <tr>
           <td><a href="momo-output-format.html">MoMo Output Formats</a></td>
           <td>The file formats output by the MoMo tool.</td>
+        </tr>
+
+        <tr><th colspan="3" id="formats">Motif Enrichment Output Formats</th></tr>
+        <tr>
+          <td><a href="sea-output-format.html">SEA Output Formats</a></td>
+          <td>The file formats output by the SEA tool.</td>
+        </tr>
+        <tr>
+          <td><a href="centrimo-output-format.html">CentriMo Output Formats</a></td>
+          <td>The file formats output by the CentriMo tool.</td>
+        </tr>
+        <tr>
+          <td><a href="ame-output-format.html">AME Output Formats</a></td>
+          <td>The file formats output by the AME tool.</td>
         </tr>
         <tr>
           <td><a href="spamo-output-format.html">SpaMo Output Formats</a></td>
           <td>The file formats output by the SpaMo tool.</td>
         </tr>
         <tr>
+          <td><a href="gomo-output-format.html">GOMo Output Formats</a></td>
+          <td>The file formats output by the GOMo tool.</td>
+        </tr>
+
+        <tr><th colspan="3" id="formats">Motif Scanning Output Formats</th></tr>
+        <tr>
+          <td><a href="fimo-output-format.html">FIMO Output Formats</a></td>
+          <td>The file formats output by the FIMO tool.</td>
+        </tr>
+        <tr>
+          <td><a href="mcast-output-format.html">MCAST Output Formats</a></td>
+          <td>The file formats output by the MCAST tool.</td>
+        </tr>
+
+        <tr><th colspan="3" id="formats">Motif Comparison Output Formats</th></tr>
+        <tr>
           <td><a href="tomtom-output-format.html">Tomtom Output Formats</a></td>
           <td>The file formats output by the Tomtom tool.</td>
         </tr>
-        <!--
+
+        <tr><th colspan="3" id="formats">Gene Regulation Output Formats</th></tr>
         <tr>
-          <td><a href="mhmm-format.html">MHMM</a></td>
-          <td>The motif-based hidden Markov model format used by mhmmscan, which
-        underlies the MCAST tool.</td>
+          <td><a href="tgene-output-format.html">T-Gene Output Formats</a></td>
+          <td>The file formats output by the T-Gene tool.</td>
         </tr>
-        -->
       </tbody>
 
       <tbody>

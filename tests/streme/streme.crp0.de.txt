@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.3.2 (Release date: Fri Feb 5 17:50:07 2021 -0800)
+MEME version 5.4.0 (Release date: Mon Aug 16 16:18:19 2021 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -15,8 +15,8 @@ REFERENCE
 If you use this program in your research, please cite:
 
 Timothy L. Bailey,
-"STREME: Accurate and versatile sequence motif discovery",
-bioRxiv, (preprint), Nov. 23, 2020.
+"STREME: accurate and versatile sequence motif discovery",
+Bioinformatics, Mar. 24, 2021.
 ********************************************************************************
 
 
@@ -28,7 +28,7 @@ Background letter frequencies
 A 0.304 C 0.196 G 0.196 T 0.304 
 
 MOTIF 1-KTGTGAYRMCGHRCARAT STREME-1
-letter-probability matrix: alength= 4 w= 18 nsites= 9 P= 1.0e+000
+letter-probability matrix: alength= 4 w= 18 nsites= 9 S= 5.2e-004
  0.004799 0.003089 0.659238 0.332874
  0.004799 0.003089 0.003089 0.989022
  0.004799 0.003089 0.877954 0.114157
@@ -49,7 +49,7 @@ letter-probability matrix: alength= 4 w= 18 nsites= 9 P= 1.0e+000
  0.114157 0.003089 0.003089 0.879664
 
 MOTIF 2-MCAMATCACAATAATTDM STREME-2
-letter-probability matrix: alength= 4 w= 18 nsites= 5 P= 1.0e+000
+letter-probability matrix: alength= 4 w= 18 nsites= 5 S= 2.3e-002
  0.493184 0.489410 0.006816 0.010590
  0.010590 0.730707 0.006816 0.251887
  0.975778 0.006816 0.006816 0.010590
@@ -72,9 +72,9 @@ letter-probability matrix: alength= 4 w= 18 nsites= 5 P= 1.0e+000
 ********************************************************************************
 Stopped because maximum number of motifs (2) reached.
 ********************************************************************************
-COMMAND:	streme -p common/crp0.s -oc results/streme1 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -dna -usepv -minw 16 -maxw 20 -verbosity 1
+COMMAND:	streme -p common/crp0.s -oc results/streme1 -objfun de -order 1 -nmotifs 2 -dna -usepv -minw 16 -maxw 20 -hofract 0.1 -verbosity 1
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	0.25 seconds
+FINALTIME:	0.26 seconds
 ********************************************************************************

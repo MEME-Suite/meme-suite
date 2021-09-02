@@ -9,6 +9,7 @@
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
     <script src="js/tgene_doc.js"></script>
+    <script src="js/citation.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -375,29 +376,9 @@
 		0
               </td>
             </tr>
-            <tr>
-              <td class="popt">--desc</td>
-              <td><span class="pdat">text</span></td>
-              <td>
-		Plain text description of this run of T-Gene, which is
-		included in the HTML output file.
-	      </td>
-              <td>
-		No description is included in the HTML output file.
-              </td>
-            </tr>
-            <tr>
-              <td class="popt">--fdesc</td>
-              <td><span class="pdat">file</span></td>
-              <td>
-		A plain text file containing a description of this run of T-Gene.
-		This text will be included in the HTML output file.
-	      </td>
-              <td>
-		No description is included in the HTML output file.
-              </td>
-            </tr>
             <script>
+              wropt("all-desc", {"ddash": true});
+              wropt("all-dfile", {"ddash": true});
 	      wropt("all-verbosity", {"ddash": true});
 	      wropt("all-help", {"ddash": true});
 	      wropt("all-version", {"ddash": true});
@@ -409,16 +390,7 @@
     </div>
 
     <h3>Citing</h3>
-    <div class="indent">
-      <p>If you use T-Gene in your research, please cite the following paper:<br />
-        <span class="citation">
-	Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
-        &quot;T-Gene: Improved target gene prediction&quot;,
-        <i>Bioinformatics</i>, 36(12):3902-3904, 2020.
-          <a href="https://academic.oup.com/bioinformatics/article/36/12/3902/5815978?guestAccessKey=aa625a49-a2aa-4d7a-858e-8bc82867a534">[Full Text]</a>
-        </span>
-      </p>
-    </div>
+    <div class=indent id="citation"><script>print_citation("citation", "T-Gene");</script></div>
 
     <script src="js/manual.js"></script>
 

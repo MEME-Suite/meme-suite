@@ -9,6 +9,7 @@
     <script src="js/menu.js"></script>
     <script src="js/constants.js"></script>
     <script src="js/simple-shared-doc.js"></script>
+    <script src="js/centrimo_doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -32,14 +33,14 @@
     <div id="tsv_results">
       <h3>CentriMo Results TSV Format</h3>
       <p>See this <a href="examples/centrimo_example_output_files/centrimo.tsv">sample TSV results file</a>.</p>
-      <script>print_doc("tsv_results", "centrimo-results-tsv");</script>
-      <script>print_doc("tsv_results", "motif-consensus");</script>
+      <script>print_doc("tsv_results", "centrimo",  "centrimo-results-tsv");</script>
+      <script>print_doc("tsv_results", "shared", "motif-consensus");</script>
     </div>
 
     <div id="txt_sites">
       <h3>CentriMo Sites Text Format</h3>
       See this <a href="examples/centrimo_example_output_files/site_counts.txt">sample sites file</a>.
-      <script>print_doc("txt_sites", "centrimo-sites-txt");</script>
+      <script>print_doc("txt_sites", "centrimo", "centrimo-sites-txt");</script>
     </div>
 
   </body>

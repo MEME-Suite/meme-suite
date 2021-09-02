@@ -2349,6 +2349,7 @@ ARRAY_T *get_markov_from_sequences(
   argv[argc++] = seqfile;
   tmp_bfile = fasta_get_markov(argc, argv, true);
   back = load_markov_model(alph, order, tmp_bfile);
+  unlink(tmp_bfile);
   
   return(back);
 } // get_markov_from_sequences

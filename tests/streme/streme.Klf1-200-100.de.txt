@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.3.2 (Release date: Fri Feb 5 17:50:07 2021 -0800)
+MEME version 5.4.0 (Release date: Mon Aug 16 16:18:19 2021 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -15,8 +15,8 @@ REFERENCE
 If you use this program in your research, please cite:
 
 Timothy L. Bailey,
-"STREME: Accurate and versatile sequence motif discovery",
-bioRxiv, (preprint), Nov. 23, 2020.
+"STREME: accurate and versatile sequence motif discovery",
+Bioinformatics, Mar. 24, 2021.
 ********************************************************************************
 
 
@@ -28,7 +28,7 @@ Background letter frequencies
 A 0.248 C 0.252 G 0.252 T 0.248 
 
 MOTIF 1-RGCCACACCC STREME-1
-letter-probability matrix: alength= 4 w= 10 nsites= 54 P= 2.8e-005
+letter-probability matrix: alength= 4 w= 10 nsites= 54 E= 5.6e-005
  0.412563 0.108903 0.369584 0.108950
  0.304214 0.000784 0.629391 0.065611
  0.152406 0.737974 0.087233 0.022387
@@ -41,7 +41,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 54 P= 2.8e-005
  0.000775 0.997667 0.000784 0.000775
 
 MOTIF 2-CTTATCTBCTC STREME-2
-letter-probability matrix: alength= 4 w= 11 nsites= 28 P= 2.5e-001
+letter-probability matrix: alength= 4 w= 11 nsites= 28 E= 4.9e-001
  0.038160 0.811821 0.148698 0.001320
  0.001320 0.148698 0.075018 0.774964
  0.001320 0.075018 0.038177 0.885485
@@ -57,9 +57,9 @@ letter-probability matrix: alength= 4 w= 11 nsites= 28 P= 2.5e-001
 ********************************************************************************
 Stopped because maximum number of motifs (2) reached.
 ********************************************************************************
-COMMAND:	streme -p common/Klf1-200-100.fa -oc results/streme3 -objfun de -hofract 0.2 -kmer 2 -nmotifs 2 -dna -neval 20 -useer -verbosity 1
+COMMAND:	streme -p common/Klf1-200-100.fa -oc results/streme3 -objfun de -order 1 -nmotifs 2 -dna -neval 20 -useer -hofract 0.2 -verbosity 1
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	0.66 seconds
+FINALTIME:	0.68 seconds
 ********************************************************************************

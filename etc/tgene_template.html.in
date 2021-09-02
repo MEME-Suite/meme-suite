@@ -9,6 +9,8 @@
     <script src="tgene_doc.js"></script>
     <script src="simple-shared-doc.js"></script>
     <script src="tgene_template.js"></script>
+    <script src="citation.js"></script>
+    <script src="description_section.js"></script>
     <link rel="stylesheet" type="text/css" href="tgene_template.css">
     <link rel="stylesheet" type="text/css" href="meme.css">
   </head>
@@ -16,79 +18,79 @@
     <!-- Popups -->
     <!-- Help popups -->
     <div class="pop_content_wide" id="pop_links">
-      <script>print_tgene_doc("pop_links", "links-tsv");</script> 
+      <script>print_doc("pop_links", "tgene", "links-tsv");</script> 
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_gene_id">
-      <p><script>print_tgene_doc_para("pop_gene_id", 'gene-id')</script></p>
+      <p><script>print_doc_para("pop_gene_id", "tgene", 'gene-id')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_gene_name">
-      <p><script>print_tgene_doc_para("pop_gene_name", 'gene-name')</script></p>
+      <p><script>print_doc_para("pop_gene_name", "tgene", 'gene-name')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_tss_id">
-      <p><script>print_tgene_doc_para("pop_tss_id", 'tss-id')</script></p>
+      <p><script>print_doc_para("pop_tss_id", "tgene", 'tss-id')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_tss_locus">
-      <p><script>print_tgene_doc_para("pop_tss_locus", 'tss-locus')</script></p>
+      <p><script>print_doc_para("pop_tss_locus", "tgene", 'tss-locus')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_strand">
-      <p><script>print_tgene_doc_para("pop_strand", 'strand')</script></p>
+      <p><script>print_doc_para("pop_strand", "tgene", 'strand')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_max_expr">
-      <p><script>print_tgene_doc_para("pop_max_expr", 'max-expr')</script></p>
+      <p><script>print_doc_para("pop_max_expr", "tgene", 'max-expr')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_re_locus">
-      <p><script>print_tgene_doc_para("pop_re_locus", 're-locus')</script></p>
+      <p><script>print_doc_para("pop_re_locus", "tgene", 're-locus')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_max_hist">
-      <p><script>print_tgene_doc_para("pop_max_hist", 'max-hist')</script></p>
+      <p><script>print_doc_para("pop_max_hist", "tgene", 'max-hist')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_distance">
-      <p><script>print_tgene_doc_para("pop_distance", 'distance')</script></p>
+      <p><script>print_doc_para("pop_distance", "tgene", 'distance')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_closest_locus">
-      <p><script>print_tgene_doc_para("pop_closest_locus", 'closest-locus')</script></p>
+      <p><script>print_doc_para("pop_closest_locus", "tgene", 'closest-locus')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_closest_tss">
-      <p><script>print_tgene_doc_para("pop_closest_tss", 'closest-tss')</script></p>
+      <p><script>print_doc_para("pop_closest_tss", "tgene", 'closest-tss')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_histone">
-      <p><script>print_tgene_doc_para("pop_histone", 'histone')</script></p>
+      <p><script>print_doc_para("pop_histone", "tgene", 'histone')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_correlation">
-      <p><script>print_tgene_doc_para("pop_correlation", 'correlation')</script></p>
+      <p><script>print_doc_para("pop_correlation", "tgene", 'correlation')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_correlation_sign">
-      <p><script>print_tgene_doc_para("pop_correlation_sign", 'correlation-sign')</script></p>
+      <p><script>print_doc_para("pop_correlation_sign", "tgene", 'correlation-sign')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_corr_pvalue">
-      <p><script>print_tgene_doc_para("pop_corr_pvalue", 'corr-pvalue')</script></p>
+      <p><script>print_doc_para("pop_corr_pvalue", "tgene", 'corr-pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_dist_pvalue">
-      <p><script>print_tgene_doc_para("pop_dist_pvalue", 'dist-pvalue')</script></p>
+      <p><script>print_doc_para("pop_dist_pvalue", "tgene", 'dist-pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_cnd_pvalue">
-      <p><script>print_tgene_doc_para("pop_cnd_pvalue", 'cnd-pvalue')</script></p>
+      <p><script>print_doc_para("pop_cnd_pvalue", "tgene", 'cnd-pvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_qvalue">
-      <p><script>print_tgene_doc_para("pop_qvalue", 'qvalue')</script></p>
+      <p><script>print_doc_para("pop_qvalue", "tgene", 'qvalue')</script></p>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_download">
@@ -155,14 +157,7 @@
         To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
       </p>
-      <p>If you use T-Gene in your research, please cite the following paper:<br />
-        <span class="citation">
-	  Timothy O'Connor, Charles E. Grant, Mikael Bod&eacute;n, Timothy L. Bailey,
-	  &quot;T-Gene: Improved target gene prediction&quot;,
-	  <i>Bioinformatics</i>, 36(12):3902-3904, 2020.
-	  <a href="https://academic.oup.com/bioinformatics/article/36/12/3902/5815978?guestAccessKey=aa625a49-a2aa-4d7a-858e-8bc82867a534">[Full Text]</a>
-        </span>
-      </p>
+      <p id="citation"> <script>print_citation("citation", "T-Gene");</script></p>
     </div>
     <!-- navigation -->
     <table class="navigation" class="pad2">
@@ -182,30 +177,12 @@
     <script>
       if (!window.HTMLCanvasElement) $("html5_warning").style.display = "block";
     </script>
+    <!-- description -->
+    <!-- write out the job description -->
+    <span id="ins_desc"></span>
+    <script>make_description($("ins_desc"), data.job_description);</script>
     <h2 class="mainh pad2">Results</h2>
     <div class="box">
-      <span id="ins_desc"></span>
-      <!-- write out the job description -->
-      <script>
-        if (data['description']) {
-          var node = $("ins_desc");
-          while (node.firstChild) node.removeChild(node.firstChild);
-          var header = document.createElement("h4");
-          header.id = "description";
-          header.appendChild(document.createTextNode("Description"));
-          node.appendChild(header);
-          var paragraphs = data['description'].split("\n\n");
-          for (var i = 0; i < paragraphs.length; i++) {
-            var p = document.createElement("p");
-            var lines = paragraphs[i].split("\n");
-            for (var j = 0; j < lines.length; j++) {
-              if (j != 0) p.appendChild(document.createElement('br'));
-              p.appendChild(document.createTextNode(lines[j]));
-            }
-            node.appendChild(p);
-          }
-        }
-      </script>
       <div>
         <div style="float:left; width:70%">
           <h4 id="regulatory_links_sec">Potential Regulatory Links (<span id="ins_pvalue_type"></span> <i>p</i>-value &le; <span id="ins_max_pvalue"></span><span id="ins_inc_ct"></span><span id="ins_inc_cl"></span>)
@@ -659,6 +636,7 @@
           $("ins_release").innerHTML = data["release"];
         </script> 
       </div>
+      <div class="subsection" id="reference"> <script>print_citation("reference", "T-Gene");</script></div>
       <div class="subsection">
         <a name="command" />
         <h5>Command line summary</h5>

@@ -3,6 +3,7 @@
 #include <ctype.h>
 #include <limits.h>
 #include "st_multidef.h"
+#include "streme-utils.h"
 
 // Record for use in sorting sequences in alphabetical order.
 typedef struct {
@@ -18,7 +19,7 @@ DECLAREARRAYSTRUCT(Seqptr);
 // Returns:
 //   +1 if s1->seq > s2->seq 
 //   -1 if s1->seq < s2->seq 
-// Breaks ties by address.
+// Breaks ties by seqlen, then sequence name, then address.
 //
 int compare_seqptrs(
   void *v1,
@@ -36,8 +37,19 @@ int compare_seqptrs(
     return(+1);
   } else if (s1->seqlen < s2->seqlen) {
     return(-1);
+  } else if (s1->idlen > s2->idlen) {
+    return(+1);
+  } else if (s1->idlen < s2->idlen) {
+    return(-1);
   } else {
-    return(s1-s2);
+    cmp = strncmp((char *) s1->id, (char *) s2->id, s1->idlen);
+    if (cmp > 0) {
+      return(+1);
+    } else if (cmp < 0) {
+      return(-1);
+    } else {
+      return(s1-s2);
+    }
   }
 } // compare_seqptrs
 
@@ -49,6 +61,7 @@ void initmultiseq(
   INITARRAY(&multiseq->descspace, Uchar);
   multiseq->sequence = NULL;
   multiseq->rcsequence = NULL;
+  multiseq->logcumback = NULL;
   multiseq->numofsequences = 0;
   multiseq->totallength = 0;
 } // initmultiseq
@@ -64,10 +77,10 @@ void freemultiseq(
   ) {
     if (DELETEMEMORYMAP(multiseq->originalsequence) != 0) FREESPACE_TLB(multiseq->originalsequence);
   }
-  //if (DELETEMEMORYMAP(multiseq->sequence) != 0) FREESPACE_TLB(multiseq->sequence);
   free(multiseq->sequence);
+  if (multiseq->logcumback) free(multiseq->logcumback);
   FREESPACE_TLB(multiseq->rcsequence);
-  //if (multiseq->alph) alph_release(multiseq->alph);
+  if (multiseq->freqs) free(multiseq->freqs);
   if (multiseq->background) free(multiseq->background);
   if (multiseq->lcbp) free(multiseq->lcbp);
   if (multiseq->seqstarts) free(multiseq->seqstarts);
@@ -85,7 +98,7 @@ Sint getseqnum(
   if (numofrecords == UintConst(1) || position < recordseps[0]) return 0;
   if (position > recordseps[numofrecords-2]) {
     if (position < totalwidth) return numofrecords - 1;
-    fprintf(stderr, "ERROR: cannot find position %lu",(Showuint) position);
+    fprintf(stderr, "ERROR: cannot find position %lu\n",(Showuint) position);
     return -1;
   }
   leftptr = recordseps;
@@ -107,7 +120,7 @@ Sint getseqnum(
       rightptr = midptr-1;
     }
   }
-  fprintf(stderr, "ERROR: cannot find position %lu",(Showuint) position);
+  fprintf(stderr, "ERROR: cannot find position %lu\n",(Showuint) position);
   return -1;
 } // getseqnum
 
@@ -199,7 +212,7 @@ inline void save_legal_sequence(
     if (use_rc) convert_to_rc_if_smaller(sptr, alen, compalph);
     PUSHARRAY(seqptrs, Seqptr, 4096, sptr); 
   } else {
-    fprintf(stderr, "Warning: Ignoring sequence '>%*.*s' because it is too short (%d < %d).\n",
+    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Ignoring sequence '>%*.*s' because it is too short (%d < %d).\n",
       sptr.idlen, sptr.idlen, sptr.id, sptr.seqlen, minlength);
   }
 } // save_legal_sequence
@@ -218,6 +231,7 @@ Sint read_fasta_to_multiseqs(
   int min_ho_size,		// minimum allowed number of test sequences
   BOOL use_rc,			// ensure results are independent of strand
   BOOL is_rna,			// motifs are RNA, sequences may be DNA so convert
+  BOOL allow_ambigs,		// don't convert ambiguous characters to SEPARATOR
   char *filename,		// the FASTA file name to read from
   ALPH_T *alph,			// MEME-style alphabet
   Uchar *compalph,		// lookup table of letter complements
@@ -290,8 +304,8 @@ Sint read_fasta_to_multiseqs(
           }
 	  // Convert to uppercase if the alphabet is not case-sensitive.
 	  if (case_insensitive) tmpchar = (Uchar) toupper((Ctypeargumenttype) tmpchar);
-	  // Convert non-core letters to the SEPARATOR.
-	  if (! alph_is_core(alph, (Ctypeargumenttype) tmpchar)) tmpchar = SEPARATOR;
+	  // Convert non-core letters to the SEPARATOR (unless told not to).
+	  if (! allow_ambigs && ! alph_is_core(alph, (Ctypeargumenttype) tmpchar)) tmpchar = SEPARATOR;
 	  *newptr = tmpchar;
           if (sptr.seqlen == 0) sptr.seq = newptr;
           newptr++;
@@ -343,11 +357,11 @@ Sint read_fasta_to_multiseqs(
     }
   }
   if (train_len == 0) {
-    fprintf(stderr, "ERROR: all sequences in the test set are length 0.");
+    fprintf(stderr, "ERROR: all sequences in the test set are length 0.\n");
     return -3;
   }
   if (ntest > 0 && test_len == 0) {
-    fprintf(stderr, "ERROR: all sequences in the test set are length 0.");
+    fprintf(stderr, "ERROR: all sequences in the test set are length 0.\n");
     return -3;
   }
   train_len += ntrain - 1;
@@ -358,6 +372,7 @@ Sint read_fasta_to_multiseqs(
   initmultiseq(train_multiseq);
   train_multiseq->originalsequence = NULL;
   train_multiseq->alph = alph;	// MEME-style alphabet
+  train_multiseq->freqs = (double *) calloc(alen, sizeof(double));
   train_multiseq->sequence = (Uchar *) malloc(train_len * sizeof(Uchar));
   train_multiseq->numofsequences = 0;
   train_multiseq->startdesc = ALLOCSPACE_TLB(train_multiseq->startdesc, Uint, ntrain+1);
@@ -366,6 +381,7 @@ Sint read_fasta_to_multiseqs(
     initmultiseq(test_multiseq);
     test_multiseq->originalsequence = NULL;
     test_multiseq->alph = alph;	// MEME-style alphabet
+    test_multiseq->freqs = (double *) calloc(alen, sizeof(double));
     test_multiseq->sequence = (Uchar *) malloc(test_len * sizeof(Uchar));
     test_multiseq->numofsequences = 0;
     test_multiseq->startdesc = ALLOCSPACE_TLB(test_multiseq->startdesc, Uint, ntest+1);
@@ -382,6 +398,8 @@ Sint read_fasta_to_multiseqs(
   Uint test_maxlength = hofract * maxtotallength;
   int i_seq;			// sequence index in current dataset
   Uint totallength = 0;		// total length of sequences in multiseq object
+  double *freqs = (double *) calloc(alen, sizeof(double));
+  Uint nletters = 0;
   for (i=i_seq=0; i<nseqs; i++, i_seq++) {
     // The first ntrain (shuffled order) sequences are training; rest are test.
     Multiseq *multiseq = (i < ntrain) ? train_multiseq : test_multiseq;
@@ -402,17 +420,41 @@ Sint read_fasta_to_multiseqs(
     for (j=0; j<sptr.idlen; j++) {
       STOREINARRAY(&multiseq->descspace, Uchar, 4096, sptr.id[j]);
     }
-    STOREINARRAY(&multiseq->descspace, Uchar, 4096, (Uchar) '\n');
+    STOREINARRAY(&multiseq->descspace, Uchar, 4096, (Uchar) '\0');
     // Place the separator and store the markpos (except for first sequence).
     if (i != 0 && i != ntrain) {
       STOREINARRAY(&multiseq->markpos, Uint, 128, (Uint) (newptr - multiseq->sequence));
       *newptr++ = SEPARATOR;
     }
-    // Copy the sequence into the multiseq object.
-    for (j=0; j<sptr.seqlen; j++) *newptr++ = sptr.seq[j];
+    // Copy the sequence into the multiseq object and update the letter counts,
+    // ignoring wildcards.
+    for (j=0; j<sptr.seqlen; j++) {
+      Uchar c = sptr.seq[j];
+      *newptr++ = c;
+      Uint ci = A2I(c);
+      if (ci < alen) {
+        freqs[ci]++;
+        nletters++;
+      }
+    }
     // Record the total length of the multiseq object.
     multiseq->totallength = (Uint) (newptr - multiseq->sequence);
+    // Mark the end of the last training descriptor.
+    if (i==ntrain-1) {
+      multiseq->startdesc[ntrain] = multiseq->descspace.nextfreeUchar;
+    }
+    // Mark the end of the last test descriptor.
+    if (ntest && i==nseqs-1) {
+      multiseq->startdesc[ntest] = multiseq->descspace.nextfreeUchar;
+    }
   } // nseqs
+
+  // Compute the letter frequencies in the sequences and put same values in train/test.
+  // Average complementary letter frequencies if required.
+  for (i=0; i<alen; i++) {
+    train_multiseq->freqs[i] = use_rc ? (freqs[i]+freqs[I2CI(i)]) / (2.0*nletters) : freqs[i] / nletters;
+    if (test_multiseq) test_multiseq->freqs[i] = train_multiseq->freqs[i];
+  }
 
   // Free test_multiseq if it has too few sequences (due to totallength constraint).
   if (test_multiseq && test_multiseq->numofsequences < min_ho_size) {
@@ -422,6 +464,7 @@ Sint read_fasta_to_multiseqs(
 
   // Free space.
   free(permuted_indices);
+  free(freqs);
   FREEARRAY_TLB(&seqptrs, Seqptr);
   DELETEMEMORYMAP(input);
 

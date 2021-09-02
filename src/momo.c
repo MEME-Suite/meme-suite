@@ -75,7 +75,7 @@ static MOMO_OPTIONS_T init_options(ALGORITHM_T algorithm) {
   options.hash_fasta = false;
   options.hash_fasta_width = 0;
 
-  options.paper = "Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble, \"MoMo: Discovery of statistically signficant post-translational modification motifs\", Bioinformatics, 2018.";
+  options.paper = "Alice Cheng, Charles Grant, Timothy L. Bailey and William Noble, \"MoMo: Discovery of statistically signficant post-translational modification motifs\", Bioinformatics, 35(16):2774-2782, 2018.";
   options.link = "https://doi.org/10.1093/bioinformatics/bty1058";
 
   // Motif-X options

@@ -9,6 +9,6 @@ meme.xml	NWGATAAG	MEME-2	NWGATAAG	streme.xml	5-AACAAGGAAARA	STREME-5	AACAAGGAAAR
 meme.xml	NWGATAAG	MEME-2	NWGATAAG	meme.xml	NWGATAAG	MEME-2	NWGATAAG	1	0	.	.	.	8.47e+00	67	8	3	37	2.70e-01	9.41e-01
 meme.xml	NWGATAAG	MEME-2	NWGATAAG	streme.xml	4-CTGGGGAGA	STREME-4	CTGGGGAGA	0	0	.	.	.	8.99e+00	16	7	3	101	5.50e-01	9.99e-01
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.3.2 compiled on Feb  5 2021 at 18:21:11
+# SpaMo (Spaced Motif Analysis Tool): Version 5.4.0 compiled on Aug 21 2021 at 15:32:01
 # The format of this file is described at https://meme-suite.org/meme/doc/spamo-output-format.html.
 # spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_2 -bgfile memechip_example_output_files/background -keepprimary -primary NWGATAAG memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/streme_out/streme.xml

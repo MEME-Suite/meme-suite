@@ -17,7 +17,6 @@ SEDSPEC = \
 EXAMPLES = \
   glam2-aa-alph.txt \
   glam2-dna-alph.txt \
-	prior30.plib \
   sample-dna-aln.glam2 \
   sample-protein-aln.glam2 \
   sample-dna-motif.meme \
@@ -43,7 +42,7 @@ include example-datasets.mk
 examplesdir = ${memedocdir}/examples
 export examplesdir
 nobase_dist_examples_DATA = \
-  $(EXAMPLES) \
+	$(EXAMPLES) \
 	$(EXAMPLE_DATASETS) \
 	$(EXAMPLE_OUTPUT_FILES) \
 	examples.mk \

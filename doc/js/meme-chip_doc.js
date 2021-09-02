@@ -1,0 +1,1 @@
+../../etc/meme-chip_doc.js

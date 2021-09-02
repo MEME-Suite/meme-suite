@@ -1,7 +1,7 @@
 ********************************************************************************
 MAST - Motif Alignment and Search Tool
 ********************************************************************************
-	MAST version 5.3.2 (Release date: Fri Feb 5 17:50:07 2021 -0800)
+	MAST version 5.4.0 (Release date: Tue Mar 9 17:38:20 2021 -0800)
 
 	For further information on how to interpret these results please access https://meme-suite.org/meme.
 	To get a copy of the MAST software please access https://meme-suite.org.
@@ -319,4 +319,4 @@ cya
 CPU: Timothys-Mac-Mini.local
 Time 0.007 secs.
 
-mast -oc results/mast5 -nostatus /Users/t.bailey/meme_git/meme/tests/meme/meme.crp0.de.zoops.xml common/crp0.s
+mast -oc results/mast5 -nostatus /Users/t.bailey/meme_git/meme-xstreme/tests/meme/meme.crp0.de.zoops.xml common/crp0.s

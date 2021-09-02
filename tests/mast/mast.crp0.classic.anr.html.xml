@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.3.2" release="Fri Feb 5 17:50:07 2021 -0800">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast3</arg><arg>-nostatus</arg><arg>/Users/t.bailey/meme_git/meme/tests/meme/meme.crp0.classic.anr.html</arg><arg>common/crp0.s</arg></command_line>
+<mast version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast3</arg><arg>-nostatus</arg><arg>/Users/t.bailey/meme_git/meme-xstreme/tests/meme/meme.crp0.classic.anr.html</arg><arg>common/crp0.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
 		<letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -21,7 +21,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="/Users/t.bailey/meme_git/meme/tests/meme/meme.crp0.classic.anr.html" last_mod_date="Sat Jan 30 16:47:31 2021">
+		<motif_db source="/Users/t.bailey/meme_git/meme-xstreme/tests/meme/meme.crp0.classic.anr.html" last_mod_date="Fri Mar  5 17:35:06 2021">
 			<background A="0.304" C="0.196" G="0.196" T="0.304"/>
 		</motif_db>
 	</motif_dbs>
@@ -226,5 +226,5 @@ GCTCCGGCGGGGTTTTTTGTTATCTGCAATTCAGTACAAAACGTGATCAACCCCTCAATTTTCCCTTTGCTGAAA
 			<score strand="both" combined_pvalue="1.74e-01" evalue="3.1"/>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-Mac-Mini.local" when="Fri Feb  5 18:54:29 2021" cycles="5716" seconds="0.006"/>
+	<runtime host="Timothys-Mac-Mini.local" when="Sat May 22 12:11:13 2021" cycles="5572" seconds="0.006"/>
 </mast>

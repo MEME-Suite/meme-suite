@@ -19,10 +19,13 @@ PROGRAM_ICONS = \
   mcast_icon.png \
   meme_icon.png \
   memechip_icon.png \
+  mstreme_icon.png \
   momo_icon.png \
+  sea_icon.png \
   spamo_icon.png \
   streme_icon.png \
-  tomtom_icon.png
+  tomtom_icon.png \
+  xstreme_icon.png
 
 OTHER_IMAGES = \
   exp4b.dna.memory.seqlen.png \

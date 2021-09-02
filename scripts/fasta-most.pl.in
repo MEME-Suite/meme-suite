@@ -15,13 +15,14 @@ fasta-most - finds the most frequently occurring sequence length
 
 fasta-most [options]
 
- Options:
+Options:
+
   -min        <length>  minimum length to accept
   -max        <length>  maximum length to accept
 
- Reads fasta sequences on standard input.
- Writes the most frequently occurring sequence length and it's count to 
-  standard output.
+Reads fasta sequences on standard input.
+Writes the most frequently occurring sequence length and it's count to 
+standard output.
 
 =cut
 
