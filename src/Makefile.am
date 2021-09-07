@@ -84,7 +84,6 @@ UTILITIES = \
   compute-uniform-priors \
   create-priors \
   dtc \
-  fasta-from-bed \
   fasta-get-markov \
   fasta-holdout-set \
   fasta-shuffle-letters \
