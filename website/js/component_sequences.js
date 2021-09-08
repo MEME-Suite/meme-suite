@@ -538,7 +538,7 @@ var SequenceInput = function(container, options) {
     this.bed_file_indicator = this.bed_file_surround.querySelector("span.indicator");
     this.bed_file_input = this.bed_file_surround.querySelector("input");
     this.bed_file_popup = this.bed_file_surround.querySelector("div.popup");
-    this.bed_file_genome = container.querySelector("select.bed_file_genome");
+    this.bed_file_db_category = container.querySelector("select.bed_file_db.category");
     this.bed_file_db_listing = container.querySelector("select.bed_file_db.listing");
     this.bed_file_db_version = container.querySelector("select.bed_file_db.version");
     this.bed_file_dbh = new BEDIH(this.bed_file_surround, this.bed_file_indicator, this.bed_file_popup, options, function() {
@@ -588,43 +588,45 @@ var SequenceInput = function(container, options) {
         new Blob([this.embed_data.value], {"type": "text\/plain"}));
   }
   // initialise
-  this._priors_filter_update();
-  this._source_update();
-  this._text_update();
-  this._file_update();
-  this._bed_file_update();
+  this.priors_filter_update();
+  this.source_update();
+  this.text_update();
+  this.file_update();
+  this.bed_file_update();
   // add listeners
   if (this.prior_filter != null) {
     this.prior_filter.addEventListener('click', function() {
-      me._priors_filter_update();
-      me._source_update();
+      me.priors_filter_update();
+      me.source_update();
     }, false);
   }
   this.source.addEventListener('change', function() {
-    me._source_update();
+    me.source_update();
   }, false);
   // detect typing or pasting into motif text area
   this.text_area.addEventListener('input', function() {
-    me._text_update(); 
+    me.text_update(); 
   }, false);
   // detect file changes
   this.file_input.addEventListener('change', function() {
-    me._file_update();
+    me.file_update();
   }, false);
   // detect BED file changes
   if (typeof this.bed_file_input !== "undefined") {
     this.bed_file_input.addEventListener('change', function() {
-      me._bed_file_update();
+      me.bed_file_update();
     }, false);
-    // detect BED genome changes
-    if (this.bed_file_genome) {
-      this.bed_file_genome.addEventListener('change', function() {
-        me._bed_file_genome_update();
-      }, false);
-      this.bed_file_db_listing.addEventListener('change', function() {
-        me._load_bed_file_versions(me.bed_file_db_listing.value)
-      }, false);
-    }
+  }
+  // detect BED db changes
+  if (this.bed_file_db_listing!= null) {
+    this.bed_file_db_listing.addEventListener('change', function() {
+      me._load_bed_file_db_versions(me.bed_file_db_listing.value)
+    }, false);
+  }
+  if (this.bed_file_db_version != null) {
+    this.bed_file_db_version.addEventListener('change', function() {
+    this.bed_file_validate();
+    },false);
   }
   // detect db changes
   if (this.db_listing != null) {
@@ -653,7 +655,7 @@ var SequenceInput = function(container, options) {
  ******************************************************************************/
 SequenceInput.prototype.set_custom_alphabet = function(use_custom, alphabet) {
   this.custom_alphabet = (use_custom ? alphabet : null);
-  this._source_update();
+  this.source_update();
 };
 
 /******************************************************************************
@@ -793,7 +795,7 @@ SequenceInput.prototype.reset = function() {
     opt = this.source.options[i];
     opt.selected = opt.defaultSelected;
   }
-  this._source_update();
+  this.source_update();
 };
 
 /******************************************************************************
@@ -850,7 +852,7 @@ SequenceInput.prototype._show_alph_name = function() {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._source_update = function() {
+SequenceInput.prototype.source_update = function() {
   "use strict";
   var source, opt, id, i;
   if (this.prior_filter != null && this.prior_filter.checked &&
@@ -882,14 +884,14 @@ SequenceInput.prototype._source_update = function() {
   if (this.parser) this.parser.cancel();
   if (source == "text") {
     this.text_area.disabled = false;
-    this._text_validate();
+    this.text_validate();
   } else if (source == "file") {
     this.file_input.disabled = false;
-    this._file_validate();
+    this.file_validate();
   } else if (source == "bedfile") {
     this.bed_file_input.disabled = false;
-    this._bed_file_validate();
     this._bed_file_load_listings();
+    this.bed_file_validate();
   } else if (source == "db") {
     // the db hidden inputs will be enabled by the _load_listings command
     this._load_listings(id);
@@ -922,7 +924,7 @@ SequenceInput.prototype._fire_sequences_checked_event = function() {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._text_validate = function() {
+SequenceInput.prototype.text_validate = function() {
   var file;
   if (this.parser) this.parser.cancel();
   if (this.text_area.value.length == 0) {
@@ -940,7 +942,7 @@ SequenceInput.prototype._text_validate = function() {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._text_update = function() {
+SequenceInput.prototype.text_update = function() {
   "use strict";
   var nodes, me;
   nodes = document.createTextNode(this.text_area.value);
@@ -954,7 +956,7 @@ SequenceInput.prototype._text_update = function() {
     me = this;
     this.timer = window.setTimeout(function() {
       me.timer = null;
-      me._text_validate();
+      me.text_validate();
     }, 300);
   }
 };
@@ -962,7 +964,7 @@ SequenceInput.prototype._text_update = function() {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._file_validate = function() {
+SequenceInput.prototype.file_validate = function() {
   var file;
   if (this.parser) this.parser.cancel();
   if (!(file = this.file_input.files[0])) {
@@ -979,7 +981,7 @@ SequenceInput.prototype._file_validate = function() {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._bed_file_validate = function() {
+SequenceInput.prototype.bed_file_validate = function() {
   var alph, file, sequence_id, sequences, sequence_index, version_opt;
   if (this.parser) this.parser.cancel();
   if (!(file = this.bed_file_input.files[0])) {
@@ -991,38 +993,55 @@ SequenceInput.prototype._bed_file_validate = function() {
   version_opt = this.bed_file_db_version.options[this.bed_file_db_version.selectedIndex];
   sequences = (version_opt != null ? JSON.parse(version_opt.getAttribute("data-sequences")) : {});
   alph = this.alph_info.innerText;
-  sequence_id = sequences[alph].id;
-  sequence_index = load_sequence_index(sequence_id);
-  this.parser = new BedChecker(this.bed_file_dbh);
-  this.parser.process_file(file, sequence_index);
+  if (sequences != null) {
+    sequence_id = sequences[alph].id;
+    sequence_index = load_sequence_index(sequence_id);
+    this.parser = new BedChecker(this.bed_file_dbh);
+    this.parser.process_file(file, sequence_index);
+  }
 };
 
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._file_update = function() {
+SequenceInput.prototype.file_update = function() {
   "use strict";
   if (this.source.value == "file") {
-    this._file_validate();
+    this.file_validate();
   }
 };
 
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._bed_file_update = function() {
+SequenceInput.prototype.bed_file_update = function() {
   "use strict";
   if (this.source.value == "bedfile") {
-    this._bed_file_validate();
+    this.bed_file_validate();
   }
 };
 
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._bed_file_genome_update = function() {
+SequenceInput.prototype._bed_file_db_category_update = function() {
   "use strict";
-  this._bed_file_load_listings();
+  this._bed_file_db_load_listings();
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype._bed_file_db_listings_update = function() {
+  "use strict";
+  this._bed_file_db_load_versions();
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype._bed_file_db_versions_update = function() {
+  "use strict";
 };
 
 /******************************************************************************
@@ -1090,12 +1109,12 @@ SequenceInput.prototype._load_listings = function(category_id) {
  ******************************************************************************/
 SequenceInput.prototype._bed_file_load_listings = function() {
   "use strict";
-  var request, url, i, id, me, bed_file_genome, list, optgroup, selected_listing_id;
+  var request, url, i, id, me, bed_file_db_category, list, optgroup, selected_listing_id;
   // so we can access in the inner function
   me = this;
-  bed_file_genome = this.bed_file_genome.value;
-  if (/^\d+$/.test(bed_file_genome)) {
-    id = parseInt(bed_file_genome, 10);
+  bed_file_db_category = this.bed_file_db_category.value;
+  if (/^\d+$/.test(bed_file_db_category)) {
+    id = parseInt(bed_file_db_category, 10);
   }
   list = this.bed_file_db_listing;
   selected_listing_id = (list.value != null ? parseInt(list.value, 10) : null);
@@ -1113,7 +1132,6 @@ SequenceInput.prototype._bed_file_load_listings = function() {
     for (i = 0; i < data.listings.length; i++) {
       listing = data.listings[i];
       opt = new Option(listing.name, listing.id);
-      opt.className = (listing.hasPriors ? "" : "no_priors");
       optgroup.appendChild(opt);
       // try to retain old selection
       if (listing.id === selected_listing_id) opt.selected = true;
@@ -1121,7 +1139,7 @@ SequenceInput.prototype._bed_file_load_listings = function() {
     // re-enable the list
     list.disabled = false;
     if (list.value) {
-      me._load_bed_file_versions(parseInt(list.value, 10));
+      me._load_bed_file_db_versions(parseInt(list.value, 10));
     }
   }, false);
   request.open("GET", url, true);
@@ -1184,7 +1202,7 @@ SequenceInput.prototype._load_versions = function(listing_id) {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._load_bed_file_versions = function(listing_id) {
+SequenceInput.prototype._load_bed_file_db_versions = function(listing_id) {
   "use strict";
   var me, request, url, i, list, optgroup, selected_version_id;
   // so we can access in the inner function
@@ -1253,7 +1271,7 @@ SequenceInput.prototype._update_db_alphabets = function() {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype._priors_filter_update = function() {
+SequenceInput.prototype.priors_filter_update = function() {
   "use strict";
   toggle_class(this.container, "filter_priors", this.prior_filter != null && this.prior_filter.checked);
 };

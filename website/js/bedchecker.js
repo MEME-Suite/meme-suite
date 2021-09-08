@@ -113,7 +113,7 @@ BedChecker.prototype.process_file = function (file_input, sequence_index) {
             error = {
               name: "Invalid BED file", 
               type: FileType.INVALID_BED,
-              message: "Line "  + (line+1) + ": field 2 (start) must be a positive integer."
+              message: "Line "  + (line+1) + ": field 2 (start) is " + start + ". It must be a positive integer."
            };
            if (typeof me.handler.error_format == "function") 
               me.handler.error_format(error);
@@ -126,7 +126,7 @@ BedChecker.prototype.process_file = function (file_input, sequence_index) {
             error = {
               name: "Invalid BED file", 
               type: FileType.INVALID_BED,
-              message: "Line "  + (line+1) + ": field 3 (stop) must be a positive integer."
+              message: "Line "  + (line+1) + ": field 3 (stop) is " + stop + ". It must be a positive integer."
             };
             me.handler.error_format(format.type, format.name);
             me._signal_stop();
@@ -137,7 +137,7 @@ BedChecker.prototype.process_file = function (file_input, sequence_index) {
             error = {
               name: "Invalid BED file", 
               type: FileType.INVALID_BED,
-              message: "Line " + (line+1) + ": field 2 (start) must be less than field 3 (stop)."
+              message: "Line " + (line+1) + ": field 2 (start) is " + start + ". It must be less than field 3 (stop), " + stop + "."
             };
             me.handler.error_format(error);
             me._signal_stop();
@@ -148,7 +148,7 @@ BedChecker.prototype.process_file = function (file_input, sequence_index) {
             error = {
               name: "Invalid BED file", 
               type: FileType.INVALID_BED,
-              message: "Line " + (line+1) + ": field 2 (start) must be less than chromosome length (" + length + ")."
+              message: "Line " + (line+1) + ": field 2 (start) is " + start + ". It must be less than chromosome length, " + length + "."
             };
             me.handler.error_format(error);
             me._signal_stop();
@@ -159,7 +159,7 @@ BedChecker.prototype.process_file = function (file_input, sequence_index) {
             error = {
               name: "Invalid BED file", 
               type: FileType.INVALID_BED,
-              message: "Line " + (line+1) + ": field 3 (start) must be less than chromosome length (" + length + ")."
+              message: "Line " + (line+1) + ": field 3 (end) is " + stop + ". It must be less than chromosome length, " + length + "."
             };
             me.handler.error_format(error);
             me._signal_stop();
