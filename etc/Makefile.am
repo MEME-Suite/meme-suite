@@ -166,8 +166,6 @@ BUILT_ETC_FILES = \
   ame_template.html \
   beadstring.xsl \
   centrimo_template.html \
-  citation.js.h \
-  citation.js.pm \
   citation.js.xsl \
   constants.js \
   constants.xsl \
@@ -192,6 +190,10 @@ BUILT_ETC_FILES = \
   tomtom_template.html \
   utilities.js.xsl \
   xstreme_template.html
+
+NODE_ETC_FILES = \
+  citation.js.h \
+  citation.js.pm
 
 %.h: %
 	node $? C > $@
@@ -234,7 +236,7 @@ logging.conf: logging.conf.in
 	$(SED) $(SED_URLS) $? > $@
 
 memedatadir = $(datadir)/$(PACKAGE_NAME)-${PACKAGE_VERSION}
-memedata_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES)
+memedata_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES) $(NODE_ETC_FILES)
 
 if WEBSERVICE
 deploydir=$(OPAL_DEPLOY)
@@ -244,4 +246,4 @@ endif
  
 CLEANFILES = $(BUILT_CONFIG_FILES) $(BUILT_ETC_FILES)
 
-EXTRA_DIST = $(DATABASE_FILES) $(SOURCE_ETC_FILES) $(NORMAL_ETC_FILES) $(SOURCE_CONFIG_FILES) citation.js.pm citation.js.h
+EXTRA_DIST = $(DATABASE_FILES) $(SOURCE_ETC_FILES) $(NORMAL_ETC_FILES) $(SOURCE_CONFIG_FILES) $(NODE_ETC_FILES)
