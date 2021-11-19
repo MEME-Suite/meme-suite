@@ -6,6 +6,8 @@
     meme-chip_webservice [options] <sequences file> <motif databases>
 
       Options:
+        -bedfile                    primary sequence database is a BED file
+        -neg-bedfile                control sequence database is a BED file
         -upmotif <file>             uploaded motifs
         -bfile <bg file>            specifiy a background file
         -norc                       search the given strand only.
