@@ -3,8 +3,8 @@
 PortSystem          1.0
 
 name                memesuite
-version             5.1.1
-distname            meme-${version}
+version             @ARCHIVE_VERSION@
+distname            meme-@ARCHIVE_VERSION@
 categories          science biology
 platforms           darwin linux
 license             Noncommercial
