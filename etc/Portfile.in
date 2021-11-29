@@ -15,7 +15,7 @@ description         Motif analysis toolkit
 long_description    MEME-Suite is a collection of tools for the analysis of \
                     motifs in DNA and proteins.
 homepage            https://meme-suite.org
-master_sites        https://meme-suite.org/meme/meme-software/macports
+master_sites        https://meme-suite.org/meme/meme-software/@ARCHIVE_VERSION@
 
 checksums           rmd160  @RMD160@ \
                     sha256  @SHA256@ \
@@ -25,6 +25,7 @@ depends_lib         port:expat \
                     port:gawk \
                     port:ghostscript \
                     port:gsed \
+                    port:openmpi \
                     port:perl5.28 \
                     port:p5.28-file-which \
                     port:p5.28-html-template \
@@ -43,7 +44,7 @@ configure.args      --enable-build-libxml2 \
                     --with-perl=${prefix}/bin/perl5.28 \
                     --with-gs=${prefix}/bin/gs
 
+notes               "The MEME Suite is free for educational, research and non-profit purposes. Commercial users should obtain a license as described here: https://meme-suite.org/meme/doc/copyright.html." 
+
 use_parallel_build  yes
 test.run            yes
-
-
