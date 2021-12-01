@@ -448,8 +448,8 @@ AC_ARG_WITH(
        AC_CHECK_LIB([mpi], [MPI_Comm_rank])
        parallel="yes";],
     [
-     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc)
-     AC_PATH_PROGS(MPIRUN, mpirun openmpirun)
+     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc mpicc-openmpi-mp)
+     AC_PATH_PROGS(MPIRUN, mpirun openmpirun mpirun-openmpi-mp)
      if test "$MPICC" = ""; then
         MPILIBDIR="";
         MPIINC="";
