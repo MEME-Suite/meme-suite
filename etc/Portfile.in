@@ -4,7 +4,7 @@ PortSystem          1.0
 
 name                memesuite
 version             @ARCHIVE_VERSION@
-distname            meme-@ARCHIVE_VERSION@
+distname            meme-${version}
 categories          science biology
 platforms           darwin linux
 license             Noncommercial
@@ -15,7 +15,7 @@ description         Motif analysis toolkit
 long_description    MEME-Suite is a collection of tools for the analysis of \
                     motifs in DNA and proteins.
 homepage            https://meme-suite.org
-master_sites        https://meme-suite.org/meme/meme-software/@ARCHIVE_VERSION@
+master_sites        https://meme-suite.org/meme/meme-software/${version}
 
 checksums           rmd160  @RMD160@ \
                     sha256  @SHA256@ \
@@ -25,13 +25,13 @@ depends_lib         port:expat \
                     port:gawk \
                     port:ghostscript \
                     port:gsed \
-                    port:openmpi \
                     port:perl5.28 \
                     port:p5.28-file-which \
                     port:p5.28-html-template \
                     port:p5.28-html-tree \
                     port:p5.28-json \
                     port:p5.28-math-cdf \
+                    port:p5.28-sys-info \
                     port:p5.28-xml-parser \
                     port:p5.28-xml-simple \
                     port:python37 \
@@ -44,7 +44,25 @@ configure.args      --enable-build-libxml2 \
                     --with-perl=${prefix}/bin/perl5.28 \
                     --with-gs=${prefix}/bin/gs
 
-notes               "The MEME Suite is free for educational, research and non-profit purposes. Commercial users should obtain a license as described here: https://meme-suite.org/meme/doc/copyright.html." 
+#
+# To be uncommented for release 5.4.2
+#
+# Make serial version of MEME.
+#variant serial description {Build MEME for serial mode.} {
+#                    configure.args-append --enable-serial
+#}
+
+# Make parallel version of MEME using MacPorts port of openmpi.
+#variant parallel description {Build MEME for parallel mode.} {
+#                    depends_lib-append port:openmpi
+#                    configure.args-append --with-mpidir=${prefix}
+#}
+
+notes               "The MEME Suite is free for educational, research and non-profit purposes. Commercial users should obtain a license as described here: https://meme-suite.org/meme/doc/copyright.html."
 
 use_parallel_build  yes
 test.run            yes
+
+livecheck.type      regex
+livecheck.url       https://meme-suite.org/meme/meme-software/
+livecheck.regex     meme-(\\d+\\.\\d+(\\.\\d+)?)\\.tar\\.gz
