@@ -4,18 +4,22 @@ PortSystem          1.0
 
 name                memesuite
 version             @ARCHIVE_VERSION@
-distname            meme-${version}
+revision            0
+
 categories          science biology
 platforms           darwin linux
 license             Noncommercial
 maintainers         {@CharlesEGrant uw.edu:cegrant} \
-                    uw.edu:wnoble gmail.com:tlawbailey \
+                    {@wsnoble uw.edu:wnoble} \
+                    {@tlawbailey gmail.com:tlawbailey} \
                     openmaintainer
+
 description         Motif analysis toolkit
 long_description    MEME-Suite is a collection of tools for the analysis of \
                     motifs in DNA and proteins.
 homepage            https://meme-suite.org
 master_sites        https://meme-suite.org/meme/meme-software/${version}
+distname            meme-${version}
 
 checksums           rmd160  @RMD160@ \
                     sha256  @SHA256@ \
@@ -26,7 +30,6 @@ depends_lib         port:expat \
                     port:ghostscript \
                     port:gsed \
                     port:perl5.28 \
-                    port:p5.28-file-which \
                     port:p5.28-html-template \
                     port:p5.28-html-tree \
                     port:p5.28-json \
@@ -58,9 +61,13 @@ configure.args      --enable-build-libxml2 \
 #                    configure.args-append --with-mpidir=${prefix}
 #}
 
-notes               "The MEME Suite is free for educational, research and non-profit purposes. Commercial users should obtain a license as described here: https://meme-suite.org/meme/doc/copyright.html."
+notes {
+    The MEME Suite is free for educational, research and non-profit purposes.
 
-use_parallel_build  yes
+    Commercial users should obtain a license as described here:
+    https://meme-suite.org/meme/doc/copyright.html
+}
+
 test.run            yes
 
 livecheck.type      regex
