@@ -19,7 +19,7 @@ The MEME Suite web site will then be available at:
 
 To run command line tools in the container, the general form of the command is
 
-    docker run -v <local directory>:/home/meme --user `id -u`:`id -g` memesuite/memesuite <MEME Suite command line>
+    docker run --rm -m 10g --memory-swap 10g --v <local directory>:/home/meme --user `id -u`:`id -g` memesuite/memesuite <MEME Suite command line>
 
 where `<MEME Suite command line>` is the text of the command line you want to run. 
 This requires that all the input files are in `<local directory>`, 

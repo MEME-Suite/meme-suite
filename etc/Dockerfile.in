@@ -79,7 +79,7 @@ RUN mkdir meme-src && \
                 --enable-build-libxslt \
                 --enable-webservice=${CATALINA_HOME}/opaldeploy \
                 --enable-web=http://localhost:8080/opal2/services \
-                --with-url=http://localhost:8080 && \
+                --with-url=http://localhost:8080/meme_${meme_version} && \
      make &&  \
      make install && \
      cd .. && \
