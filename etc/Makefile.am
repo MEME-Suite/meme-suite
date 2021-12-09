@@ -171,6 +171,7 @@ BUILT_ETC_FILES = \
   constants.xsl \
   constants.js.xsl \
   dreme_template.html \
+  Docker.Readme.txt \
   gomo-to-html.xsl \
   gomo_doc.js.xsl \
   icons.xsl \
@@ -211,6 +212,8 @@ SED_XML = -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(memelibexec
 
 SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g' -e 's%\@AMIGO_URL\@%$(GOSERVER_URL)%'
 
+SED_VERSION = -e 's%@ARCHIVE_VERSION@%$(VERSION)%g'
+
 constants.js: constants.js.in
 	$(SED) $(SED_URLS) $? > $@
 
@@ -234,6 +237,9 @@ motif_logo_template.js: template.eps
 
 logging.conf: logging.conf.in 
 	$(SED) $(SED_URLS) $? > $@
+
+Docker.Readme.txt: Docker.Readme.txt.in
+	$(SED) $(SED_VERSION) $? > $@
 
 memedatadir = $(datadir)/$(PACKAGE_NAME)-${PACKAGE_VERSION}
 memedata_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES) $(NODE_ETC_FILES)

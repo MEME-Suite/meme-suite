@@ -84,24 +84,24 @@ endif
 
 #dist-hook:
 
-rmd160=$(shell openssl dgst -rmd160 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
-sha256=$(shell openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //')
-filesize=$(shell stat -f %z $(DIST_ARCHIVES))
-
 Portfile: etc/Portfile.in $(DIST_ARCHIVES)
-	echo "dist_archives: " $(DIST_ARCHIVES)
-	echo ${rmd160}
-	echo ${sha256}
-	echo ${filesize}
-	sed -e 's/@SHA256@/$(sha256)/' \
-	    -e 's/@RMD160@/$(rmd160)/' \
-	    -e 's/@FILESIZE@/$(filesize)/' \
-	    -e 's/@ARCHIVE_VERSION@/$(VERSION)/' \
-	    -e 's/@ARCHIVE@/$(DIST_ARCHIVES)/' < etc/Portfile.in > Portfile
+	@echo "dist_archives: " $(DIST_ARCHIVES)
+	@export rmd160=`openssl dgst -rmd160 $(DIST_ARCHIVES) | sed -e 's/^.*= //'`; \
+	  export sha256=`openssl dgst -sha256 $(DIST_ARCHIVES) | sed -e 's/^.*= //'`; \
+	  export filesize=`stat -f %z $(DIST_ARCHIVES)`; \
+	  sed -e "s/@RMD160@/$$rmd160/" \
+	      -e "s/@SHA256@/$$sha256/" \
+	      -e "s/@FILESIZE@/$$filesize/" \
+	      -e "s/@ARCHIVE_VERSION@/$(VERSION)/" < etc/Portfile.in > Portfile
 	@mkdir -p ~/ports/science/memesuite
 	@cp Portfile ~/ports/science/memesuite
-	@portindex -f  -o ~/ports ~/ports
+	@portindex -f -o ~/ports ~/ports
 
+Dockerfile: etc/Dockerfile.in
+	@sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' < etc/Dockerfile.in > Dockerfile
+	@docker build --no-cache=true -t memesuite/memesuite .
+
+.PHONY: docker
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE 
 

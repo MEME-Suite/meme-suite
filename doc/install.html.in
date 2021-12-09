@@ -128,7 +128,8 @@
     <ol>
       <li>If MacPorts is not already installed on your Mac, follow the instructions
         for installing it <a href="https://www.macports.org/install.php">here</a>.</li>
-      <li>Type the following command:
+      <li>Type the following command to download and install the
+        <a href="https://ports.macports.org/port/memesuite">MEME Suite command line tools port</a>:
         <div class="command_list"
           >sudo port install memesuite
         </div>
@@ -147,20 +148,22 @@
           ><code>open /opt/local/share/meme-<script>version_string("VERSION");</script>/doc/overview.html</code>
         </div>
       </li>
+      <li><b>Note: </b>MacPorts cannot install a MEME Suite webserver, only the command-line
+	programs.
     </ol>
 
-    <h2 id="quick_docker">Quick Install using <a href="https://www.docker.com/get-started">Docker</a> (for Windows or macOS)</h2>
+    <h2 id="quick_docker">Quick Install using <a href="https://www.docker.com/get-started">Docker</a> (for Windows and macOS)</h2>
     <ol>
       <li>Install <a href="https://docs.docker.com/desktop/mac/install">Docker Desktop for Mac</a> or <a href="https://docs.docker.com/desktop/windows/install">Docker Desktop for Windows</a>, as appropriate on your machine.
       <li>Follow the instructions <a href="https://hub.docker.com/r/memesuite/memesuite"<a>here</a> to install the MEME Suite as a containerized Docker app on your computer.</li>
-      <li><b>Note:</b>The Docker container includes the current Motif and GOMo databases, but not the T-Gene database or sequence databases.</li>
+      <li><b>Note: </b>The Docker container includes the current Motif and GOMo databases, but not the T-Gene database or sequence databases.</li>
     </ol>
 
     <h2 id="quick_src">Quick Install from Source (for macOS, Linux and Cygwin)</h2>
     <ol>
     <li>
       Download the software from
-      <a href="https://meme-suite.org/doc/download.html">https://meme-suite.org/doc/download.html/</a>
+      <a href="https://meme-suite.org/doc/download.html">https://meme-suite.org/doc/download.html</a>
     </li>
     <li>Type the following commands
         <div class="command_list"
@@ -188,7 +191,7 @@
       <li>
       This installs only the command-line versions of programs. Refer
       to <a href="#installingtar">Installing from a tarball</a> 
-      if you wish to install your own MEME Suite Web Application as well.
+      if you wish to install your own MEME Suite webserver as well.
       </li>
       <li>
       This will overwrite any previously existing 

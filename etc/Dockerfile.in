@@ -1,6 +1,6 @@
 FROM registry.access.redhat.com/ubi8
 
-ENV meme_version 5.3.3
+ENV meme_version @ARCHIVE_VERSION@
 
 RUN dnf clean packages && \
     dnf install -y \
@@ -39,7 +39,9 @@ RUN cpan \
 # Install Ant
 ENV ANT_HOME /opt/ant
 RUN mkdir ${ANT_HOME}  && \
-    wget -O ant.tar.gz https://apache.osuosl.org/ant/binaries/apache-ant-1.9.15-bin.tar.gz && \
+    ( wget -O ant.tar.gz https://downloads.apache.org/ant/binaries/apache-ant-1.10.12-bin.tar.gz || \
+      wget -O ant.tar.gz https://archive.apache.org/dist/ant/binaries/binaries/apache-ant-1.10.12-bin.tar.gz \
+    ) && \
     tar xf ant.tar.gz -C ${ANT_HOME} --strip-components=1 && \
     rm ant.tar.gz
 ENV PATH ${PATH}:${ANT_HOME}/bin
@@ -48,12 +50,13 @@ ENV PATH ${PATH}:${ANT_HOME}/bin
 ENV CATALINA_BASE /opt/tomcat9
 ENV CATALINA_HOME /opt/tomcat9
 RUN mkdir ${CATALINA_HOME} && \
-    wget -O tomcat.tar.gz ftp://apache.cs.utah.edu/apache.org/tomcat/tomcat-9/v9.0.44/bin/apache-tomcat-9.0.44.tar.gz && \
+    ( wget -O tomcat.tar.gz https://downloads.apache.org/tomcat/tomcat-9/v9.0.55/bin/apache-tomcat-9.0.55.tar.gz || \
+      wget -O tomcat.tar.gz https://archive.apache.org/dist/tomcat/tomcat-9/v9.0.55/bin/apache-tomcat-9.0.55.tar.gz \
+    ) && \
     tar xf tomcat.tar.gz -C ${CATALINA_HOME} --strip-components=1  && \
     rm tomcat.tar.gz
  
 # Install Opal
-
 RUN wget -O opal.tar.gz https://downloads.sourceforge.net/project/opaltoolkit/opal2-core-java/2.5/opal-ws-2.5.tar.gz && \
     mkdir opal-src && \
     tar xf opal.tar.gz  -C opal-src --strip-components=1 && \
@@ -74,16 +77,16 @@ RUN mkdir meme-src && \
     ./configure --prefix=/opt/meme \
                 --enable-build-libxml2 \
                 --enable-build-libxslt \
-								--enable-webservice=${CATALINA_HOME}/opaldeploy \
- 								--enable-web=http://localhost:8080/opal2/services \
+                --enable-webservice=${CATALINA_HOME}/opaldeploy \
+                --enable-web=http://localhost:8080/opal2/services \
                 --with-url=http://localhost:8080 && \
      make &&  \
      make install && \
      cd .. && \
      rm -r meme-src
-ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-5.1.1/:$PATH"
+ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-${meme_version}/:$PATH"
 
-#Install motif and GOMO databases
+# Install the motif and GOMO databases
 ENV MEME_DB=/opt/meme/share/meme-${meme_version}/db
 RUN cd ${MEME_DB} && \
     wget -O motifs.tgz https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.latest.tgz && \
@@ -98,8 +101,8 @@ RUN dnf remove -y gcc
 
 RUN mkdir /home/meme && \
     groupadd -r meme && useradd --no-log-init -r -g meme meme && \
-	  chown -R meme:meme /opt/meme && \
-	  chown -R meme:meme /home/meme && \
+    chown -R meme:meme /opt/meme && \
+    chown -R meme:meme /home/meme && \
     chown -R meme:meme /opt/tomcat9
 
 EXPOSE 8080	

@@ -1,0 +1,42 @@
+This is a Docker container for the [MEME Suite](https://meme-suite.org) collection of tools for motif analysis. 
+It is produced by the MEME Suite development team.
+The MEME Suite Docker container is available under a limited, non-commercial
+use license.  See the [license details](https://meme-suite.org/meme/doc/copyright.html) here.
+
+It provides an easy way to run a local copy of the MEME Suite web site or the MEME Suite command line tools.
+
+To download the container enter the following line in a terminal:
+
+`docker pull memesuite/memesuite:latest`
+
+To run a copy of the web server enter:
+
+`docker run -d -p 8080:8080 memesuite/memesuite`
+
+After the container has started allow two or three minutes for the web server to be completely initialized.
+The MEME Suite web site will then be available at:
+[http://localhost:8080/meme_@ARCHIVE_VERSION@](http://localhost:8080/meme_@ARCHIVE_VERSION@)
+
+To run command line tools in the container, the general form of the command is
+
+    docker run -v <local directory>:/home/meme --user `id -u`:`id -g` memesuite/memesuite <MEME Suite command line>
+
+where `<MEME Suite command line>` is the text of the command line you want to run. 
+This requires that all the input files are in `<local directory>`, 
+and the output files will be written out to that directory.
+
+For example, to run MEME using files in the current working directory, 
+assuming the file `crp0.fa` exists in the directory, the command would be:
+
+    docker run -v `pwd`:/home/meme  --user `id -u`:`id -g` memesuite/memesuite meme -nmotifs 3 -dna crp0.fa
+
+For convenience you can create an alias for `docker-meme`
+and put it in your shell's profile.  For example,
+if you use the tcsh shell, you could add this line
+to your `.tcshrc` file in your home directory:
+
+    a docker-meme '/usr/local/bin/docker run -v `pwd`:/home/meme --user `id -u`:`id -g` memesuite/memesuite \!*'
+
+Then, you can simply type the following command, equivalent to the one above:
+
+`meme -nmotifs 3 -dna crp0.fa`
