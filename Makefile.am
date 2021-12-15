@@ -98,10 +98,14 @@ Portfile: etc/Portfile.in $(DIST_ARCHIVES)
 	@portindex -f -o ~/ports ~/ports
 
 Dockerfile: etc/Dockerfile.in
-	@sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' < etc/Dockerfile.in > Dockerfile
-	@docker build --no-cache=true -t memesuite/memesuite .
+	sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' < etc/Dockerfile.in > Dockerfile
+	docker build -t memesuite/memesuite:$(VERSION) .
 
-.PHONY: docker
+#@docker build --no-cache=true -t memesuite/memesuite:$(VERSION)$ .
+
+Dockerfile.test: etc/Dockerfile.test.in
+	sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' < etc/Dockerfile.test.in > Dockerfile.test
+	docker build -t memesuite/memesuite:test -f Dockerfile.test . --build-arg test=true --progress=plain
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE 
 

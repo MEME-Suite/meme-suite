@@ -26,8 +26,7 @@ RUN dnf clean packages && \
 RUN cpan \
   Test::More \
   Env \
-  Fatal \ 
-  File::Which \
+  Fatal \
   HTML::Template \
   HTML::TreeBuilder \
   JSON \
@@ -35,6 +34,7 @@ RUN cpan \
   Math::CDF \
   XML::SAX \
   XML::Simple
+ENV PERL5LIB /opt/meme/lib/meme-5.4.1/perl
  
 # Install Ant
 ENV ANT_HOME /opt/ant
@@ -69,9 +69,13 @@ RUN wget -O opal.tar.gz https://downloads.sourceforge.net/project/opaltoolkit/op
    rm -r opal-src
  
 # Install MEME Suite
-RUN mkdir meme-src && \
-    cd meme-src && \
-    wget -O meme.tar.gz https://meme-suite.org/meme/meme-software/${meme_version}/meme-${meme_version}.tar.gz && \
+# RUN cd meme-src && \
+# wget -O meme.tar.gz https://meme-suite.org/meme/meme-software/${meme_version}/meme-${meme_version}.tar.gz && \
+# FIXME: uncomment previous 2 and comment out next 4.
+ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
+RUN mkdir meme-src
+COPY meme-${meme_version}.tar.gz meme-src/meme.tar.gz
+RUN cd meme-src && \
     tar xf meme.tar.gz -C . --strip-components=1 && \
     rm meme.tar.gz && \
     ./configure --prefix=/opt/meme \
@@ -80,11 +84,11 @@ RUN mkdir meme-src && \
                 --enable-webservice=${CATALINA_HOME}/opaldeploy \
                 --enable-web=http://localhost:8080/opal2/services \
                 --with-url=http://localhost:8080/meme_${meme_version} && \
-     make &&  \
-     make install && \
-     cd .. && \
-     rm -r meme-src
-ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-${meme_version}/:$PATH"
+    make &&  \
+    make install && \
+    cd .. &&  \
+    rm -r meme-src
+ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-${meme_version}:$PATH"
 
 # Install the motif and GOMO databases
 ENV MEME_DB=/opt/meme/share/meme-${meme_version}/db
@@ -99,6 +103,7 @@ RUN cd ${MEME_DB} && \
 # Drop the compiler
 RUN dnf remove -y gcc
 
+# FIXME added /meme-src
 RUN mkdir /home/meme && \
     groupadd -r meme && useradd --no-log-init -r -g meme meme && \
     chown -R meme:meme /opt/meme && \

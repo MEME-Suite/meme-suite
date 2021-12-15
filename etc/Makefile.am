@@ -58,6 +58,7 @@ SOURCE_ETC_FILES = \
   constants.js.in \
   constants.xsl.in \
   centrimo_template.html.in \
+  Docker.Readme.txt.in \
   dreme_template.html.in \
   gomo-to-html.xsl.in \
   logging.conf.in \
