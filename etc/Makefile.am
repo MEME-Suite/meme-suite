@@ -58,7 +58,7 @@ SOURCE_ETC_FILES = \
   constants.js.in \
   constants.xsl.in \
   centrimo_template.html.in \
-  Docker.Readme.txt.in \
+  Docker.Readme.md.in \
   dreme_template.html.in \
   gomo-to-html.xsl.in \
   logging.conf.in \
@@ -172,7 +172,7 @@ BUILT_ETC_FILES = \
   constants.xsl \
   constants.js.xsl \
   dreme_template.html \
-  Docker.Readme.txt \
+  Docker.Readme.md \
   gomo-to-html.xsl \
   gomo_doc.js.xsl \
   icons.xsl \
@@ -239,7 +239,7 @@ motif_logo_template.js: template.eps
 logging.conf: logging.conf.in 
 	$(SED) $(SED_URLS) $? > $@
 
-Docker.Readme.txt: Docker.Readme.txt.in
+Docker.Readme.md: Docker.Readme.md.in
 	$(SED) $(SED_VERSION) $? > $@
 
 memedatadir = $(datadir)/$(PACKAGE_NAME)-${PACKAGE_VERSION}

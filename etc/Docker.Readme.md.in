@@ -1,0 +1,135 @@
+This is a Docker image for the [MEME Suite](https://meme-suite.org) collection of tools for motif analysis. 
+It is produced by the MEME Suite development team.
+The MEME Suite Docker container is available under a limited, non-commercial
+use license.  See the [license details](https://meme-suite.org/meme/doc/copyright.html) here.
+
+This Docker image allows you to easily download, install and run a local copy of
+- the MEME Suite web server AND 
+- the MEME Suite command line tools.
+
+******
+## Installing the MEME Suite Docker Image
+
+Assuming you have already installed Docker Desktop on your computer,
+to download and install the most recent version of the MEME Suite Docker image,
+simply enter the following command in a terminal:
+
+  ``docker pull memesuite/memesuite:latest``
+
+******
+## Running a Local MEME Suite Web Server Using Docker
+
+To run your own MEME Suite web server on your computer, enter the following command in a terminal:
+
+  ``docker run -d -p 8080:8080 memesuite/memesuite``
+
+This will run the latest MEME Suite Docker image in a Docker container on your computer.
+Allow two or three minutes for the web server to be completely initialized.
+S MEME Suite web server will then be available on your computer at URL:
+>[http://localhost:8080/meme_@ARCHIVE_VERSION@](http://localhost:8080/meme_@ARCHIVE_VERSION@)
+
+**Note:** If port 8080 is already allocated on your computer, change the *first* port number in the 
+`docker run` command above to a free port, e.g. to 8081, and change the port in the URL above
+to the same number.
+
+******
+## Running the MEME Suite Command Line Tools Using Docker
+
+### General Format
+To run command line tools in the container, the general form of the command is:
+
+  ``docker run -v <local directory>:/home/meme --user `id -u`:`id -g` memesuite/memesuite <MEME Suite command line>``
+
+where `<local directory>` is the path to a directory on your machine,
+and where `<MEME Suite command line>` is the text of the command line you want to run.
+Any input files required by the MEME Suite command line must be in `<local directory>`
+or its subdirectories, and any output files produced by the MEME Suite command line
+will be written by default to that directory.
+
+For example, to run MEME using files in the current working directory, 
+assuming the file `crp0.fa` exists in that directory, the command would be:
+
+  ``docker run -v `pwd`:/home/meme  --user `id -u`:`id -g` memesuite/memesuite meme -nmotifs 3 -dna -revcomp crp0.fa``
+
+### A Simpler Way: Using an Alias
+
+To make it easier to run command line tools, we recommend creating
+an alias to the general command with a name of your choice (e.g., `dm` for 'docker meme'),
+and putting the alias into your shell's configuration file in your home directory.
+
+| shell | config file | alias command (place in config file) |
+|-------|-------------|--------------------------------------|
+| tcsh  | .tcshrc | alias dm 'docker run --rm -m 10g --memory-swap 10g -v \`pwd\`:/home/meme --user \`id -u\`:\`id -g\` memesuite/memesuite !\*' |
+| bash (or zsh) | .bashrc (or .zshrc) | alias dm='docker run --rm -m 10g --memory-swap 10g -v \`pwd\`:/home/meme --user \`id -u\`:\`id -g\` memesuite/memesuite' |
+
+(The extra options in the alias commands above are needed for running STREME with large input files.)
+
+Then, the next time you start a shell, to run MEME (for example) you can simply type the following command, 
+equivalent to the one above:
+
+  `dm meme -nmotifs 3 -dna -revcomp crp0.fa`
+
+### Running Command Line Tools that Read from Standard Input
+
+The `dm` alias above will work with any of the MEME Suite commands
+that do not read from standard input.  These commands include
+all the primary analysis tools in the MEME Suite.
+
+The MEME Suite also includes a some auxiliary tools that read from
+standard input, notably tools for processing FASTA sequence files, 
+and these commands cannot be run using the `dm` alias.  
+You can, however, run these tools within the MEME Suite Docker
+container by using the `docker exec` command to run a bash shell
+within the container.
+
+First, create a named container that mounts the local directory and runs
+the MEME Suite Docker image, but sleeps:
+
+  ``docker run --name meme -d -v `pwd`:/home/meme --user `id -u`:`id -g` memesuite/memesuite sleep 100000000``
+
+Then, run an interactive bash shell in the named Docker container:
+
+  ``docker exec -it meme bash``
+
+Now you can execute MEME Suite commands that require standard input
+by typing them in your terminal.  Type "exit" in the terminal when you are finished.
+For example, if your working directory contains a single FASTA file `Klf1.fa`,
+the following sequence of commands will:
+1. Start a MEME Suite container.
+2. Start a bash shell in the container.
+3. List the working directory.
+4. Create a Markov model named `Klf1.bg` from the FASTA file.
+5. List the number of sequences in the FASTA file (904) and statistics about them.
+6. Count the number of sequences that match the regular expression 'AA..TT' (657).
+7. Exit the bash script running in the container.
+8. List the working directory that now contains the new file you created: `Klf1.bg`.
+
+```
+bash-3.2$ docker run --name meme -d -v `pwd`:/home/meme --user `id -u`:`id -g` memesuite/memesuite sleep 100000000
+  6d7e9ba1a26f88f17385e4ab3adab6e0094dc4737c8da371f7fe6d4c58b9f2fc
+bash-3.2$ ls
+  Klf1.fa
+bash-3.2$ docker exec -it meme bash
+bash-4.4$ ls
+  Klf1.fa
+bash-4.4$ getsize Klf1.fa
+  904 500 500      500.0 452000 ACGNT
+bash-4.4$ fasta-grep 'AA...TT' -dna -m < Klf1.fa | wc -l
+  Total of 2834 matches in 904 sequences
+  657
+bash-4.4$ exit
+  exit
+bash-3.2$ ls
+  Klf1.fa
+bash-3.2$
+```
+
+**Note 1:** If you start the MEME Suite container in your home directory (step 1) you
+will be able to access any file in any of your folders in bash running in the
+container (step 2).  Just provide the complete path to the file, relative to 
+your home directory.
+
+**Note 2:** You can, of course, run **any** MEME Suite command using this method,
+not just those that read from standard input.
+If you run STREME with large input files, you may need to add 
+`-m 10g --memory-swap 10g` to the `docker run` command (step 1).
