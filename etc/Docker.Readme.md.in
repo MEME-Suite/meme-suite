@@ -79,39 +79,32 @@ The MEME Suite also includes a some auxiliary tools that read from
 standard input, notably tools for processing FASTA sequence files, 
 and these commands cannot be run using the `dm` alias.  
 You can, however, run these tools within the MEME Suite Docker
-container by using the `docker exec` command to run a bash shell
-within the container.
+container by using the `docker run` command to run a bash shell
+within the container.  To do that, type the following command in
+your terminal:
 
-First, create a named container that mounts the local directory and runs
-the MEME Suite Docker image, but sleeps:
-
-  ``docker run --name meme -d -v `pwd`:/home/meme --user `id -u`:`id -g` memesuite/memesuite sleep 100000000``
-
-Then, run an interactive bash shell in the named Docker container:
-
-  ``docker exec -it meme bash``
+  ``docker run -it -v `pwd`:/home/meme --user `id -u`:`id -g` memesuite/memesuite bash``
 
 Now you can execute MEME Suite commands that require standard input
 by typing them in your terminal.  Type "exit" in the terminal when you are finished.
 For example, if your working directory contains a single FASTA file `Klf1.fa`,
 the following sequence of commands will:
-1. Start a MEME Suite container.
-2. Start a bash shell in the container.
-3. List the working directory.
-4. Create a Markov model named `Klf1.bg` from the FASTA file.
+1. Start a MEME Suite container and run a bash shell within it.
+2. List the working directory.
+3. Create a Markov model named `Klf1.bg` from the FASTA file.
+4. List the working directory.
 5. List the number of sequences in the FASTA file (904) and statistics about them.
 6. Count the number of sequences that match the regular expression 'AA..TT' (657).
 7. Exit the bash script running in the container.
 8. List the working directory that now contains the new file you created: `Klf1.bg`.
 
 ```
-bash-3.2$ docker run --name meme -d -v `pwd`:/home/meme --user `id -u`:`id -g` memesuite/memesuite sleep 100000000
-  6d7e9ba1a26f88f17385e4ab3adab6e0094dc4737c8da371f7fe6d4c58b9f2fc
-bash-3.2$ ls
-  Klf1.fa
-bash-3.2$ docker exec -it meme bash
+bash-3.2$ docker run -it --rm -v `pwd`:/home/meme --user `id -u`:`id -g` memesuite/memesuite bash
 bash-4.4$ ls
   Klf1.fa
+bash-4.4$ fasta-get-markov < Klf1.fa > Klf1.bg
+bash-4.4$ ls
+Klf1.bg  Klf1.fa
 bash-4.4$ getsize Klf1.fa
   904 500 500      500.0 452000 ACGNT
 bash-4.4$ fasta-grep 'AA...TT' -dna -m < Klf1.fa | wc -l
@@ -126,8 +119,7 @@ bash-3.2$
 
 **Note 1:** If you start the MEME Suite container in your home directory (step 1) you
 will be able to access any file in any of your folders in bash running in the
-container (step 2).  Just provide the complete path to the file, relative to 
-your home directory.
+container.  
 
 **Note 2:** You can, of course, run **any** MEME Suite command using this method,
 not just those that read from standard input.
