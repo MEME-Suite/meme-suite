@@ -28,8 +28,10 @@
     <fileset dir="@MYHOME@/website/lib">
       <include name="**/*.jar"/>
     </fileset>
-    <fileset file="${catalina.home}/lib/servlet-api.jar"/>
+    <fileset file="${catalina.home}/lib/tomcat-servlet-4.0-api.jar"/>
     <fileset file="${catalina.home}/lib/catalina.jar"/>
+    <fileset file="${catalina.home}/lib/activation-1_0_2.jar"/>
+    <fileset file="${catalina.home}/lib/saaj.jar"/>
   </path>
 
   <path id="updater.libs">
