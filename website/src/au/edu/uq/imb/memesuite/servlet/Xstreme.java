@@ -109,6 +109,14 @@ public class Xstreme extends SubmitJob<Xstreme.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
+      if (posSeq instanceof LociDataSource) {
+        addArgs(args, "-bedfile-pos");
+        addArgs(args, "-genome-pos", ((LociDataSource)posSeq).getGenomeFileName());
+      }
+      if (negSeq instanceof LociDataSource) {
+        addArgs(args, "-bedfile-neg");
+        addArgs(args, "-genome-neg", ((LociDataSource)negSeq).getGenomeFileName());
+      }
       if (alphabet != null) {
         addArgs(args, "-alphf", alphabet.getName());
       } else {

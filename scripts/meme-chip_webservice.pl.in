@@ -353,12 +353,6 @@ if (defined($alphf)) {
 } else {
   push(@args, '-'. lc($alpha));
 }
-if (defined $bedfile_neg) {
-  push(@args, '-neg', $negfile . '.fa') if $negfile;
-}
-else {
-  push(@args, '-neg', $negfile) if $negfile;
-}
 push(@args, '-bfile', $bfile) if $bfile;
 push(@args, '-order', $order) if $order;
 push(@args, '-minw', $minw) if $minw;
@@ -383,6 +377,12 @@ push(@args, '-centrimo-score', $centrimo_score) if defined($centrimo_score);
 push(@args, '-centrimo-maxreg', $centrimo_maxreg) if defined($centrimo_maxreg);
 push(@args, '-centrimo-ethresh', $centrimo_ethresh) if defined($centrimo_ethresh);
 push(@args, '-centrimo-noseq') if $centrimo_noseq;
+if (defined $bedfile_neg) {
+  push(@args, '-neg', $negfile . '.fa') if $negfile;
+}
+else {
+  push(@args, '-neg', $negfile) if $negfile;
+}
 if (defined $bedfile_pos) {
   push(@args, $sequences . ".fa");
 }
