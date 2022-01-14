@@ -86,7 +86,7 @@ foreach my $file (@files) {
       } elsif ($tag eq "AC") {
         $ac = $value;
       } elsif ($tag eq "PA") {
-        $pattern = $value;
+        $pattern .= $value;
       } elsif ($tag eq "//" && $pattern) {
         # handle motifs that must be anchored? 
         if ($anchored) { $pattern =~ s/^<|>$//; }
@@ -99,17 +99,14 @@ foreach my $file (@files) {
 	  my $url = $url_pattern;
 	  $url =~ s/MOTIF_NAME/$ac/g;
           # convert PROSITE excluded disjunction to PERL
-          #print "$pattern\n";
           $pattern =~ s/{/\[^/g;
           $pattern =~ s/}/\]/g;
-          #print "$pattern\n";
           # Split pattern on the '-' character.
           @parts = split /-/, $pattern;
           # Construct regex, expanding repeated parts.
           my $regex = "";
           my $field;
           foreach $field (@parts) {
-            #print "$field\n";
             # Get the field and any repeat number.
             $field =~ m/([^\(]+)(\((\d+)\))*/;
             my $repeat = $3 ? $3 : 1;

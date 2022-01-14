@@ -136,6 +136,7 @@ NORMAL_FILES = \
   overview.html \
   pmp_bf.html \
   priority2meme.html \
+  prosite2meme.html \
   psm-format.html \
   psp-format.html \
   psp-gen.html \
