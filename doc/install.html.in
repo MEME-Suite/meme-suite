@@ -93,23 +93,23 @@
     The SOAP services are provided through
     <a href="http://tomcat.apache.org/">Tomcat</a>
     and <a href="https://sourceforge.net/projects/opaltoolkit/">Opal</a>, and you should
-    consult the Tomcat and Opal documentation if you wish to install a MEME Suite webserver.
+    consult the Tomcat and Opal documentation if you wish to install a MEME Suite web server.
     In addition, the web server requires that a batch scheduler be installed, 
     and SGE and PBS are known to work.
     </p>
 
     <h3>Table of Contents:</h3>
     <ul>
-      <li><a href="#quick_macports">Quick Install using MacPorts</a> (for macOS)</li>
-      <li><a href="#quick_docker">Quick Install using Docker</a> (for Windows and macOS)</li>
-      <li><a href="#quick_src">Quick Install from Source</a> (for macOS, Linux and Cygwin)</li>
+      <li><a href="#quick_docker">Quick Install using Docker</a> (for macOS and Windows; command line tools and web server)</li>
+      <li><a href="#quick_macports">Quick Install using MacPorts</a> (for macOS; command line tools only)</li>
+      <li><a href="#quick_src">Quick Install from Source</a> (for macOS, Linux and Cygwin; command line tools only)</li>
       <li><a href="#prerequisite">Prerequisite Software for Installing from Source</a></li>
       <li><a href="#getting">Getting the source</a></li>
       <li><a href="#patch">Getting and installing the patches</a></li>
       <!--<li><a href="#sysrequirements">System requirements</a></li>-->
       <li><a href="#directories">MEME Suite directories</a></li>
       <li><a href="#installingtar">Installing from a tarball</a></li>
-      <li><a href="#installinghg">Installing from a Mercurial repository</a></li>
+      <li><a href="#installinggit">Installing from a Git repository</a></li>
       <li><a href="#parallel">Parallel MEME</a></li>
       <li><a href="#customconfig">Customizing configuration</a></li>
       <li><a href="#installexample">Installation Examples</a></li>
@@ -124,7 +124,23 @@
 
     <hr />
 
+    <h2 id="quick_docker">Quick Install using <a href="https://www.docker.com/get-started">Docker</a> (for macOS and Windows)</h2>
+    <b>Note: </b>This installs all the MEME Suite command line tools and a MEME Suite web server and
+	is the <b>easiest way</b> to install the MEME Suite.
+    <ol>
+      <li>Install <a href="https://docs.docker.com/desktop/mac/install">Docker Desktop for Mac</a> 
+        or <a href="https://docs.docker.com/desktop/windows/install">Docker Desktop for Windows</a>, 
+        as appropriate on your machine.
+      <li>Follow the instructions <a href="https://hub.docker.com/r/memesuite/memesuite"<a>here</a> 
+      to install the MEME Suite as a containerized Docker app on your computer.</li>
+      <li><b>Note: </b>The Docker container includes the current Motif and GOMo databases, 
+       but not the T-Gene database or sequence databases.</li>
+    </ol>
+
     <h2 id="quick_macports">Quick Install using <a href="https://www.macports.org">MacPorts</a> (for macOS)</h2>
+    <b>Note:</b> This installs only the command line versions of all the MEME Suite tools.  If you wish to install
+    a MEME Suite web server as well, you must install using <a href="quick_docker">Docker</a> 
+    or from a <a href="#installingtar">tarball</a>.
     <ol>
       <li>If MacPorts is not already installed on your Mac, follow the instructions
         for installing it <a href="https://www.macports.org/install.php">here</a>.</li>
@@ -148,18 +164,12 @@
           ><code>open /opt/local/share/meme-<script>version_string("VERSION");</script>/doc/overview.html</code>
         </div>
       </li>
-      <li><b>Note: </b>MacPorts cannot install a MEME Suite webserver, only the command-line
-	programs.
-    </ol>
-
-    <h2 id="quick_docker">Quick Install using <a href="https://www.docker.com/get-started">Docker</a> (for Windows and macOS)</h2>
-    <ol>
-      <li>Install <a href="https://docs.docker.com/desktop/mac/install">Docker Desktop for Mac</a> or <a href="https://docs.docker.com/desktop/windows/install">Docker Desktop for Windows</a>, as appropriate on your machine.
-      <li>Follow the instructions <a href="https://hub.docker.com/r/memesuite/memesuite"<a>here</a> to install the MEME Suite as a containerized Docker app on your computer.</li>
-      <li><b>Note: </b>The Docker container includes the current Motif and GOMo databases, but not the T-Gene database or sequence databases.</li>
     </ol>
 
     <h2 id="quick_src">Quick Install from Source (for macOS, Linux and Cygwin)</h2>
+    <b>Note:</b> This installs only the command line versions of the MEME Suite tools.  
+    If you wish to install a MEME Suite web server as well, you must install 
+    using <a href="quick_docker">Docker</a> or from a <a href="#installingtar">tarball</a>.
     <ol>
     <li>
       Download the software from
@@ -188,11 +198,6 @@
     <ul>
       <h4>Notes:</h4>
       <ul>
-      <li>
-      This installs only the command-line versions of programs. Refer
-      to <a href="#installingtar">Installing from a tarball</a> 
-      if you wish to install your own MEME Suite webserver as well.
-      </li>
       <li>
       This will overwrite any previously existing 
       <span class="cmd">$HOME/meme</span> directory
@@ -513,7 +518,7 @@
     <div class="indent">
       <p>Releases of the MEME Suite are available from 
       <a href="@SOURCE_URL@/doc/download.html">@SOURCE_URL@/doc/download.html/</a> 
-      (the link opens in a inline frame to provide navigation).</p>
+      (the link opens in an inline frame to provide navigation).</p>
       <p>The releases are listed with the most recent at the top. For each
       release we make available:</p>
       <ul>
@@ -537,7 +542,7 @@
       Where possible we recommend you use the pre-patched version as it is often
       easier, however if you wish to install the patches they are available from
       <a href="@SOURCE_URL@/doc/download.html">@SOURCE_URL@/doc/download.html/</a> 
-      (the link opens in a inline frame to provide navigation).
+      (the link opens in an inline frame to provide navigation).
       </p>
     
       <p>
@@ -666,8 +671,8 @@
 
       <p>Put the tarball you obtained from the web site in a directory where you
       want to build the software. If the software distribution was obtained
-      via Mercurial access please see section 
-      <a href="#installinghg">Installing from an Mecurial repository</a>.</p>
+      via Git access please see section 
+      <a href="#installinggit">Installing from an Git repository</a>.</p>
       
       <p>Four steps are required to install the MEME Suite from a distribution tarball:</p>
       <ol>
@@ -865,19 +870,18 @@
 
     <hr />
 
-    <h2 id="installinghg">Installing from a Mercurial repository</h2>
+    <h2 id="installinggit">Installing from a Git repository</h2>
     <div class="indent">
-      <p>The process of configuring, building, and installing MEME Suite from a Mercurial
-      repository is the same as 
-      <a href="#installingtar">installing from a tarball</a>, but with
-      two extra, initial steps: you must check out the repository, and 
+      <p>The process of configuring, building, and installing MEME Suite from a Git
+      repository is the same as <a href="#installingtar">installing from a tarball</a>, 
+      but with two extra, initial steps: you must check out the repository, and 
       you must run the <code>bootstrap</code> script.</p>
-      <p>Access to the Mercurial repository is granted at this point only to the
+      <p>Access to the Git repository is granted at this point only to the
       MEME developers. We provide the tarball distribution of the latest version 
       on the ftp site.</p>
-      <p>If you have Mercurial access and have added your public key to your bitbucket profile, you
+      <p>If you have Git access and have added your public key to your bitbucket profile, you
       can check out the source code with the command:</p>
-      <div class="command_list">hg clone ssh://hg@bitbucket.org/tlbailey/meme</div>
+      <div class="command_list">git clone git@bitbucket.org:memesuite/meme-suite.git</div>
       <p>Once you've checked out the source code you need to run the <code>bootstrap</code> script:</p>
       <div class="command_list">cd meme
       ./bootstrap</div>
@@ -1147,7 +1151,7 @@
       </tr>
       <tr>
         <td><span class="popt">--with-prev-url=</span>&#8203;<span class="pdat">url</span></td>
-        <td>Set URL pointing to a install of the previous release. This will
+        <td>Set URL pointing to an install of the previous release. This will
           create a link in the menu allowing users to easily navigate to the
           previous release. The option <span class="popt">--with-prev-ver</span>
           must also be provided.</td>

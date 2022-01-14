@@ -98,26 +98,26 @@ Portfile: etc/Portfile.in $(DIST_ARCHIVES)
 	@portindex -f -o ~/ports ~/ports
 
 Dockerfile: etc/Dockerfile.in
-	scripts/dockerpp < etc/Dockerfile.in | \
+	scripts/simplepp < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
 	docker build -t memesuite/memesuite:$(VERSION) -f $@ .
 
-#docker build --no-cache=true -t memesuite/memesuite:$(VERSION)$ .
+#docker build --no-cache=true -t memesuite/memesuite:$(VERSION) -f $@ .
 
 Dockerfile.local: etc/Dockerfile.in
-	scripts/dockerpp -local < etc/Dockerfile.in | \
+	scripts/simplepp -DLOCAL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:$(VERSION)_local -f $@ .
+	docker build -t memesuite/memesuite:$(VERSION)_local --build-arg local=true -f $@ .
 
 Dockerfile.devel: etc/Dockerfile.in
-	scripts/dockerpp -devel < etc/Dockerfile.in | \
+	scripts/simplepp -DDEVEL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
 	docker build -t memesuite/memesuite:devel -f $@ .
 
 Dockerfile.devel.local: etc/Dockerfile.in
-	scripts/dockerpp -devel -local < etc/Dockerfile.in | \
+	scripts/simplepp -DDEVEL -DLOCAL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:devel_local -f $@ .
+	docker build -t memesuite/memesuite:devel_local --build-arg local=true -f $@ .
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE 
 

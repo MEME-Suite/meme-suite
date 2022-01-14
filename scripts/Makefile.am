@@ -108,7 +108,6 @@ BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
   centrimo-plots \
-  dockerpp \
   dreme_xml_to_html \
   dreme_xml_to_txt \
   elm2meme \
@@ -137,11 +136,13 @@ BUILT_UTILS = \
   meme_xml_to_html \
   nmica2meme \
   priority2meme \
+  prosite2meme \
   psp-gen \
   rsat-retrieve-seq \
   rsat-supported-organisms \
   rna2meme \
   scpd2meme \
+  simplepp \
   sites2meme \
   streme_xml_to_html \
   taipale2meme \

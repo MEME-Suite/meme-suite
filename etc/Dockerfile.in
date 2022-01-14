@@ -2,6 +2,9 @@ FROM registry.access.redhat.com/ubi8
 #
 ENV meme_version @ARCHIVE_VERSION@
 #
+# Default is to pull source tarball from memesuite repository.
+ARG local=false
+#
 # diffutils was added for "make check".
 RUN dnf clean packages && \
     dnf install -y \
@@ -70,9 +73,8 @@ RUN wget -O opal.tar.gz "https://downloads.sourceforge.net/project/opaltoolkit/o
    cd .. && \
    rm -r opal-src
 #
-#BEGIN_DEVEL#
-#
 # Install additional Perl modules for "make check".
+#ifdef DEVEL
 RUN cpan \
   Cwd \
   Fcntl \
@@ -83,23 +85,19 @@ RUN cpan \
   File::Temp \
   Getopt::Long \
   Pod::Usage 
-#END_DEVEL#
+#endif
 #
-# Prevent using cache from here on.
-# ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
-#BEGIN_LOCAL#
-# Install the MEME Suite from the tarfile in the current directory.
-COPY meme-${meme_version}.tar.gz meme.tar.gz
-#END_LOCAL#
-#BEGIN_NOT_LOCAL#
-# Install the MEME Suite from the tarfile on the production webserver.
-RUN wget -O meme.tar.gz "https://meme-suite.org/meme/meme-software/${meme_version}/meme-${meme_version}.tar.gz"
-#END_NOT_LOCAL#
-# Remove meme-src for production version.
-#
+# Install the MEME Suite.
 # Prevent using cache from here on.
 ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
+#ifdef LOCAL
+COPY meme-${meme_version}.tar.gz meme.tar.gz
+#endif
 RUN mkdir meme-src && \
+    if [ "$local" = "false" ] ; then \
+      wget -O meme.tar.gz "https://meme-suite.org/meme/meme-software/${meme_version}/meme-${meme_version}.tar.gz" \
+      ; \
+    fi && \
     cd meme-src && \
     tar xf /meme.tar.gz -C . --strip-components=1 && \
     rm /meme.tar.gz && \
@@ -112,16 +110,13 @@ RUN mkdir meme-src && \
                 --with-url="http://localhost:8080/meme_${meme_version}" && \
     make && \
     make install && \
-#BEGIN_DEVEL#
-    echo "noop"
-#END_DEVEL#
-#BEGIN_NOT_DEVEL#
+#ifdef DEVEL
+    cd ..	# noop
+#else
     rm -r /meme-src
-#END_NOT_DEVEL#
+#endif
 ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-${meme_version}:$PATH"
 #
-# Drop the compiler.
-RUN dnf remove -y gcc
 #
 # Install the motif and GOMO databases.
 ENV MEME_DB=/opt/meme/share/meme-${meme_version}/db
@@ -133,15 +128,21 @@ RUN cd ${MEME_DB} && \
     tar xf gomo.tgz && \
     rm gomo.tgz
 #
+# Drop the compiler.
+RUN dnf remove -y gcc
+#
+# Prevent using cache from here on.
+ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
+#
 # Make directories accessible.
 # Make meme-src accessible in development version.
 RUN mkdir /home/meme && \
     groupadd -r meme && useradd --no-log-init -r -g meme meme && \
     chown -R meme:meme /opt/meme && \
     chown -R meme:meme /home/meme && \
-#BEGIN_DEVEL#
+#ifdef DEVEL
     chown -R meme:meme /meme-src && \
-#END_DEVEL#
+#endif
     chown -R meme:meme /opt/tomcat9
 #
 EXPOSE 8080	
