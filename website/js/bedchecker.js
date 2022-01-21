@@ -28,12 +28,15 @@ BedChecker.prototype._signal_stop = function() {
 
 BedChecker.prototype.process_file = function (file_input, sequence_index) {
   "use strict";
-  var err, me, message, num_comments, reader;
+  var err, me, message, comment_count, line_count, sequence_count, reader;
   me = this;
   err = false;
-  num_comments = 0;
+  comment_count = 0;
+  line_count = 0;
+  sequence_count = 0;
   if (this.give_up) return;
   if (typeof this.handler.begin == "function") {
+    line_count = 0;
     this.handler.begin();
   }
   reader = new FileReader();
@@ -49,6 +52,7 @@ BedChecker.prototype.process_file = function (file_input, sequence_index) {
       return;
     }
     var lines = (this.result).trim().split('\n');
+    line_count = lines.length;
     if (typeof me.handler.begin == "function") {
       me.handler.begin(this.size, lines.length);
     }
@@ -57,7 +61,7 @@ BedChecker.prototype.process_file = function (file_input, sequence_index) {
           me.handler.progress(line / lines.length);
         }
         if (lines[line].charAt(0) == '#') {
-          num_comments++;
+          comment_count++;
         }
         else {
           var tabs = lines[line].split('\t');
@@ -165,22 +169,26 @@ BedChecker.prototype.process_file = function (file_input, sequence_index) {
             me._signal_stop();
             return;
           }
+          sequence_count++;
       }
     }
-    if (lines.length === 0 || num_comments === lines.length) {
+    if (lines.length === 0 || comment_count === lines.length) {
             err = true;
             format = {name: "Invalid BED file", type: FileType.INVALID_BED, message: "Empty file"};
             me.handler.error_format(format.type, format.name);
             me._signal_stop();
             return;
     }
-    if (num_comments === lines.length) {
+    if (comment_count === lines.length) {
             err = true;
             format = {name: "Invalid BED file", type: FileType.INVALID_BED, message: "File only contains comments"};
             me.handler.error_format(format.type, format.name);
             me._signal_stop();
             return;
     }
+    me.handler.line_count = line_count;
+    me.handler.comment_count = comment_count;
+    me.handler.sequence_count = sequence_count;
     me._signal_stop();
   };
   if (file_input) {
@@ -230,8 +238,10 @@ BedHandler.prototype.reset = function () {
   // the part of the file processed
   this.fraction = 0;
   // BED details
-  this.num_lines = 0;
   this.file_size = 0;
+  this.line_count = 0;
+  this.comment_count = 0;
+  this.sequence_count = 0;
   // keep track of problems found
   this.error_type = 0;
   this.error_name = null;
@@ -292,7 +302,7 @@ BedHandler.prototype.progress = function (fraction) {
 BedHandler.prototype.begin = function (num_lines, file_size) {
   "use strict";
   this.reset();
-  this.num_lines = num_lines;
+  this.line_count = num_lines;
   this.file_size = file_size;
   this.updated = true;
 };

@@ -38,6 +38,8 @@ function check() {
     if (alphs == null) alphs = sequences.get_alphabets();
     if (sequences.source.value == "file") {
       num_sequences = sequences.file_dbh.sequence_count;
+    } else if (sequences.source.value == "bedfile") {
+      num_sequences = sequences.bed_file_dbh.sequence_count;
     } else if (sequences.source.value == "text") {
       num_sequences = sequences.text_dbh.sequence_count;
     }
@@ -122,8 +124,8 @@ function on_ch_disc_mode() {
 
 function on_pageshow() {
   alphabet._radio_update(alphabet);
-  sequences._source_update();
-  control_sequences._source_update();
+  sequences.source_update();
+  control_sequences.source_update();
   background._source_update();
 }
 

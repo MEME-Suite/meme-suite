@@ -322,7 +322,7 @@ my $before = &dir_listing_set($workdir);
 # Allow streme_length_factor characters of total sequence per 1GB or core memory.
 my $maxtotallength = @maxmemory@ * @streme_length_factor@;
 
-# If invoked with the bedfile option the sequence file is in BED format
+# If invoked with a bedfile option the sequence file is in BED format
 # and we need to generate a FASTA file before passing it to MEME-ChIP
 if (defined $bedfile_pos) {
   my @bedargs = ();
