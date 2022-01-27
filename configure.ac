@@ -448,7 +448,7 @@ AC_ARG_WITH(
        AC_PATH_PROGS(MPICC, mpicc openmpicc mpcci mpicc-openmpi-mp, [], [$mpidir/bin])
        AC_CHECK_FILE("$MPICC", , 
          AC_MSG_ERROR(MPI compiler not found under user specified directory $mpidir!)  )
-       AC_PATH_PROGS(MPIRUN, mpirun openmpirun, [], [$mpidir/bin])
+       AC_PATH_PROGS(MPIRUN, mpirun openmpirun mpirun-openmpi-mp, [], [$mpidir/bin])
        AC_CHECK_FILE("$MPIRUN", , 
          AC_MSG_ERROR(MPI runtime not found under user specified directory $mpidir!)  )
        MPILIBDIR=$mpidir/lib;
@@ -456,8 +456,8 @@ AC_ARG_WITH(
        AC_CHECK_LIB([mpi], [MPI_Comm_rank])
        parallel="yes";],
     [
-     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc)
-     AC_PATH_PROGS(MPIRUN, mpirun openmpirun)
+     AC_PATH_PROGS(MPICC, mpicc openmpicc mpcc mpicc-openmpi-mp)
+     AC_PATH_PROGS(MPIRUN, mpirun openmpirun mpirun-openmpi-mp)
      if test "$MPICC" = ""; then
         MPILIBDIR="";
         MPIINC="";

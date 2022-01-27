@@ -186,7 +186,7 @@ foreach my $dist_dir (@dist_dirs) {
       );
     } elsif ($input->{prog} eq 'dreme') {
       %opts = (
-	PROG => 'dreme',
+	PROG => ($dist_dir eq $ENV{'MEME_DIST_DIR'}) ? 'dreme' : 'dreme-py3',
 	BIN => catdir($dist_dir, $scripts),
 	ARGS => ['-oc', $motif_work_dir, @{$input->{args}}],
 	ALL_VAR => \$messages

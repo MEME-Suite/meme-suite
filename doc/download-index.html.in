@@ -99,9 +99,9 @@
         The Docker container includes the current Motif and GOMo databases, but not the T-Gene
         database or sequence databases.</li>
       <li>On macOS using <a href=https://www.macports.org>MacPorts</a>.
-  If you have MacPorts installed, run 
-  <code>port install memesuite</code> to download and install the
-  MEME Suite command line tools.
+	When you have MacPorts installed, run <code>port install memesuite</code> 
+        to download and install the 
+        <a href="https://ports.macports.org/port/memesuite">MEME Suite command line tools port</a>.
       <li>As source code for macOS, Linux or Cygwin.  The source code releases
 	are listed below, newest to oldest.</li>
     </ol>

@@ -1,0 +1,153 @@
+FROM registry.access.redhat.com/ubi8
+#
+ENV meme_version @ARCHIVE_VERSION@
+#
+# diffutils was added for "make check".
+RUN dnf clean packages && \
+    dnf install -y \
+    diffutils \
+    gcc \
+    ghostscript \
+    hostname \
+    java-devel \
+    perl-CPAN \
+    python2 \
+    wget \
+    expat-devel \
+    perl-open \
+    zlib-devel
+#
+# Needed for MPI support, but still working out MPI
+# issues for Docker
+#   libopenmpi-dev \
+#   openmpi-bin \
+#   openssh-server \
+#
+# Install required Perl modules.
+ENV PERL5LIB /opt/meme/lib/meme-5.4.1/perl
+RUN cpan \
+  Test::More \
+  Env \
+  Fatal \
+  File::Which \
+  HTML::Template \
+  HTML::TreeBuilder \
+  JSON \
+  Log::Log4perl \
+  Math::CDF \
+  XML::SAX \
+  XML::Simple
+#
+# Install Ant.
+ENV ANT_HOME /opt/ant
+RUN mkdir ${ANT_HOME} && \
+  ( wget -O ant.tar.gz "https://downloads.apache.org/ant/binaries/apache-ant-1.10.12-bin.tar.gz" || \
+    wget -O ant.tar.gz "https://archive.apache.org/dist/ant/binaries/binaries/apache-ant-1.10.12-bin.tar.gz" \
+  ) && \
+  tar xf ant.tar.gz -C ${ANT_HOME} --strip-components=1 && \
+  rm ant.tar.gz
+ENV PATH ${PATH}:${ANT_HOME}/bin
+#
+# Install Tomcat.
+ENV CATALINA_BASE /opt/tomcat9
+ENV CATALINA_HOME /opt/tomcat9
+RUN mkdir ${CATALINA_HOME} && \
+    ( wget -O tomcat.tar.gz "https://downloads.apache.org/tomcat/tomcat-9/v9.0.55/bin/apache-tomcat-9.0.55.tar.gz" || \
+      wget -O tomcat.tar.gz "https://archive.apache.org/dist/tomcat/tomcat-9/v9.0.55/bin/apache-tomcat-9.0.55.tar.gz" \
+    ) && \
+    tar xf tomcat.tar.gz -C ${CATALINA_HOME} --strip-components=1  && \
+    rm tomcat.tar.gz
+#
+# Install Opal.
+RUN wget -O opal.tar.gz "https://downloads.sourceforge.net/project/opaltoolkit/opal2-core-java/2.5/opal-ws-2.5.tar.gz" && \
+    mkdir opal-src && \
+    tar xf opal.tar.gz  -C opal-src --strip-components=1 && \
+    rm opal.tar.gz && \
+    cd  opal-src && \
+    sed -ibak  "s@/path/to/catalina_home@${CATALINA_HOME}@" build.properties && \
+ 	  sed -ibak "s@path=deploy@path=${CATALINA_HOME}/opaldeploy@" etc/opal.properties && \
+   ant install && \
+   cd .. && \
+   rm -r opal-src
+#
+#BEGIN_DEVEL#
+#
+# Install additional Perl modules for "make check".
+RUN cpan \
+  Cwd \
+  Fcntl \
+  File::Basename \
+  File::Copy \
+  File::Path \
+  File::Spec::Functions \
+  File::Temp \
+  Getopt::Long \
+  Pod::Usage 
+#END_DEVEL#
+#
+# Prevent using cache from here on.
+# ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
+#BEGIN_LOCAL#
+# Install the MEME Suite from the tarfile in the current directory.
+COPY meme-${meme_version}.tar.gz meme.tar.gz
+#END_LOCAL#
+#BEGIN_NOT_LOCAL#
+# Install the MEME Suite from the tarfile on the production webserver.
+RUN wget -O meme.tar.gz "https://meme-suite.org/meme/meme-software/${meme_version}/meme-${meme_version}.tar.gz"
+#END_NOT_LOCAL#
+# Remove meme-src for production version.
+#
+# Prevent using cache from here on.
+ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
+RUN mkdir meme-src && \
+    cd meme-src && \
+    tar xf /meme.tar.gz -C . --strip-components=1 && \
+    rm /meme.tar.gz && \
+    ./configure --prefix=/opt/meme \
+                --enable-build-libxml2 \
+                --enable-build-libxslt \
+                --enable-webservice=${CATALINA_HOME}/opaldeploy \
+                --enable-web="http://localhost:8080/opal2/services" \
+		--with-python=/usr/bin/python2 \
+                --with-url="http://localhost:8080/meme_${meme_version}" && \
+    make && \
+    make install && \
+#BEGIN_DEVEL#
+    echo "noop"
+#END_DEVEL#
+#BEGIN_NOT_DEVEL#
+    rm -r /meme-src
+#END_NOT_DEVEL#
+ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-${meme_version}:$PATH"
+#
+# Drop the compiler.
+RUN dnf remove -y gcc
+#
+# Install the motif and GOMO databases.
+ENV MEME_DB=/opt/meme/share/meme-${meme_version}/db
+RUN cd ${MEME_DB} && \
+    wget -O motifs.tgz "https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.latest.tgz" && \
+    tar xf motifs.tgz && \
+    rm motifs.tgz && \
+    wget -O gomo.tgz "https://meme-suite.org/meme/meme-software/Databases/gomo/gomo_databases.latest.tgz" && \
+    tar xf gomo.tgz && \
+    rm gomo.tgz
+#
+# Make directories accessible.
+# Make meme-src accessible in development version.
+RUN mkdir /home/meme && \
+    groupadd -r meme && useradd --no-log-init -r -g meme meme && \
+    chown -R meme:meme /opt/meme && \
+    chown -R meme:meme /home/meme && \
+#BEGIN_DEVEL#
+    chown -R meme:meme /meme-src && \
+#END_DEVEL#
+    chown -R meme:meme /opt/tomcat9
+#
+EXPOSE 8080	
+EXPOSE 8000	
+USER meme
+#
+WORKDIR /opt/tomcat9
+CMD [ "/opt/tomcat9/bin/catalina.sh", "run" ]
+WORKDIR /home/meme

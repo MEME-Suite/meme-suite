@@ -60,6 +60,7 @@ SOURCE_ETC_FILES = \
   constants.js.in \
   constants.xsl.in \
   centrimo_template.html.in \
+  Docker.Readme.md.in \
   dreme_template.html.in \
   gomo-to-html.xsl.in \
   logging.conf.in \
@@ -168,13 +169,12 @@ BUILT_ETC_FILES = \
   ame_template.html \
   beadstring.xsl \
   centrimo_template.html \
-  citation.js.h \
-  citation.js.pm \
   citation.js.xsl \
   constants.js \
   constants.xsl \
   constants.js.xsl \
   dreme_template.html \
+  Docker.Readme.md \
   gomo-to-html.xsl \
   gomo_doc.js.xsl \
   icons.xsl \
@@ -195,6 +195,10 @@ BUILT_ETC_FILES = \
   utilities.js.xsl \
   xstreme_template.html
 
+NODE_ETC_FILES = \
+  citation.js.h \
+  citation.js.pm
+
 %.h: %
 	node $? C > $@
 
@@ -210,6 +214,8 @@ SED_XML = -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(memelibexec
 	$(SED) $(SED_XML) $? | $(PERL) $(top_srcdir)/etc/set_maxtime.pl $(MAXTIME) $(MAXTIME_SHORT) > $@
 
 SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g' -e 's%\@AMIGO_URL\@%$(GOSERVER_URL)%'
+
+SED_VERSION = -e 's%@ARCHIVE_VERSION@%$(VERSION)%g'
 
 constants.js: constants.js.in
 	$(SED) $(SED_URLS) $? > $@
@@ -235,8 +241,11 @@ motif_logo_template.js: template.eps
 logging.conf: logging.conf.in 
 	$(SED) $(SED_URLS) $? > $@
 
+Docker.Readme.md: Docker.Readme.md.in
+	$(SED) $(SED_VERSION) $? > $@
+
 memedatadir = $(datadir)/$(PACKAGE_NAME)-${PACKAGE_VERSION}
-memedata_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES)
+memedata_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES) $(NODE_ETC_FILES)
 
 if WEBSERVICE
 deploydir=$(OPAL_DEPLOY)
@@ -246,4 +255,4 @@ endif
  
 CLEANFILES = $(BUILT_CONFIG_FILES) $(BUILT_ETC_FILES)
 
-EXTRA_DIST = $(DATABASE_FILES) $(SOURCE_ETC_FILES) $(NORMAL_ETC_FILES) $(SOURCE_CONFIG_FILES) citation.js.pm citation.js.h
+EXTRA_DIST = $(DATABASE_FILES) $(SOURCE_ETC_FILES) $(NORMAL_ETC_FILES) $(SOURCE_CONFIG_FILES) $(NODE_ETC_FILES)

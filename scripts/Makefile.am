@@ -108,6 +108,7 @@ BUILT_UTILS = \
   ama-qvalues \
   beeml2meme \
   centrimo-plots \
+  dockerpp \
   dreme_xml_to_html \
   dreme_xml_to_txt \
   elm2meme \

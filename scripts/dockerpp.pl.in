@@ -1,0 +1,135 @@
+#!@WHICHPERL@
+# AUTHOR: Timothy L. Bailey
+# CREATE DATE: 15-Dec-2021
+#use strict;
+use File::Basename;
+
+my $PGM = $0;			# name of program
+$PGM =~ s#.*/##;                # remove part up to last slash
+#@args = @ARGV;			# arguments to program
+$| = 1;				# flush after all prints
+$SIG{'INT'} = \&cleanup;	# interrupt handler
+# Note: so that interrupts work, always use for system calls:
+# 	if ($status = system("$command")) {&cleanup($status)}
+
+# requires
+push(@INC, split(":", $ENV{'PATH'}));	# look in entire path
+
+# defaults
+my $usage = <<USAGE;		# usage message
+  USAGE:
+	$PGM [options]
+	-devel		include commands between #BEGIN_DEVEL# 
+			and #END_DEVEL# tags
+	-local		include commands between #BEGIN_LOCAL# 
+			and #END_LOCAL# tags
+
+	Script to convert Dockerfile.in to Dockerfile in
+	multiple flavors.
+
+	Reads standard input.
+	Writes standard output.
+
+        Copyright
+        (2021) The University of Nevada
+        All Rights Reserved.
+        Author: Timothy L. Bailey
+USAGE
+
+my $nargs = 0;			# number of required args
+if ($#ARGV+1 < $nargs) { &print_usage("$usage", 1); }
+
+# get input arguments
+my $devel = 0;
+my $prod = 0;
+my $local = 0;
+while ($#ARGV >= 0) {
+  $_ = shift;
+  if ($_ eq "-devel") {
+    $devel = 1;
+  } elsif ($_ eq "-local") {
+    $local = 1;
+  } elsif ($_ eq "-h") {				# help
+    &print_usage("$usage", 0);
+  } else {
+    &print_usage("$usage", 1);
+  }
+}
+
+my $in_devel = 0;
+my $in_not_devel = 0;
+my $in_local = 0;
+my $in_not_local = 0;
+
+while (<STDIN>) {
+  if (/#BEGIN_DEVEL#/) {
+    $in_devel = 1;
+  } elsif (/#END_DEVEL#/) {
+    $in_devel = 0;
+  } elsif (/#BEGIN_NOT_DEVEL#/) {
+    $in_not_devel = 1;
+  } elsif (/#END_NOT_DEVEL#/) {
+    $in_not_devel = 0;
+  } elsif (/#BEGIN_LOCAL#/) {
+    $in_local = 1;
+  } elsif (/#END_LOCAL#/) {
+    $in_local = 0;
+  } elsif (/#BEGIN_NOT_LOCAL#/) {
+    $in_not_local = 1;
+  } elsif (/#END_NOT_LOCAL#/) {
+    $in_not_local = 0;
+  } elsif (
+     ($in_devel && !$devel) || 
+     ($in_not_devel && $devel) ||
+     ($in_local && !$local) ||
+     ($in_not_local && $local)
+    ) {
+    # skip line
+  } else {
+    print;
+  }
+  #print;
+  #print("$devel $in_devel $in_not_devel $local $in_local $in_not_local\n");
+};
+
+my $status = 1;
+
+# cleanup files
+&cleanup($status, "");
+ 
+################################################################################
+#                       Subroutines                                            #
+################################################################################
+ 
+################################################################################
+#
+#       print_usage
+#
+#	Print the usage message and exit.
+#
+################################################################################
+sub print_usage {
+  my($usage, $status) = @_;
+ 
+  if (-c STDOUT) {			# standard output is a terminal
+    open(C, "| more");
+    print C $usage;
+    close C;
+  } else {				# standard output not a terminal
+    print STDERR $usage;
+  }
+
+  exit $status;
+}
+ 
+################################################################################
+#       cleanup
+#
+#       cleanup stuff
+#
+################################################################################
+sub cleanup {
+  my($status, $msg) = @_;
+  if ($status && "$msg") {print STDERR "$msg: $status\n";}
+  exit($status);
+}

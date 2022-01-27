@@ -82,11 +82,12 @@
     <h1 id="top">Installation of the MEME Suite</h1>
     <p>
     The MEME Suite consists of several command line programs and an optional
-    web server.  Building and installing the command line programs is very straight-forward.
-    See the 'Quick Install' link below to get started.
+    web server.  Installing the command line programs is very straight-forward.
+    See the 'Quick Install' links below to get started.
     </p>
     <p>
-    Installing the web server requires more detailed configuration information.
+    Installing the web server requires more detailed configuration information
+    and requires that you install the MEME Suite from source code.
     The MEME Suite web server is implemented using static HTML pages,
     Java servlets, and <a href="http://www.w3.org/TR/soap/">SOAP</a> services.
     The SOAP services are provided through
@@ -99,8 +100,10 @@
 
     <h3>Table of Contents:</h3>
     <ul>
-      <li><a href="#quick">Quick Install</a></li>
-      <li><a href="#prerequisite">Prerequisite software</a></li>
+      <li><a href="#quick_macports">Quick Install using MacPorts</a> (for macOS)</li>
+      <li><a href="#quick_docker">Quick Install using Docker</a> (for Windows and macOS)</li>
+      <li><a href="#quick_src">Quick Install from Source</a> (for macOS, Linux and Cygwin)</li>
+      <li><a href="#prerequisite">Prerequisite Software for Installing from Source</a></li>
       <li><a href="#getting">Getting the source</a></li>
       <li><a href="#patch">Getting and installing the patches</a></li>
       <!--<li><a href="#sysrequirements">System requirements</a></li>-->
@@ -121,12 +124,46 @@
 
     <hr />
 
-    <h2 id="quick">Quick Install (for Linux, OS X and Cygwin systems)</h2>
+    <h2 id="quick_macports">Quick Install using <a href="https://www.macports.org">MacPorts</a> (for macOS)</h2>
+    <ol>
+      <li>If MacPorts is not already installed on your Mac, follow the instructions
+        for installing it <a href="https://www.macports.org/install.php">here</a>.</li>
+      <li>Type the following command to download and install the
+        <a href="https://ports.macports.org/port/memesuite">MEME Suite command line tools port</a>:
+        <div class="command_list"
+          >sudo port install memesuite
+        </div>
+      </li>
+      <li>Edit your shell configuration file to add
+        <code>/opt/local/bin</code> and
+        <code>/opt/local/libexec/meme-<script>version_string("VERSION");</script></code>
+        to your shell's path. This can often be done by editing the file named
+        <code>.profile</code> to add the following line:
+        <div class="command_list"
+          >export PATH=/opt/local/bin:/opt/local/libexec/meme-<script>version_string("VERSION");</script></code>:$PATH
+        </div>
+      </li>
+      <li>To view documentation on what has been installed type the following command:
+        <div class="command_list"
+          ><code>open /opt/local/share/meme-<script>version_string("VERSION");</script>/doc/overview.html</code>
+        </div>
+      </li>
+      <li><b>Note: </b>MacPorts cannot install a MEME Suite webserver, only the command-line
+	programs.
+    </ol>
 
+    <h2 id="quick_docker">Quick Install using <a href="https://www.docker.com/get-started">Docker</a> (for Windows and macOS)</h2>
+    <ol>
+      <li>Install <a href="https://docs.docker.com/desktop/mac/install">Docker Desktop for Mac</a> or <a href="https://docs.docker.com/desktop/windows/install">Docker Desktop for Windows</a>, as appropriate on your machine.
+      <li>Follow the instructions <a href="https://hub.docker.com/r/memesuite/memesuite"<a>here</a> to install the MEME Suite as a containerized Docker app on your computer.</li>
+      <li><b>Note: </b>The Docker container includes the current Motif and GOMo databases, but not the T-Gene database or sequence databases.</li>
+    </ol>
+
+    <h2 id="quick_src">Quick Install from Source (for macOS, Linux and Cygwin)</h2>
     <ol>
     <li>
-      Download the software from 
-      <a href="@SOURCE_URL@/doc/download.html">@SOURCE_URL@/doc/download.html/</a> 
+      Download the software from
+      <a href="https://meme-suite.org/doc/download.html">https://meme-suite.org/doc/download.html</a>
     </li>
     <li>Type the following commands
         <div class="command_list"
@@ -148,45 +185,48 @@
     </li>
     </ol>
 
-    <h4>Notes:</h4>
     <ul>
-    <li>
-    This installs only the command-line versions of programs. Refer
-    to <a href="#installingtar">Installing from a tarball</a> 
-    if you wish to install your own MEME Suite Web Application as well.
-    </li>
-    <li>
-    This will overwrite any previously existing 
-    <span class="cmd">$HOME/meme</span> directory
-    you already may have installed.  You can set the directory to something different in
-    the <span class="cmd">configure</span> command using the 
-    <span class="cmd">--prefix</span> option.
-    </li>
-    <li>
-    The HTML output of programs will contain buttons that send your
-    data to 
-    <span class="cmd">@SITE_URL@</span>
-    for additional processing when
-    clicked.  Refer to the <a href="#installingtar">Installing from a tarball</a>
-    if you do not want this feature.
-    </li>
-    <li>
-    The <code>--enable-build-libxml2 --enable-build-libxslt</code> flags use the
-    bundled versions of libxml2, libxslt and libexslt. You can omit these flags
-    and use the system installed copies but ensure that they are compatible as
-    otherwise linker errors will occur.
-    </li>
-    <li>
-    <b>TROUBLESHOOTING:</b> If you get errors during this install it is probably due to your computer
-    not having the <a href="#prerequisite">Prerequisite software</a> installed.
-    You will want to read that section of this manual and run the <code>dependencies.pl</code>
-    script as described there to see what you may be missing.
-    </li>
+      <h4>Notes:</h4>
+      <ul>
+      <li>
+      This installs only the command-line versions of programs. Refer
+      to <a href="#installingtar">Installing from a tarball</a> 
+      if you wish to install your own MEME Suite webserver as well.
+      </li>
+      <li>
+      This will overwrite any previously existing 
+      <span class="cmd">$HOME/meme</span> directory
+      you already may have installed.  You can set the directory to something different in
+      the <span class="cmd">configure</span> command using the 
+      <span class="cmd">--prefix</span> option.
+      </li>
+      <li>
+      The HTML output of programs will contain buttons that send your
+      data to 
+      <span class="cmd">@SITE_URL@</span>
+      for additional processing when
+      clicked.  Refer to the <a href="#installingtar">Installing from a tarball</a>
+      if you do not want this feature.
+      </li>
+      <li>
+      The <code>--enable-build-libxml2 --enable-build-libxslt</code> flags use the
+      bundled versions of libxml2, libxslt and libexslt. You can omit these flags
+      and use the system installed copies but ensure that they are compatible as
+      otherwise linker errors will occur.
+      </li>
+      <li>
+      <b>TROUBLESHOOTING:</b> If you get errors during this install it is probably due to your computer
+      not having the <a href="#prerequisite">Prerequisite software</a> installed.
+      You will want to read that section of this manual and run the <code>dependencies.pl</code>
+      script as described there to see what you may be missing.
+      </li>
+      </ul>
     </ul>
+
     <div>[ <a href="#">Top</a> ]</div>
     <hr />
 
-    <h2 id="prerequisite">Prerequisite software</h2>
+    <h2 id="prerequisite">Prerequisite Software for Installing from Source</h2>
     <div class="indent">
       <p>Most of the software mentioned here is standard on many UNIX-like
       systems. To build MEME Suite with just the command-line tools you will

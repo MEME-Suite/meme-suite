@@ -25,9 +25,11 @@ config.h.in
 config.log
 config.status
 configure
+Dockerfile
 m4
 stamp-h1
 fasta-indexer.jar
+Portfile
 updatedb.jar
 website.mk
 doc/copyright.html
@@ -69,6 +71,7 @@ etc/citation.js.xsl
 etc/constants.js
 etc/constants.js.xsl
 etc/constants.xsl
+etc/Docker.Readme.txt
 etc/dreme_template.html
 etc/gomo-to-html.xsl
 etc/gomo_doc.js.xsl
