@@ -81,6 +81,14 @@ public class Sea extends SubmitJob<Sea.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
+      if (posSeq instanceof LociDataSource) {
+        addArgs(args, "-bedfile-pos");
+        addArgs(args, "-genome-pos", ((LociDataSource)posSeq).getGenomeFileName());
+      }
+      if (negSeq instanceof LociDataSource) {
+        addArgs(args, "-bedfile-neg");
+        addArgs(args, "-genome-neg", ((LociDataSource)negSeq).getGenomeFileName());
+      }
       addArgs(args, "-p", posSeq.getName());
       if (negSeq != null) addArgs(args, "-n", negSeq.getName());
       if (alphabet != null) { addArgs(args, "-xalph", alphabet.getName()); }

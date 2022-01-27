@@ -120,13 +120,6 @@ foreach my $arg_error (@arg_errors) {
   $status->add_message($arg_error);
 }
 $opts_ok = 0 if (scalar(@arg_errors) > 0);
-# declare some derived file names
-#if (defined $bedfile_pos) {
-#  $in_seqs = $bedfile_pos . '.fa';
-#}
-#if (defined $bedfile_neg) {
-#  $negfile = $bedfile_neg . '.fa';
-#}
 my $sequences = $in_seqs;
 my $shuffled_seqs = 'shuffled_' . $in_seqs;
 # setup status page
@@ -165,7 +158,7 @@ $status->write_log("command line: @ARGV");
 my $alphabet = $status->load_alphabet($alpha, $alphf);
 my @alph_args = (defined($alphf) ? ('-alph', $alphf) : ('-' . lc($alpha)));
 # If invoked with a bedfile option the sequence file is in BED format
-# and we need to generate a FASTA file before passing it to MEME-ChIP
+# and we need to generate a FASTA file before passing it to MEME
 if (defined $bedfile_pos) {
   my @bedargs = ();
   push(@bedargs, '-o', $in_seqs . '.fa', $in_seqs);

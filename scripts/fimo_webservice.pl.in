@@ -8,6 +8,8 @@ fimo_webservice - Run fimo in a restricted mode and create an index webpage.
 fimo_webservice [options] <motifs> <db seqs>
 
   Options:
+    -bedfile          Sequence file is a BED file
+    -genome <file>   Reference genome for BED file sequences
     -upseqs <file>    uploaded sequences
     -bfile <file>     background file (0-order)
     -psp <db>         database containing priors
@@ -30,11 +32,14 @@ use lib qw(@PERLLIBDIR@);
 use StatusPage qw(arg_checks opt_uploaded opt_db opt_number);
 # constants
 my $bin_dir = '@BINDIR@';
+my $libexec_dir = '@LIBEXECDIR@';
 my $fasta_db_dir = '@MEMEDB@/fasta_databases';
 # required parameters
 my $motifs;
 my $sequences;
 # option defaults
+my $bedfile;
+my $genome;
 my $bfile;
 my $psp;
 my $pdist;
@@ -49,6 +54,8 @@ my $opts_ok = do {
   local $SIG{__WARN__} = sub { my ($msg) = @_; chomp($msg); push(@arg_errors, $msg); };
   GetOptions(
   '<>' => arg_checks(opt_uploaded(\$motifs), opt_db(\$sequences, $fasta_db_dir, 'db')),
+  'bedfile'     => \$bedfile,
+  'genome=s'    => \$genome,
   'upseqs=s' => opt_uploaded(\$sequences),
   'bfile=s' => opt_uploaded(\$bfile),
   'psp=s' => opt_db(\$psp, $fasta_db_dir, 'db'),
@@ -60,6 +67,12 @@ my $opts_ok = do {
 # add additional error messages for missing sequences and motifs
 push(@arg_errors, "No motifs provided.") unless $motifs;
 push(@arg_errors, "No sequences provided.") unless defined $sequences;
+# Check bedfile related arguments
+if (defined $bedfile || defined $genome) {
+  if (! (defined $bedfile && defined $genome)) {
+    push(@arg_errors, "The -bedfile, and -genome arguments must always be used together.");
+  }
+}
 # display the error messages both to the status page and stdout
 foreach my $arg_error (@arg_errors) {
   print STDERR $arg_error, "\n";
@@ -74,7 +87,13 @@ $status->add_file('cisml', 'cisml.xml', 'FIMO CISML output');
 $status->add_file('gff', 'fimo.gff', 'FIMO GFF output');
 $status->add_file('text', 'fimo.txt', 'FIMO text output');
 $status->add_file('motif', $motifs, 'Input Motifs');
-$status->add_file('fasta', $sequences, 'Uploaded Sequences') if ($sequences !~ m/^db\//);
+if (defined $bedfile) {
+  $status->add_file('bed', $sequences, 'Uploaded BED file');
+  $status->add_file('fasta', $sequences . '.fa', 'Sequences from BED file');
+}
+else {
+  $status->add_file('fasta', $sequences, 'Uploaded Sequences') if ($sequences !~ m/^db\//);
+}
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');
 # exit if there was an error reading the arguments
@@ -95,6 +114,15 @@ $status->set_cleanup(
 );
 if (($psp && $psp =~ m/\.gz$/) || ($pdist && $pdist =~ m/\.gz$/)) {
   $status->add_message("Preparing priors for use");
+}
+# If invoked with a bedfile option the sequence file is in BED format
+# and we need to generate a FASTA file before passing it to MEME
+if (defined $bedfile) {
+  my @bedargs = ();
+  push(@bedargs, '-o', $sequences . '.fa', $sequences);
+  push(@bedargs, $fasta_db_dir . '/' . $genome); 
+  $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);
+  $sequences = $sequences . '.fa';
 }
 # prepare psp if gziped
 if ($psp && $psp =~ m/\.gz$/) {
