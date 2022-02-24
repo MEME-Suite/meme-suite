@@ -73,15 +73,15 @@ public class Fimo extends SubmitJob<Fimo.Data> {
   
     @Override
     public String cmd() {
-  //    fimo_webservice [options] <motifs> <db seqs>
-  //
-  //      Options:
-  //        -bedfile          Input sequence is a BED file
-  //        -genome  <genome> Reference genome for BED file
-  //        -upseqs <file>    uploaded sequences
-  //        -pvthresh <pv>    output p-value threshold
-  //        -norc             scan given strand only
-  //        -help             brief help message
+      //    fimo_webservice [options] <motifs> <db seqs>
+      //
+      //      Options:
+      //        -bedfile          Input sequence is a BED file
+      //        -genome  <genome> Reference genome for BED file
+      //        -upseqs <file>    uploaded sequences
+      //        -pvthresh <pv>    output p-value threshold
+      //        -norc             scan given strand only
+      //        -help             brief help message
       StringBuilder args = new StringBuilder();
       addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
       if (sequences instanceof LociDataSource) {

@@ -82,14 +82,16 @@ public class Spamo extends SubmitJob<Spamo.Data> {
   
     @Override
     public String cmd() {
-  //    spamo_webservice [options] <sequences file> <primary motif> <secondary db patterns>
-  //
-  //      Options:
-  //        -uploaded <file>  file containing uploaded secondary motif database
-  //        -margin <margin>  margin parameter passed to spamo
-  //        -bgfile <file>    background file (0-order)
-  //        -dumpseqs         dump the sequence matches to a file for each significant primary/secondary
-  //        -help             brief help message
+      //    spamo_webservice [options] <sequences file> <primary motif> <secondary db patterns>
+      //
+      //      Options:
+      //        -bedfile          Input sequence is a BED file
+      //        -genome  <genome> Reference genome for BED file
+      //        -uploaded <file>  file containing uploaded secondary motif database
+      //        -margin <margin>  margin parameter passed to spamo
+      //        -bgfile <file>    background file (0-order)
+      //        -dumpseqs         dump the sequence matches to a file for each significant primary/secondary
+      //        -help             brief help message
       StringBuilder args = new StringBuilder();
       if (secondaries instanceof MotifDataSource) {
         addArgs(args, "-uploaded", ((MotifDataSource) secondaries).getName());
@@ -97,6 +99,10 @@ public class Spamo extends SubmitJob<Spamo.Data> {
       if (margin != null) addArgs(args, "-margin", margin);
       if (dumpseqs) addArgs(args, "-dumpseqs");
       if (xalph) addArgs(args, "-xalph");
+      if (sequences instanceof LociDataSource) {
+        addArgs(args, "-bedfile");
+        addArgs(args, "-genome", ((LociDataSource)sequences).getGenomeFileName());
+      }
       addArgs(args, sequences.getName());
       addArgs(args, primary.getName());
       if (secondaries instanceof MotifDB) {

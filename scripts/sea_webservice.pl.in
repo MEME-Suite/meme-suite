@@ -40,8 +40,8 @@ use Globals;
 # constants
 my $bin_dir = '@BINDIR@';
 my $libexec_dir = '@LIBEXECDIR@';
-my $genome_dbdir = '@MEMEDB@';
-my $motif_db_dir = '@MEMEDB@/motif_databases';
+my $motif_db_dir = '@MEMEDB@/motif_databases/';
+my $genome_db_dir = '@MEMEDB@/fasta_databases/';
 # Required parameters
 my $sequences;
 my @motifs;
@@ -62,7 +62,7 @@ my $opts_ok = do {
   'genome-pos=s'    => \$genome_pos,
   'bedfile-neg'     => \$bedfile_neg,
   'genome-neg=s'    => \$genome_neg,
-  'm=s' => opt_db_or_uploaded(\@motifs, $motif_db_dir, 'db'),
+  'm=s' => opt_db_or_uploaded(\@motifs, $motif_db_dir, 'motif_db'),
   'order=f' => \$order,
   'thresh=f' => opt_number(\$thresh, '>', 0, '<=', 1e300),
   'bfile=s' => opt_uploaded(\$bfile),
@@ -119,22 +119,24 @@ unless ($opts_ok) {
   pod2usage(2);
 }
 # create the symlink to the databases
-symlink($motif_db_dir, 'db');
+symlink($motif_db_dir, 'motif_db');
+symlink($genome_db_dir, 'genome_db');
 # ensure it will be removed on completion (when the log is written)
-$status->set_cleanup( sub { unlink('db'); } );
+$status->set_cleanup( sub { unlink('motif_db'); } );
+$status->set_cleanup( sub { unlink('genome_db'); } );
 # If invoked with a bedfile option the sequence file is in BED format
 # and we need to generate a FASTA file before passing it to SEA
 if (defined $bedfile_pos) {
   my @bedargs = ();
   push(@bedargs, '-o', $sequences . '.fa', $sequences);
-  push(@bedargs, $genome_dbdir . '/fasta_databases/' . $genome_pos); 
+  push(@bedargs, 'genome_db/'. $genome_pos); 
   $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);
   $sequences = $sequences . '.fa';
 }
 if (defined $bedfile_neg) {
   my @bedargs = ();
   push(@bedargs, '-o', $control . '.fa', $control);
-  push(@bedargs, $genome_dbdir . '/fasta_databases/' . $genome_neg); 
+  push(@bedargs, 'genome_db/' . $genome_neg); 
   $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);
   $control = $control . '.fa';
 }

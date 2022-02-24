@@ -1,9 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.Alph;
-import au.edu.uq.imb.memesuite.data.MotifDataSource;
-import au.edu.uq.imb.memesuite.data.SequenceDataSource;
-import au.edu.uq.imb.memesuite.data.SequenceInfo;
+import au.edu.uq.imb.memesuite.data.*;
 import au.edu.uq.imb.memesuite.db.SequenceDB;
 import au.edu.uq.imb.memesuite.db.SequencePrior;
 import au.edu.uq.imb.memesuite.servlet.util.*;
@@ -86,16 +83,22 @@ public class Mcast extends SubmitJob<Mcast.Data> {
   //    mcast_webservice [options] <motifs> <sequence db>
   //
   //          Options:
+  //            -bedfile              Input sequence is a BED file
+  //            -genome  <genome>     Reference genome for BED file
   //            -upseqs <file>        Uploaded sequences
   //            -bgweight <b>         Add b * background frequency to each count in query
   //            -motif_pvthresh <pv>  p-value threshold for motif hits
   //            -max_gap  <gap>       Maximum allowed distance between adjacent hits
   //            -output_evthresh <ev> Print matches with E-values less than E
-  //		-hardmask	      Hard mask lower-case nucleotides
+  //		        -hardmask	            Hard mask lower-case nucleotides
   //            -help                 brief help message
       StringBuilder args = new StringBuilder();
       if (sequences instanceof SequenceDataSource) {
         addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
+      }
+      if (sequences instanceof LociDataSource) {
+        addArgs(args, "-bedfile");
+        addArgs(args, "-genome", ((LociDataSource)sequences).getGenomeFileName());
       }
       if (priors != null) {
         addArgs(args, "-psp", priors.getPriorsName());

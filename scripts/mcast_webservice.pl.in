@@ -8,6 +8,8 @@ mcast_webservice - Run mcast in a restricted mode and create an index webpage.
 mcast_webservice [options] <motifs> <sequence db>
 
       Options:
+        -bedfile              Sequence file is a BED file
+        -genome <file>        Reference genome for BED file sequences
         -upseqs <file>        Uploaded sequences
         -bfile <file>         background file (0-order)
         -psp <db>             database containing priors
@@ -32,13 +34,15 @@ use lib qw(@PERLLIBDIR@);
 use StatusPage qw(arg_checks opt_uploaded opt_db opt_number opt_integer opt_evalue);
 # constants
 my $bin_dir = '@BINDIR@';
+my $libexec_dir = '@LIBEXECDIR@';
 my $fasta_db_dir = '@MEMEDB@/fasta_databases';
 my $max_total_width = 1000;	# maximum combined motif width to prevent to large jobs
 				# 1000 results in heap usage under 1.5Gb
 # required parameters
 my ($motifs, $sequences);
 # option defaults
-my ($bfile, $hardmask, $psp, $pdist, $motif_pvthresh, $max_gap, $output_evthresh);
+my ($bfile, $bedfile, $genome, $hardmask, $psp, $pdist, 
+    $motif_pvthresh, $max_gap, $output_evthresh);
 #status page
 my $status = new StatusPage('MCAST', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -48,6 +52,8 @@ my $opts_ok = do {
   local $SIG{__WARN__} = sub { my ($msg) = @_; chomp($msg); push(@arg_errors, $msg); };
   GetOptions(
   '<>' => arg_checks(opt_uploaded(\$motifs), opt_db(\$sequences, $fasta_db_dir, 'db')),
+  'bedfile'     => \$bedfile,
+  'genome=s'    => \$genome,
   'upseqs=s' => opt_uploaded(\$sequences),
   'bfile=s' => opt_uploaded(\$bfile),
   'psp=s' => opt_db(\$psp, $fasta_db_dir, 'db'),
@@ -72,7 +78,13 @@ $status->add_file('html', 'mcast.html', 'MCAST HTML output');
 $status->add_file('tsv', 'mcast.tsv', 'MCAST TSV output');
 $status->add_file('gff', 'mcast.gff', 'MCAST GFF output');
 $status->add_file('motif', $motifs, 'Input Motifs');
-$status->add_file('fasta', $sequences, 'Uploaded Sequences') if ($sequences !~ m/^db\//);
+if (defined $bedfile) {
+  $status->add_file('bed', $sequences, 'Uploaded BED file');
+  $status->add_file('fasta', $sequences . '.fa', 'Sequences from BED file');
+}
+else {
+  $status->add_file('fasta', $sequences, 'Uploaded Sequences') if ($sequences !~ m/^db\//);
+}
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');
 # exit if there was an error reading the arguments
@@ -93,6 +105,15 @@ $status->set_cleanup(
 );
 if (($psp && $psp =~ m/\.gz$/) || ($pdist && $pdist =~ m/\.gz$/)) {
   $status->add_message("Preparing priors for use");
+}
+# If invoked with a bedfile option the sequence file is in BED format
+# and we need to generate a FASTA file before passing it to MEME
+if (defined $bedfile) {
+  my @bedargs = ();
+  push(@bedargs, '-o', $sequences . '.fa', $sequences);
+  push(@bedargs, $fasta_db_dir . '/' . $genome); 
+  $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);
+  $sequences = $sequences . '.fa';
 }
 # prepare psp if gziped
 if ($psp && $psp =~ m/\.gz$/) {

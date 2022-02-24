@@ -44,6 +44,8 @@ function check() {
     if (alphs == null) alphs = sequences.get_alphabets();
     if (sequences.source.value == "file") {
       num_sequences = sequences.file_dbh.sequence_count;
+    } else if (sequences.source.value == "bedfile") {
+      num_sequences = sequences.bed_file_dbh.sequence_count;
     } else if (sequences.source.value == "text") {
       num_sequences = sequences.text_dbh.sequence_count;
     }
@@ -53,9 +55,11 @@ function check() {
       if(!control_sequences.check(alphs)) return false;
       if (alphs == null) alphs = control_sequences.get_alphabets();
       if (control_sequences.source.value == "file") {
-	num_control_sequences = control_sequences.file_dbh.sequence_count;
+	      num_control_sequences = control_sequences.file_dbh.sequence_count;
+      } else if (control_sequences.source.value == "bedfile") {
+        num_control_sequences = control_sequences.bed_file_dbh.sequence_count;
       } else if (control_sequences.source.value == "text") {
-	num_control_sequences = control_sequences.text_dbh.sequence_count;
+	      num_control_sequences = control_sequences.text_dbh.sequence_count;
       }
     }
   } else if ($("generate_on").checked) {
@@ -166,8 +170,8 @@ function on_ch_scoring() {
 function on_pageshow() {
   alphabet._radio_update(alphabet);
   motifs._source_update();
-  sequences._source_update();
-  control_sequences._source_update();
+  sequences.source_update();
+  control_sequences.source_update();
   background._source_update();
 }
 
