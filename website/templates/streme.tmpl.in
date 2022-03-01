@@ -14,6 +14,7 @@
     <script src="../js/site.js"></script>
     <script src="../js/alphabet_parser.js"></script>
     <script src="../js/fasta-debug.js"></script>
+    <script src="../js/bedchecker.js"></script>
     <script src="../js/component_sequences.js"></script>
     <script src="../js/streme.js"></script>
     <style>
@@ -216,10 +217,11 @@
           <!--{alphabets}-->DNA RNA Protein<!--{/alphabets}-->
           <!--{min_seq_len}-->3<!--{/min_seq_len}-->
           <!--{min_seq_count}-->2<!--{/min_seq_count}-->
-	  <!--{max_seq_count}-->2500000<!--{/max_seq_count}-->
+	        <!--{max_seq_count}-->2500000<!--{/max_seq_count}-->
           <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
+          <!--{disable_bed/}-->
           <!--{/sequences}-->
 
           <div id="discr_sequences_area" style="display:none">

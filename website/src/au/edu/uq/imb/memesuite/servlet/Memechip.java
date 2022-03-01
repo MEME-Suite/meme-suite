@@ -10,6 +10,7 @@ import au.edu.uq.imb.memesuite.util.FileCoord;
 import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
+import java.lang.*;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -120,6 +121,14 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     @Override
     public String cmd() {
       StringBuilder args = new StringBuilder();
+      if (sequences instanceof LociDataSource) {
+        addArgs(args, "-bedfile-pos");
+        addArgs(args, "-genome-pos", ((LociDataSource)sequences).getGenomeFileName());
+      }
+      if (negSeq instanceof LociDataSource) {
+        addArgs(args, "-bedfile-neg");
+        addArgs(args, "-genome-neg", ((LociDataSource)negSeq).getGenomeFileName());
+      }
       if (alphabet != null) {
         addArgs(args, "-alphf", alphabet.getName());
       } else {
@@ -303,15 +312,14 @@ public class Memechip extends SubmitJob<Memechip.Data> {
     // get the alphabet
     data.alphabet = alphabet.getAlphabet(alphName, request, feedback);
     if (data.alphabet != null) alph = data.alphabet.getAlph();
-    // get the sequences
-    data.sequences = (SequenceDataSource)sequences.getSequences(alph, sequencesName, request, feedback);
+    data.sequences = (SequenceDataSource) sequences.getSequences(alph, sequencesName, request, feedback);
     if (data.sequences != null) {
       if (alph == null) {
-	// Get the alphabet from the positive sequences by guessing.
-	alph = data.sequences.guessAlphabet().getAlph();
+        // Get the alphabet from the positive sequences by guessing.
+        alph = data.sequences.guessAlphabet().getAlph();
       } else {
-	// Custom alphabet given; set its name in the posSeq object.
-	data.sequences.setCustomName(alph.getName());
+        // Custom alphabet given; set its name in the posSeq object.
+        data.sequences.setCustomName(alph.getName());
       }
     }
     // get the discovery mode

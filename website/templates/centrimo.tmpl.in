@@ -16,6 +16,7 @@
     <script src="../js/site.js"></script>
     <script src="../js/alphabet_parser.js"></script>
     <script src="../js/fasta-debug.js"></script>
+    <script src="../js/bedchecker.js"></script>
     <script src="../js/motif_parser.js"></script>
     <script src="../js/bg_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
@@ -285,6 +286,7 @@
           <!--{subtitle}-->Enter the nucleotide sequences you want to search for enriched motifs.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->
+          <!--{disable_bed/}-->
           <!--{/sequences}-->
 
           <!-- comparative sequences -->
@@ -297,6 +299,7 @@
           <!--{default}-->FILE<!--{/default}-->
           <!--{alphabets}-->DNA RNA<!--{/alphabets}-->
           <!--{register}-->register_component<!--{/register}-->
+          <!--{disable_bed/}-->
           <!--{/comparative}-->
           </div>
           <!-- /comparative sequences -->

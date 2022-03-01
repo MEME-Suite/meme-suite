@@ -105,6 +105,10 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
   //                           '-score' argument. Slow computation due to multiple tests
   //        -ethresh <evalue> minimum E-value to report
   //        -maxreg <region>  maximum region size to test
+  //        -bedfile-pos      Target (positive) sequence file is a BED file of loci
+  //        -bedfile-neg      Control (negative) sequence file is a BED file of loci
+  //        -genome-pos  <file> Genome file for BED file of loci for target (positive) sequences
+  //        -genome-neg  <file> Genome file for BED file of loci for control (negative) sequences
   //        -neg <file>       plot a negative set of sequences against the default set
   //                          and test each window with Fisher's Exact Test
   //        -upmotifs <file>  uploaded motifs
@@ -124,6 +128,10 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
       addArgs(args, "-ethresh", evalueThreshold);
       if (maxRegion != null) addArgs(args, "-maxreg", maxRegion);
       if (compare) {
+        if (comparative instanceof LociDataSource) {
+          addArgs(args, "-bedfile-neg");
+          addArgs(args, "-genome-neg", ((LociDataSource)comparative).getGenomeFileName());
+        }
         addArgs(args, "-neg", comparative.getName());
       }
       if (motifs instanceof MotifDataSource) {
@@ -148,6 +156,10 @@ public class Centrimo extends SubmitJob<Centrimo.Data> {
         addArgs(args, "-flip");
       }
       if (!storeIds) addArgs(args, "-noseq");
+      if (sequences instanceof LociDataSource) {
+        addArgs(args, "-bedfile-pos");
+        addArgs(args, "-genome-pos", ((LociDataSource)sequences).getGenomeFileName());
+      }
       addArgs(args, sequences.getName());
       if (motifs instanceof MotifDB) {
         for (MotifDBFile file : ((MotifDB) motifs).getMotifFiles()) {

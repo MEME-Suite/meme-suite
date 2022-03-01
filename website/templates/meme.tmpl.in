@@ -15,6 +15,7 @@
     <script src="../js/site.js"></script>
     <script src="../js/alphabet_parser.js" type="text/javascript"></script>
     <script src="../js/fasta-debug.js" type="text/javascript"></script>
+    <script src="../js/bedchecker.js" type="text/javascript"></script>
     <script src="../js/bg_parser.js"></script>
     <script src="../js/component_sequences.js"></script>
     <script src="../js/component_bfile.js"></script>
@@ -305,6 +306,7 @@
           <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
+          <!--{disable_bed/}-->
           <!--{/sequences}-->
           <div id="discr_sequences_area" style="display:none">
           <!--{control}-->

@@ -346,3 +346,4 @@ sub rewind_slurp_close {
   }
   return $content;
 }
+

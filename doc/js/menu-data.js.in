@@ -64,7 +64,8 @@ MemeMenu.blurbs = {
 
   "tomtom": "<dfn>Tomtom</dfn> compares one or more motifs against a database of known motifs (e.g., JASPAR). Tomtom will rank the motifs in the database and produce an alignment for each significant match<span class=\"sample_output\"> (<a href=\"../doc/examples/tomtom_example_output_files/tomtom.html\">sample output</a> for <a href='@SITE_URL@/doc/examples/example-datasets/STRGGTCAN.meme'>motif</a> and JASPAR CORE 2014 database)</span>.<span class='manual_link'> See this <a href=\"../doc/tomtom.html?man_type=web\">Manual</a> for more information.</span>  <footer><br><br>Tomtom searches one or more query motifs against one or more databases of target motifs (and their reverse complements when applicable), and reports for each query a list of target motifs, ranked by <i>p</i>-value.  The <i>E</i>-value and the <i>q</i>-value of each match is also reported.  The <i>q</i>-value is the minimal false discovery rate at which the observed similarity would be deemed significant.  The output contains results for each query, in the order that the queries appear in the input file.  <br><br>The web version of Tomtom provides a large number of target motif databases, or you can upload your own motifs in <a href=meme-format.html>MEME Motif Format</a>, or enter them by typing in many additional formats.  <br><br>For a given pair of motifs, the program considers all offsets between the motifs, while requiring a minimum number of overlapping positions. For a given offset, each overlapping position is scored using one of seven column similarity functions defined below. Columns in the query motif that don't overlap the target motif are assigned a score equal to the median score of the set of random matches to that column. <br><br>In order to compute the scores, Tomtom needs to know the frequencies of the letters of the sequence alphabet in the database being searched (the 'background' letter frequencies). By default, the background letter frequencies included in the query motif file are used. The scores of columns that overlap for a given offset are summed. This summed score is then converted to a <i>p</i>-value. The reported <i>p</i>-value is the minimal <i>p</i>-value over all possible offsets.  To compensate for multiple testing, each reported <i>p</i>-value is converted to an <i>E</i>-value by multiplying it by twice the number of target motifs.  As a second type of multiple-testing correction, <i>q</i>-values for each match are computed from the set of <i>p</i>-values and reported.</footer>",
 
-"xstreme": "<dfn>XSTREME</dfn> performs <em>comprehensive motif analysis</em> (including motif discovery) on sequences where the motif sites can be <em>anywhere</em> in the sequences<span class=\"sample_output\"> (<a href=\"../doc/examples/xstreme_example_output_files/xstreme.html\">sample output</a> from <a href='@SITE_URL@/doc/examples/example-datasets/Klf1.fna'>sequences</a>)</span>. The input sequences may be of <em>any length</em>, and their lengths may <em>vary</em>.  <footer><br><br>XSTREME will: <ol> <li>Discover novel motifs in the input sequences (with STREME and MEME).</li> <li>Determine which motifs are most enriched (with SEA).</li> <li>Analyze them for similarity to known motifs (with Tomtom).</li> <li>Group significant motifs by similarity.</li> </li><li>Create a GFF file for viewing each motif's predicted sites in a genome browser.</li></ol>It is worth noting that XSTREME is <b>not</b> a motif scanner, but the motifs discovered by it can be used by FIMO or MAST to scan for motif sites.</footer>",
+  "bed2fasta": "<dfn>BED2FASTA</dfn> Convert a BED file to a FASTA file.",
+  "xstreme": "<dfn>XSTREME</dfn> performs <em>comprehensive motif analysis</em> (including motif discovery) on sequences where the motif sites can be <em>anywhere</em> in the sequences<span class=\"sample_output\"> (<a href=\"../doc/examples/xstreme_example_output_files/xstreme.html\">sample output</a> from <a href='@SITE_URL@/doc/examples/example-datasets/Klf1.fna'>sequences</a>)</span>. The input sequences may be of <em>any length</em>, and their lengths may <em>vary</em>.  <footer><br><br>XSTREME will: <ol> <li>Discover novel motifs in the input sequences (with STREME and MEME).</li> <li>Determine which motifs are most enriched (with SEA).</li> <li>Analyze them for similarity to known motifs (with Tomtom).</li> <li>Group significant motifs by similarity.</li> </li><li>Create a GFF file for viewing each motif's predicted sites in a genome browser.</li></ol>It is worth noting that XSTREME is <b>not</b> a motif scanner, but the motifs discovered by it can be used by FIMO or MAST to scan for motif sites.</footer>",
 
   "annotated_sequences": "The MEME Suite <dfn>Motif Scanning</dfn> tools output their results as interactive HTML files. </br></br>You can see an example output from each of the motif scanning tools under <dfn>Motif Scanning</dfn> in the <dfn>Sample Outputs</dfn> menu on the left.",
 
@@ -218,6 +219,18 @@ MemeMenu.data = {
           "title": "T-Gene",
           "info": MemeMenu.blurbs["tgene"],
           "url": "tools/tgene",
+          "server": true
+        }
+      ]
+    }, {
+      "title": "Utilities",
+      "info": MemeMenu.blurbs["bed2fasta"],
+      "server": true,
+      "topics": [
+        {
+          "title": "BED2FASTA",
+          "info": MemeMenu.blurbs["bed2fasta"],
+          "url": "tools/bed2fasta",
           "server": true
         }
       ]

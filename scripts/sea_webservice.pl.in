@@ -10,6 +10,12 @@ sea_webservice [options]
   Options: 
     -p <primary sequences> (required)
     -n <control sequences> (required)
+    -bedfile-pos                Target (positive) sequence file is a BED file of loci
+    -bedfile-neg                Control (negative) sequence file is a BED file of loci
+    -genome-pos  <file>         Genome file for BED file of loci for target (positive) 
+                                sequences
+    -genome-neg  <file>         Genome file for BED file of loci for control (negative) 
+                                sequences
     -xalph <alphabet file> 
     -order <m>
     -thresh <thresh>
@@ -34,11 +40,13 @@ use Globals;
 # constants
 my $bin_dir = '@BINDIR@';
 my $libexec_dir = '@LIBEXECDIR@';
-my $motif_db_dir = '@MEMEDB@/motif_databases';
+my $motif_db_dir = '@MEMEDB@/motif_databases/';
+my $genome_db_dir = '@MEMEDB@/fasta_databases/';
 # Required parameters
 my $sequences;
 my @motifs;
 # Optional parameters
+my ($bedfile_pos, $bedfile_neg, $genome_pos, $genome_neg);
 my ($control, $xalph_file, $bfile, $thresh, $order, $align);
 #status page
 my $status = new StatusPage('SEA', \@ARGV);
@@ -50,7 +58,11 @@ my $opts_ok = do {
   GetOptions(
   'p=s' => opt_uploaded(\$sequences),
   'n=s' => opt_uploaded(\$control),
-  'm=s' => opt_db_or_uploaded(\@motifs, $motif_db_dir, 'db'),
+  'bedfile-pos'     => \$bedfile_pos,
+  'genome-pos=s'    => \$genome_pos,
+  'bedfile-neg'     => \$bedfile_neg,
+  'genome-neg=s'    => \$genome_neg,
+  'm=s' => opt_db_or_uploaded(\@motifs, $motif_db_dir, 'motif_db'),
   'order=f' => \$order,
   'thresh=f' => opt_number(\$thresh, '>', 0, '<=', 1e300),
   'bfile=s' => opt_uploaded(\$bfile),
@@ -58,6 +70,17 @@ my $opts_ok = do {
   'align=s' => \$align
   );
 };
+# Check bedfile related arguments
+if (defined $bedfile_pos || defined $genome_pos) {
+  if (! (defined $bedfile_pos && defined $genome_pos)) {
+    push(@arg_errors, "The -bedfile-pos, -genome-pos arguments must always be used together.");
+  }
+}
+if (defined $bedfile_neg || defined $genome_neg) {
+  if (! (defined $bedfile_neg && defined $genome_neg)) {
+    push(@arg_errors, "The -bedfile-neg, -genome-neg arguments must always be used together.");
+  }
+}
 # add additional error messages for missing sequences and motifs
 push(@arg_errors, "No sequences provided.") unless defined $sequences;
 push(@arg_errors, "No motifs provided.") unless @motifs;
@@ -72,8 +95,20 @@ $opts_ok = 0 if (scalar(@arg_errors) > 0);
 $status->add_file('html', 'sea.html', 'SEA HTML output');
 $status->add_file('tsv', 'sea.tsv', 'SEA TSV output');
 $status->add_file('seq', 'sequences.tsv', 'SEA passing sequences');
+if (defined $bedfile_pos) {
+  $status->add_file('pos_bed', $sequences, '(Primary) Uploaded BED file');
+  $status->add_file('pos_seqs', $sequences . '.fa', '(Primary) Sequences from BED file');
+}
+else {
 $status->add_file('pos', $sequences, 'Uploaded Primary Sequences');
-$status->add_file('neg', $control, 'Uploaded Control Sequences');
+}
+if (defined $bedfile_neg) {
+  $status->add_file('neg_bed', $control, '(Control) Uploaded BED file');
+  $status->add_file('neg_seqs', $control . '.fa', '(Control) Sequences from BED file');
+}
+else {
+  $status->add_file('neg', $control, 'Uploaded Control Sequences');
+}
 $status->add_file('alph', $xalph_file, 'Uploaded Alphabet');
 $status->add_file('bg', $bfile, 'Uploaded Background');
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
@@ -84,9 +119,27 @@ unless ($opts_ok) {
   pod2usage(2);
 }
 # create the symlink to the databases
-symlink($motif_db_dir, 'db');
+symlink($motif_db_dir, 'motif_db');
+symlink($genome_db_dir, 'genome_db');
 # ensure it will be removed on completion (when the log is written)
-$status->set_cleanup( sub { unlink('db'); } );
+$status->set_cleanup( sub { unlink('motif_db'); } );
+$status->set_cleanup( sub { unlink('genome_db'); } );
+# If invoked with a bedfile option the sequence file is in BED format
+# and we need to generate a FASTA file before passing it to SEA
+if (defined $bedfile_pos) {
+  my @bedargs = ();
+  push(@bedargs, '-o', $sequences . '.fa', $sequences);
+  push(@bedargs, 'genome_db/'. $genome_pos); 
+  $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);
+  $sequences = $sequences . '.fa';
+}
+if (defined $bedfile_neg) {
+  my @bedargs = ();
+  push(@bedargs, '-o', $control . '.fa', $control);
+  push(@bedargs, 'genome_db/' . $genome_neg); 
+  $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);
+  $control = $control . '.fa';
+}
 # Run SEA 
 my @sea_args = ('--verbosity', 1, '--oc', '.');
 push(@sea_args, '--xalph', $xalph_file) if defined $xalph_file;

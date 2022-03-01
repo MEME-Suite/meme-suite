@@ -14,6 +14,7 @@ PROGRAM_ICONS = \
   glam2scan_icon.png \
   gomo_icon.png \
   gtscan_icon.png \
+	hotel-bed-line.png \
   mast_icon.png \
   mcast_icon.png \
   meme_icon.png \

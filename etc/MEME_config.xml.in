@@ -7,6 +7,16 @@
 
       Options: 
         -alpha [dna|protein]      The alphabet of the sequences. Default: dna
+        -bedfile-pos                primary sequence database is a BED file
+        -bedfile-neg                control sequence database is a BED file
+        -genome-pos  <file>         Genome file for BED file of loci for target (positive) 
+                                    sequences
+        -genome-neg  <file>         Genome file for BED file of loci for control (negative) 
+                                    sequences
+        -upmotif <file>             uploaded motifs
+        -bfile <bg file>            specifiy a background file
+        -norc                       search the given strand only.
+        -help                       brief help message
         -mod [oops|zoops|anr]     The expected number of motif repeats per sequence.
                                   Default: zoops
         -nmotifs <count>          The number of motif to find. Default: 3
@@ -25,6 +35,18 @@
     <types>
       <flags>
         <flag>
+          <id>bedfile-pos</id>
+          <tag>-bedfile-pos</tag>
+          <textDesc>Primary sequence database is a BED file</textDesc>
+          <default>false</default>
+        </flag>
+        <flag>
+          <id>bedfile-neg</id>
+          <tag>-bedfile-neg</tag>
+          <textDesc>Control sequence database is a BED file</textDesc>
+          <default>false</default>
+        </flag>
+        <flag>
           <id>norevcomp</id>
           <tag>-norevcomp</tag>
           <textDesc>Scan given strand only</textDesc>
@@ -39,6 +61,20 @@
       </flags>
       <taggedParams>
         <separator> </separator>
+        <param>
+          <id>genome-pos</id>
+          <tag>-genome-pos</tag>
+          <paramType>STRING</paramType>
+          <required>true</required>
+          <textDesc>Genome for primary BED file</textDesc>
+        </param>
+        <param>
+          <id>genome-neg</id>
+          <tag>-genome-neg</tag>
+          <paramType>STRING</paramType>
+          <required>true</required>
+          <textDesc>Genome for control BED file</textDesc>
+        </param>
         <param>
           <id>alpha</id>
           <tag>-alpha</tag>

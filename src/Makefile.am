@@ -76,6 +76,7 @@ PROGS = \
 UTILITIES = \
   alphtype \
   ama \
+	bed2fasta \
   ceqlogo \
   clustalw2fasta \
   clustalw2phylip \
@@ -83,7 +84,6 @@ UTILITIES = \
   compute-uniform-priors \
   create-priors \
   dtc \
-  fasta-from-bed \
   fasta-get-markov \
   fasta-holdout-set \
   fasta-shuffle-letters \
@@ -316,9 +316,9 @@ draw_mhmm_SOURCES = \
   draw-mhmm.c \
   read-mhmm.c
 
-fasta_from_bed_CFLAGS = -DMAIN $(AM_CFLAGS)
-fasta_from_bed_LDADD = libcommon.la
-fasta_from_bed_SOURCES = fasta-from-bed.c
+bed2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
+bed2fasta_LDADD = libcommon.la
+bed2fasta_SOURCES = bed2fasta.c
 
 fasta_holdout_set_CFLAGS = $(AM_CFLAGS)
 fasta_holdout_set_LDADD = libcommon.la

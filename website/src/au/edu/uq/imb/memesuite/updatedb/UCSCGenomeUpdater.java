@@ -73,7 +73,8 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     // get a listing of species
     try {
       Document doc = Jsoup.connect(scrape).get();
-      Elements rows = doc.select("table.descTbl tr");
+      //Elements rows = doc.select("table.descTbl tr");
+      Elements rows = doc.select("tr");
       String group = null;
       String species = null;
       boolean speciesItalic = false;

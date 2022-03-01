@@ -57,15 +57,16 @@ public class SequenceDBList extends DBList {
     String description = rset.getString(5);
     String fileSeq = rset.getString(6);
     String fileBg = rset.getString(7);
-    long sequenceCount = rset.getLong(8);
-    long totalLen = rset.getLong(9);
-    long minLen = rset.getLong(10);
-    long maxLen = rset.getLong(11);
-    double avgLen = rset.getDouble(12);
-    double stdDLen = rset.getDouble(13);
-    int priorCount = rset.getInt(14);
+    String fileSeqIndex = rset.getString(8);
+    long sequenceCount = rset.getLong(9);
+    long totalLen = rset.getLong(10);
+    long minLen = rset.getLong(11);
+    long maxLen = rset.getLong(12);
+    double avgLen = rset.getDouble(13);
+    double stdDLen = rset.getDouble(14);
+    int priorCount = rset.getInt(15);
     return new SequenceDB(listingName, listingDescription, id, alphabet,
-        edition, version, description, fileSeq, fileBg, sequenceCount,
+        edition, version, description, fileSeq, fileBg, fileSeqIndex, sequenceCount,
         totalLen, minLen, maxLen, avgLen, stdDLen, priorCount);
   }
 
@@ -174,6 +175,42 @@ public class SequenceDBList extends DBList {
       }
     }
     return sequenceDB;
+  }
+
+  public String getSequenceFileIndexNameById(long id) throws SQLException {
+    Connection conn = null;
+    PreparedStatement pstmt = null;
+    ResultSet rset = null;
+    String sequenceFileIndexName;
+    try {
+      conn = ds.getConnection();
+      // get the name and description
+      pstmt = conn.prepareStatement(SQL.SELECT_SEQUENCE_FILE_INDEX_BY_ID);
+      pstmt.setLong(1, id);
+      rset = pstmt.executeQuery();
+      if (!rset.next()) throw new SQLException("No sequence file with that ID");
+      sequenceFileIndexName = rset.getString(1);
+      rset.close(); rset = null;
+      pstmt.close(); pstmt = null;
+      conn.close(); conn = null;
+    } finally {
+      if (rset != null) {
+        try {
+          rset.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (pstmt != null) {
+        try {
+          pstmt.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+      if (conn != null) {
+        try {
+          conn.close();
+        } catch (SQLException e) { /* ignore */ }
+      }
+    }
+    return sequenceFileIndexName;
   }
 
   public List<SequencePrior> getPriors(long sequenceId) throws SQLException {

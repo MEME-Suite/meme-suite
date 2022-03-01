@@ -18,6 +18,8 @@ my $USAGE = <<"END_USAGE";
 meme-chip [options] <primary sequence file>
 
  Options:
+  -bedfile     <pos genome> : primary sequence database is a BED file, argument is path to underlying genome
+  -neg-bedfile <neg genome> : control sequence database is a BED file, argument is path to underlying genome
   -o                <dir>   : output to the specified directory, failing if the directory exists
   -oc               <dir>   : output to the specified directory, overwriting if the directory exists
   -db               <path>  : target database for use by Tomtom and CentriMo; if not present,
@@ -312,6 +314,8 @@ sub arguments {
     'db=s'              => \@{$options->{DBS}},
     'neg=s'             => \$options->{NEG_SEQS},
     'psp-gen'           => \$options->{PSP_GEN},
+    'bedfile=s'         => \$options->{BEDFILE},
+    'neg-bedfile=s'     => \$options->{NEG_BEDFILE},
     'dna'               => sub {$options->{ALPH_NAME} = 'DNA'},
     'rna'               => sub {$options->{ALPH_NAME} = 'RNA'},
     'protein'           => sub {$options->{ALPH_NAME} = 'PROTEIN'},
@@ -763,6 +767,19 @@ sub get_sequences {
     unless(link($pos_input, $seqs)) {
       copy($pos_input, $seqs) or die("Failed to copy sequences: $!");
     }
+  }
+
+  # Run bed2fasta if primary sequences are provided as a BEDFILE
+  if ($opts->{BEDFILE}) {
+    &run_job(
+      $opts, $registry, 'bed2fasta', [],
+      {
+        PROG => 'bed2fasta', BIN => $secondary_bin_dir, 
+        ARGS => ["-o", "$seqs.fa", $seqs, $opts->{BEDFILE}],
+        OUT_NAME => "$seqs.fa", OUT_FILE => "$seqs.fa"
+      }
+    );
+    $seqs="$seqs.fa";
   }
 
   my $metrics;

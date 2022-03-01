@@ -10,6 +10,7 @@
     <script src="../js/site.js"></script>
     <script src="../js/alphabet_parser.js"></script>
     <script src="../js/fasta-debug.js"></script>
+    <script src="../js/bedchecker.js"></script>
     <script src="../js/component_sequences.js"></script>
     <script>
       var XXXXoptionsXXXX = {
@@ -175,6 +176,9 @@
                   <!--{file_option}-->
                   <option class="no_priors" value="file" XXXXselectedXXXX>Upload sequences</option>
                   <!--{/file_option}-->
+                  <!--{bed_option}-->
+                  <option class="no_priors" value="bedfile" XXXXselectedXXXX>Upload BED file</option>
+                  <!--{/bed_option}-->
                   <!--{embed_option}-->
                   <option class="no_priors" value="embed" XXXXselectedXXXX>Submitted sequences</option>
                   <!--{/embed_option}-->
@@ -207,6 +211,44 @@
                 </div>
                 <div class="popup"></div>
               </div>
+              <!--{bed_file_section}-->
+              <div class="bed_file_db">
+               <p\>Specify the genome your BED file is based on.<p\>
+               <br/>
+                <select class="bed_file_db category meme" name="${prefix}_bed_file_db_category">
+                  <!--{genome_options}-->
+                  <optgroup class="genome_options" label="Select Genome Category">
+                    <!--{genome_option}-->
+                    <option class="XXXXno_priorsXXXX" value="${id}" XXXXselectedXXXX>${name}</option>
+                    <!--{/genome_option}-->
+                  </optgroup>
+                  <!--{/genome_options}-->
+                </select>
+              </div>
+              <div class="bed_file_db">
+                <select class="bed_file_db listing meme" name="${prefix}_bed_file_db_listing" disabled>
+                  <optgroup label="Databases">
+                  <option value="">...</option>
+                  </optgroup>
+                </select>
+                <div class="help bed_file_db" data-topic="pop_sequence_databases"></div>
+              </div>
+              <div class="bed_file_db version">
+                <select class="bed_file_db version meme" name="${prefix}_bed_file_db_version" disabled>
+                  <optgroup label="Versions">
+                    <option value="">...</option>
+                  </optgroup>
+                </select>
+                <div class="help bed_file_db" data-topic="pop_sequence_database_versions"></div>
+              </div>
+              <span class="bed_file fasta_debug">
+                <p class="meme">Select the BED file to upload</p>
+                <span class="background"></span>
+                <span class="indicator"></span>
+                <input type="file" class="meme" name="${prefix}_bedfile"/>
+                <div class="popup"></div>
+              </span>
+              <!--{/bed_file_section}-->
               <!--{db_section}-->
               <div>
               <select class="sequence_db listing meme" name="${prefix}_db_listing" disabled>

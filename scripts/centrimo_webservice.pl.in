@@ -15,6 +15,10 @@ centrimo_webservice [options] <sequences file> <motif databases>
                        '-score' argument. Slow computation due to multiple tests
     -ethresh <evalue> minimum E-value to report
     -maxreg <region>  maximum region size to test
+    -bedfile-pos      Target (positive) sequence file is a BED file of loci
+    -bedfile-neg      Control (negative) sequence file is a BED file of loci
+    -genome-pos  <file> Genome file for BED file of loci for target (positive) sequences
+    -genome-neg  <file> Genome file for BED file of loci for control (negative) sequences
     -neg <file>       plot a negative set of sequences against the default set
                       and test each window with Fisher's Exact Test
     -upmotifs <file>  uploaded motifs
@@ -45,11 +49,13 @@ use StatusPage qw(arg_checks opt_uploaded opt_db opt_integer opt_evalue);
 my $bin_dir = '@BINDIR@';
 my $libexec_dir = '@LIBEXECDIR@';
 my $motif_db_dir = '@MEMEDB@/motif_databases';
+my $genome_db_dir = '@MEMEDB@/fasta_databases';
 # required parameters
 my $sequences;
 my @motifs = ();
 # options
 my ($upmotif, $neg_sequences, $xalph_file, $bfile, $score, $ethresh, $maxreg);
+my ($bedfile_pos, $genome_pos, $bedfile_neg, $genome_neg);
 my ($local, $optsc, $flip, $sep, $norc, $noseq) = (0, 0, 0, 0, 0, 0);
 #status page
 my $status = new StatusPage('CENTRIMO', \@ARGV);
@@ -59,7 +65,7 @@ my @arg_errors = ();
 my $opts_ok = do {
   local $SIG{__WARN__} = sub { my ($msg) = @_; chomp($msg); push(@arg_errors, $msg); };
   GetOptions(
-    '<>' => arg_checks(opt_uploaded(\$sequences), opt_db(\@motifs, $motif_db_dir, 'db')),
+    '<>' => arg_checks(opt_uploaded(\$sequences), opt_db(\@motifs, $motif_db_dir, 'motif_db')),
     'local' => \$local,
     'score=f' => \$score,
     'optsc' => \$optsc,
@@ -67,6 +73,10 @@ my $opts_ok = do {
     'maxreg=i' => opt_integer(\$maxreg, 0),
     'upmotifs=s' => opt_uploaded(\$upmotif),
     'bfile=s' => opt_uploaded(\$bfile),
+    'bedfile-pos'     => \$bedfile_pos,
+    'genome-pos=s'    => \$genome_pos,
+    'bedfile-neg'     => \$bedfile_neg,
+    'genome-neg=s'    => \$genome_neg,
     'neg=s' => opt_uploaded(\$neg_sequences),
     'xalph=s' => opt_uploaded(\$xalph_file),
     'norc' => \$norc,
@@ -79,6 +89,18 @@ unshift(@motifs, $upmotif) if defined $upmotif;
 # add additional error messages for missing sequences and motifs
 push(@arg_errors, "No sequences provided.") unless defined $sequences;
 push(@arg_errors, "No motifs provided.") unless @motifs;
+# Check bedfile related arguments
+if (defined $bedfile_pos || defined $genome_pos) {
+  if (! (defined $bedfile_pos && defined $genome_pos)) {
+    push(@arg_errors, "The -bedfile-pos, -genome-pos arguments must always be used together.");
+  }
+}
+if (defined $bedfile_neg || defined $genome_neg) {
+  push(@arg_errors, "The -bedfile-neg, -genome-neg arguments must always be used the '-neg' option.") unless defined $neg_sequences;
+  if (! (defined $bedfile_neg && defined $genome_neg)) {
+    push(@arg_errors, "The -bedfile-neg, -genome-neg arguments must always be used together.");
+  }
+}
 # display the error messages both to the status page and stdout
 foreach my $arg_error (@arg_errors) {
   print STDERR $arg_error, "\n";
@@ -89,10 +111,23 @@ $opts_ok = 0 if (scalar(@arg_errors) > 0);
 $status->add_file('html', 'centrimo.html', 'CentriMo HTML output');
 $status->add_file('tsv', 'centrimo.tsv', 'CentriMo TSV output');
 $status->add_file('sites', 'site_counts.txt', 'CentriMo site counts');
-$status->add_file('fasta', $sequences, 'Input Sequences');
 $status->add_file('motif', $upmotif, 'Uploaded Motifs');
 $status->add_file('alph', $xalph_file, 'Uploaded Alphabet');
 $status->add_file('bfile', $bfile, 'Uploaded Background');
+if (defined $bedfile_pos) {
+  $status->add_file('pos_bed', $sequences, '(Primary) Uploaded BED file');
+  $status->add_file('pos_seqs', $sequences . '.fa', '(Primary) Sequences from BED file');
+}
+else {
+  $status->add_file('fasta', $sequences, 'Input Sequences');
+}
+if (defined $bedfile_neg) {
+  $status->add_file('neg_bed', $neg_sequences, '(Control) Uploaded BED file');
+  $status->add_file('neg_seqs', $neg_sequences . '.fa', '(Control) Sequences from BED file');
+}
+else {
+  $status->add_file('neg', $neg_sequences, '(Control) Sequences');
+}
 $status->add_message($opts_ok ? 'Arguments ok' : "Error parsing arguments");
 $status->update($opts_ok ? 'Starting' : 'Error');
 # exit if there was an error reading the arguments
@@ -101,9 +136,27 @@ unless ($opts_ok) {
   pod2usage(2);
 }
 # create the symlink to the databases
-symlink($motif_db_dir, 'db');
+symlink($motif_db_dir, 'motif_db');
+symlink($genome_db_dir, 'genome_db');
 # ensure it will be removed on completion (when the log is written)
-$status->set_cleanup( sub { unlink('db'); } );
+$status->set_cleanup( sub { unlink('motif_db'); } );
+$status->set_cleanup( sub { unlink('genome_db'); } );
+# If invoked with a bedfile option the sequence file is in BED format
+# and we need to generate a FASTA file before passing it to MEME
+if (defined $bedfile_pos) {
+  my @bedargs = ();
+  push(@bedargs, '-o', $sequences . '.fa', $sequences);
+  push(@bedargs, 'genome_db/'. $genome_pos); 
+  $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);
+  $sequences = $sequences . '.fa';
+}
+if (defined $bedfile_neg) {
+  my @bedargs = ();
+  push(@bedargs, '-o', $neg_sequences . '.fa', $neg_sequences);
+  push(@bedargs, 'genome_db/'. $genome_neg); 
+  $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);
+  $neg_sequences = $neg_sequences . '.fa';
+}
 # when no background provided create one
 unless (defined($bfile)) {
   # when no alphabet is provided extract one from the motifs

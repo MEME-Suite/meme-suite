@@ -618,8 +618,9 @@ void translate_seq(ALPH_T *alph, char *sequence, int flags);
 /*
  * invcomp_seq
  * Converts a sequence in place to its reverse complement.
+ * Preserve case of input sequence if preserve_case is true
  */
-void invcomp_seq(ALPH_T *alph, char *sequence, long length);
+void invcomp_seq(ALPH_T *alph, char *sequence, long length, bool preserve_case);
 
 /* Check if word is a palindrome */
 bool is_palindrome(

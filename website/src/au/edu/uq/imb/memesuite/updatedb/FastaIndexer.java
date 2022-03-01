@@ -96,7 +96,8 @@ public class FastaIndexer {
       Statement select = connection.createStatement();
       PreparedStatement update = connection.prepareStatement(UPDATE_FASTA_INDEX_FILE);
 
-      ResultSet rs = select.executeQuery(SELECT_ENSEMBL_DNA_FASTA_FILES);
+      //ResultSet rs = select.executeQuery(SELECT_ENSEMBL_DNA_FASTA_FILES);
+      ResultSet rs = select.executeQuery(SELECT_UCSC_MAMMAL_DNA_FASTA_FILES);
       while (rs.next()) {
         Integer id = rs.getInt(1);
         String fastaFile = rs.getString(2);
@@ -158,6 +159,7 @@ public class FastaIndexer {
     }
     logger.log(Level.INFO, "Successfully updated tblSequenceFile table.");
   }
+
   /**
    * Gets the database source when given the database directory.
    * @param dbDir the directory containing the database

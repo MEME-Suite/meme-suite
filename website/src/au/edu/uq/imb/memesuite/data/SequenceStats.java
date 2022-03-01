@@ -10,9 +10,9 @@ import java.util.Collection;
 /**
  * Calculate statistics on the sequences
  */
-public final class SequenceStats implements SequenceInfo {
+public class SequenceStats implements SequenceInfo {
+  public SampleStats stats;
   private boolean frozen;
-  private SampleStats stats;
   private long seqLength;
   private long[] asciiCounts;
   private AlphStd alphabetGuess;

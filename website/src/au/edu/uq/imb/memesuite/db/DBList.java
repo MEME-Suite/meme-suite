@@ -97,13 +97,24 @@ public class DBList {
     }
     return count;
   }
+
   protected PreparedStatement prepareCategoriesQuery(Connection conn,
       boolean shortOnly, Set<AlphStd> allowedAlphabets) throws SQLException {
     return conn.prepareStatement(SQL.SELECT_UNSORTED_CATEGORIES);
   }
 
+  protected PreparedStatement prepareIndexedGenomeCategoriesQuery(
+    Connection conn) throws SQLException {
+    return conn.prepareStatement(SQL.SELECT_INDEXED_GENOME_CATEGORIES);
+  }
+
   public List<Category> getCategories(boolean shortOnly, Set<AlphStd> allowedAlphabets) throws SQLException {
     CategoryView view = new CategoryView(shortOnly, allowedAlphabets);
+    return view.items;
+  }
+
+  public List<Category> getIndexedGenomeCategories() throws SQLException {
+    IndexedGenomeCategoryView view = new IndexedGenomeCategoryView();
     return view.items;
   }
 
@@ -274,6 +285,25 @@ public class DBList {
 
     protected PreparedStatement prepareStatement(Connection conn) throws SQLException {
       return prepareCategoriesQuery(conn, shortOnly, allowedAlphabets);
+    }
+
+    protected Category constructData(ResultSet rset) throws SQLException {
+      long id = rset.getLong(1);
+      String name = rset.getString(2);
+      long count = rset.getLong(3);
+      boolean priors = rset.getBoolean(4);
+      return new Category(id, name, count, priors);
+    }
+  }
+
+  public class IndexedGenomeCategoryView extends AbstractView<Category> {
+
+    public IndexedGenomeCategoryView() throws SQLException {
+      connect();
+    }
+
+    protected PreparedStatement prepareStatement(Connection conn) throws SQLException {
+      return prepareIndexedGenomeCategoriesQuery(conn);
     }
 
     protected Category constructData(ResultSet rset) throws SQLException {
