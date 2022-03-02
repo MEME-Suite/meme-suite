@@ -126,7 +126,6 @@
           <!--{subtitle}-->Enter sequences in which you want to analyze motif spacings.<!--{/subtitle}-->
           <!--{default}-->FILE<!--{/default}-->
           <!--{register}-->register_component<!--{/register}-->
-          <!--{disable_bed/}-->
           <!--{/sequences}-->
 
           <!--{primary}-->

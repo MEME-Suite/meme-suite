@@ -16,8 +16,9 @@
     <script src="../js/site.js"></script>
     <script src="../js/alphabet_parser.js"></script>
     <script src="../js/fasta-debug.js"></script>
-    <script src="../js/component_sequences.js"></script>
+    <script src="../js/bedchecker.js" type="text/javascript"></script>
     <script src="../js/bg_parser.js"></script>
+    <script src="../js/component_sequences.js"></script>
     <script src="../js/component_bfile.js"></script>
     <script src="../js/motif_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
@@ -215,7 +216,6 @@
           <!--{title}-->Input the sequences<!--{/title}--><br>
           <!--{subtitle}-->Enter the sequences in which you want to measure motif enrichment.<!--{/subtitle}--><br>
           <!--{default}-->FILE<!--{/default}-->
-          <!--{alphabets}-->DNA RNA Protein<!--{/alphabets}-->
           <!--{min_seq_len}-->3<!--{/min_seq_len}-->
           <!--{min_seq_count}-->2<!--{/min_seq_count}-->
 	  <!--{max_seq_count}-->2500000<!--{/max_seq_count}-->

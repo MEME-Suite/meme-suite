@@ -221,7 +221,6 @@
           <!--{max_seq_total}-->80000000<!--{/max_seq_total}-->
           <!--{register}-->register_component<!--{/register}-->
           </p>
-          <!--{disable_bed/}-->
           <!--{/sequences}-->
 
           <div id="discr_sequences_area" style="display:none">
