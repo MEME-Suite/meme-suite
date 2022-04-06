@@ -7,7 +7,7 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.4.0",
+        "version": "5.4.1",
         "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": [
           "streme", "-p", "common/lipocalin.s", "-oc", "results/streme6",
@@ -215,7 +215,7 @@
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
             ],
             "max_sites": 1,
             "site_hist": [0, 3],
@@ -292,7 +292,7 @@
             "test_evalue": "2.0e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 0.1,
+            "elapsed_time": 0.0,
             "total_sites": 3,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -303,7 +303,7 @@
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
             ],
             "max_sites": 2,
             "site_hist": [0, 2, 1],
@@ -363,12 +363,12 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 0.06
+          "cpu": 0.05
         }
       };
     </script>
     <script>
-var site_url = "https://meme-suite.org/meme";
+var site_url = "http://localhost:8080/meme_5.4.1";
 </script>
     <script>
 /*
@@ -4815,7 +4815,8 @@ function make_distribution(motif) {
   var rset = new CentrimoRSet(seq_len);
   if (motif["site_distr"]) {
     rset.add("", "", color, motif["len"], motif["total_sites"], motif["site_distr"]);
-    var graph = new CentrimoGraph(rset, triangular_weights(20), null, null, null, null, data["options"]["align"], motif["len"]);
+    var smooth_width = Math.min(20, motif["site_distr"].length);
+    var graph = new CentrimoGraph(rset, triangular_weights(smooth_width), null, null, null, null, data["options"]["align"], motif["len"]);
     add_draw_task(canvas, new DelayCentrimoPlotTask(graph, canvas));
   }
   return canvas;
@@ -8095,7 +8096,7 @@ tbody.collapsed *.less {
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_submit_dl">
-      <script>print_doc_para("pop_submit_dl", "discovery", "submit_dl", "https://meme-suite.org/meme");</script>
+      <script>print_doc_para("pop_submit_dl", "discovery", "submit_dl", "http://localhost:8080/meme_5.4.1");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_site_distr">
@@ -8328,7 +8329,7 @@ tbody.collapsed *.less {
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
-        <a href="https://meme-suite.org/meme/doc/streme.html">https://meme-suite.org/meme/doc/streme.html</a>. <br />
+        <a href="http://localhost:8080/meme_5.4.1/doc/streme.html">http://localhost:8080/meme_5.4.1/doc/streme.html</a>. <br />
         To get a copy of the MEME software please access 
         <a href="https://meme-suite.org">https://meme-suite.org</a>.
       </p>

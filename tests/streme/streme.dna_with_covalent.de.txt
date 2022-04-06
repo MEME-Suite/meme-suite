@@ -1,9 +1,9 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.4.0 (Release date: Mon Aug 16 16:18:19 2021 -0700)
+MEME version 5.4.1 (Release date: Mon Aug 16 16:18:19 2021 -0700)
 
-For further information on how to interpret these results please access https://meme-suite.org/meme.
+For further information on how to interpret these results please access http://localhost:8080/meme_5.4.1.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
 
 ********************************************************************************
@@ -88,5 +88,5 @@ COMMAND:	streme -p common/dna_with_covalent.fa -oc results/streme8 -objfun de -o
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	24.03 seconds
+FINALTIME:	28.80 seconds
 ********************************************************************************

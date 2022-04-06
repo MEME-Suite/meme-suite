@@ -115,7 +115,8 @@ function make_distribution(motif) {
   var rset = new CentrimoRSet(seq_len);
   if (motif["site_distr"]) {
     rset.add("", "", color, motif["len"], motif["total_sites"], motif["site_distr"]);
-    var graph = new CentrimoGraph(rset, triangular_weights(20), null, null, null, null, data["options"]["align"], motif["len"]);
+    var smooth_width = Math.min(20, motif["site_distr"].length);
+    var graph = new CentrimoGraph(rset, triangular_weights(smooth_width), null, null, null, null, data["options"]["align"], motif["len"]);
     add_draw_task(canvas, new DelayCentrimoPlotTask(graph, canvas));
   }
   return canvas;

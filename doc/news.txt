@@ -1,4 +1,32 @@
 #### MEME SUITE NEWS
+<p><hr></p>
+* [Mar 20, 2022] Update of MEME Suite <b>Motif Databases</b>
+        <ul>
+		<li> The JASPAR 2022 database released on January 18, 2022 has
+		been replaced with a corrected version because it was defective.
+		Do not use the version of the JASPAR 2022 database that was 
+		available on the MEME Suite downloads page in file
+		motif_databases.12.22.tgz. You can now download the corrected
+		database TAR file using the "Download & Install" menu.</li>
+        </ul>
+
+<p><hr></p>
+* [January 18, 2022] Update of MEME Suite <b>Motif Databases</b>
+        <ul>
+                <li> JASPAR versions 2020 and 2022 are now available.</li>
+                <li> miRBase version 22 is now available.</li>
+                <li> PROSITE protein motifs are now available.</li>
+        </ul>
+
+<p><hr></p>
+* [August 25, 2021] Release of MEME version 5.4.1
+        <li><b>Bug Fixes</b></li>
+        <ul>
+          <li>Fixed bug in MEME HTML output files that caused the "Motif Locations"
+          download buttons to fail when the file was on the server.</li>
+        </ul>
+
+<p><hr></p>
 * [August 2021] Release of MEME Suite 5.4.0
         <li><b>New Features and Enhancements</b>
           <ul>
@@ -108,6 +136,7 @@
           </ul>
       </ul>
 
+<p><hr></p>
 * [8 February 2021] Release of MEME Suite 5.3.2
         <li><b>Bug Fixes</b>
         <ul>
@@ -123,6 +152,7 @@
         </ul>
       </ul>
 
+<p><hr></p>
 * [27 January 2021] Release of MEME Suite 5.3.1
         <li><b>New Features and Enhancements</b>
           <ul>
@@ -145,6 +175,7 @@
           </ul>
         </li>
 
+<p><hr></p>
 * [29 November 2020] Release of MEME Suite 5.3.0.
         <li><b>New Features and Enhancements</b>
           <ul>
@@ -193,6 +224,8 @@
                 the do with GCC v10.
             <li>General: Fixed bug in SameSite attribute of Google Analytics cookies.
           </ul>
+
+<p><hr></p>
 * [24 October 2020] Release of MEME Suite 5.2.0.
         <li><b>New Features and Enhancements</b>
           <ul>
@@ -246,7 +279,10 @@
           </ul>
         </li>
       </ul>
+
+<p><hr></p>
 * [28 October 2019] The HT-SELEX motif database---Human Methylcytosine (Yin2017)---is now available for use with Tomtom and other MEME Suite tools.  These motifs are from the Yin et al., Science 2017 paper.  They are motifs for Human TFs binding to fully methylated CpGs.  The HOCOMOCO Human v11 databases have also been updated to remove motifs that were retracted by the authors of that database.
+
 <p><hr></p>
 * [01 February 2020] Release of MEME Suite 5.1.1.
       <ul>
@@ -287,6 +323,8 @@
             </li>
 	  </ul>
       </ul>
+
+<p><hr></p>
 * [13 October 2019] Release of MEME Suite 5.1.0.
       <ul>
         <li><b>New Features and Enhancements</b>
@@ -345,6 +383,8 @@
   </ul>
   <p>
     <hr>
+
+<p><hr></p>
  * [19 March 2019] Release of MEME Suite 5.0.5.
       <ul>
         <li><b>New Features and Enhancements</b>
@@ -394,6 +434,7 @@
     </ul>
     </p>
   
+<p><hr></p>
 * [25 January 2019] Release of MEME Suite 5.0.4.
       <ul>
 	<li>
@@ -443,6 +484,8 @@
 	  </ul>
         </li>
       </ul>
+
+<p><hr></p>
 * [02 December 2018] Release of MEME Suite 5.0.3.
       <ul>
 	<li>
@@ -479,6 +522,8 @@
           </ul>
         </li>
       </ul>
+
+<p><hr></p>
 * [30 August 2018] Release of MEME Suite 5.0.2.
       <ul>
 	<li>
@@ -520,7 +565,11 @@
 	  </ul>
 	</li>
       </ul>
+
+<p><hr></p>
 * [28 August 2018] Release of new motif databases (Version 12.18)
+
+<p><hr></p>
 * [31 July 2018] Release of MEME Suite 5.0.1 patch 1.
       <ul>
       <li>
@@ -531,6 +580,8 @@
       </ul>
       </li>
      </ul>
+
+<p><hr></p>
 * [21 June 2018] Release of MEME Suite 5.0.1.
       <ul>
       <li>
@@ -552,6 +603,7 @@
       </li>
       </ul>
 
+<p><hr></p>
 * [06 June 2018] Release of MEME Suite 5.0.0
       <ul>
         <li><b>Highlights</b></li>

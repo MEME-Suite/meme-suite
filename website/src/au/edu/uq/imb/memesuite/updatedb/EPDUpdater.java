@@ -41,14 +41,14 @@ public class EPDUpdater extends SequenceUpdater {
     super("EPD Downloader", dataSource, dbLock, binDir, dbDir, worker, status);
 
     Properties conf = loadConf(EPDUpdater.class, dbDir, "EPDUpdater.properties");
-    host = conf.getProperty("host", "ftp.epd.unil.ch").trim();
+    host = conf.getProperty("host", "ccg.epfl.ch").trim();
     path = conf.getProperty("path", "/epd/views/").trim();
     ftpLog = conf.getProperty("ftp.log", "").trim();
     retain = getConfInt(conf, "retain", 1, null, 1);
     category = conf.getProperty("category.name", "Other Databases");
     listingName = conf.getProperty("listing.name", "Eukaryotic Promoter Database");
     listingDescription = conf.getProperty("listing.description",
-        "<a href=\"http://epd.vital-it.ch\">Eucaryotic Promoter Database</a>");
+        "<a href=\"https://epd.epfl.ch/EPD_database.php\">Eukaryotic Promoter Database</a>");
   }
 
   @Override

@@ -6,7 +6,7 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.4.0",
+        "version": "5.4.1",
         "revision": "69feb327044e186cd629db061c94b8584d0ca60e",
         "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": [
@@ -26,14 +26,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.022139,
+            "time": 0.012845,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme7/background",
             "status": 0,
             "oot": false,
-            "time": 0.016331,
+            "time": 0.009857,
             "outputs": [
               {
                 "name": "Background",
@@ -45,7 +45,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme7/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile results/xstreme7/background --seed 0 --align center --evalue --thresh 0.5 --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 22.275857,
+            "time": 6.417195,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -63,7 +63,7 @@
             "cmd": "meme -oc results/xstreme7/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme7/background -markov_order 2 -seed 0 -dna -revcomp -nmotifs 4 -p 6 -nostatus -searchsize 50000 common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 132.040267,
+            "time": 77.854299,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -81,7 +81,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/sea_disc_out --qvalue --thresh 1 --order 2 --bfile results/xstreme7/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme7/meme_out/meme.xml --m results/xstreme7/streme_out/streme.xml --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.297656,
+            "time": 0.222139,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -96,7 +96,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/sea_out --thresh 0.5 --order 2 --bfile results/xstreme7/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme7/meme_out/meme.xml --m results/xstreme7/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 2.824082,
+            "time": 1.910174,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -114,14 +114,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme7/background --seed 0 --motif-pseudo 0.01 --p common/nrmix.100bp.fa --m results/xstreme7/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.40683,
+            "time": 0.27489,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme7/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme7/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.282328,
+            "time": 0.884836,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -139,7 +139,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme7/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme7/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.298755,
+            "time": 0.90204,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -157,7 +157,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme7/combined.meme results/xstreme7/combined.meme 1> results/xstreme7/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 1.073339,
+            "time": 0.722192,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -169,7 +169,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_1 --bgfile results/xstreme7/background --motif 6-GCCACCAGRGGGCRG results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.095503,
+            "time": 0.06624,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -187,7 +187,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_2 --bgfile results/xstreme7/background --motif DHWTGCTGAGTCAT results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.184406,
+            "time": 0.119936,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -205,7 +205,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_3 --bgfile results/xstreme7/background --motif 2-CCCCTCCCCT results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.093807,
+            "time": 0.062628,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -223,7 +223,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_4 --bgfile results/xstreme7/background --motif 1-VTTATC results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.073903,
+            "time": 0.049261,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -241,7 +241,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_5 --bgfile results/xstreme7/background --motif CCDCYYCC results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.172033,
+            "time": 0.120021,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -259,7 +259,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_6 --bgfile results/xstreme7/background --motif 4-CAACCACA results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.092267,
+            "time": 0.063344,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -277,7 +277,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_7 --bgfile results/xstreme7/background --motif 5-GACTACAK results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.090419,
+            "time": 0.061033,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -295,7 +295,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme7/fimo_out_8 --bgfile results/xstreme7/background --motif WAAAAAAAAAAAVAA results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.183479,
+            "time": 0.120899,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -472,7 +472,7 @@
               0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 2, 0, 1, 0,
               1, 0, 1, 2, 1, 1, 0, 0, 2, 0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 2, 1,
               1, 1, 0, 0, 0, 2, 1, 0, 1, 1, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0,
-              0
+              0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 65, 12],
@@ -603,7 +603,7 @@
               1, 0, 1, 1, 0, 0, 1, 3, 1, 0, 2, 1, 0, 0, 0, 0, 0, 0, 2, 1, 1,
               3, 1, 1, 2, 1, 2, 0, 3, 0, 2, 1, 3, 1, 0, 1, 1, 3, 0, 0, 0, 2,
               2, 1, 0, 1, 0, 0, 2, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1,
-              0, 0
+              0, 0, 0
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 30, 1, 1],
@@ -688,7 +688,7 @@
               3, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 3, 1, 3, 3, 0, 1,
               1, 0, 0, 3, 2, 0, 1, 0, 0, 2, 1, 1, 1, 3, 2, 1, 0, 0, 1, 1, 0,
               3, 0, 1, 0, 1, 0, 0, 4, 2, 0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 2, 1,
-              2, 0, 1, 1, 0, 2
+              2, 0, 1, 1, 0, 2, 0
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 70, 12, 3],
@@ -729,7 +729,7 @@
               0, 0, 2, 0, 2, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0,
               0, 1, 0, 1, 0, 0, 2, 0, 1, 2, 1, 1, 0, 0, 2, 1, 1, 1, 0, 1, 1,
               0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 2,
-              0, 0, 0, 2, 2
+              0, 0, 0, 2, 2, 2
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 59, 7]
@@ -770,7 +770,7 @@
               0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 2, 0, 1, 0, 1, 0, 0, 3, 0,
               0, 1, 2, 1, 1, 0, 1, 1, 1, 1, 0, 1, 2, 1, 0, 0, 0, 0, 1, 0, 1,
               0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1,
-              0, 0, 0, 0, 0
+              0, 0, 0, 0, 0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 31, 7]
@@ -814,7 +814,7 @@
               0, 1, 1, 0, 0, 1, 3, 0, 1, 1, 2, 1, 0, 0, 0, 0, 1, 0, 0, 2, 2,
               1, 2, 0, 2, 1, 1, 2, 1, 0, 1, 1, 2, 0, 1, 0, 1, 2, 0, 0, 0, 0,
               1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
-              0
+              0, 0
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 47, 7, 1]
@@ -888,7 +888,7 @@
               0, 4, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 3, 1, 2, 1, 0, 3, 0, 2, 1,
               0, 1, 1, 1, 0, 1, 1, 1, 3, 0, 1, 2, 3, 1, 1, 0, 2, 2, 1, 2, 0,
               0, 2, 2, 0, 2, 1, 2, 0, 0, 2, 0, 0, 2, 1, 0, 1, 1, 0, 3, 2, 2,
-              4, 0, 0, 0, 1, 0, 2, 1, 1, 0
+              4, 0, 0, 0, 1, 0, 2, 1, 1, 0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 64, 9],
@@ -933,7 +933,7 @@
               0, 0, 0, 1, 1, 1, 0, 1, 0, 2, 0, 0, 1, 2, 0, 1, 1, 0, 1, 1, 1,
               0, 2, 0, 0, 2, 1, 1, 1, 2, 1, 0, 0, 2, 2, 0, 0, 1, 0, 2, 1, 0,
               0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0
+              0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 67, 4]
@@ -976,7 +976,7 @@
               0, 2, 0, 1, 1, 1, 1, 3, 3, 3, 0, 1, 2, 0, 1, 0, 3, 1, 0, 2, 1,
               1, 1, 0, 4, 1, 0, 2, 1, 2, 2, 0, 3, 1, 1, 3, 0, 1, 0, 1, 3, 1,
               2, 2, 1, 1, 2, 1, 1, 0, 0, 2, 1, 0, 2, 0, 1, 4, 3, 0, 1, 0, 1,
-              2, 2
+              2, 2, 2
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 81, 15, 1]
@@ -1016,7 +1016,7 @@
               0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 0, 1, 1, 2, 0, 0, 0, 1, 1, 1, 2,
               0, 1, 0, 4, 0, 0, 0, 1, 1, 2, 2, 1, 0, 1, 1, 0, 0, 2, 0, 1, 1,
               0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0,
-              1, 0, 0, 0, 0
+              1, 0, 0, 0, 0, 1
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 45, 5, 1]
@@ -1056,7 +1056,7 @@
               0, 0, 1, 0, 1, 0, 2, 1, 2, 2, 0, 0, 3, 0, 1, 1, 1, 1, 0, 1, 1,
               0, 0, 0, 0, 1, 1, 0, 0, 1, 3, 1, 1, 2, 0, 1, 2, 1, 0, 0, 0, 0,
               0, 1, 0, 0, 1, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 1, 0, 0, 0
+              0, 1, 0, 0, 0, 0
             ],
             "sea_max_sites": 5,
             "sea_site_hist": [0, 24, 11, 2, 0, 1]
@@ -1132,7 +1132,7 @@
               1, 1, 1, 1, 0, 0, 1, 2, 0, 1, 1, 1, 0, 0, 0, 0, 1, 2, 0, 0, 0,
               1, 1, 1, 3, 1, 3, 0, 2, 2, 0, 0, 0, 1, 1, 0, 2, 0, 0, 3, 2, 1,
               0, 1, 1, 0, 0, 2, 2, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0,
-              0
+              0, 0
             ],
             "sea_max_sites": 4,
             "sea_site_hist": [0, 92, 18, 5, 2]
@@ -1226,7 +1226,7 @@
               1, 1, 1, 2, 1, 0, 0, 1, 2, 1, 2, 1, 2, 2, 1, 1, 0, 1, 4, 1, 1,
               2, 0, 1, 2, 1, 1, 2, 4, 1, 3, 0, 2, 1, 1, 0, 0, 1, 1, 2, 2, 1,
               3, 0, 0, 2, 1, 0, 3, 0, 1, 2, 0, 1, 1, 2, 1, 2, 3, 0, 0, 0, 2,
-              3, 2, 0, 1, 0, 1, 1, 1
+              3, 2, 0, 1, 0, 1, 1, 1, 0
             ],
             "sea_max_sites": 4,
             "sea_site_hist": [0, 59, 9, 0, 1],
@@ -1267,7 +1267,7 @@
               2, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 2, 2,
               1, 1, 0, 1, 1, 1, 2, 0, 0, 1, 0, 0, 1, 0, 1, 0, 2, 2, 0, 1, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1,
-              0, 0, 0, 0, 0
+              0, 0, 0, 0, 0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 40, 9]
@@ -1304,7 +1304,7 @@
               1, 0, 1, 2, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 3, 0, 0, 0, 0,
               1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 2, 1, 1, 0, 0, 1, 0, 1, 0, 0,
               2, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 2, 1, 0, 2,
-              0, 1, 0, 0, 0, 2, 2, 1
+              0, 1, 0, 0, 0, 2, 2, 1, 1
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 26, 2]
@@ -1346,7 +1346,7 @@
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0, 1, 0, 0, 0, 0,
               0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              1, 0, 0
+              1, 0, 0, 0
             ],
             "sea_max_sites": 4,
             "sea_site_hist": [0, 25, 8, 2, 1]
@@ -1386,7 +1386,7 @@
               0, 0, 0, 1, 0, 2, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 0, 1, 1, 0, 1,
               1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 4, 2, 1, 1, 3, 2, 1, 0, 0, 0, 3,
               2, 0, 0, 0, 0, 1, 0, 2, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0,
-              0, 0, 1, 0, 0
+              0, 0, 1, 0, 0, 0
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 40, 6, 1]
@@ -1426,7 +1426,7 @@
               0, 0, 0, 1, 0, 2, 1, 2, 1, 1, 1, 2, 0, 1, 1, 2, 0, 0, 1, 0, 1,
               0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 3, 2, 0, 1, 1, 2, 1, 0, 0, 0, 2,
               1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0
+              0, 0, 0, 0, 0, 0
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 41, 9, 2]
@@ -1470,7 +1470,7 @@
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 1, 0, 0, 0, 0, 0,
               0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0,
               0, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
-              0
+              0, 0
             ],
             "sea_max_sites": 6,
             "sea_site_hist": [0, 30, 16, 4, 2, 0, 1]
@@ -1528,7 +1528,7 @@
               0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1,
               0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 1,
               0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1,
-              1, 0, 0, 0, 0, 0, 0, 0
+              1, 0, 0, 0, 0, 0, 0, 0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 54, 3],
@@ -1569,7 +1569,7 @@
               0, 0, 0, 1, 0, 2, 1, 2, 1, 1, 1, 2, 0, 1, 1, 1, 0, 0, 1, 0, 1,
               1, 0, 0, 1, 3, 0, 0, 1, 1, 1, 3, 2, 1, 1, 3, 2, 1, 0, 0, 1, 3,
               2, 0, 0, 0, 0, 1, 0, 2, 0, 1, 3, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0,
-              0, 0, 1, 0, 0
+              0, 0, 1, 0, 0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 33, 7]
@@ -1609,7 +1609,7 @@
               0, 0, 0, 1, 0, 2, 1, 1, 1, 0, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0,
               0, 0, 1, 0, 1, 0, 0, 2, 2, 0, 0, 1, 0, 1, 0, 0, 0, 0, 2, 0, 0,
               1, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, 0, 1, 0, 2, 0,
-              0, 0, 1, 1, 2
+              0, 0, 1, 1, 2, 1
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 56, 7]
@@ -1650,7 +1650,7 @@
               0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 2, 1,
               1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0,
               0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0
+              0, 0, 0, 0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 44, 8]
@@ -1696,7 +1696,7 @@
               0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0,
               0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 2, 1, 0, 0, 0, 1,
               1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 2, 0,
-              0, 1, 0, 0, 0, 1, 2, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1
+              0, 1, 0, 0, 0, 1, 2, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 65, 13, 2]
@@ -1743,7 +1743,7 @@
               0, 0, 0, 3, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1,
               0, 1, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 2, 1, 1, 0, 1, 1,
               1, 3, 0, 3, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 2, 1, 0, 1,
-              0, 0, 0, 2, 2, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0
+              0, 0, 0, 2, 2, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0
             ],
             "sea_max_sites": 4,
             "sea_site_hist": [0, 122, 38, 6, 1]
@@ -1788,7 +1788,7 @@
               0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 2, 0, 2,
               0, 1, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 3, 1, 0, 0,
               1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-              0
+              0, 1
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 25, 3]
@@ -1907,7 +1907,7 @@
               1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 2, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1,
               1, 0, 0, 2, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1,
               0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0,
-              1, 0, 0, 0, 0, 0
+              1, 0, 0, 0, 0, 0, 0
             ],
             "sea_max_sites": 4,
             "sea_site_hist": [0, 127, 38, 11, 3]
@@ -1944,7 +1944,7 @@
               2, 1, 1, 0, 0, 1, 2, 1, 0, 1, 0, 2, 0, 0, 0, 0, 0, 1, 1, 1, 0,
               0, 1, 0, 0, 0, 2, 0, 1, 0, 1, 0, 3, 1, 1, 0, 1, 0, 0, 0, 0, 1,
               1, 1, 0, 0, 2, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 3, 2, 0, 0, 0, 1,
-              2, 2, 1, 1, 0, 0, 0, 0
+              2, 2, 1, 1, 0, 0, 0, 0, 0
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 95, 19, 4],
@@ -2080,7 +2080,7 @@
               0, 0, 1, 1, 0, 0, 1, 3, 1, 1, 2, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1,
               3, 1, 1, 2, 1, 1, 0, 3, 0, 2, 1, 3, 0, 0, 1, 1, 2, 1, 0, 0, 2,
               1, 0, 0, 1, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
-              0, 0
+              0, 0, 1
             ],
             "sea_max_sites": 5,
             "sea_site_hist": [0, 67, 31, 6, 2, 2]
@@ -2145,7 +2145,7 @@
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 2, 0, 1, 0,
-              0
+              0, 0
             ],
             "sea_max_sites": 10,
             "sea_site_hist": [0, 16, 5, 4, 0, 1, 0, 1, 0, 1, 1],
@@ -2298,7 +2298,7 @@
       };
     </script>
     <script>
-var site_url = "https://meme-suite.org/meme";
+var site_url = "http://localhost:8080/meme_5.4.1";
 </script>
     <script>
 /*
@@ -6901,7 +6901,8 @@ function make_distribution(seq_len, motif) {
   var rset = new CentrimoRSet(seq_len);
   if (motif["sea_site_distr"]) {
     rset.add("", "", color, motif["len"], motif["sea_total_sites"], motif["sea_site_distr"]);
-    var graph = new CentrimoGraph(rset, triangular_weights(20), null, null, null, null, data["align"], motif["len"]);
+    var smooth_width = Math.min(20, motif["sea_site_distr"].length);
+    var graph = new CentrimoGraph(rset, triangular_weights(smooth_width), null, null, null, null, data["align"], motif["len"]);
     add_draw_task(canvas, new DelayCentrimoPlotTask(graph, canvas));
   }
   return canvas;
@@ -9331,7 +9332,7 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="https://meme-suite.org/meme/doc/xstreme-output-format.html">https://meme-suite.org/meme/doc/xstreme-output-format.html</a>.<br>
+      <a href="http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html">http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html</a>.<br>
       To get a copy of the MEME software please access
       <a href="https://meme-suite.org">https://meme-suite.org</a>.
     </p>

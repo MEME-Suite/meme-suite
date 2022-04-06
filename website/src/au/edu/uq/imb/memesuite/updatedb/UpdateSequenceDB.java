@@ -1191,7 +1191,7 @@ public class UpdateSequenceDB {
 
     SimpleJSAP jsap = new SimpleJSAP(
       "update-sequence-db",
-      "Update sequence databases; optionally remove old databases.",
+      "  Updates sequence databases; optionally removes old databases.",
       parameters.toArray(new Parameter[parameters.size()])
     );
     JSAPResult config = jsap.parse(args);

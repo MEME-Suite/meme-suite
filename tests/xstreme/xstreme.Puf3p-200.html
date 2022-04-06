@@ -6,7 +6,7 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.4.0",
+        "version": "5.4.1",
         "revision": "69feb327044e186cd629db061c94b8584d0ca60e",
         "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": [
@@ -24,14 +24,14 @@
             "cmd": "getsize common/Puf3p-200.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.021853,
+            "time": 0.012168,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -rna -m 2 -pseudo 1 common/Puf3p-200.s results/xstreme3/background",
             "status": 0,
             "oot": false,
-            "time": 0.021177,
+            "time": 0.009764,
             "outputs": [
               {
                 "name": "Background",
@@ -43,7 +43,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme3/streme_out -rna --minw 6 --maxw 15 --order 2 --bfile results/xstreme3/background --seed 0 --align center --evalue --thresh 0.2 --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 4.218352,
+            "time": 1.508383,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -61,7 +61,7 @@
             "cmd": "meme -oc results/xstreme3/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme3/background -markov_order 2 -seed 0 -rna -evt 0.05 -p 6 -nostatus common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 7.387048,
+            "time": 4.576882,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -79,7 +79,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/sea_out --qvalue --thresh 1 --order 2 --bfile results/xstreme3/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme3/meme_out/meme.xml --m results/xstreme3/streme_out/streme.xml --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.134546,
+            "time": 0.089923,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -94,14 +94,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme3/background --seed 0 --motif-pseudo 0.01 --p common/Puf3p-200.s --m results/xstreme3/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.05886,
+            "time": 0.042094,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme3/combined.meme results/xstreme3/combined.meme 1> results/xstreme3/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.047696,
+            "time": 0.035937,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -113,7 +113,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_1 --bgfile results/xstreme3/background --motif UHWWCHUGUAAAUA results/xstreme3/meme_out/meme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.096851,
+            "time": 0.067103,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -131,7 +131,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_2 --bgfile results/xstreme3/background --motif 2-UUAAUAAAAWWAAW results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.050247,
+            "time": 0.039371,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -149,7 +149,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_3 --bgfile results/xstreme3/background --motif 3-UUUUUCUCU results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.050268,
+            "time": 0.043437,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -167,7 +167,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_4 --bgfile results/xstreme3/background --motif 4-GAUGACA results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.0499,
+            "time": 0.043547,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -313,7 +313,7 @@
               1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 3, 3, 2, 0, 0, 2, 2, 5, 6, 5,
               3, 4, 5, 1, 0, 1, 0, 0, 0, 1, 3, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0,
               0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0,
-              0, 0
+              0, 0, 0
             ],
             "sea_max_sites": 1,
             "sea_site_hist": [0, 54],
@@ -354,7 +354,7 @@
               0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 0, 3, 1, 2, 0, 0, 2,
               3, 5, 6, 6, 4, 2, 5, 0, 0, 1, 0, 0, 0, 1, 3, 0, 0, 0, 1, 0, 1,
               0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0,
-              0, 0, 0, 0
+              0, 0, 0, 0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 57, 2]
@@ -397,7 +397,7 @@
               0, 0, 0, 1, 1, 1, 1, 0, 2, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0,
               2, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 1, 1, 2, 0, 0, 0, 0, 1, 0, 1,
               0, 0, 0, 1, 0, 1, 0, 2, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0, 1, 2, 2,
-              1, 1
+              1, 1, 2
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 51, 8],
@@ -436,7 +436,7 @@
               0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
               0, 0, 0, 1, 0, 1, 1, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 1, 2, 1, 0,
               0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0,
-              0, 1, 0, 0, 0, 0, 0
+              0, 1, 0, 0, 0, 0, 0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 11, 1],
@@ -473,7 +473,7 @@
               1, 2, 0, 0, 0, 0, 1, 1, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
               0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1,
               1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 1, 1, 1, 0, 1, 1,
-              0, 0, 0, 0, 1, 0, 0, 3, 1
+              0, 0, 0, 0, 1, 0, 0, 3, 1, 2
             ],
             "sea_max_sites": 5,
             "sea_site_hist": [0, 50, 30, 13, 3, 1],
@@ -514,7 +514,7 @@
       };
     </script>
     <script>
-var site_url = "https://meme-suite.org/meme";
+var site_url = "http://localhost:8080/meme_5.4.1";
 </script>
     <script>
 /*
@@ -5117,7 +5117,8 @@ function make_distribution(seq_len, motif) {
   var rset = new CentrimoRSet(seq_len);
   if (motif["sea_site_distr"]) {
     rset.add("", "", color, motif["len"], motif["sea_total_sites"], motif["sea_site_distr"]);
-    var graph = new CentrimoGraph(rset, triangular_weights(20), null, null, null, null, data["align"], motif["len"]);
+    var smooth_width = Math.min(20, motif["sea_site_distr"].length);
+    var graph = new CentrimoGraph(rset, triangular_weights(smooth_width), null, null, null, null, data["align"], motif["len"]);
     add_draw_task(canvas, new DelayCentrimoPlotTask(graph, canvas));
   }
   return canvas;
@@ -7547,7 +7548,7 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="https://meme-suite.org/meme/doc/xstreme-output-format.html">https://meme-suite.org/meme/doc/xstreme-output-format.html</a>.<br>
+      <a href="http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html">http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html</a>.<br>
       To get a copy of the MEME software please access
       <a href="https://meme-suite.org">https://meme-suite.org</a>.
     </p>

@@ -612,7 +612,7 @@ void output_json_site_distr(
   jsonwr_lng_prop(json_output, "total_sites", model->total_sites);
   jsonwr_property(json_output, "site_distr");
   jsonwr_start_array_value(json_output);
-  for (i=0; i<maxlen-w; i++) {
+  for (i=0; i<maxlen-w+1; i++) {
     jsonwr_lng_value(json_output, model->site_distr[i]);
   }
   jsonwr_end_array_value(json_output);

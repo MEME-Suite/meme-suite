@@ -13,6 +13,6 @@ RANK	DB	ID	ALT_ID	CONSENSUS	TP	TP%	FP	FP%	ENR_RATIO	SCORE_THR	PVALUE	LOG_PVALUE	
 12	common/Jaspar-subset2.meme	MA0039.1	Klf4	WAARGRAAGG	150	88.76	137	81.07	1.09	1.4	2.90e-1	-1.24	3.78e0	1.33	3.15e-1	-1.16
 13	common/Jaspar-subset.meme	MA0163.1	PLAG1	GGGGCCCAAGGGGG	1	0.59	0	0.00	2	14	5.00e-1	-0.69	6.50e0	1.87	5.00e-1	-0.69
 
-# SEA (Simple Enrichment Analysis): Version 5.4.0 compiled on Aug 20 2021 at 15:30:59
-# The format of this file is described at https://meme-suite.org/meme/doc/sea-output-format.html.
+# SEA (Simple Enrichment Analysis): Version 5.4.1 compiled on Jan 18 2022 at 11:25:53
+# The format of this file is described at http://localhost:8080/meme_5.4.1/doc/sea-output-format.html.
 # sea --verbosity 1 --oc results/sea2 --p common/Klf1-200-100.fa --n common/Klf1-200-100-shuffled.py2.fa --motif-pseudo 0 --hofract 0 --m common/Jaspar-subset.meme --m common/Jaspar-subset2.meme --thresh 10

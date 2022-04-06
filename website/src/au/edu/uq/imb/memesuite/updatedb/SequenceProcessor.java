@@ -39,6 +39,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
   private ReadWriteLock dbLock;
   private File binDir;
   private File dbDir;
+  private File dbTarget;
   private MultiSourceStatus multiStatus;
   private Progress progress;
 
@@ -53,6 +54,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
     this.dbLock = dbLock;
     this.binDir = binDir;
     this.dbDir = dbDir;
+    //this.dbTarget = dbTarget;
     this.multiStatus = multiStatus;
     progress = null; // created in call
   }
@@ -415,10 +417,10 @@ public abstract class SequenceProcessor implements Callable<Void> {
     }
   }
 
-  protected boolean unpackSequences(Source genome) throws IOException, InterruptedException {
-    logger.log(Level.INFO, "Unpacking sequences for " + genome);
+  protected boolean unpackSequences(Source genome, File dbTarget) throws IOException, InterruptedException {
+    logger.log(Level.INFO, "Unpacking sequences for " + genome + " into " + dbTarget);
     progress.setTask("Unpacking sequences for " + genome, 0, -1);
-    File sequenceFile = new File(dbDir, genome.getNamePrefix() + ext(genome.guessAlphabet()));
+    File sequenceFile = new File(dbTarget, genome.getNamePrefix() + ext(genome.guessAlphabet()));
     OutputStream sequenceOut = null;
     try {
       sequenceOut = new BufferedOutputStream(new FileOutputStream(sequenceFile));
@@ -516,18 +518,18 @@ public abstract class SequenceProcessor implements Callable<Void> {
     return summaryMonitor.getSummary();
   }
 
-  protected void processSequences(Source genome) throws IOException, InterruptedException {
+  protected void processSequences(Source genome, File dbTarget) throws IOException, InterruptedException {
     logger.log(Level.INFO, "Calculating background and statistics of the " +
         "sequences in the file \"" + genome.getSequenceFile() + "\"");
     progress.setTask("Calculating background and statistics for " + genome, 0, genome.getSequenceFile().length());
     String seqs = genome.getSequenceFile().getName();
-    File bgFile = new File(dbDir, seqs + ".bfile");
+    File bgFile = new File(dbTarget, seqs + ".bfile");
     FastaGetMarkovSummary summary = generateBackground(binDir, genome.guessAlphabet(), genome.getSequenceFile(), bgFile, progress);
     genome.setBgFile(bgFile);
     genome.setStats(summary.count, summary.minLen, summary.maxLen, summary.avgLen, 0.0, summary.totalLen);
   }
 
-  protected SequenceKeys recordSequences(Source genome) throws SQLException {
+  protected SequenceKeys recordSequences(Source genome, File dbTarget) throws SQLException {
     Long categoryId = null, listingId = null;
     long fileId;
     logger.log(Level.INFO, "Creating database record for " + genome);

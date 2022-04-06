@@ -6,7 +6,7 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.4.0",
+        "version": "5.4.1",
         "revision": "69feb327044e186cd629db061c94b8584d0ca60e",
         "release": "Mon Aug 16 16:18:19 2021 -0700",
         "cmd": [
@@ -25,14 +25,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.019634,
+            "time": 0.014272,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme5/background",
             "status": 0,
             "oot": false,
-            "time": 0.016813,
+            "time": 0.010311,
             "outputs": [
               {
                 "name": "Background",
@@ -44,7 +44,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/sea_out --thresh 0.05 --order 2 --bfile results/xstreme5/background --seed 0 --align center --motif-pseudo 0.01 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 2.413137,
+            "time": 1.541675,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -62,14 +62,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme5/background --seed 0 --motif-pseudo 0.01 --p common/nrmix.100bp.fa --m results/xstreme5/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.135097,
+            "time": 0.092905,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme5/combined.meme results/xstreme5/combined.meme 1> results/xstreme5/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.117018,
+            "time": 0.076664,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -216,7 +216,7 @@
               0, 0, 2, 0, 2, 0, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 0,
               0, 1, 0, 1, 0, 0, 2, 0, 1, 2, 1, 1, 0, 0, 2, 1, 1, 1, 0, 1, 1,
               0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 1, 2,
-              0, 0, 0, 2, 2
+              0, 0, 0, 2, 2, 2
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 59, 7]
@@ -257,7 +257,7 @@
               0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 2, 0, 1, 0, 1, 0, 0, 3, 0,
               0, 1, 2, 1, 1, 0, 1, 1, 1, 1, 0, 1, 2, 1, 0, 0, 0, 0, 1, 0, 1,
               0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1,
-              0, 0, 0, 0, 0
+              0, 0, 0, 0, 0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 31, 7]
@@ -302,7 +302,7 @@
               0, 1, 1, 0, 0, 1, 3, 0, 1, 1, 2, 1, 0, 0, 0, 0, 1, 0, 0, 2, 2,
               1, 2, 0, 2, 1, 1, 2, 1, 0, 1, 1, 2, 0, 1, 0, 1, 2, 0, 0, 0, 0,
               1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0,
-              0
+              0, 0
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 47, 7, 1]
@@ -346,7 +346,7 @@
               0, 0, 0, 1, 1, 1, 0, 1, 0, 2, 0, 0, 1, 2, 0, 1, 1, 0, 1, 1, 1,
               0, 2, 0, 0, 2, 1, 1, 1, 2, 1, 0, 0, 2, 2, 0, 0, 1, 0, 2, 1, 0,
               0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0
+              0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 67, 4]
@@ -389,7 +389,7 @@
               0, 2, 0, 1, 1, 1, 1, 3, 3, 3, 0, 1, 2, 0, 1, 0, 3, 1, 0, 2, 1,
               1, 1, 0, 4, 1, 0, 2, 1, 2, 2, 0, 3, 1, 1, 3, 0, 1, 0, 1, 3, 1,
               2, 2, 1, 1, 2, 1, 1, 0, 0, 2, 1, 0, 2, 0, 1, 4, 3, 0, 1, 0, 1,
-              2, 2
+              2, 2, 2
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 81, 15, 1]
@@ -429,7 +429,7 @@
               0, 0, 1, 0, 0, 0, 0, 1, 0, 2, 0, 1, 1, 2, 0, 0, 0, 1, 1, 1, 2,
               0, 1, 0, 4, 0, 0, 0, 1, 1, 2, 2, 1, 0, 1, 1, 0, 0, 2, 0, 1, 1,
               0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0,
-              1, 0, 0, 0, 0
+              1, 0, 0, 0, 0, 1
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 45, 5, 1]
@@ -469,7 +469,7 @@
               0, 0, 1, 0, 1, 0, 2, 1, 2, 2, 0, 0, 3, 0, 1, 1, 1, 1, 0, 1, 1,
               0, 0, 0, 0, 1, 1, 0, 0, 1, 3, 1, 1, 2, 0, 1, 2, 1, 0, 0, 0, 0,
               0, 1, 0, 0, 1, 0, 0, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 1, 0, 0, 0
+              0, 1, 0, 0, 0, 0
             ],
             "sea_max_sites": 5,
             "sea_site_hist": [0, 24, 11, 2, 0, 1]
@@ -510,7 +510,7 @@
               2, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 2, 2,
               1, 1, 0, 1, 1, 1, 2, 0, 0, 1, 0, 0, 1, 0, 1, 0, 2, 2, 0, 1, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1,
-              0, 0, 0, 0, 0
+              0, 0, 0, 0, 0, 0
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 40, 9]
@@ -547,7 +547,7 @@
               1, 0, 1, 2, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 3, 0, 0, 0, 0,
               1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 2, 1, 1, 0, 0, 1, 0, 1, 0, 0,
               2, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 2, 1, 0, 2,
-              0, 1, 0, 0, 0, 2, 2, 1
+              0, 1, 0, 0, 0, 2, 2, 1, 1
             ],
             "sea_max_sites": 2,
             "sea_site_hist": [0, 26, 2]
@@ -603,7 +603,7 @@
       };
     </script>
     <script>
-var site_url = "https://meme-suite.org/meme";
+var site_url = "http://localhost:8080/meme_5.4.1";
 </script>
     <script>
 /*
@@ -5206,7 +5206,8 @@ function make_distribution(seq_len, motif) {
   var rset = new CentrimoRSet(seq_len);
   if (motif["sea_site_distr"]) {
     rset.add("", "", color, motif["len"], motif["sea_total_sites"], motif["sea_site_distr"]);
-    var graph = new CentrimoGraph(rset, triangular_weights(20), null, null, null, null, data["align"], motif["len"]);
+    var smooth_width = Math.min(20, motif["sea_site_distr"].length);
+    var graph = new CentrimoGraph(rset, triangular_weights(smooth_width), null, null, null, null, data["align"], motif["len"]);
     add_draw_task(canvas, new DelayCentrimoPlotTask(graph, canvas));
   }
   return canvas;
@@ -7636,7 +7637,7 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="https://meme-suite.org/meme/doc/xstreme-output-format.html">https://meme-suite.org/meme/doc/xstreme-output-format.html</a>.<br>
+      <a href="http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html">http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html</a>.<br>
       To get a copy of the MEME software please access
       <a href="https://meme-suite.org">https://meme-suite.org</a>.
     </p>

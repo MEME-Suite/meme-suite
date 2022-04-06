@@ -2904,7 +2904,7 @@ static void print_streme_motifs_xml(
       models[i]->elapsed_time,
       models[i]->total_sites
     );
-    for (j=0; j<multiseq->max_poslen-w; j++) fprintf(outfile, " %d", models[i]->site_distr[j]);
+    for (j=0; j<multiseq->max_poslen-w+1; j++) fprintf(outfile, " %d", models[i]->site_distr[j]);
     fprintf(outfile, "\" max_sites=\"%d\" site_hist=\"", models[i]->max_sites);
     for (j=0; j<=models[i]->max_sites; j++) fprintf(outfile, " %d", models[i]->site_hist[j]);
     fprintf(outfile, "\">\n");

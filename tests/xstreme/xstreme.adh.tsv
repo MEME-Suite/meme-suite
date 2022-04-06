@@ -14,6 +14,6 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 7	1	8	MEME	FLASDLASYITGQTI	MEME-7	FLASDLASYITGQTI	15	13	2.80e-005	7.80e-027	1	MEME	FLASDLASYITGQTI	 
 8	1	9	MEME	IPJRRIGEPEEVAN	MEME-8	IPJRRIGEPEEVAN	14	10	4.39e-004	3.20e-002	1	MEME	IPJRRIGEPEEVAN	 
 
-# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.4.0 released on Mon Aug 16 16:18:19 2021 -0700
-# The format of this file is described at https://meme-suite.org/meme/doc/xstreme-output-format.html
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.4.1 released on Mon Aug 16 16:18:19 2021 -0700
+# The format of this file is described at http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html
 # xstreme --p common/adh.s --oc results/xstreme2 --verbosity 0 --protein --meme-p 6

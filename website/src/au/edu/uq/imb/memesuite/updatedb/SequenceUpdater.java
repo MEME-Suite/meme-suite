@@ -339,14 +339,14 @@ public abstract class SequenceUpdater implements Callable<Void> {
   protected static Properties loadConf(Class<?> owner, File dbDir, String name) {
     Properties conf = new Properties();
     File confFile = new File(dbDir, "conf" + File.separator + name);
-    if (!confFile.exists()) {
+    //if (!confFile.exists()) {
       try {
         FileUtils.copyInputStreamToFile(owner.getResourceAsStream(name), confFile);
       } catch (IOException e) {
         logger.log(Level.SEVERE, "Failed to copy configuration file from defaults", e);
         return conf;
       }
-    }
+    //}
     try {
       conf.load(new FileInputStream(confFile));
     } catch (IOException e) {
