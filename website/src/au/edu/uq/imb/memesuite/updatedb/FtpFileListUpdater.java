@@ -293,9 +293,9 @@ public class FtpFileListUpdater extends SequenceUpdater {
 
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
-      if (!unpackSequences(source)) return;
-      processSequences(source);
-      obsoleteOldEditions(recordSequences(source).listingId, source.guessAlphabet(), retain);
+      if (!unpackSequences(source, dbDir)) return;
+      processSequences(source, dbDir);
+      obsoleteOldEditions(recordSequences(source, dbDir).listingId, source.guessAlphabet(), retain);
     }
   }
 

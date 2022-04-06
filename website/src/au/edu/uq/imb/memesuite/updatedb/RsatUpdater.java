@@ -396,8 +396,8 @@ public class RsatUpdater extends SequenceUpdater {
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
       moveSequence(source);
-      processSequences(source);
-      obsoleteOldEditions(recordSequences(source).listingId, source.guessAlphabet(), retain);
+      processSequences(source, dbDir);
+      obsoleteOldEditions(recordSequences(source, dbDir).listingId, source.guessAlphabet(), retain);
     }
   }
 

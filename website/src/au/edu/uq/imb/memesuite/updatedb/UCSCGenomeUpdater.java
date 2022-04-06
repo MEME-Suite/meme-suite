@@ -231,9 +231,9 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
 
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
-      if (!unpackSequences(genome)) return;
-      processSequences(genome);
-      recordSequences(genome);
+      if (!unpackSequences(genome, dbDir)) return;
+      processSequences(genome, dbDir);
+      recordSequences(genome, dbDir);
     }
   }
 
