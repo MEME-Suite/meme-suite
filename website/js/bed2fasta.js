@@ -1,4 +1,3 @@
-
 var sequences = null;
 
 function register_component(id, element, controler) {

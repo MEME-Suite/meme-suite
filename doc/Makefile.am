@@ -166,7 +166,8 @@ NORMAL_FILES = \
   transfac-format.html \
   uniprobe2meme.html \
   update-sequence-db.html \
-  xstreme.html
+  xstreme.html \
+	xstreme-output-format.html
 
 SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g'
 

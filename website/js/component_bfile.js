@@ -1,4 +1,3 @@
-
 var BIH = function (container, indicator, popup, options) {
   "use strict";
   this.container = container;

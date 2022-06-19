@@ -1,4 +1,3 @@
-
 var sequences = null;
 var primary_motif = null;
 var secondary_motifs = null;

@@ -1,4 +1,3 @@
-
 var glam2motifs = null;
 var sequences = null;
 var background = null;

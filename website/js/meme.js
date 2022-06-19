@@ -1,4 +1,3 @@
-
 var alphabet = null;
 var sequences = null;
 var control_sequences = null;
@@ -124,8 +123,8 @@ function on_ch_disc_mode() {
 
 function on_pageshow() {
   alphabet._radio_update(alphabet);
-  sequences.source_update();
-  control_sequences.source_update();
+  sequences._source_update();
+  control_sequences._source_update();
   background._source_update();
 }
 
