@@ -1,4 +1,3 @@
-
 var alphabet = null;
 var sequences = null;
 var control_sequences = null;

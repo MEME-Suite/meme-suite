@@ -1,4 +1,3 @@
-
 var motifs = null;
 
 function register_component(id, element, controler) {

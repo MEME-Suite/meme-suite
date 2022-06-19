@@ -1,4 +1,3 @@
-
 var loci = null;
 
 function register_component(id, element, controler) {

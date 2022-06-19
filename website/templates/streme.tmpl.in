@@ -270,9 +270,9 @@
             <!-- limits -->
             <h3 class="meme top">How should the search be limited?</h3>
 	    <span class="selectopt pad">
-	      <input type="radio" name="srch_limit" id="enable_thresh" value="enable_thresh" checked>
-	      <label for="thresh"><i>p</i>-value threshold:</label>
-	      <input class="meme numonly sz4" type="text" name="thresh" id="thresh" value="0.05" step="any" min="0" size="4">
+	      <input type="radio" name="srch_limit" id="enable_pvt" value="enable_pvt" checked>
+	      <label for="pvt"><i>p</i>-value threshold:</label>
+	      <input class="meme numonly sz4" type="text" name="pvt" id="pvt" value="0.05" step="any" min="0" size="4">
 	      <input type="radio" name="srch_limit" id="enable_nmotifs" value="enable_nmotifs">
 	      <label for="nmotifs">Number of motifs:</label>
 	      <input class="meme intonly sz2" type="number" name="nmotifs" id="nmotifs" value="10" step="1" min="1" size="2">

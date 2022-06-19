@@ -1,4 +1,3 @@
-
 var query_motifs = null;
 var target_motifs = null;
 

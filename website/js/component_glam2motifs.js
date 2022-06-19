@@ -1,4 +1,3 @@
-
 var Glam2Input = function(container, options) {
   "use strict";
   var me;

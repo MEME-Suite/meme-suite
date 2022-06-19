@@ -1,4 +1,3 @@
-
 var motifs = null;
 var sequences = null;
 
