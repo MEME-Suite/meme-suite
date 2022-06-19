@@ -32,8 +32,8 @@ import java.util.regex.Pattern;
  */
 public class EnsemblMetazoaUpdater extends SequenceUpdater {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ensembl.metazoa");
-  private static Pattern dnaFilePattern1 = Pattern.compile("^.*\\.dna_sm\\.primary_assembly\\.fa\\.gz$");
-  private static Pattern dnaFilePattern2 = Pattern.compile("^.*\\.dna_sm\\.toplevel\\.fa\\.gz$");
+  private static Pattern dnaFilePattern1 = Pattern.compile("^.*\\.dna\\.primary_assembly\\.fa\\.gz$");
+  private static Pattern dnaFilePattern2 = Pattern.compile("^.*\\.dna\\.toplevel\\.fa\\.gz$");
   private static Pattern aaFilePattern = Pattern.compile("^.*\\.pep\\.all\\.fa\\.gz$");
   private static Pattern releasePattern = Pattern.compile("/release-(\\d+)/");
   private static final String GENOMES = "Ensembl Metazoa Genomes and Proteins";
@@ -49,24 +49,39 @@ public class EnsemblMetazoaUpdater extends SequenceUpdater {
       ExecutorService worker, MultiSourceStatus statusManager) {
     super("Ensembl Metazoa Genomes Downloader", dataSource, dbLock, binDir, dbDir, worker, statusManager);
     Properties conf = loadConf(EnsemblMetazoaUpdater.class, dbDir, "EnsemblMetazoaUpdater.properties");
-    scrape = conf.getProperty("scrape", "http://metazoa.ensembl.org/info/website/ftp/index.html").trim();
-    host = conf.getProperty("host", "ftp.ensembl.org").trim();
+    scrape = conf.getProperty("scrape", "http://metazoa.ensembl.org/info/data/ftp/index.html").trim();
+    host = conf.getProperty("host", "ftp.ensemblgenomes.org").trim();
     ftpLog = conf.getProperty("ftp.log", "").trim();
+  }
+
+  public void setRemoteHost(String new_host) {
+    host = new_host;
   }
 
   protected List<EnsemblGenome> scrapeAvailableGenomes() {
     progress.setTask("Querying available genomes", 0, -1);
     List<EnsemblGenome> genomes = new ArrayList<EnsemblGenome>();
+    logger.log(Level.INFO, "host for scraping: " + host);
     // get a listing of species
     try {
       Document doc = Jsoup.connect(scrape).get();
       Elements rows = doc.select("table.data_table tbody tr");
       logger.log(Level.INFO, "Found " + rows.size() + " rows in genome table.");
+      boolean first_genome = true;
       for (Element row : rows) {
         Elements rowItems = row.select("td");
-        String scientificName = rowItems.get(0).select("a").get(0).text();
-        String dnaPath = new URL(rowItems.get(1).select("a").attr("href")).getPath();
-        String proteinPath = new URL(rowItems.get(5).select("a").attr("href")).getPath();
+        String scientificName = rowItems.get(1).select("a").get(0).text();
+        // Get host given in URL and set the global because the FTP site is not
+        // the same as the one we scraped to get the list of genomes.
+        // Assumes that all the genomes use the same FTP Site.
+        String new_host = new URL(rowItems.get(2).select("a").attr("href")).getHost();
+        if (first_genome) {
+          first_genome = false;
+          setRemoteHost(new_host);
+          logger.log(Level.INFO, "host for downloading: " + new_host);
+        }
+        String dnaPath = new URL(rowItems.get(2).select("a").attr("href")).getPath();
+        String proteinPath = new URL(rowItems.get(6).select("a").attr("href")).getPath();
         logger.log(Level.FINE, "Adding Ensembl DNA and protein genomes for " + scientificName);
         genomes.add(new EnsemblGenome(scientificName, scientificName, AlphStd.DNA, false, dnaPath, dnaFilePattern1, dnaFilePattern2));
         genomes.add(new EnsemblGenome(scientificName, scientificName, AlphStd.PROTEIN, false, proteinPath, aaFilePattern));
@@ -80,10 +95,10 @@ public class EnsemblMetazoaUpdater extends SequenceUpdater {
   protected boolean determineFtpSource(FTPClient ftp, EnsemblGenome genome) throws IOException {
     progress.setTask("Determining full URL for " + genome, 0, -1);
     PatternFileFilter filter = new PatternFileFilter(genome.getFilePattern());
-    logger.log(Level.INFO, "Looking for " + genome + " sequences at " + genome.getRemoteDir());
+    logger.log(Level.INFO, "Looking for " + genome + " sequences at ftp://" + genome.getRemoteHost() + genome.getRemoteDir());
     FTPFile sequenceFile = filter.best(ftp.listFiles(genome.getRemoteDir(), filter));
     if (sequenceFile == null) {
-      logger.log(Level.WARNING, "Skipping " + genome + " as no sequence found.");
+      logger.log(Level.WARNING, "Skipping ftp://" + genome.getRemoteHost() + genome + " as no sequence found.");
       return false;
     }
     logger.log(Level.INFO, "Using file " + sequenceFile.getName() + " for " + genome);
@@ -118,8 +133,18 @@ public class EnsemblMetazoaUpdater extends SequenceUpdater {
   public Void call() {
     int errorCount = 0;
     FTPClient ftp = null;
+    File dbTarget;
+
     try {
       logger.log(Level.INFO, "Starting Ensembl Metazoa Genomes update");
+      // Create subdirectory.
+      dbTarget = new File(dbDir + "/ensemblmetazoa");
+      logger.log(Level.INFO, "Creating subdirectory for genomes: " + dbTarget);
+      if (!dbTarget.exists() && !dbTarget.mkdir()) {
+        logger.log(Level.SEVERE, "Unable to create subdirectory " + dbTarget + "!");
+        return null;
+      }
+      // Get list of available genomes.
       List<EnsemblGenome> genomes = scrapeAvailableGenomes();
       if (genomes.isEmpty()) {
         logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
@@ -149,7 +174,7 @@ public class EnsemblMetazoaUpdater extends SequenceUpdater {
           if (!determineFtpSource(ftp, genome, RETRY_COUNT)) continue;
           checkWorkerTasks();
           if (!downloadFtpSource(ftp, genome, true, RETRY_COUNT)) continue;
-          enqueueSequences(new EnsemblSequenceProcessor(genome));
+          enqueueSequences(new EnsemblSequenceProcessor(genome, dbTarget));
         } catch (IOException e) {
           logger.log(Level.WARNING, "Skipped " + genome + " due to ftp errors", e);
           errorCount++;
@@ -163,13 +188,13 @@ public class EnsemblMetazoaUpdater extends SequenceUpdater {
       logger.log(Level.INFO, "Finished Ensembl Metazoa Genomes update");
     } catch (ExecutionException e) { // only thrown by sequence processor
       cancelWorkerTasks();
-      logger.log(Level.SEVERE, "Abandoning Ensembl Metazoas update due to failure to process sequences!", e);
+      logger.log(Level.SEVERE, "Abandoning Ensembl Metazoa update due to failure to process sequences!", e);
     } catch (SQLException e) {
-      logger.log(Level.SEVERE, "Abandoning Ensembl Metazoas update!", e);
+      logger.log(Level.SEVERE, "Abandoning Ensembl Metazoa update!", e);
     } catch (IOException e) {
-      logger.log(Level.SEVERE, "Abandoning Ensembl Metazoas update!", e);
+      logger.log(Level.SEVERE, "Abandoning Ensembl Metazoa update!", e);
     } catch (InterruptedException e) {
-      logger.log(Level.WARNING, "Ensembl Metazoas update interrupted!");
+      logger.log(Level.WARNING, "Ensembl Metazoa update interrupted!");
     } catch (RuntimeException e) {
       logger.log(Level.SEVERE, "RuntimeException!", e);
       throw e;
@@ -192,17 +217,19 @@ public class EnsemblMetazoaUpdater extends SequenceUpdater {
 
   private class EnsemblSequenceProcessor extends SequenceProcessor {
     private EnsemblGenome genome;
+    private File dbTarget;
 
-    public EnsemblSequenceProcessor(EnsemblGenome genome) {
+    public EnsemblSequenceProcessor(EnsemblGenome genome, File dbTarget) {
       super(dataSource, dbLock, binDir, dbDir, status);
       this.genome = genome;
+      this.dbTarget = dbTarget;
     }
 
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
-      if (!unpackSequences(genome, dbDir)) return;
-      processSequences(genome, dbDir);
-      recordSequences(genome, dbDir);
+      if (!unpackSequences(genome, dbTarget)) return;
+      processSequences(genome, dbTarget);
+      recordSequences(genome, dbTarget);
     }
   }
 
@@ -258,7 +285,6 @@ public class EnsemblMetazoaUpdater extends SequenceUpdater {
       return host;
     }
 
-    @Override
     public String getRemoteDir() {
       return ftpDir;
     }

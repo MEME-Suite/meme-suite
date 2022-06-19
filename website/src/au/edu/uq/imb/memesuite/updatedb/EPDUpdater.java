@@ -54,7 +54,16 @@ public class EPDUpdater extends SequenceUpdater {
   @Override
   public Void call() throws Exception {
     FTPClient ftp = null;
+    File dbTarget;
+
     try {
+      // Create subdirectory.
+      dbTarget = new File(dbDir + "/epd");
+      logger.log(Level.INFO, "Creating subdirectory for EPD: " + dbTarget);
+      if (!dbTarget.exists() && !dbTarget.mkdir()) {
+        logger.log(Level.SEVERE, "Unable to create subdirectory " + dbTarget + "!");
+        return null;
+      }
       ftp = new FTPClient();
       if (!ftpLog.isEmpty()) {
         ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
@@ -72,7 +81,7 @@ public class EPDUpdater extends SequenceUpdater {
         if (!sourceExists(ftpSrc, true)) {
           logger.log(Level.INFO, "Downloading: " + ftpSrc.getRemoteUrl());
           if (!downloadFtpSource(ftp, ftpSrc, true)) return null;
-          enqueueSequences(new EpdSequenceProcessor(ftpSrc));
+          enqueueSequences(new EpdSequenceProcessor(ftpSrc, dbTarget));
         } else {
           logger.log(Level.INFO, "Skipping already downloaded file: " + ftpSrc.getRemoteUrl());
         }
@@ -120,21 +129,21 @@ public class EPDUpdater extends SequenceUpdater {
     }
   }
 
-
-
   private class EpdSequenceProcessor extends SequenceProcessor {
     private Source source;
+    private File dbTarget;
 
-    private EpdSequenceProcessor(Source source) {
+    private EpdSequenceProcessor(Source source, File dbTarget) {
       super(dataSource, dbLock, binDir, dbDir, status);
       this.source = source;
+      this.dbTarget = dbTarget;
     }
 
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
-      if (!unpackSequences(source, dbDir)) return;
-      processSequences(source, dbDir);
-      obsoleteOldEditions(recordSequences(source, dbDir).listingId, source.guessAlphabet(), retain);
+      if (!unpackSequences(source, dbTarget)) return;
+      processSequences(source, dbTarget);
+      obsoleteOldEditions(recordSequences(source, dbTarget).listingId, source.guessAlphabet(), retain);
     }
   }
 

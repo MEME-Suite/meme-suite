@@ -71,9 +71,9 @@ public class EnsemblProtistsUpdater extends SequenceUpdater {
       for (Element row : rows) {
         Elements rowItems = row.select("td");
         String scientificName = rowItems.get(1).select("a").get(0).text();
-	// Get host given in URL and set the global because the FTP site is not
-	// the same as the one we scraped to get the list of genomes.
-	// Assumes that all the genomes use the same FTP Site.
+        // Get host given in URL and set the global because the FTP site is not
+        // the same as the one we scraped to get the list of genomes.
+        // Assumes that all the genomes use the same FTP Site.
         String new_host = new URL(rowItems.get(2).select("a").attr("href")).getHost();
         if (first_genome) {
           first_genome = false;
@@ -141,8 +141,8 @@ public class EnsemblProtistsUpdater extends SequenceUpdater {
       dbTarget = new File(dbDir + "/ensemblprotists");
       logger.log(Level.INFO, "Creating subdirectory for genomes: " + dbTarget);
       if (!dbTarget.exists() && !dbTarget.mkdir()) {
-	logger.log(Level.SEVERE, "Unable to create subdirectory " + dbTarget + "!");
-	return null;
+        logger.log(Level.SEVERE, "Unable to create subdirectory " + dbTarget + "!");
+        return null;
       }
       // Get list of available genomes.
       List<EnsemblGenome> genomes = scrapeAvailableGenomes();
@@ -223,8 +223,6 @@ public class EnsemblProtistsUpdater extends SequenceUpdater {
       super(dataSource, dbLock, binDir, dbDir, status);
       this.genome = genome;
       this.dbTarget = dbTarget;
-//FIXME
-      logger.log(Level.INFO, "ESP: " + dbTarget);
     }
 
     @Override

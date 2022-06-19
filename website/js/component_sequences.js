@@ -589,7 +589,7 @@ var SequenceInput = function(container, options) {
   }
   // initialise
   this.priors_filter_update();
-  this.source_update();
+  this._source_update();
   this.text_update();
   this.file_update();
   this.bed_file_update();
@@ -597,11 +597,11 @@ var SequenceInput = function(container, options) {
   if (this.prior_filter != null) {
     this.prior_filter.addEventListener('click', function() {
       me.priors_filter_update();
-      me.source_update();
+      me._source_update();
     }, false);
   }
   this.source.addEventListener('change', function() {
-    me.source_update();
+    me._source_update();
   }, false);
   // detect typing or pasting into motif text area
   this.text_area.addEventListener('input', function() {
@@ -655,7 +655,7 @@ var SequenceInput = function(container, options) {
  ******************************************************************************/
 SequenceInput.prototype.set_custom_alphabet = function(use_custom, alphabet) {
   this.custom_alphabet = (use_custom ? alphabet : null);
-  this.source_update();
+  this._source_update();
 };
 
 /******************************************************************************
@@ -795,7 +795,7 @@ SequenceInput.prototype.reset = function() {
     opt = this.source.options[i];
     opt.selected = opt.defaultSelected;
   }
-  this.source_update();
+  this._source_update();
 };
 
 /******************************************************************************
@@ -852,7 +852,7 @@ SequenceInput.prototype._show_alph_name = function() {
 /******************************************************************************
  *
  ******************************************************************************/
-SequenceInput.prototype.source_update = function() {
+SequenceInput.prototype._source_update = function() {
   "use strict";
   var source, opt, id, i;
   if (this.prior_filter != null && this.prior_filter.checked &&
