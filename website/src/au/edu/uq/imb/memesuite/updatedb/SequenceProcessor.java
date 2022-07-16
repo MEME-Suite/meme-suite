@@ -28,8 +28,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipInputStream;
 
-import static au.edu.uq.imb.memesuite.db.SQL.*;
-import static au.edu.uq.imb.memesuite.db.SQL.INSERT_SEQUENCE_FILE;
+//import static au.edu.uq.imb.memesuite.db.SQL.*;
 
 /**
  * Processes a downloaded sequence file to decompress it and generate statistics.
@@ -54,7 +53,6 @@ public abstract class SequenceProcessor implements Callable<Void> {
     this.dbLock = dbLock;
     this.binDir = binDir;
     this.dbDir = dbDir;
-    //this.dbTarget = dbTarget;
     this.multiStatus = multiStatus;
     progress = null; // created in call
   }
@@ -529,7 +527,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
     genome.setStats(summary.count, summary.minLen, summary.maxLen, summary.avgLen, 0.0, summary.totalLen);
   }
 
-  protected SequenceKeys recordSequences(Source genome, File dbTarget) throws SQLException {
+  protected SequenceKeys recordSequences(Source genome, File dbTarget, String dbSubdir) throws SQLException {
     Long categoryId = null, listingId = null;
     long fileId;
     logger.log(Level.INFO, "Creating database record for " + genome);
@@ -542,7 +540,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
       connection = dataSource.getConnection();
       connection.setAutoCommit(false);
       // get or create the category
-      ps = connection.prepareStatement(SELECT_CATEGORY_BY_NAME);
+      ps = connection.prepareStatement(SQL.SELECT_CATEGORY_BY_NAME);
       ps.setString(1, genome.getCategoryName());
       rs = ps.executeQuery();
       if (rs.next()) {
@@ -551,17 +549,18 @@ public abstract class SequenceProcessor implements Callable<Void> {
       rs.close();
       ps.close();
       if (categoryId == null) {
-        ps = connection.prepareStatement(INSERT_CATEGORY);
+        ps = connection.prepareStatement(SQL.INSERT_CATEGORY);
         ps.setString(1, genome.getCategoryName());
         ps.executeUpdate();
         rs = ps.getGeneratedKeys();
         if (!rs.next()) throw new SQLException("Failed to get generated keys");
         categoryId = rs.getLong(1);
+logger.log(Level.INFO, "Category id: " + categoryId);
         rs.close();
         ps.close();
       }
       // get or create the listing
-      ps = connection.prepareStatement(SELECT_LISTING_BY_NAME);
+      ps = connection.prepareStatement(SQL.SELECT_LISTING_BY_NAME);
       ps.setLong(1, categoryId);
       ps.setString(2, genome.getListingName());
       rs = ps.executeQuery();
@@ -571,7 +570,7 @@ public abstract class SequenceProcessor implements Callable<Void> {
       rs.close();
       ps.close();
       if (listingId == null) {
-        ps = connection.prepareStatement(INSERT_LISTING);
+        ps = connection.prepareStatement(SQL.INSERT_LISTING);
         ps.setLong(1, categoryId);
         ps.setString(2, genome.getListingName());
         ps.setString(3, genome.getListingDescription());
@@ -583,15 +582,15 @@ public abstract class SequenceProcessor implements Callable<Void> {
         ps.close();
       }
       // create the sequence file entry
-      ps = connection.prepareStatement(INSERT_SEQUENCE_FILE);
+      ps = connection.prepareStatement(SQL.INSERT_SEQUENCE_FILE);
       ps.setInt(1, genome.getRetrieverId());
       ps.setLong(2, listingId);
       ps.setInt(3, genome.guessAlphabet().toInt());
       ps.setLong(4, genome.getSequenceEdition());
       ps.setString(5, genome.getSequenceVersion());
       ps.setString(6, genome.getSequenceDescription());
-      ps.setString(7, genome.getSequenceFile().getName());
-      ps.setString(8, genome.getBgFile().getName());
+      ps.setString(7, dbSubdir + "/" + genome.getSequenceFile().getName());
+      ps.setString(8, dbSubdir + "/" + genome.getBgFile().getName());
       ps.setLong(9, genome.getSequenceCount());
       ps.setLong(10, genome.getTotalLength());
       ps.setLong(11, genome.getMinLength());

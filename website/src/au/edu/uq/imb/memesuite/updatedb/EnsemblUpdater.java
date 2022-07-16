@@ -1,21 +1,16 @@
 package au.edu.uq.imb.memesuite.updatedb;
 
-import au.edu.uq.imb.memesuite.data.AlphStd;
 import au.edu.uq.imb.memesuite.util.MultiSourceStatus;
+
 import org.apache.commons.net.PrintCommandListener;
 import org.apache.commons.net.ftp.FTPClient;
 import org.apache.commons.net.ftp.FTPFile;
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 import org.sqlite.SQLiteDataSource;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.net.URL;
 import java.sql.SQLException;
 import java.util.*;
 import java.util.concurrent.ExecutionException;
@@ -24,136 +19,110 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
- * This updates the Ensembl databases
+ * This updates the given Ensembl database division.
  */
 public class EnsemblUpdater extends SequenceUpdater {
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ensembl");
-  private static Pattern dnaFilePattern1 = Pattern.compile("^.*\\.dna_sm\\.primary_assembly\\.fa\\.gz$");
-  private static Pattern dnaFilePattern2 = Pattern.compile("^.*\\.dna_sm\\.toplevel\\.fa\\.gz$");
-  private static Pattern aaFilePattern = Pattern.compile("^.*\\.pep\\.all\\.fa\\.gz$");
-  private static Pattern abinitioFilePattern = Pattern.compile("^.*\\.pep\\.abinitio\\.fa\\.gz$");
-  private static Pattern releasePattern = Pattern.compile("/release-(\\d+)/");
-  private static final String GENOMES = "Ensembl Genomes and Proteins";
-  private static final String AB_INITIO = "Ensembl Ab Initio Predicted Proteins";
-  private static final int ENSEMBL_RETRIEVER_ID = 2;
-  private static final int RETRY_COUNT = 3;
-  private static final int ERROR_COUNT = 10;
-  private String scrape;
+  private String release;
   private String host;
   private String ftpLog;
+  private int retrieverId;
+  private String categoryName;
+  private String dbSubdir;
+  private String ftpSubdir;
+  private Logger logger;
 
-  public EnsemblUpdater(SQLiteDataSource dataSource,
+  private Map<String, String> name2Subdir;
+
+  public EnsemblUpdater(String division, SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus statusManager) {
-    super("Ensembl Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, statusManager);
+    super("Ensembl Updater", dataSource, dbLock, binDir, dbDir, worker, statusManager);
+
+    // Get the common properties.
     Properties conf = loadConf(EnsemblUpdater.class, dbDir, "EnsemblUpdater.properties");
-    scrape = conf.getProperty("scrape", "http://www.ensembl.org/info/data/ftp/index.html").trim();
-    host = conf.getProperty("host", "ftp.ensembl.org").trim();
+    release = conf.getProperty("release", "1").trim();
+    host = conf.getProperty("host", "ftp.ebi.ac.uk").trim();
     ftpLog = conf.getProperty("ftp.log", "").trim();
-  }
-
-  protected List<EnsemblGenome> scrapeAvailableGenomes() {
-    progress.setTask("Querying available genomes", 0, -1);
-    List<EnsemblGenome> genomes = new ArrayList<EnsemblGenome>();
-    // get a listing of species
-    try {
-      Document doc = Jsoup.connect(scrape).get();
-      Elements rows = doc.select("table.data_table tbody tr");
-      logger.log(Level.INFO, "Found " + rows.size() + " rows in genome table.");
-      for (Element row : rows) {
-        Elements rowItems = row.select("td");
-        String commonName = rowItems.get(1).select("b").get(0).text();
-        String scientificName = rowItems.get(1).select("i").get(0).text();
-        String dnaPath = new URL(rowItems.get(2).select("a").attr("href")).getPath();
-        String proteinPath = new URL(rowItems.get(6).select("a").attr("href")).getPath();
-        logger.log(Level.FINE, "Adding Ensembl DNA and protein genomes for " + commonName + " " + scientificName);
-        genomes.add(new EnsemblGenome(commonName, scientificName, AlphStd.DNA, false, dnaPath, dnaFilePattern1, dnaFilePattern2));
-        genomes.add(new EnsemblGenome(commonName, scientificName, AlphStd.PROTEIN, false, proteinPath, aaFilePattern));
-        genomes.add(new EnsemblGenome(commonName, scientificName, AlphStd.PROTEIN, true, proteinPath, abinitioFilePattern));
-      }
-    } catch (IOException e) {
-      logger.log(Level.SEVERE, "Unable to get species listing");
-    }
-    return genomes;
-  }
-
-  protected boolean determineFtpSource(FTPClient ftp, EnsemblGenome genome) throws IOException {
-    progress.setTask("Determining full URL for " + genome, 0, -1);
-    PatternFileFilter filter = new PatternFileFilter(genome.getFilePattern());
-    logger.log(Level.INFO, "Looking for " + genome + " sequences at " + genome.getRemoteDir());
-    FTPFile sequenceFile = filter.best(ftp.listFiles(genome.getRemoteDir(), filter));
-    if (sequenceFile == null) {
-      logger.log(Level.WARNING, "Skipping " + genome + " as no sequence found.");
-      return false;
-    }
-    logger.log(Level.INFO, "Using file " + sequenceFile.getName() + " for " + genome);
-    genome.setRemoteInfo(sequenceFile.getName(), sequenceFile.getSize());
-    return true;
-  }
-
-  protected boolean determineFtpSource(FTPClient ftp, EnsemblGenome genome, int retryCount) throws IOException, InterruptedException {
-    for (int attempt = 1; attempt <= retryCount; attempt++) {
-      try {
-        // this could happen if we're retrying
-        if (!ftp.isConnected()) {
-          // try to recreate the connection
-          if (!loginFtp(ftp, host)) throw new IOException("Unable to log in to " + host);
-        }
-        return determineFtpSource(ftp, genome);
-      } catch (IOException e) {
-        logger.log(Level.WARNING, "Failed to determine file for " + genome + " " + attempt + " of " + retryCount, e);
-        if (attempt == retryCount) throw e;
-        if (ftp.isConnected()) {
-          try {
-            ftp.disconnect();
-          } catch (IOException e2) { /* ignore */ }
-        }
-        Thread.sleep(TimeUnit.SECONDS.toMillis(10));
-      }
-    }
-    return false;
+    // Get the properties specific to this division.
+    retrieverId = Integer.valueOf(conf.getProperty(division + "_retrieverId", "3").trim());
+    categoryName = conf.getProperty(division + "_categoryName", "unknown_categoryName").trim();
+    dbSubdir = conf.getProperty(division + "_dbSubdir", "unknown_dbSubdir").trim();
+    ftpSubdir = conf.getProperty(division + "_ftpSubdir", "unknown_ftpSubdir").trim();
+    logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ensembl." + ftpSubdir);
+    logger.log(Level.INFO, "Ensembl division: " + division);
   }
 
   @Override
   public Void call() {
     int errorCount = 0;
     FTPClient ftp = null;
+    File dbTarget;
+
     try {
-      logger.log(Level.INFO, "Starting Ensembl update");
-      List<EnsemblGenome> genomes = scrapeAvailableGenomes();
-      if (genomes.isEmpty()) {
-        logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
+      logger.log(Level.INFO, "categoryName: " + categoryName);
+
+      // Create subdirectory.
+      dbTarget = new File(dbDir + "/" + dbSubdir);
+      logger.log(Level.INFO, "Creating subdirectory for genomes: " + dbTarget);
+      if (!dbTarget.exists() && !dbTarget.mkdir()) {
+        logger.log(Level.SEVERE, "Unable to create subdirectory " + dbTarget + "!");
         return null;
       }
-      progress.setTask("Excluding Pre-exisiting Genomes", 0, -1);
-      // query the database to see which genomes we already have
-      // and remove them so we don't download them again
-      Iterator<EnsemblGenome> iterator = genomes.iterator();
-      while (iterator.hasNext()) {
-        EnsemblGenome genome = iterator.next();
-        if (sourceExists(genome, true)) {
-          iterator.remove();
-          logger.log(Level.INFO, "Already have " + genome);
-        }
-      }
-      if (genomes.isEmpty()) return null;
 
+      // Login to Ensembl FTP site.
       ftp = new FTPClient();
       if (!ftpLog.isEmpty()) {
         ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
       }
       if (!loginFtp(ftp, host)) return null;
+
+      // Get paths to genomes in this Ensembl division.
+      String rootDir = "/ensemblgenomes/pub/release-" + release + "/" + ftpSubdir + "/fasta/";
+      name2Subdir = makeMapName2Subdir(ftp, rootDir);
+
+      Set set=name2Subdir.entrySet();	// Converting to Set so that we can traverse  
+      Iterator itr=set.iterator();  
+      while(itr.hasNext()){  
+	  // Converting to Map.Entry so that we can get key and value separately  
+	  Map.Entry entry=(Map.Entry)itr.next();  
+	  // System.out.println(entry.getKey()+"\t"+entry.getValue());  
+      }
+
+      // Get the list of available genomes.
+      List<EnsemblGenome> genomes = ensemblAvailableGenomes(retrieverId, categoryName, host, rootDir, dbSubdir, name2Subdir);
+      if (genomes.isEmpty()) {
+        logger.log(Level.SEVERE, "Failed parsing the genome releases using the Ensembl REST interface... No genomes found!");
+        return null;
+      }
+
+      // Query the database to see which genomes we already have
+      // and remove them so we don't download them again
+      progress.setTask("Excluding Pre-exisiting Genomes", 0, -1);
+      int navailable_genomes = 0;
+      int nremoved_genomes = 0;
+      Iterator<EnsemblGenome> iterator = genomes.iterator();
+      while (iterator.hasNext()) {
+        EnsemblGenome genome = iterator.next();
+        navailable_genomes++;
+        if (sourceExists(genome, true)) {
+          iterator.remove();
+          logger.log(Level.INFO, "Already have " + genome);
+          nremoved_genomes++;
+        }
+      }
+      logger.log(Level.INFO, "Number of AVAILABLE genomes: " + navailable_genomes);
+      logger.log(Level.INFO, "Number of genomes to UPDATE: " + (navailable_genomes - nremoved_genomes));
+      if (genomes.isEmpty()) return null;
+
       for (EnsemblGenome genome : genomes) {
         try {
           checkWorkerTasks();
-          if (!determineFtpSource(ftp, genome, RETRY_COUNT)) continue;
+          if (!determineFtpSource(host, ftp, genome, RETRY_COUNT)) continue;
           checkWorkerTasks();
           if (!downloadFtpSource(ftp, genome, true, RETRY_COUNT)) continue;
-          enqueueSequences(new EnsemblSequenceProcessor(genome));
+          enqueueSequences(new EnsemblSequenceProcessor(genome, dbTarget));
         } catch (IOException e) {
           logger.log(Level.WARNING, "Skipped " + genome + " due to ftp errors", e);
           errorCount++;
@@ -164,16 +133,16 @@ public class EnsemblUpdater extends SequenceUpdater {
       ftp.disconnect();
       progress.complete();
       waitForWorkerTasks();
-      logger.log(Level.INFO, "Finished Ensembl update");
+      logger.log(Level.INFO, "Finished update of " + categoryName);
     } catch (ExecutionException e) { // only thrown by sequence processor
       cancelWorkerTasks();
-      logger.log(Level.SEVERE, "Abandoning Ensembl update due to failure to process sequences!", e);
+      logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + " due to failure to process sequences!", e);
     } catch (SQLException e) {
-      logger.log(Level.SEVERE, "Abandoning Ensembl update!", e);
+      logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + "!, e");
     } catch (IOException e) {
-      logger.log(Level.SEVERE, "Abandoning Ensembl update!", e);
+      logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + "!, e");
     } catch (InterruptedException e) {
-      logger.log(Level.WARNING, "Ensembl update interrupted!");
+      logger.log(Level.WARNING, "Update of " + dbSubdir + " was interrupted!");
     } catch (RuntimeException e) {
       logger.log(Level.SEVERE, "RuntimeException!", e);
       throw e;
@@ -196,227 +165,20 @@ public class EnsemblUpdater extends SequenceUpdater {
 
   private class EnsemblSequenceProcessor extends SequenceProcessor {
     private EnsemblGenome genome;
+    private File dbTarget;
 
-    public EnsemblSequenceProcessor(EnsemblGenome genome) {
+    public EnsemblSequenceProcessor(EnsemblGenome genome, File dbTarget) {
       super(dataSource, dbLock, binDir, dbDir, status);
       this.genome = genome;
+      this.dbTarget = dbTarget;
     }
 
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
-      if (!unpackSequences(genome, dbDir)) return;
-      processSequences(genome, dbDir);
-      recordSequences(genome, dbDir);
+      if (!unpackSequences(genome, dbTarget)) return;
+      processSequences(genome, dbTarget);
+      recordSequences(genome, dbTarget, dbSubdir);
     }
   }
 
-  private class EnsemblGenome extends AbstractFtpSource {
-    private String commonName;
-    private String scientificName;
-    private AlphStd alphabet;
-    private boolean abinitio;
-    private String ftpDir;
-    private String ftpName;
-    private long ftpSize;
-    private Pattern[] filePattern;
-    // derived from ftpDir
-    private String version;
-    private int edition;
-    // files
-    private File packedFile;
-    private File sequenceFile;
-    private File bgFile;
-    // stats
-    private long seqCount;
-    private long seqMinLen;
-    private long seqMaxLen;
-    private double seqAvgLen;
-    private double seqStdDLen;
-    private long seqTotalLen;
-
-    public EnsemblGenome(String commonName, String scientificName,
-        AlphStd alphabet, boolean abinitio, String path, Pattern... filePattern) {
-      Matcher m = releasePattern.matcher(path);
-      if (!m.find()) throw new IllegalArgumentException("Path does not include release version!");
-      this.commonName = commonName;
-      this.scientificName = scientificName;
-      this.alphabet = alphabet;
-      this.abinitio = abinitio;
-      this.ftpDir = path;
-      this.filePattern = filePattern;
-      version = m.group(1);
-      edition = Integer.parseInt(version, 10);
-    }
-
-    public String toString() {
-      return "ENSMBL v" + version + " " + commonName + " (" +
-          (abinitio ? "Ab Initio Predicted " : "") + alphabet + ")";
-    }
-
-    public Pattern[] getFilePattern() {
-      return filePattern;
-    }
-
-    @Override
-    public String getRemoteHost() {
-      return host;
-    }
-
-    @Override
-    public String getRemoteDir() {
-      return ftpDir;
-    }
-
-    public void setRemoteInfo(String ftpName, long ftpSize) {
-      this.ftpName = ftpName;
-      this.ftpSize = ftpSize;
-    }
-
-    @Override
-    public String getRemoteExt() {
-      String ext;
-      if (ftpName.endsWith(".fa.gz")) {
-        ext = ".fa.gz";
-      } else if (ftpName.endsWith(".tar.gz")) {
-        ext = ".tar.gz";
-      } else if (ftpName.endsWith(".zip")) {
-        ext = ".zip";
-      } else {
-        ext = super.getRemoteExt();
-      }
-      return "." + alphabet.toString().toLowerCase() + ext;
-    }
-
-    @Override
-    public String getRemoteName() {
-      return ftpName;
-    }
-
-    @Override
-    public long getRemoteSize() {
-      return ftpSize;
-    }
-
-    @Override
-    public int getRetrieverId() {
-      return ENSEMBL_RETRIEVER_ID;
-    }
-
-    @Override
-    public String getCategoryName() {
-      return (abinitio ? AB_INITIO : GENOMES);
-    }
-
-    @Override
-    public String getListingName() {
-      return commonName;
-    }
-
-    @Override
-    public AlphStd guessAlphabet() {
-      return alphabet;
-    }
-
-    @Override
-    public long getSequenceEdition() {
-      return edition;
-    }
-
-    @Override
-    public String getSequenceVersion() {
-      return version;
-    }
-
-    @Override
-    public String getSequenceDescription() {
-      String readmeURL = "ftp://" + getRemoteHost() + getRemoteDir() + "README";
-      return "Downloaded from <a href=\"" + getRemoteUrl() + "\">" +
-          getRemoteUrl() + "</a>. Refer to the dataset <a href=\"" +
-          readmeURL + "\">README</a> for further details.";
-    }
-
-    @Override
-    public String getNamePrefix() {
-      String name = scientificName;
-      name = name.replaceAll("[^a-zA-Z0-9\\p{Z}\\s_\\.-]", "");
-      name = name.replaceAll("[\\p{Z}\\s]+", "_");
-      return "ensembl_" + name + "_" + version + (abinitio ? ".abinitio" : "");
-    }
-
-    @Override
-    public String getListingDescription() {
-      return "Ensembl Genome - " + commonName + " (<i>" + scientificName + "</i>) - " + version;
-    }
-
-
-    public void setSourceFile(File file) {
-      packedFile = file;
-    }
-
-    @Override
-    public List<File> getSourceFiles() {
-      return Collections.singletonList(packedFile);
-    }
-
-    @Override
-    public void setSequenceFile(File file) {
-      sequenceFile = file;
-    }
-
-    @Override
-    public File getSequenceFile() {
-      return sequenceFile;
-    }
-
-    @Override
-    public void setBgFile(File file) {
-      bgFile = file;
-    }
-
-    @Override
-    public File getBgFile() {
-      return bgFile;
-    }
-
-    @Override
-    public void setStats(long count, long minLen, long maxLen, double avgLen,
-        double stdDLen, long totalLen) {
-      this.seqCount = count;
-      this.seqMinLen = minLen;
-      this.seqMaxLen = maxLen;
-      this.seqAvgLen = avgLen;
-      this.seqStdDLen = stdDLen;
-      this.seqTotalLen = totalLen;
-    }
-
-    @Override
-    public long getSequenceCount() {
-      return seqCount;
-    }
-
-    @Override
-    public long getTotalLength() {
-      return seqTotalLen;
-    }
-
-    @Override
-    public long getMinLength() {
-      return seqMinLen;
-    }
-
-    @Override
-    public long getMaxLength() {
-      return seqMaxLen;
-    }
-
-    @Override
-    public double getAverageLength() {
-      return seqAvgLen;
-    }
-
-    @Override
-    public double getStandardDeviationLength() {
-      return seqStdDLen;
-    }
-  }
 }

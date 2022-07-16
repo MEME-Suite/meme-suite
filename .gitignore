@@ -45,6 +45,7 @@ doc/js/menu-data.js
 doc/js/menu.js
 doc/scripting.html
 etc/AME_*.xml
+etc/BED2FASTA_*.xml
 etc/CENTRIMO_*.xml
 etc/DREME_*.xml
 etc/FIMO_*.xml

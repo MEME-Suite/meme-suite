@@ -22,6 +22,12 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import java.net.URL;
+import java.net.URLConnection;
+import java.net.HttpURLConnection;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
 /**
  * Reads sequence sources from a csv file
  */
@@ -32,16 +38,20 @@ public class FtpFileListUpdater extends SequenceUpdater {
   private static final int FTP_FILE_LIST_RETRIEVER_ID = 6;
   private static final int RETRY_COUNT = 3;
   private int retain;
+  private String categoryName;
+  private String listingSubdir;
 
-  public FtpFileListUpdater(SQLiteDataSource dataSource,
+  public FtpFileListUpdater(String division, SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus status) {
     super("Miscellaneous Source Downloader", dataSource, dbLock, binDir, dbDir, worker, status);
     Properties conf = loadConf(FtpFileListUpdater.class, dbDir, "FtpFileListUpdater.properties");
     retain = getConfInt(conf, "retain", 1, null, 1);
+    categoryName = conf.getProperty("category.name", "Other Databases");
+    listingSubdir = conf.getProperty("listing.subdir", "MISC");
   }
 
-  private void downloadSource(CsvEntry entry, AlphStd alphabet)
+  private void downloadSource(CsvEntry entry, AlphStd alphabet, File dbTarget)
       throws ExecutionException, InterruptedException, SQLException {
     String source;
     switch (alphabet) {
@@ -55,40 +65,63 @@ public class FtpFileListUpdater extends SequenceUpdater {
         String host = m.group(2);
         String path = m.group(3);
         String name = m.group(4);
-        // now attempt downloading it
-        FTPClient ftp = null;
-        try {
-          ftp = new FTPClient();
-          if (!loginFtp(ftp, host)) throw new IOException("Unable to login to remote host: " + host);
-          FTPFile[] sourceFiles = ftp.listFiles(path + name);
-          if (sourceFiles.length == 0) throw new IOException("Unable to find remote file: " + path + name);
-          if (sourceFiles.length != 1) throw new IOException("Too many files returned for query on remote file: " +
-              path + name);
-          FTPFile sourceFile = sourceFiles[0];
-          Calendar timestamp = sourceFile.getTimestamp();
-          timestamp.getTimeInMillis();
-          CsvSource ftpSrc = new CsvSource(entry, alphabet,
-              host, path, name, sourceFile.getSize(), sourceFile.getTimestamp());
-          if (!sourceExists(ftpSrc, true)) {
-            if (!downloadFtpSource(ftp, ftpSrc, true, RETRY_COUNT)) return;
-            enqueueSequences(new CsvSequenceProcessor(ftpSrc));
-          }
-          ftp.logout();
-          ftp.disconnect();
-        } catch (IOException e) {
-          logger.log(Level.SEVERE, "Skipping source: " + source, e);
-        } finally {
-          if (ftp != null && ftp.isConnected()) {
-            try {
-              ftp.logout();
-            } catch (IOException e) { /* ignore */ }
-            try {
-              ftp.disconnect();
-            } catch (IOException e) { /* ignore */ }
-          }
-        }
-      } else {
-        logger.log(Level.WARNING, "Source does not match FTP URL pattern:\n" + source);
+        // Now attempt downloading it using FTP or HTTPS.
+        if (host.equals("https:")) {
+          // Use HTTPS.
+          Reader reader = null; 
+          String output = null;
+          try {
+            URL url = new URL(host + path + name);
+	    URLConnection connection = url.openConnection();
+            long lastModified = connection.getLastModified();
+            long sourceSize = connection.getContentLength();
+	    Calendar timestamp = Calendar.getInstance();
+	    timestamp.setTimeInMillis(lastModified);
+	    CsvSource httpSrc = new CsvSource(entry, alphabet, host, path, name, sourceSize, timestamp);
+	    if (!sourceExists(httpSrc, true)) {
+	      if (!downloadHttpSource(url, httpSrc)) return;
+	      enqueueSequences(new CsvSequenceProcessor(httpSrc, dbTarget));
+	    }
+	  } catch (IOException e) {
+	   logger.log(Level.SEVERE, "URL exception.");
+	  }
+
+        } else {
+          // Use FTP.
+	  FTPClient ftp = null;
+	  try {
+	    ftp = new FTPClient();
+	    if (!loginFtp(ftp, host)) throw new IOException("Unable to login to remote host: " + host);
+	    FTPFile[] sourceFiles = ftp.listFiles(path + name);
+	    if (sourceFiles.length == 0) throw new IOException("Unable to find remote file: " + path + name);
+	    if (sourceFiles.length != 1) throw new IOException("Too many files returned for query on remote file: " +
+		path + name);
+	    FTPFile sourceFile = sourceFiles[0];
+	    Calendar timestamp = sourceFile.getTimestamp();
+	    timestamp.getTimeInMillis();
+	    CsvSource ftpSrc = new CsvSource(entry, alphabet,
+		host, path, name, sourceFile.getSize(), sourceFile.getTimestamp());
+	    if (!sourceExists(ftpSrc, true)) {
+	      if (!downloadFtpSource(ftp, ftpSrc, true, RETRY_COUNT)) return;
+	      enqueueSequences(new CsvSequenceProcessor(ftpSrc, dbTarget));
+	    }
+	    ftp.logout();
+	    ftp.disconnect();
+	  } catch (IOException e) {
+	    logger.log(Level.SEVERE, "Skipping source: " + source, e);
+	  } finally {
+	    if (ftp != null && ftp.isConnected()) {
+	      try {
+		ftp.logout();
+	      } catch (IOException e) { /* ignore */ }
+	      try {
+		ftp.disconnect();
+	      } catch (IOException e) { /* ignore */ }
+	    } else {
+	      logger.log(Level.WARNING, "Source does not match FTP URL pattern:\n" + source);
+	    }
+	  }
+        } // FTP
       }
     }
   }
@@ -181,19 +214,19 @@ public class FtpFileListUpdater extends SequenceUpdater {
     }
   }
 
-  public void downloadSources(File[] csvFiles)
+  public void downloadSources(File[] csvFiles, File dbTarget)
       throws IOException, ExecutionException, InterruptedException, SQLException {
     SeqSourceReader reader = null;
     CsvEntry entry;
     try {
-      // download sources listed in csv files
+      // download sources listed in CSV files
       for (File csv : csvFiles) {
         progress.setName(csv.getName() + " Downloader");
         reader = new SeqSourceReader(csv);
         while ((entry = reader.next()) != null) {
           logger.log(Level.INFO, "Downloading entry " + entry.name);
-          downloadSource(entry, AlphStd.DNA);
-          downloadSource(entry, AlphStd.PROTEIN);
+          downloadSource(entry, AlphStd.DNA, dbTarget);
+          downloadSource(entry, AlphStd.PROTEIN, dbTarget);
           checkWorkerTasks();
         }
         reader.close(); reader = null;
@@ -209,8 +242,18 @@ public class FtpFileListUpdater extends SequenceUpdater {
 
   @Override
   public Void call() throws Exception {
+    File dbTarget;
+
     try {
-      // get csv files in conf directory
+      // Create subdirectory.
+      dbTarget = new File(dbDir + "/" + listingSubdir);
+      logger.log(Level.INFO, "Creating subdirectory for MISC databases: " + dbTarget);
+      if (!dbTarget.exists() && !dbTarget.mkdir()) {
+        logger.log(Level.SEVERE, "Unable to create subdirectory " + dbTarget + "!");
+        return null;
+      }
+
+      // Get CSV files in conf directory.
       File confDir = new File(dbDir, "conf");
       File[] csvFiles = confDir.listFiles(new FileFilter() {
         @Override
@@ -221,7 +264,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
       // mark removed sources as obsolete
       markRemovedSourcesObsolete(csvFiles);
       // download sources listed in csv files
-      downloadSources(csvFiles);
+      downloadSources(csvFiles, dbTarget);
       // check that we actually tried to do something
       if (csvFiles.length == 0) {
         logger.log(Level.WARNING, "No csv files for miscellaneous sources in: " + confDir + "\n" +
@@ -285,17 +328,19 @@ public class FtpFileListUpdater extends SequenceUpdater {
 
   private class CsvSequenceProcessor extends SequenceProcessor {
     private CsvSource source;
+    private File dbTarget;
 
-    private CsvSequenceProcessor(CsvSource source) {
+    private CsvSequenceProcessor(CsvSource source, File dbTarget) {
       super(dataSource, dbLock, binDir, dbDir, status);
       this.source = source;
+      this.dbTarget = dbTarget;
     }
 
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
-      if (!unpackSequences(source, dbDir)) return;
-      processSequences(source, dbDir);
-      obsoleteOldEditions(recordSequences(source, dbDir).listingId, source.guessAlphabet(), retain);
+      if (!unpackSequences(source, dbTarget)) return;
+      processSequences(source, dbTarget);
+      obsoleteOldEditions(recordSequences(source, dbTarget, listingSubdir).listingId, source.guessAlphabet(), retain);
     }
   }
 
@@ -409,7 +454,9 @@ public class FtpFileListUpdater extends SequenceUpdater {
 
     @Override
     public String getNamePrefix() {
-      return entry.root + "_" + alphabet.name() + "_" + timestamp.getTimeInMillis();
+      DateFormat simple = new SimpleDateFormat("dd-MM-yyyy");
+      Date lastModifiedDate = new Date(timestamp.getTimeInMillis());
+      return entry.root + "_" + alphabet.name() + "_" + simple.format(lastModifiedDate);
     }
 
     @Override

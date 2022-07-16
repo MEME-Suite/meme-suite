@@ -8,11 +8,16 @@ memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 
 DATABASE_FILES = \
   db_general.csv \
-  db_other_genomes.csv
+  db_other_genomes.csv \
+  RSATWS.fungi.wsdl \
+  RSATWS.metazoa.wsdl \
+  RSATWS.plants.wsdl \
+  RSATWS.prokaryotes.wsdl \
+  RSATWS.protists.wsdl
 
 SOURCE_CONFIG_FILES = \
   AME_config.xml.in \
-	BED2FASTA_config.xml.in \
+  BED2FASTA_config.xml.in \
   CENTRIMO_config.xml.in \
   DREME_config.xml.in \
   FIMO_config.xml.in \

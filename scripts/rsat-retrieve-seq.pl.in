@@ -98,7 +98,7 @@ sub main {
     'noorf' => 1,
     'from' => $start,
     'to' => $end,
-    'feattype' => '',
+    'feattype' => 'gene',
     'type' => 'upstream',
     'format' => 'fasta',
     'lw' => 50,

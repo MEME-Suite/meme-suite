@@ -83,7 +83,9 @@ public class Fimo extends SubmitJob<Fimo.Data> {
       //        -norc             scan given strand only
       //        -help             brief help message
       StringBuilder args = new StringBuilder();
-      addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
+      if (sequences instanceof SequenceDataSource) {
+	addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
+      }
       if (sequences instanceof LociDataSource) {
         addArgs(args, "-bedfile");
         addArgs(args, "-genome", ((LociDataSource)sequences).getGenomeFileName());

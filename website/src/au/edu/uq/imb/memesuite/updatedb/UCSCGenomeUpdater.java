@@ -26,7 +26,6 @@ import java.util.regex.Pattern;
  * Query and download available genomes from UCSC's Genome Browser
  */
 public class UCSCGenomeUpdater extends SequenceUpdater {
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ucsc");
   private static Pattern spacePattern = Pattern.compile("^[\\p{Z}\\s]*$");
   private static final int UCSC_RETRIEVER_ID = 1;
   private static final int RETRY_COUNT = 3;
@@ -35,8 +34,12 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
   private String host;
   private String path;
   private String ftpLog;
+  private String categoryName;
+  private String dbSubdir;
+  private String ftpSubdir;
+  private Logger logger;
 
-  public UCSCGenomeUpdater(SQLiteDataSource dataSource,
+  public UCSCGenomeUpdater(String division, SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus statusManager) {
     super("UCSC Genome Downloader", dataSource, dbLock, binDir, dbDir, worker, statusManager);
@@ -45,6 +48,10 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
     host = conf.getProperty("host", "hgdownload.cse.ucsc.edu").trim();
     path = conf.getProperty("path", "/goldenPath/").trim();
     ftpLog = conf.getProperty("ftp.log", "").trim();
+    categoryName = conf.getProperty(division + "_categoryName", "unknown_categoryName");
+    dbSubdir = conf.getProperty(division + "_dbSubdir", "unknown_dbSubdir").trim();
+    ftpSubdir = conf.getProperty(division + "_ftpSubdir", "unknown_ftpSubdir").trim();
+    logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ucsc." + ftpSubdir);
   }
 
   private static boolean isSpace(String value) {
@@ -60,17 +67,21 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
   private String prepareGroupName(String group) {
     StringBuilder builder = new StringBuilder(group.toLowerCase());
     builder.setCharAt(0, Character.toTitleCase(group.charAt(0)));
+    if (group.equals("VIRUSES") || group.equals("viruses")) {
+      builder.deleteCharAt(builder.length()-2);
+    }
     if (group.endsWith("S") || group.endsWith("s")) {
       builder.deleteCharAt(builder.length()-1);
     }
     return builder.toString();
   }
 
-
-  protected List<UCSCGenome> scrapeAvailableGenomes() {
-    progress.setTask("Querying Avaliable Genomes", 0, -1);
+  protected List<UCSCGenome> scrapeAvailableGenomes(
+   String division		// desired division (without "ucsc" at the front)
+  ) {
+    progress.setTask("Querying Avaliable Genomes for division " + division, 0, -1);
     List<UCSCGenome> genomes = new ArrayList<UCSCGenome>();
-    // get a listing of species
+    // Get a listing of available species.
     try {
       Document doc = Jsoup.connect(scrape).get();
       //Elements rows = doc.select("table.descTbl tr");
@@ -99,7 +110,7 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
             speciesItalic = speciesOrGroupItalic;
           }
         }
-        if (!status.equals("Available") || group == null || species == null) continue;
+        if (!status.equals("Available") || group == null || species == null || !group.equals(division)) continue;
         genomes.add(new UCSCGenome(group, species, speciesItalic, version, releaseDate, releaseName));
       }
     } catch (IOException e) {
@@ -148,39 +159,61 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
 
   @Override
   public Void call() throws Exception {
-    FTPClient ftp = null;
     int errorCount = 0;
+    FTPClient ftp = null;
+    File dbTarget;
+
     try {
-      logger.log(Level.INFO, "Starting UCSC update");
-      List<UCSCGenome> genomes = scrapeAvailableGenomes();
-      if (genomes.isEmpty()) {
-        logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
+      logger.log(Level.INFO, "categoryName: " + categoryName);
+
+      // Create subdirectory.
+      dbTarget = new File(dbDir + "/" + dbSubdir);
+      logger.log(Level.INFO, "Creating subdirectory for genomes: " + dbTarget);
+      if (!dbTarget.exists() && !dbTarget.mkdir()) {
+        logger.log(Level.SEVERE, "Unable to create subdirectory " + dbTarget + "!");
         return null;
       }
-      progress.setTask("Excluding Pre-exisiting Genomes", 0, -1);
-      // query the database to see which genomes we already have
-      // and remove them so we don't download them again
-      Iterator<UCSCGenome> iterator = genomes.iterator();
-      while (iterator.hasNext()) {
-        UCSCGenome genome = iterator.next();
-        if (sourceExists(genome, true)) {
-          iterator.remove();
-          logger.log(Level.INFO, "Already have " + genome.getNamePrefix());
-        }
-      }
-      if (genomes.isEmpty()) return null;
+
+      // Login to UCSC FTP site.
       ftp = new FTPClient();
       if (!ftpLog.isEmpty()) {
         ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
       }
       if (!loginFtp(ftp, host)) return null;
+
+      // Get the list of available genomes for this division.
+      List<UCSCGenome> genomes = scrapeAvailableGenomes(dbSubdir.substring(4));
+      if (genomes.isEmpty()) {
+        logger.log(Level.SEVERE, "Failed parsing the genome releases from the FAQ... No genomes found!");
+        return null;
+      }
+
+      // Query the database to see which genomes we already have
+      // and remove them so we don't download them again.
+      progress.setTask("Excluding Pre-exisiting Genomes", 0, -1);
+      int navailable_genomes = 0;
+      int nremoved_genomes = 0;
+      Iterator<UCSCGenome> iterator = genomes.iterator();
+      while (iterator.hasNext()) {
+        navailable_genomes++;
+        UCSCGenome genome = iterator.next();
+        if (sourceExists(genome, true)) {
+          iterator.remove();
+          logger.log(Level.INFO, "Already have " + genome.getNamePrefix());
+          nremoved_genomes++;
+        }
+      }
+      logger.log(Level.INFO, "Number of AVAILABLE genomes: " + navailable_genomes);
+      logger.log(Level.INFO, "Number of genomes to UPDATE: " + (navailable_genomes - nremoved_genomes));
+      if (genomes.isEmpty()) return null;
+
       for (UCSCGenome genome : genomes) {
         try {
           checkWorkerTasks();
           if (!determineFtpSource(ftp, genome, RETRY_COUNT)) continue;
           checkWorkerTasks();
           if (!downloadFtpSource(ftp, genome, true, RETRY_COUNT)) continue;
-          enqueueSequences(new UCSCSequenceProcessor(genome));
+          enqueueSequences(new UCSCSequenceProcessor(genome, dbTarget));
         } catch (IOException e) {
           logger.log(Level.WARNING, "Skipped " + genome + " due to ftp errors", e);
           errorCount++;
@@ -191,16 +224,16 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
       ftp.disconnect();
       progress.complete();
       waitForWorkerTasks();
-      logger.log(Level.INFO, "Finished UCSC update");
+      logger.log(Level.INFO, "Finished update of " + categoryName);
     } catch (ExecutionException e) { // only thrown by sequence processor
       cancelWorkerTasks();
-      logger.log(Level.SEVERE, "Abandoning UCSC update due to failure to process sequences!", e);
+      logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + " due to failure to process sequences!", e);
     } catch (SQLException e) {
-      logger.log(Level.SEVERE, "Abandoning UCSC update! Already downloaded sequences will still be processed", e);
+      logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + "! Already downloaded sequences will still be processed", e);
     } catch (IOException e) {
-      logger.log(Level.SEVERE, "Abandoning UCSC update!", e);
+      logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + "!", e);
     } catch (InterruptedException e) {
-      logger.log(Level.WARNING, "UCSC update interrupted!");
+      logger.log(Level.WARNING, "Update of " + dbSubdir + " was interrupted!", e);
     } catch (RuntimeException e) {
       logger.log(Level.SEVERE, "RuntimeException!", e);
       throw e;
@@ -223,17 +256,19 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
 
   private class UCSCSequenceProcessor extends SequenceProcessor {
     private UCSCGenome genome;
+    private File dbTarget;
 
-    private UCSCSequenceProcessor(UCSCGenome genome) {
+    private UCSCSequenceProcessor(UCSCGenome genome, File dbTarget) {
       super(dataSource, dbLock, binDir, dbDir, status);
       this.genome = genome;
+      this.dbTarget = dbTarget;
     }
 
     @Override
     public void process() throws IOException, SQLException, InterruptedException {
-      if (!unpackSequences(genome, dbDir)) return;
-      processSequences(genome, dbDir);
-      recordSequences(genome, dbDir);
+      if (!unpackSequences(genome, dbTarget)) return;
+      processSequences(genome, dbTarget);
+      recordSequences(genome, dbTarget, dbSubdir);
     }
   }
 
@@ -413,7 +448,8 @@ public class UCSCGenomeUpdater extends SequenceUpdater {
 
     @Override
     public String getNamePrefix() {
-      return "ucsc_" + version;
+      //return "ucsc_" + version;
+      return version;
     }
   }
 

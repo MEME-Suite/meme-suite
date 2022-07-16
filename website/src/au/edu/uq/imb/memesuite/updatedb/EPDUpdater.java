@@ -32,11 +32,12 @@ public class EPDUpdater extends SequenceUpdater {
   private String path;
   private String ftpLog;
   private int retain;
-  private String category;
+  private String categoryName;
   private String listingName;
   private String listingDescription;
+  private String listingSubdir;
 
-  public EPDUpdater(SQLiteDataSource dataSource, ReentrantReadWriteLock dbLock,
+  public EPDUpdater(String division, SQLiteDataSource dataSource, ReentrantReadWriteLock dbLock,
       File binDir, File dbDir, ExecutorService worker, MultiSourceStatus status) {
     super("EPD Downloader", dataSource, dbLock, binDir, dbDir, worker, status);
 
@@ -45,10 +46,11 @@ public class EPDUpdater extends SequenceUpdater {
     path = conf.getProperty("path", "/epd/views/").trim();
     ftpLog = conf.getProperty("ftp.log", "").trim();
     retain = getConfInt(conf, "retain", 1, null, 1);
-    category = conf.getProperty("category.name", "Other Databases");
+    categoryName = conf.getProperty("category.name", "Other Databases");
     listingName = conf.getProperty("listing.name", "Eukaryotic Promoter Database");
     listingDescription = conf.getProperty("listing.description",
         "<a href=\"https://epd.epfl.ch/EPD_database.php\">Eukaryotic Promoter Database</a>");
+    listingSubdir = conf.getProperty("listing.subdir", "MISC");
   }
 
   @Override
@@ -58,7 +60,7 @@ public class EPDUpdater extends SequenceUpdater {
 
     try {
       // Create subdirectory.
-      dbTarget = new File(dbDir + "/epd");
+      dbTarget = new File(dbDir + "/" + listingSubdir);
       logger.log(Level.INFO, "Creating subdirectory for EPD: " + dbTarget);
       if (!dbTarget.exists() && !dbTarget.mkdir()) {
         logger.log(Level.SEVERE, "Unable to create subdirectory " + dbTarget + "!");
@@ -143,7 +145,7 @@ public class EPDUpdater extends SequenceUpdater {
     public void process() throws IOException, SQLException, InterruptedException {
       if (!unpackSequences(source, dbTarget)) return;
       processSequences(source, dbTarget);
-      obsoleteOldEditions(recordSequences(source, dbTarget).listingId, source.guessAlphabet(), retain);
+      obsoleteOldEditions(recordSequences(source, dbTarget, listingSubdir).listingId, source.guessAlphabet(), retain);
     }
   }
 
@@ -217,7 +219,7 @@ public class EPDUpdater extends SequenceUpdater {
 
     @Override
     public String getCategoryName() {
-      return category;
+      return categoryName;
     }
 
     @Override

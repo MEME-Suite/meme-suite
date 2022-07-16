@@ -105,7 +105,7 @@ public class FastaIndexer {
         if (indexFile == null) {
           String cmd = "index-fasta-file " + dbDir + "/" + fastaFile + " " 
             + dbDir + "/" + fastaFile + ".fai";
-          System.out.println("Creating index for " + dbDir + fastaFile);
+          System.out.println("Creating index for " + dbDir + "/" + fastaFile);
           Process ps = null;
           try {
             ps = Runtime.getRuntime().exec(cmd);

@@ -122,49 +122,36 @@
           <tr>
             <th colspan="4">Select Databases to Update</th>
           </tr>
+<!--
           <tr>
             <td class="popt">--[no_]ensembl</td><td></td>
             <td>[Do not] update genomes from Ensembl.</td>
             <td>Update all sequence databases.</td>
           </tr>
+-->
           <tr>
             <td class="popt">--[no_]ensemblbacteria</td><td></td>
-            <td>Update bacteria genomes from Ensembl.</td>
+            <td>[Do not] update bacteria genomes from Ensembl.</td>
             <td>Update all sequence databases.</td>
           </tr>
           <tr>
             <td class="popt">--[no_]ensemblfungi</td><td></td>
-            <td>Update fungi genomes from Ensembl.</td>
+            <td>[Do not] update fungi genomes from Ensembl.</td>
             <td>Update all sequence databases.</td>
           </tr>
           <tr>
             <td class="popt">--[no_]ensemblmetazoa</td><td></td>
-            <td>Update metazoa genomes from Ensembl.</td>
+            <td>[Do not] update metazoa genomes from Ensembl.</td>
             <td>Update all sequence databases.</td>
           </tr>
           <tr>
             <td class="popt">--[no_]ensemblplants</td><td></td>
-            <td>Update plant genomes from Ensembl.</td>
+            <td>[Do not] update plant genomes from Ensembl.</td>
             <td>Update all sequence databases.</td>
           </tr>
           <tr>
             <td class="popt">--[no_]ensemblprotists</td><td></td>
-            <td>Update protist genomes from Ensembl.</td>
-            <td>Update all sequence databases.</td>
-          </tr>
-          <tr>
-            <td class="popt">--[no_]genbank</td><td></td>
-            <td>[Do not] update genomes from GenBank.</td>
-            <td>Update all sequence databases.</td>
-          </tr>
-          <tr>
-            <td class="popt">--[no_]ucsc</td><td></td>
-            <td>[Do not] update the genomes from UCSC.</td>
-            <td>Update all sequence databases.</td>
-          </tr>
-          <tr>
-            <td class="popt">--[no_]rsat</td><td></td>
-            <td>[Do not] update the upstream sequence databases from RSAT.</td>
+            <td>[Do not] update protist genomes from Ensembl.</td>
             <td>Update all sequence databases.</td>
           </tr>
           <tr>
@@ -179,6 +166,76 @@
                 There are two example <code>.csv</code> files in the MEME Suite <code>etc/</code>
                 directory.
             </td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]genbankbacteria</td><td></td>
+            <td>[Do not] update bacteria genomes from GenBank.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]genbankfungi</td><td></td>
+            <td>[Do not] update fungi genomes from GenBank.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]rsatfungi</td><td></td>
+            <td>[Do not] update the Fungi upstream sequence databases from RSAT.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]rsatmetazoan</td><td></td>
+            <td>[Do not] update the Metazoan upstream sequence databases from RSAT.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]rsatplants</td><td></td>
+            <td>[Do not] update the Plant upstream sequence databases from RSAT.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]rsatprokaryotes</td><td></td>
+            <td>[Do not] update the Prokaryote upstream sequence databases from RSAT.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]rsatprotists</td><td></td>
+            <td>[Do not] update the Protist upstream sequence databases from RSAT.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]ucscdeuterostome</td><td></td>
+            <td>[Do not] update the deuterostome  genomes from UCSC.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]ucscinsect</td><td></td>
+            <td>[Do not] update the insect genomes from UCSC.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]ucscmammal</td><td></td>
+            <td>[Do not] update the mammal genomes from UCSC.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]ucscnematode</td><td></td>
+            <td>[Do not] update the nematode genomes from UCSC.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]ucscother</td><td></td>
+            <td>[Do not] update the "other" genomes from UCSC.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]ucscvertebrate</td><td></td>
+            <td>[Do not] update the vertebrate genomes from UCSC.</td>
+            <td>Update all sequence databases.</td>
+          </tr>
+          <tr>
+            <td class="popt">--[no_]ucscvirus</td><td></td>
+            <td>[Do not] update the virus genomes from UCSC.</td>
             <td>Update all sequence databases.</td>
           </tr>
           <tr>
@@ -233,7 +290,7 @@
           </tr>
           <tr>
             <td class="popt">--bin</td><td><span class="pdat">directory</span></td>
-            <td>Specify the location to find the fasta-get-markov tool.</td>
+            <td>Specify where to find the fasta-get-markov tool.</td>
             <td>The program will search the configured bin directory and if
               fasta-get-markov is not present it will search the path.</td>
           </tr>
@@ -281,7 +338,7 @@
         any &quot;..&quot; elements.</li>
 
         <li>Create a file listing all the priors one per line with the fields separated by tabs.
-          <table>
+          <table border=1>
             <tr><th>Field</th><th>Description</th></tr>
             <tr><td>Sequence File</td><td>The path to the sequence file relative to the sequence database directory.</td></tr>
             <tr><td>Wig File</td><td>The path to the gzip-ed &quot;.wig&quot; file relative to the sequence database directory.</td></tr>
@@ -308,7 +365,7 @@
       tracks the files using a SQLite database. The schema of the database is
       given below.</p>
       <h4 class="db_table_name">tblCategory</h4>
-      <table class="db_schema">
+      <table class="db_schema" border=1>
         <tr>
           <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
         </tr>
@@ -320,7 +377,7 @@
         </tr>
       </table>
       <h4 class="db_table_name">tblListing</h4>
-      <table class="db_schema">
+      <table class="db_schema" border=1>
         <tr>
           <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
         </tr>
@@ -340,7 +397,7 @@
       <p>The combination of the fields <code>categoryId</code> and <code>name</code> is unique.</p>
 
       <h4 class="db_table_name">tblSequenceFile</h4>
-      <table class="db_schema">
+      <table class="db_schema" border=1>
         <tr>
           <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
         </tr>
@@ -406,7 +463,7 @@
       <p>The combination of the fields <code>listingId</code>, <code>alphabet</code> and <code>edition</code> is unique.</p>
 
       <h4 class="db_table_name">tblPriorFile</h4>
-      <table class="db_schema">
+      <table class="db_schema" border=1>
         <tr>
           <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
         </tr>

@@ -43,6 +43,7 @@
       <include name="jaxrpc.jar"/> <!-- remote procedure calls -->
       <include name="JSAP-2.1.jar"/> <!-- command line processing -->
       <include name="jsoup-1.7.3.jar"/> <!-- html scraping -->
+      <include name="json-simple-1.1.1.jar"/> <!-- parsing JSON in JAVA -->
       <include name="sqlite-jdbc-3.7.2.jar"/> <!-- database -->
       <include name="jtar-1.1.jar"/> <!-- untar files -->
       <include name="RSATWS.jar"/> <!-- RSA Tools webservices -->
