@@ -99,12 +99,15 @@ public class FastaIndexer {
       ResultSet rs = select.executeQuery(SELECT_DNA_FASTA_FILES);
       while (rs.next()) {
         Integer id = rs.getInt(1);
-        String fastaFile = rs.getString(2);
+        String fastaFileName = rs.getString(2);
         String indexFileName = rs.getString(3);
-        String indexFilePath = dbDir + "/" + fastaFile + ".fai";
-        String fastaFilePath = dbDir + "/" + fastaFile;
+        String fastaFilePath = dbDir + "/" + fastaFileName;
+        String indexFilePath = dbDir + "/" + fastaFileName + ".fai";
+        File fastaFile = new File(fastaFilePath);
         File indexFile = new File(indexFilePath);
-        boolean indexFileValid = indexFile.exists() && indexFile.length() > 0;
+        boolean indexFileValid = indexFile.exists() 
+          && indexFile.length() > 0
+          && indexFile.lastModified() >= fastaFile.lastModified();
         if (indexFileName == null || ! indexFileValid) {
           String cmd = "index-fasta-file " + fastaFilePath + " " + indexFilePath;
           System.out.println("Creating index for " + fastaFilePath);
@@ -131,9 +134,8 @@ public class FastaIndexer {
             catch (Exception e) {
               logger.log(Level.WARNING, e.toString());
             }
-          }
-          else {
-            update.setString(1, fastaFile + ".fai");
+          } else {
+            update.setString(1, fastaFileName + ".fai");
             update.setInt(2, id);
             int numChanged = update.executeUpdate();
             if (numChanged != 1) {
