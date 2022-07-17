@@ -25,6 +25,23 @@
 	    <li>prosite2meme: convert PROSITE patterns to MEME motif format.
             </li>
           </ul>
+          <ul>
+	    <li>fasta-indexer: Create index files for the genomes in the sequence database directory.
+            </li>
+          </ul>
+          <ul>
+	    <li>update-sequence-db: improved user interface.
+	      You can now download and install DNA and protein sequence databases for
+	      your local MEME SUITE web server with more flexibility.  Each
+	      of the divisions of the Ensembl, Genbank, UCSC and Upstream
+	      databases can be selected separately. This allows you to just
+	      download the genomes for bacteria if you do not need metazoan
+	      genomes, for example.  You can also download individual sequence databases
+              via FTP or HTTP using the --misc switch.  (Previously, only FTP accessible
+	      databases were supported.)  update-sequence-db automatically runs
+	      fasta-indexer.
+            </li>
+          </ul>
         <li><b>Bug Fixes</b>
           <ul>
 	     <li>STREME: fixed bug in printing of site_distr in XML file

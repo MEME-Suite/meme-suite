@@ -1,2 +1,5 @@
 #!/bin/sh
+echo java -jar @JAVALIBDIR@/updatedb.jar $@
 java -jar @JAVALIBDIR@/updatedb.jar $@
+echo java -jar @JAVALIBDIR@/fasta-indexer.jar ${@:$#}
+java -jar @JAVALIBDIR@/fasta-indexer.jar ${@:$#}

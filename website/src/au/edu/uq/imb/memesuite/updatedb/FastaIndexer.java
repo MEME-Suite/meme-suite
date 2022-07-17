@@ -96,27 +96,29 @@ public class FastaIndexer {
       Statement select = connection.createStatement();
       PreparedStatement update = connection.prepareStatement(UPDATE_FASTA_INDEX_FILE);
 
-      //ResultSet rs = select.executeQuery(SELECT_ENSEMBL_DNA_FASTA_FILES);
-      ResultSet rs = select.executeQuery(SELECT_UCSC_MAMMAL_DNA_FASTA_FILES);
+      ResultSet rs = select.executeQuery(SELECT_DNA_FASTA_FILES);
       while (rs.next()) {
         Integer id = rs.getInt(1);
         String fastaFile = rs.getString(2);
-        String indexFile = rs.getString(3);
-        if (indexFile == null) {
-          String cmd = "index-fasta-file " + dbDir + "/" + fastaFile + " " 
-            + dbDir + "/" + fastaFile + ".fai";
-          System.out.println("Creating index for " + dbDir + "/" + fastaFile);
+        String indexFileName = rs.getString(3);
+        String indexFilePath = dbDir + "/" + fastaFile + ".fai";
+        String fastaFilePath = dbDir + "/" + fastaFile;
+        File indexFile = new File(indexFilePath);
+        boolean indexFileValid = indexFile.exists() && indexFile.length() > 0;
+        if (indexFileName == null || ! indexFileValid) {
+          String cmd = "index-fasta-file " + fastaFilePath + " " + indexFilePath;
+          System.out.println("Creating index for " + fastaFilePath);
           Process ps = null;
           try {
             ps = Runtime.getRuntime().exec(cmd);
             ps.waitFor();
           }
           catch (Exception e) {
-            logger.log(Level.WARNING, "Failed to create index for " + dbDir + fastaFile + "." );
+            logger.log(Level.WARNING, "Failed to create index for " + fastaFilePath + "." );
             logger.log(Level.WARNING,  e.toString());
           }
           if (ps.exitValue() != 0) {
-            logger.log(Level.WARNING, "Failed to create index for " + dbDir + fastaFile + ".");
+            logger.log(Level.WARNING, "Failed to create index for " + fastaFilePath + ".");
             BufferedReader errorReader = new BufferedReader(
             new InputStreamReader(ps.getErrorStream()));
             String line;
@@ -280,8 +282,8 @@ public class FastaIndexer {
    */
   public static void main(String[] args) throws Exception {
 
-    Properties setup = new Properties();
-    setup.load(UpdateSequenceDB.class.getResourceAsStream("FastaIndexer.properties"));
+    //Properties setup = new Properties();
+    //setup.load(UpdateSequenceDB.class.getResourceAsStream("FastaIndexer.properties"));
 
     List<Parameter> parameters = new ArrayList<Parameter>();
 
