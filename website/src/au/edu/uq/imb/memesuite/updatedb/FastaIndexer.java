@@ -284,9 +284,6 @@ public class FastaIndexer {
    */
   public static void main(String[] args) throws Exception {
 
-    //Properties setup = new Properties();
-    //setup.load(UpdateSequenceDB.class.getResourceAsStream("FastaIndexer.properties"));
-
     List<Parameter> parameters = new ArrayList<Parameter>();
 
     // define some special parsers for files

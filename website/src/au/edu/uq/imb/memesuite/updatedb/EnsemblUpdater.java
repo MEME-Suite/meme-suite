@@ -19,12 +19,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * This updates the given Ensembl database division.
  */
 public class EnsemblUpdater extends SequenceUpdater {
-  private String release;
   private String host;
   private String ftpLog;
   private int retrieverId;
@@ -35,6 +36,8 @@ public class EnsemblUpdater extends SequenceUpdater {
 
   private Map<String, String> name2Subdir;
 
+  private static final Pattern NUM_RE = Pattern.compile("^release-(\\d+)$");
+
   public EnsemblUpdater(String division, SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus statusManager) {
@@ -42,7 +45,6 @@ public class EnsemblUpdater extends SequenceUpdater {
 
     // Get the common properties.
     Properties conf = loadConf(EnsemblUpdater.class, dbDir, "EnsemblUpdater.properties");
-    release = conf.getProperty("release", "1").trim();
     host = conf.getProperty("host", "ftp.ebi.ac.uk").trim();
     ftpLog = conf.getProperty("ftp.log", "").trim();
     // Get the properties specific to this division.
@@ -59,6 +61,7 @@ public class EnsemblUpdater extends SequenceUpdater {
     int errorCount = 0;
     FTPClient ftp = null;
     File dbTarget;
+    int genome_release = 0;
 
     try {
       logger.log(Level.INFO, "categoryName: " + categoryName);
@@ -78,16 +81,24 @@ public class EnsemblUpdater extends SequenceUpdater {
       }
       if (!loginFtp(ftp, host)) return null;
 
+      // Get the current Ensembl Genome Release number (differs from Ensembl release number).
+      FTPFile[] directories = ftp.listDirectories("/ensemblgenomes/pub");
+      for (FTPFile dir : directories) {
+        Matcher m = NUM_RE.matcher(dir.getName());
+        if (!m.matches()) continue;
+        int rel = Integer.parseInt(m.group(1), 10);
+        if (rel > genome_release) genome_release = rel;
+      }
+
       // Get paths to genomes in this Ensembl division.
-      String rootDir = "/ensemblgenomes/pub/release-" + release + "/" + ftpSubdir + "/fasta/";
+      String rootDir = "/ensemblgenomes/pub/release-" + genome_release + "/" + ftpSubdir + "/fasta/";
       name2Subdir = makeMapName2Subdir(ftp, rootDir);
 
       Set set=name2Subdir.entrySet();	// Converting to Set so that we can traverse  
       Iterator itr=set.iterator();  
       while(itr.hasNext()){  
-	  // Converting to Map.Entry so that we can get key and value separately  
-	  Map.Entry entry=(Map.Entry)itr.next();  
-	  // System.out.println(entry.getKey()+"\t"+entry.getValue());  
+	// Converting to Map.Entry so that we can get key and value separately  
+	Map.Entry entry=(Map.Entry)itr.next();  
       }
 
       // Get the list of available genomes.
