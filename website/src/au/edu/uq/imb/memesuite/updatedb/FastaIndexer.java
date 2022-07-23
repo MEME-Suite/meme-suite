@@ -17,6 +17,8 @@ import java.util.Date;
 import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.logging.SimpleFormatter;
 
 import static au.edu.uq.imb.memesuite.db.SQL.*;
@@ -27,6 +29,7 @@ import static au.edu.uq.imb.memesuite.db.SQL.*;
 public class FastaIndexer {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb");
+  private static final Pattern DIR_FASTA = Pattern.compile("^(.*/)(.+)$");
 
   /**
    * Creates a SQLite DataSource for the file.
@@ -88,8 +91,8 @@ public class FastaIndexer {
    * @param ds the DataSource.
    * @throws SQLException when the SQL doesn't work.
    */
-  private static void indexFastaFiles(String dbDir, SQLiteDataSource ds) throws SQLException {
-    logger.log(Level.INFO, "Update tbleSequenceFile columns.");
+  private static void indexFastaFiles(String dbDir, String downloadDir, SQLiteDataSource ds) throws SQLException {
+    logger.log(Level.INFO, "Update tblSequenceFile columns.");
     Connection connection = null;
     try {
       connection = ds.getConnection();
@@ -100,17 +103,29 @@ public class FastaIndexer {
       while (rs.next()) {
         Integer id = rs.getInt(1);
         String fastaFileName = rs.getString(2);
-        String indexFileName = rs.getString(3);
+        //String indexFileName = rs.getString(3);
+        String indexFileName = fastaFileName + ".fai";
+        String tmpFileName = "";
+        // Split path prefix from index file name.
+        Matcher m = DIR_FASTA.matcher(fastaFileName);
+        if (m.matches()) {
+          tmpFileName = m.group(2) + ".fai";
+        } else {
+	  logger.log(Level.SEVERE, "Failed to find directory in indexFileName " + indexFileName);
+          continue;
+        }
         String fastaFilePath = dbDir + "/" + fastaFileName;
-        String indexFilePath = dbDir + "/" + fastaFileName + ".fai";
+        String indexFilePath = dbDir + "/" + indexFileName;
+        String tmpFilePath = downloadDir + "/" + tmpFileName;
         File fastaFile = new File(fastaFilePath);
         File indexFile = new File(indexFilePath);
+        File tmpFile = new File(tmpFilePath);
         boolean indexFileValid = indexFile.exists() 
           && indexFile.length() > 0
           && indexFile.lastModified() >= fastaFile.lastModified();
         if (indexFileName == null || ! indexFileValid) {
-          String cmd = "index-fasta-file " + fastaFilePath + " " + indexFilePath;
-          System.out.println("Creating index for " + fastaFilePath);
+          String cmd = "index-fasta-file " + fastaFilePath + " " + tmpFilePath;
+          System.out.println("Creating index for " + fastaFilePath + " in " + tmpFilePath);
           Process ps = null;
           try {
             ps = Runtime.getRuntime().exec(cmd);
@@ -135,12 +150,18 @@ public class FastaIndexer {
               logger.log(Level.WARNING, e.toString());
             }
           } else {
-            update.setString(1, fastaFileName + ".fai");
-            update.setInt(2, id);
-            int numChanged = update.executeUpdate();
-            if (numChanged != 1) {
-              logger.log(Level.WARNING, "Error updating record " + id.toString() + "." );
-            }
+            // Rename the temporary file.
+            if (tmpFile.renameTo(indexFile)) {
+              logger.log(Level.SEVERE, "Failed to rename \"" + tmpFilePath +
+		"\" to \"" + indexFilePath + "\"");
+            } else {
+	      update.setString(1, fastaFileName + ".fai");
+	      update.setInt(2, id);
+	      int numChanged = update.executeUpdate();
+	      if (numChanged != 1) {
+		logger.log(Level.WARNING, "Error updating record " + id.toString() + "." );
+	      }
+	    }
           }
         }
       }
@@ -148,7 +169,7 @@ public class FastaIndexer {
       update.close();
       connection.close();
       connection = null;
-    } 
+    }
     catch (SQLException e) {
       logger.log(Level.WARNING, "Failed to create fileSeqIndex column. " + e);
     } 
@@ -343,6 +364,18 @@ public class FastaIndexer {
       System.exit(1);
     }
 
+    // create the downloads directory if it does not exist
+    File downloadDir = new File(dbDir, "downloads");
+    if (downloadDir.exists()) {
+      if (!downloadDir.isDirectory()) {
+        throw new IOException("Unable to create download directory \"" +
+            downloadDir + "\" as a file with that name already exists!");
+      }
+    } else if (!downloadDir.mkdirs()) {
+      throw new IOException("Unable to create download directory \"" +
+          downloadDir + "\" as the mkdirs command failed!");
+    }
+
     // configure the logger
     Level level = getLevel(config.getInt("log_level"));
     String logPattern;
@@ -358,6 +391,6 @@ public class FastaIndexer {
     logger.setUseParentHandlers(false);
 
     SQLiteDataSource ds = getInitialisedDatabase(dbDir);
-    indexFastaFiles(dbDir.toString(), ds);
+    indexFastaFiles(dbDir.toString(), downloadDir.toString(), ds);
   }
 }
