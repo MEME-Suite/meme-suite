@@ -77,7 +77,7 @@ public final class SQL {
     "  avgLen REAL NOT NULL,\n" +
     "  stdDLen REAL NOT NULL,\n" +
     "  obsolete INTEGER DEFAULT 0,\n" +
-    "  UNIQUE (listingId, alphabet, edition)\n" +
+    "  UNIQUE (listingId, alphabet, edition, fileSeq)\n" +
     ")";
   /** Create a table to store information about a prior file */
   public static final String CREATE_TBL_PRIOR_FILE =
@@ -353,6 +353,11 @@ public final class SQL {
   /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_SEQUENCE_FILES =
      "SELECT id, alphabet, fileSeq, fileBg FROM tblSequenceFile";
+
+  /** So we can check that the listed files actually exist */
+ public static final String SELECT_SEQUENCE_FILES_BY_FILESEQ =
+     "SELECT id, alphabet, fileSeq, fileBg FROM tblSequenceFile WHERE fileSeq LIKE ?";
+
 
   /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_OBSOLETE_SEQUENCE_FILES =

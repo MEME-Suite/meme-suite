@@ -452,7 +452,7 @@ public class UpdateSequenceDB {
    * @param dbDir the directory containing the fasta databases.
    * @param status the status.
    */
-  public static void purge(SQLiteDataSource ds, File binDir, File dbDir, boolean warnOnly, MultiSourceStatus status) throws InterruptedException {
+  public static void purge(SQLiteDataSource ds, File binDir, File dbDir, boolean warnOnly, String fileSeqPattern, MultiSourceStatus status) throws InterruptedException {
     Connection conn = null;
     int regeneratedBgs = 0;
     int deletedFiles = 0;
@@ -465,7 +465,9 @@ public class UpdateSequenceDB {
       conn = ds.getConnection();
       conn.setAutoCommit(false);
       // select fileSeq, fileBg from tblSequenceFile
-      PreparedStatement pstmt = conn.prepareStatement(SQL.SELECT_ALL_SEQUENCE_FILES);
+      //PreparedStatement pstmt = conn.prepareStatement(SQL.SELECT_ALL_SEQUENCE_FILES);
+      PreparedStatement pstmt = conn.prepareStatement(SQL.SELECT_SEQUENCE_FILES_BY_FILESEQ);
+      pstmt.setString(1, fileSeqPattern);
       PreparedStatement pstmtDelFile = conn.prepareStatement(SQL.DELETE_SEQUENCE_FILE);
       ResultSet rset = pstmt.executeQuery();
       while (rset.next()) {
@@ -1307,8 +1309,20 @@ public class UpdateSequenceDB {
       } else if (priorsFile != null) {
         loadPriors(ds, dbDir, priorsFile, status);
       } else {
-        // purge missing databases
-        purge(ds, binDir, dbDir, config.getBoolean("retain_missing", false), status);
+        // purge missing databases (of selected types)
+        if (updaters.size() > 0) {
+          Pattern actualUpdater = Pattern.compile("^au\\.edu.*$");
+          for (String className : updaters) {
+            Matcher m = actualUpdater.matcher(className);
+            String fileSeqPattern = "%";
+            if (! m.matches()) {
+              fileSeqPattern = className + "%";
+            }
+//FIXME
+System.out.println("Purge files matching pattern " + fileSeqPattern);
+            purge(ds, binDir, dbDir, config.getBoolean("retain_missing", false), fileSeqPattern, status);
+          }
+        }
         // remove obsolete databases
         if (config.getBoolean("remove_obsolete")) removeObsolete(ds, dbDir);
         // ** run the selected updaters **
