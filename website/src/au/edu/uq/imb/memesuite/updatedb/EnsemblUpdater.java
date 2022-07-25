@@ -82,6 +82,7 @@ public class EnsemblUpdater extends SequenceUpdater {
       if (!loginFtp(ftp, host)) return null;
 
       // Get the current Ensembl Genome Release number (differs from Ensembl release number).
+      progress.setTask("Getting current Ensembl Genome Release number", 0, -1);
       FTPFile[] directories = ftp.listDirectories("/ensemblgenomes/pub");
       for (FTPFile dir : directories) {
         Matcher m = NUM_RE.matcher(dir.getName());
@@ -94,9 +95,9 @@ System.out.println("\nFIXME: forcing Genome Release 52 due to bug at Ensembl");
       genome_release = 52;
 
       // Get paths to genomes in this Ensembl division.
+      progress.setTask("Getting paths to genomes in this division for genome release " + genome_release, 0, -1);
       String rootDir = "/ensemblgenomes/pub/release-" + genome_release + "/" + ftpSubdir + "/fasta/";
       name2Subdir = makeMapName2Subdir(ftp, rootDir);
-
       Set set=name2Subdir.entrySet();	// Converting to Set so that we can traverse  
       Iterator itr=set.iterator();  
       while(itr.hasNext()){  
