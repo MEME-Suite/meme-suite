@@ -128,6 +128,8 @@ public class FastaIndexer {
           System.out.println("Creating index for " + fastaFilePath + " in " + tmpFilePath);
           Process ps = null;
           try {
+//FIXME
+            logger.log(Level.INFO, "Executing command: " + cmd );
             ps = Runtime.getRuntime().exec(cmd);
             ps.waitFor();
           }
@@ -151,7 +153,7 @@ public class FastaIndexer {
             }
           } else {
             // Rename the temporary file.
-            if (tmpFile.renameTo(indexFile)) {
+            if (! tmpFile.renameTo(indexFile)) {
               logger.log(Level.SEVERE, "Failed to rename \"" + tmpFilePath +
 		"\" to \"" + indexFilePath + "\"");
             } else {

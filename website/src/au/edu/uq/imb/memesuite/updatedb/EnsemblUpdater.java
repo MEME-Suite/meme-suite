@@ -90,9 +90,6 @@ public class EnsemblUpdater extends SequenceUpdater {
         int rel = Integer.parseInt(m.group(1), 10);
         if (rel > genome_release) genome_release = rel;
       }
-//FIXME: Website http://ftp.ensemblgenomes.org/pub/ is broken on jul-21-2022.
-System.out.println("\nFIXME: forcing Genome Release 52 due to bug at Ensembl");
-      genome_release = 52;
 
       // Get paths to genomes in this Ensembl division.
       progress.setTask("Getting paths to genomes in this division for genome release " + genome_release, 0, -1);
