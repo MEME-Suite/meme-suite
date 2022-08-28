@@ -91,7 +91,7 @@ public class FastaIndexer {
    * @param ds the DataSource.
    * @throws SQLException when the SQL doesn't work.
    */
-  private static void indexFastaFiles(String dbDir, String downloadDir, SQLiteDataSource ds) throws SQLException {
+  private static void indexFastaFiles(String dbDir, String binDir, String downloadDir, SQLiteDataSource ds) throws SQLException {
     logger.log(Level.INFO, "Update tblSequenceFile columns.");
     Connection connection = null;
     try {
@@ -124,7 +124,7 @@ public class FastaIndexer {
           && indexFile.length() > 0
           && indexFile.lastModified() >= fastaFile.lastModified();
         if (indexFileName == null || ! indexFileValid) {
-          String cmd = "index-fasta-file " + fastaFilePath + " " + tmpFilePath;
+          String cmd = binDir + "/index-fasta-file " + fastaFilePath + " " + tmpFilePath;
           System.out.println("Creating index for " + fastaFilePath + " in " + tmpFilePath);
           Process ps = null;
           try {
@@ -253,12 +253,12 @@ public class FastaIndexer {
    * 1. the command line option --libexec
    * 2. the environment variable MEME_LIBEXC_DIR
    * 3. the configured value for the ${prefix}/bin
-   * 4. the environment variable PATH looking for a folder containing the program fasta-get-markov
+   * 4. the environment variable PATH looking for a folder containing the program index-fasta-file
    * If options 1-3 are used then the folder is also checked for
-   * fasta-get-markov and a IOException is thrown when it is missing.
+   * index-fasta-file and a IOException is thrown when it is missing.
    * @param config the parsed command line arguments.
-   * @return the directory containing the program fasta-get-markov.
-   * @throws IOException if fasta-get-markov cannot be found.
+   * @return the directory containing the program index-fasta-file
+   * @throws IOException if index-fasta-file cannot be found.
    */
   private static File getBinDir(JSAPResult config) throws IOException {
     File binDir = null;
@@ -283,17 +283,17 @@ public class FastaIndexer {
       String path_var = System.getenv("PATH");
       String[] exe_paths = path_var.split(File.pathSeparator);
       for (String exe_path : exe_paths) {
-        File fastaGetMarkov = new File(exe_path, "fasta-get-markov");
+        File fastaGetMarkov = new File(exe_path, "index-fasta-file");
         if (fastaGetMarkov.exists() && fastaGetMarkov.canExecute()) {
           binDir = new File(exe_path);
           break found;
         }
       }
-      throw new FileNotFoundException("Cannot find runnable fasta-get-markov program in path.");
+      throw new FileNotFoundException("Cannot find runnable index-fasta-file program in path.");
     } else {
-      File fastaGetMarkov = new File(binDir, "fasta-get-markov");
+      File fastaGetMarkov = new File(binDir, "index-fasta-file");
       if (!fastaGetMarkov.exists() || !fastaGetMarkov.canExecute()) {
-        throw new FileNotFoundException("Cannot find runnable fasta-get-markov program at location " + binDir);
+        throw new FileNotFoundException("Cannot find runnable index-fasta-file program at location " + binDir);
       }
     }
     return binDir;
@@ -317,7 +317,7 @@ public class FastaIndexer {
       new FlaggedOption("bin_dir").setStringParser(DIR_PARSER).
           setLongFlag("bin").setShortFlag('b').
           setHelp("Specify the path to the bin directory where the " +
-              "fasta-get-markov tool can be located.")
+              "index-fasta-file tool can be located.")
     );
     parameters.add(
       new FlaggedOption("log_file").setStringParser(FILE_PARSER)
@@ -393,6 +393,6 @@ public class FastaIndexer {
     logger.setUseParentHandlers(false);
 
     SQLiteDataSource ds = getInitialisedDatabase(dbDir);
-    indexFastaFiles(dbDir.toString(), downloadDir.toString(), ds);
+    indexFastaFiles(dbDir.toString(), binDir.toString(), downloadDir.toString(), ds);
   }
 }
