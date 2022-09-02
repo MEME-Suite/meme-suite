@@ -611,7 +611,9 @@ char* unicode_to_string(uint32_t code, char *buffer, int *code_unit_length) {
     code = code >> 6;
   }
   buffer[0] = ((0xFF << (8 - bytes)) & 0xFF) | code;
-  if (code_unit_length != NULL) *code_unit_length = code;
+//FIXME
+  //if (code_unit_length != NULL) *code_unit_length = code;
+  if (code_unit_length != NULL) *code_unit_length = bytes;
   return buffer;
 }
 
