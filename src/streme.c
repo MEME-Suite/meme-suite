@@ -629,6 +629,7 @@ static void print_streme_passing_sequences_tsv(
     Passing_seq *sequences = model->passing_seqs;
     int npassing = model->npassing;
     for (i=0; i<npassing; i++) {
+      // Convert unsigned char to char in sequence descriptor. 
       fprintf(outfile,
         "%d-%s\t"	// Motif ID
         "STREME-%d\t"	// Motif Alternate ID
@@ -641,7 +642,7 @@ static void print_streme_passing_sequences_tsv(
 	model->consensus,		
 	imotif+1,	// STREME-<count>
 	m1, e1,
-	sequences[i].desc, sequences[i].score, (sequences[i].is_tp ? "tp" : "fp"),
+        sequences[i].desc, sequences[i].score, (sequences[i].is_tp ? "tp" : "fp"),
 	sequences[i].dbno
       );
     } // passing sequence

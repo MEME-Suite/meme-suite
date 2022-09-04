@@ -580,6 +580,24 @@ bool boolean_from_string
   return(false); /* Unreachable. */
 }
 
+// 
+// Convert null-terminated unsigned character string to character string.
+// Remember to free the returned char string.
+//
+char *uchar_to_char(unsigned char *ustr) {
+  char *str = NULL;
+  int i;
+  unsigned char c;
+  int len = strlen((char *) ustr);
+  str = mm_malloc(sizeof(char) * len+1);
+  for (i=0; i<len; i++) {
+    c = ustr[i];
+    str[i] = (char) ( (c >= 0) ? c : c+256 );
+  }
+  str[i] = '\0';
+  return(str);
+}
+
 /*************************************************************************
  * Writes a unicode codepoint in UTF-8 encoding to the start of the buffer
  * and return it, optionally record the length of the written code unit.
@@ -632,24 +650,24 @@ int32_t unicode_from_string(const char *str, size_t len, int *code_unit_length) 
   int bytes, bytes_after, i;
   int32_t codepoint, min;
   if (code_unit_length != NULL) *code_unit_length = 1;
-  if ((str[0] & 0x80) == 0x00) {
+  if ((str[0] & 0x80) == 0x00) {	// 0xxx xxxx  == ASCII == 7 bits
     codepoint = str[0];
     return codepoint;
-  } else if ((str[0] & 0xC0) == 0x80) {
+  } else if ((str[0] & 0xC0) == 0x80) {	// 10xx xxxx = middle byte (not allowed here!)
     return -1;
-  } else if ((str[0] & 0xE0) == 0xC0) {
+  } else if ((str[0] & 0xE0) == 0xC0) { // 110x xxxx == 2 byte == 11 bits
     bytes = 2;
     codepoint = (str[0] & 0x1F) << 6;
-  } else if ((str[0] & 0xF0) == 0xE0) {
+  } else if ((str[0] & 0xF0) == 0xE0) {	// 1110 xxxx == 3 bytes == 16 bits
     bytes = 3;
     codepoint = (str[0] & 0x0F) << 12;
-  } else if ((str[0] & 0xF8) == 0xF0) {
+  } else if ((str[0] & 0xF8) == 0xF0) { // 1111 0xxx == 4 bytes == 21 bits
     bytes = 4;
     codepoint = (str[0] & 0x07) << 18;
-  } else if ((str[0] & 0xFC) == 0xF8) {
+  } else if ((str[0] & 0xFC) == 0xF8) {	// 1111 10xx == 5 bytes == 26 bits
     bytes = 5;
     codepoint = (str[0] & 0x03) << 24;
-  } else if ((str[0] & 0xFE) == 0xFC) {
+  } else if ((str[0] & 0xFE) == 0xFC) {	// 1111 110x == 6 bytes == 31 bits
     bytes = 6;
     codepoint = (str[0] & 0x01) << 30;
   } else if ((str[0] & 0xFF) == 0xFE || (str[0] & 0xFF) == 0xFF) {

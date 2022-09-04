@@ -41,14 +41,30 @@
 	      databases were supported.)  update-sequence-db automatically runs
 	      fasta-indexer.
             </li>
+            <li>Unicode UTF-8 Characters:
+              FASTA sequence identifiers and <b>Minimal MEME Motif Format</b> motif names 
+              may now contain UTF-8 characters (e.g., Japanese and Chinese characters).  
+              These should display correctly in HTML and TXT output files from the MEME Suite
+	      tools. When displaying TSV output files using Excel, you must import 
+              the TSV file using "Data/From text" and then choose "File origin:" "UTF-8".
+              Acceptance of UTF-8 characters is now supported by AME, CentriMo, FIMO, MAST, MCAST,
+	      MEME, MEME-ChIP, SEA, STREME, Tomtom and XSTREME.  All the FASTA sequence utilities
+              described in the <a href="meme-suite.org/meme/doc/overview.html?man_type=web#fasta">MEME Suite Overview</a>
+              also support UTF-characters in the FASTA sequence identifiers in their input.
+              The utilities meme-get-motif, meme-rename and motif-shuffle columns also
+	      support UTF-8 in the motif identifiers in their <b>Minimal MEME Motif Format</b> input.
+              </li>
           </ul>
         <li><b>Bug Fixes</b>
           <ul>
-	     <li>STREME: fixed bug in printing of site_distr in XML file
-		when motif width equals maximum sequence length.
-	     <li>Custom alphabets: Fixed bug in reading of MEME text files
-		so that the alphabet section can contain comment lines and trailing comments,
-		as permitted in alphabet files.
+	    <li>STREME: fixed bug in printing of site_distr in XML file
+	      when motif width equals maximum sequence length.</li>
+	    <li>Custom alphabets: Fixed bug in reading of MEME text files
+	      so that the alphabet section can contain comment lines and trailing comments,
+	      as permitted in alphabet files.</li>
+            <li>Unicode Characters: repaired a bug that caused Unicode characters (such
+	      as Chinese characters) in motif names and sequence names to cause MEME Suite
+	      programs to crash.</li>
           </ul>
       </ul>
 
