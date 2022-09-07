@@ -1318,8 +1318,6 @@ public class UpdateSequenceDB {
             if (! m.matches()) {
               fileSeqPattern = className + "%";
             }
-//FIXME
-System.out.println("Purge files matching pattern " + fileSeqPattern);
             purge(ds, binDir, dbDir, config.getBoolean("retain_missing", false), fileSeqPattern, status);
           }
         }

@@ -73,7 +73,6 @@ SOURCE_ETC_FILES = \
   mcast_template.html.in \
   meme_template.html.in \
   meme-chip_template.html.in \
-  momo_doc.js \
   momo_template.html.in \
   sea_template.html.in \
   spamo_template.html.in \
@@ -130,6 +129,7 @@ NORMAL_ETC_FILES = \
   meme-chip_doc.js \
   meme-chip_template.css \
   meme-chip_template.js \
+  momo_doc.js \
   momo_icon.png \
   momo_template.css \
   momo_template.js \

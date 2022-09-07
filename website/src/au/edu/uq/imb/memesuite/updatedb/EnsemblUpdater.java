@@ -26,9 +26,11 @@ import java.util.regex.Pattern;
  * This updates the given Ensembl database division.
  */
 public class EnsemblUpdater extends SequenceUpdater {
-  private String host;
+  private String rest_host;
+  private String vert_host;
   private String ftpLog;
   private int retrieverId;
+  private String Division;
   private String categoryName;
   private String dbSubdir;
   private String ftpSubdir;
@@ -42,10 +44,12 @@ public class EnsemblUpdater extends SequenceUpdater {
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
       ExecutorService worker, MultiSourceStatus statusManager) {
     super("Ensembl Updater", dataSource, dbLock, binDir, dbDir, worker, statusManager);
+    Division = division;
 
     // Get the common properties.
     Properties conf = loadConf(EnsemblUpdater.class, dbDir, "EnsemblUpdater.properties");
-    host = conf.getProperty("host", "ftp.ebi.ac.uk").trim();
+    rest_host = conf.getProperty("rest_host", "ftp.ebi.ac.uk").trim();
+    vert_host = conf.getProperty("vert_host", "ftp.ensembl.org").trim();
     ftpLog = conf.getProperty("ftp.log", "").trim();
     // Get the properties specific to this division.
     retrieverId = Integer.valueOf(conf.getProperty(division + "_retrieverId", "3").trim());
@@ -59,9 +63,11 @@ public class EnsemblUpdater extends SequenceUpdater {
   @Override
   public Void call() {
     int errorCount = 0;
+    FTPClient rest_ftp = null;
+    FTPClient vert_ftp = null;
     FTPClient ftp = null;
     File dbTarget;
-    int genome_release = 0;
+    int genomeRelease = 0;
 
     try {
       logger.log(Level.INFO, "categoryName: " + categoryName);
@@ -74,27 +80,37 @@ public class EnsemblUpdater extends SequenceUpdater {
         return null;
       }
 
-      // Login to Ensembl FTP site.
-      ftp = new FTPClient();
+      // Login to Ensembl REST FTP site.
+      rest_ftp = new FTPClient();
       if (!ftpLog.isEmpty()) {
-        ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
+        rest_ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
       }
-      if (!loginFtp(ftp, host)) return null;
+      if (!loginFtp(rest_ftp, rest_host)) return null;
+
+      // Login to Ensembl MAIN FTP site if required.
+      if (Division.equals("ensemblvertebrates")) {
+	vert_ftp = new FTPClient();
+	if (!ftpLog.isEmpty()) {
+	  vert_ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
+	}
+	if (!loginFtp(vert_ftp, vert_host)) return null;
+      }
 
       // Get the current Ensembl Genome Release number (differs from Ensembl release number).
       progress.setTask("Getting current Ensembl Genome Release number", 0, -1);
-      FTPFile[] directories = ftp.listDirectories("/ensemblgenomes/pub");
+      FTPFile[] directories = rest_ftp.listDirectories("/ensemblgenomes/pub");
       for (FTPFile dir : directories) {
         Matcher m = NUM_RE.matcher(dir.getName());
         if (!m.matches()) continue;
         int rel = Integer.parseInt(m.group(1), 10);
-        if (rel > genome_release) genome_release = rel;
+        if (rel > genomeRelease) genomeRelease = rel;
       }
 
       // Get paths to genomes in this Ensembl division.
-      progress.setTask("Getting paths to genomes in this division for genome release " + genome_release, 0, -1);
-      String rootDir = "/ensemblgenomes/pub/release-" + genome_release + "/" + ftpSubdir + "/fasta/";
-      name2Subdir = makeMapName2Subdir(ftp, rootDir);
+      progress.setTask("Getting paths to genomes in this division for genome release " + genomeRelease, 0, -1);
+      String rootDir = "/ensemblgenomes/pub/release-" + genomeRelease + "/" + ftpSubdir + "/fasta/";
+      if (Division.equals("ensemblvertebrates")) { rootDir = "/pub/current_fasta/"; }
+      name2Subdir = makeMapName2Subdir(Division.equals("ensemblvertebrates") ? vert_ftp : rest_ftp, rootDir);
       Set set=name2Subdir.entrySet();	// Converting to Set so that we can traverse  
       Iterator itr=set.iterator();  
       while(itr.hasNext()){  
@@ -103,7 +119,8 @@ public class EnsemblUpdater extends SequenceUpdater {
       }
 
       // Get the list of available genomes.
-      List<EnsemblGenome> genomes = ensemblAvailableGenomes(retrieverId, categoryName, host, rootDir, dbSubdir, name2Subdir);
+      String host = Division.equals("ensemblvertebrates") ? vert_host : rest_host;
+      List<EnsemblGenome> genomes = ensemblAvailableGenomes(String.valueOf(genomeRelease), retrieverId, categoryName, host, rootDir, dbSubdir, name2Subdir);
       if (genomes.isEmpty()) {
         logger.log(Level.SEVERE, "Failed parsing the genome releases using the Ensembl REST interface... No genomes found!");
         return null;
@@ -128,10 +145,21 @@ public class EnsemblUpdater extends SequenceUpdater {
       logger.log(Level.INFO, "Number of genomes to UPDATE: " + (navailable_genomes - nremoved_genomes));
       if (genomes.isEmpty()) return null;
 
+      // 
+      // Download the genomes from the correct host.
+      //
+      if (Division.equals("ensemblvertebrates")) {
+	rest_ftp.logout();
+	rest_ftp.disconnect();
+	ftp = vert_ftp;
+      } else {
+	ftp = rest_ftp;
+      }
+
       for (EnsemblGenome genome : genomes) {
         try {
           checkWorkerTasks();
-          if (!determineFtpSource(host, ftp, genome, RETRY_COUNT)) continue;
+          if (!determineFtpSource(rest_host, ftp, genome, RETRY_COUNT)) continue;
           checkWorkerTasks();
           if (!downloadFtpSource(ftp, genome, true, RETRY_COUNT)) continue;
           enqueueSequences(new EnsemblSequenceProcessor(genome, dbTarget));
@@ -150,9 +178,9 @@ public class EnsemblUpdater extends SequenceUpdater {
       cancelWorkerTasks();
       logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + " due to failure to process sequences!", e);
     } catch (SQLException e) {
-      logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + "!, e");
+      logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + "!", e);
     } catch (IOException e) {
-      logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + "!, e");
+      logger.log(Level.SEVERE, "Abandoning update of " + dbSubdir + "!", e);
     } catch (InterruptedException e) {
       logger.log(Level.WARNING, "Update of " + dbSubdir + " was interrupted!");
     } catch (RuntimeException e) {

@@ -128,7 +128,6 @@ public class FastaIndexer {
           System.out.println("Creating index for " + fastaFilePath + " in " + tmpFilePath);
           Process ps = null;
           try {
-//FIXME
             logger.log(Level.INFO, "Executing command: " + cmd );
             ps = Runtime.getRuntime().exec(cmd);
             ps.waitFor();

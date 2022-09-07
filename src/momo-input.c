@@ -160,7 +160,7 @@ void set_kmer(char** result, char* sequence, int start_idx, int k) {
   (*result)[k] = '\0';
   for (i = 0; i < k; ++i) {
     int curr_idx = start_idx + i; // start_idx + i
-    if (curr_idx < 0 || curr_idx > strlen(sequence) - 1) {
+    if (curr_idx < 0 || curr_idx > (int) strlen(sequence) - 1) {
       (*result)[i] = 'X';
     } else {
       (*result)[i] = sequence[curr_idx];
@@ -443,7 +443,7 @@ void parse_tsv_header(MOMO_OPTIONS_T* options,
     while((token = strsep(header, "\t")) != NULL) {
       // Trim leading & trailing whitespace from token.
       while (isspace(*token)) token++;
-      int t_end = strlen(token)-1;
+      int t_end = (int) strlen(token)-1;
       while (t_end >= 0 && isspace(token[t_end])) t_end--;
       char t_save = token[t_end+1];
       token[t_end+1] = '\0';
@@ -554,7 +554,7 @@ void get_tsv_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence, co
       strncat(*modless, sequence_mod_iterator, ptr1-sequence_mod_iterator);
       
       // store the mod at its proper index.
-      arraylst_put(strlen(*modless) - 1, mod, mod_array);
+      arraylst_put((int) strlen(*modless) - 1, mod, mod_array);
       
       //update
       sequence_mod_iterator = ptr2+1;
@@ -649,10 +649,10 @@ void add_phospho_file_to_table(char* phospho_filename,
         if (unprocessed_sequence[0] != '-') {
           strncat(sequence, unprocessed_sequence, 1);
         }
-        int pep_length = strlen(unprocessed_sequence) - 4;
+        int pep_length = (int) strlen(unprocessed_sequence) - 4;
         strncat(sequence, unprocessed_sequence + 2, pep_length);
-        if (unprocessed_sequence[strlen(unprocessed_sequence) - 1] != '-') {
-          strncat(sequence, unprocessed_sequence + strlen(unprocessed_sequence) - 1, 1);
+        if (unprocessed_sequence[(int) strlen(unprocessed_sequence) - 1] != '-') {
+          strncat(sequence, unprocessed_sequence + (int) strlen(unprocessed_sequence) - 1, 1);
         }
       } else {
         int count = 0;
@@ -908,7 +908,7 @@ void add_background_sequences_to_table(
         
         // if FASTA, we need to search the entire protein; k is the center
         //for (k = 0; k < strlen(protein); ++k) {
-        for (k = options->width/2; k < strlen(protein) - options->width/2; ++k) {
+        for (k = options->width/2; k < (int) strlen(protein) - options->width/2; ++k) {
           if (options->bg_filetype == Fasta || (options->bg_filetype == Raw && k == options->width/2)) {
             char* alph_letters_substring = strchr(alph_letters, protein[k]);
             if (alph_letters_substring) {

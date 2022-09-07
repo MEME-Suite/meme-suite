@@ -123,7 +123,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
   } // ensemblRestRead()
 
 protected List<EnsemblGenome> ensemblAvailableGenomes(
-  int retrieverId, String categoryName, 
+  String genomeRelease, int retrieverId, String categoryName, 
   String host, String rootDir, String dbSubdir, Map<String, String> name2Subdir) {
     progress.setTask("Querying available genomes using REST", 0, -1);
     List<EnsemblGenome> genomes = new ArrayList<EnsemblGenome>();
@@ -161,8 +161,8 @@ protected List<EnsemblGenome> ensemblAvailableGenomes(
           String dnaPath = path + "/dna/";
           String proteinPath = path + "/pep/";
           logger.log(Level.FINE, "Adding Ensembl DNA and protein genomes for " + displayName);
-          genomes.add(new EnsemblGenome(retrieverId, categoryName, displayName, ftpDirName, AlphStd.DNA, false, dnaPath, host, dnaFilePattern1, dnaFilePattern2));
-          genomes.add(new EnsemblGenome(retrieverId, categoryName, displayName, ftpDirName, AlphStd.PROTEIN, false, proteinPath, host, aaFilePattern));
+          genomes.add(new EnsemblGenome(genomeRelease, retrieverId, categoryName, displayName, ftpDirName, AlphStd.DNA, false, dnaPath, host, dnaFilePattern1, dnaFilePattern2));
+          genomes.add(new EnsemblGenome(genomeRelease, retrieverId, categoryName, displayName, ftpDirName, AlphStd.PROTEIN, false, proteinPath, host, aaFilePattern));
         }
       } catch(ParseException pe) {
         logger.log(Level.SEVERE, "position: " + pe.getPosition());
