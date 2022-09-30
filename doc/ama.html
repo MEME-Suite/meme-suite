@@ -58,7 +58,8 @@
     <h3>Inputs</h3>
     <div class="indent">
       <h4><span class='popt'>&lt;motif file&gt;</h4>
-      <p>The name of a file containing motifs in <a href="meme-format.html">MEME Motif format</a>.</p>
+      <p>The name of a file containing motifs in <a href="meme-format.html">MEME Motif format</a>. Each motif
+        may be no wider than 300 positions.</p>
       <h4><span class='popt'>&lt;sequence file&gt;</h4>
       <p>The name of a file containing a sequences in <a href="fasta-format.html">FASTA</a> format.</p>
       <h4><span class='popt'>[&lt;background file&gt;]</h4>
@@ -183,20 +184,6 @@
             <td class="popt">--o-format</td><td><span class="popt">gff</span>|<span class="popt">cisml</span></td>
             <td>Set the output file format.</td>
             <td>CISML output format is used.</td>
-          </tr>
-          <tr>
-            <td class="popt">--o</td><td><span class="pdat">dir</span></td>
-            <td>Create a folder called <span class="pdat">dir</span> and write
-            output files in it. This option is not compatible with -oc as only one
-            output folder is allowed.</td>
-            <td>The program writes to standard out.</td>
-          </tr>
-          <tr>
-            <td class="popt">--oc</td><td><span class="pdat">dir</span></td>
-            <td>Create a folder called <span class="pdat">dir</span> but if it
-            already exists allow overwriting the contents. This option is not
-            compatible with -o as only one output folder is allowed.</td>
-            <td>The program writes to standard out.</td>
           </tr>
           <script>
             wropt("all-o", {"ddash": true});

@@ -6,9 +6,9 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.4.1",
-        "revision": "69feb327044e186cd629db061c94b8584d0ca60e",
-        "release": "Mon Aug 16 16:18:19 2021 -0700",
+        "version": "5.5.0",
+        "revision": "f2d477cd7042ca2aea22804f4c36acfd3765987b",
+        "release": "Wed Sep 7 14:18:26 2022 -0700",
         "cmd": [
           "xstreme", "--p", "common/nrmix.100bp.fa", "--oc",
           "results/xstreme5", "--verbosity", "0", "--m",
@@ -25,14 +25,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.014272,
+            "time": 0.012074,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme5/background",
             "status": 0,
             "oot": false,
-            "time": 0.010311,
+            "time": 0.009185,
             "outputs": [
               {
                 "name": "Background",
@@ -44,7 +44,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/sea_out --thresh 0.05 --order 2 --bfile results/xstreme5/background --seed 0 --align center --motif-pseudo 0.01 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 1.541675,
+            "time": 1.469639,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -62,14 +62,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme5/background --seed 0 --motif-pseudo 0.01 --p common/nrmix.100bp.fa --m results/xstreme5/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.092905,
+            "time": 0.095456,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme5/combined.meme results/xstreme5/combined.meme 1> results/xstreme5/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.076664,
+            "time": 0.073199,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -603,7 +603,7 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.4.1";
+var site_url = "https://meme-suite.org/meme";
 </script>
     <script>
 /*
@@ -6930,7 +6930,8 @@ function get_citation_text(doc_type, extra) {
       return(extra + `
         <span class="citation">
           Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
-          <i>BioRxiv</i>, 2021.
+          <i>BioRxiv</i>, August 24, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.08.23.457422v1">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -6973,7 +6974,8 @@ function get_citation_text(doc_type, extra) {
       return(extra + `
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
-          <i>BioRxiv</i>, 2021.
+          <i>BioRxiv</i>, September 3, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.09.02.458722v1">[full text]</a>
         </span>
       `);
     default:
@@ -7637,7 +7639,7 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html">http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html</a>.<br>
+      <a href="https://meme-suite.org/meme/doc/xstreme-output-format.html">https://meme-suite.org/meme/doc/xstreme-output-format.html</a>.<br>
       To get a copy of the MEME software please access
       <a href="https://meme-suite.org">https://meme-suite.org</a>.
     </p>

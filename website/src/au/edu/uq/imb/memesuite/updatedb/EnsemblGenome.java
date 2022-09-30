@@ -38,13 +38,9 @@ public class EnsemblGenome extends AbstractFtpSource {
   private long seqTotalLen;
   private Logger logger;
 
-  //private static Pattern releasePattern = Pattern.compile("/release-(\\d+)/");
-
   public EnsemblGenome(String genomeRelease, int retrieverId, 
       String categoryName, String commonName, String scientificName,
       AlphStd alphabet, boolean abinitio, String path, String host, Pattern... filePattern) {
-    //Matcher m = releasePattern.matcher(path);
-    //if (!m.find()) throw new IllegalArgumentException("Path does not include Ensembl Genome Release version!");
     this.retrieverId = retrieverId;
     this.categoryName = categoryName;
     this.commonName = commonName;
@@ -54,7 +50,6 @@ public class EnsemblGenome extends AbstractFtpSource {
     this.ftpDir = path;
     this.host = host;
     this.filePattern = filePattern;
-    //version = m.group(1);
     version = genomeRelease;
     edition = Integer.parseInt(version, 10);
   }

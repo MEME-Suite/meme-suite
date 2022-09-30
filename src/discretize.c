@@ -904,7 +904,7 @@ static int classic_get_width_nsites_pvalue(
     set the best motif info in the model
   */
   model->w = best_w;				/* best width */
-  model->nsites_dis = MAX(MINSITES, best_nsites);	/* after discretization; not correct if samples held out */
+  model->nsites_dis = MIN(n_maxima, MAX(MINSITES, best_nsites));/* after discretization; not correct if samples held out */
   model->logpv = best_log_pv;			/* p-value */
   model->logev = log_ev;			/* E-value */
   model->llr = llr;				// LLR of best E-value

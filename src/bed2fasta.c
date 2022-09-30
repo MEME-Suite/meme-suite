@@ -25,32 +25,31 @@ typedef struct {
 
 // Structure for tracking bed2fasta command line parameters.
 typedef struct options {
-
   bool rc;  // Emit reverse complement if feature strand is '-'
-  bool use_bed_name; // Use BED name field and coord. for FASTA header
-  bool use_bed_name_only; // Use BED name only for FASTA header
+  bool use_bed_name_only; // Use BED name for FASTA header
+  bool use_both; // Add BED name after coordinates in FASTA header
   char *bed_filename;
   char *genome_filename;
   char *fasta_filename;
-
-  const char* usage; // Usage statment
-
+  char *error_filename;
+  const char* usage; // Usage statement
 } BED_TO_FASTA_OPTIONS_T;
 
-char* program_name = "fasta-from-bed";
+char* program_name = "bed2fasta";
+FILE *error_file = NULL;
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
+// Look up a name in the hash table.
 INDEX_ENTRY *find_index_entry(HASH_TABLE entry_hash_table, char *name) {
-
   INDEX_ENTRY *entry = NULL;
   HASH_TABLE_ENTRY *hte = hash_lookup_str(name, entry_hash_table);
   if (hte) {
     entry = hash_get_entry_value(hte);
   }
-
   return entry;
 }
 
+// Create a FASTA header for a sequence.
 char *build_fasta_header(
   char *chrom, 
   long chrom_start, 
@@ -59,71 +58,50 @@ char *build_fasta_header(
   char strand, 
   BED_TO_FASTA_OPTIONS_T *options
 ) {
-    const int MIN_HEADER_SIZE = 80;
-    STR_T *fasta_header = str_create(MIN_HEADER_SIZE);
-    if (options->use_bed_name) {
-      // Use BED name entry and BED coordinates
-      str_appendf(
-          fasta_header,
-          ">%s::%s:%ld-%ld", 
-          bed_name,
-          chrom,
-          chrom_start,
-          chrom_end
-        );
-    }
-    else if (options->use_bed_name_only) {
-      // Use only the BED name entry and NOT the BED coordinates
-      str_appendf(
-          fasta_header,
-          ">%s", 
-          bed_name
-        );
-    }
-    else {
-      // Use the BED chrom entry
-      str_appendf(
-          fasta_header,
-          ">%s:%ld-%ld", 
-          chrom,
-          chrom_start,
-          chrom_end
-        );
-    }
-    // Include strand info
-    if (options->rc) {
-      if (strand) {
-        str_appendf(
-            fasta_header,
-            "(%c)",
-            strand
-          );
-      }
-      else {
-        str_appendf(
-            fasta_header,
-            "()"
-          );
-      }
-    }
-    return str_destroy(fasta_header, 1);
+  const int MIN_HEADER_SIZE = 80;
+  STR_T *fasta_header = str_create(MIN_HEADER_SIZE);
+  if (options->use_bed_name_only) {
+    // Use only the BED name entry and NOT the BED coordinates
+    str_appendf(
+	fasta_header,
+	">%s", 
+	bed_name
+      );
+  } else {
+    // Use the BED chromosome entry.
+    str_appendf(
+	fasta_header,
+	">%s:%ld-%ld",
+	chrom,
+	chrom_start,
+	chrom_end
+      );
+    // Include strand info after chromosome info.
+    if (options->rc) str_appendf(fasta_header, "(%c)", strand);
+  }
+  // Use BED name entry and BED coordinates:
+  //   add feature name as part of FASTA header
+  if (options->use_both) {
+    str_appendf(fasta_header, " %s", bed_name);
+  }
+  return str_destroy(fasta_header, 1);
 }
 
-void print_sequence_data(
-  FILE *output, 
-  char *data, 
-  INDEX_ENTRY *entry,
-  char* chrom,
-  long start, 
-  long end,
-  char* bed_name,
+// Print out a region.
+void print_region_data(
+FILE *output, 
+char *data, 
+INDEX_ENTRY *entry,
+char* chrom,
+long start, 		// region start
+long end,		// region end
+char* bed_name,
   char strand,
   BED_TO_FASTA_OPTIONS_T *options
 ) {
-
-  // Extract sequence
-  long seq_len = end - start;
-  char *seq = mm_calloc(seq_len, sizeof(char));
+  // Extract region. 
+  long region_len = end - start;
+  char *seq = mm_calloc(region_len, sizeof(char));
 
   long num_lines = start / entry->line_length;
   long map_position = entry->start_offset 
@@ -131,36 +109,37 @@ void print_sequence_data(
     + (start % entry->line_length);
 
   // First line may be a partial line
-  long length = entry->line_length - (start % entry->line_length);
+  long length = MIN(region_len, entry->line_length - (start % entry->line_length));
   char *seq_position = seq;
   memmove(seq_position, data+map_position, length); 
-  // fwrite(data+position, 1, entry->line_length - (start % entry->line_length), output);
   seq_position += length;
   map_position += (entry->line_length - (start % entry->line_length)) 
     + (entry->line_length_bytes - entry->line_length);
 
-  // Middle lines
+  // Middle lines.
   num_lines = end / entry->line_length;
   long final_position = entry->start_offset + num_lines * entry->line_length_bytes;
-  while (map_position < final_position) {
-    memmove(seq_position, data+map_position, entry->line_length); 
-    //fwrite(data+position, 1, entry->line_length, output);
+  //while (seq_position - seq < region_len && map_position < final_position) {
+  while (seq_position - seq < region_len) {
+    length = MIN(region_len - (seq_position - seq), entry->line_length);
+    memmove(seq_position, data+map_position, length); 
     map_position += entry->line_length_bytes;
-    seq_position += entry->line_length;
+    seq_position += length;
   }
 
-  // Possible parial last line
-  length = end % entry->line_length;
-  memmove(seq_position, data+map_position, end % entry->line_length); 
-  if (options->rc && (strand == '-' || strand == '.')) {
+  // Possible partial last line
+  //length = end % entry->line_length;
+  length = MIN(region_len - (seq_position - seq), end % entry->line_length);
+  if (length > 0) memmove(seq_position, data+map_position, length); 
+  if (options->rc && strand == '-') {
     // Print reverse complement
     ALPH_T *alph = alph_dna();
-    invcomp_seq(alph, seq, seq_len, true);
-    fwrite(seq, 1, seq_len, output);
+    invcomp_seq(alph, seq, region_len, true);
+    fwrite(seq, 1, region_len, output);
     alph_release(alph);
   } else {
-    // Print direct sequence
-    fwrite(seq, 1, seq_len, output);
+    // Print direct region. 
+    fwrite(seq, 1, region_len, output);
   }
   fputs("\n", output);
   myfree(seq);
@@ -179,8 +158,10 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
   // Define command line options.
   cmdoption const bed_to_fasta_options[] = {
       {"name", NO_VALUE}, 
-      {"nameOnly", NO_VALUE}, 
+      {"both", NO_VALUE}, 
+      {"help", NO_VALUE}, 
       { "o", REQUIRED_VALUE}, 
+      { "e", REQUIRED_VALUE}, 
       { "s", NO_VALUE}, 
       {"version", NO_VALUE}
   };
@@ -188,21 +169,28 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
 
   // Define the usage message.
   options.usage =
-    "Usage: bed2fasta [options] <BED file> <Genome filename>\n"
+    "Usage: bed2fasta [options] <BED file> <genome file>\n"
     "   Options:\n"
-    "     -o  <file nanme> Write output to the named file. Default is to write to standard output\n"
-    "     -s	Output reverse complement sequence if feature strand is '-'\n"
-    "     -name	Use the name field and coordinates from the BED file for the FASTA header.\n"
-    "     -nameOnly	Use just the name field from the BED file for the FASTA header.\n"
-    "     -version Print the version number.\n";
+    "     -o  <file name>    output the sequences to the named file; default: output\n"
+    "                          the sequences to standard output\n"
+    "     -s                 output reverse complement sequence if strand\n"
+    "                          is '-'; default: ignore the strand information\n"
+    "     -name              use just the name field from the BED file for the\n"
+    "                          FASTA header; default: use just the coordinates\n"
+    "     -both              include the name field from the BED file as comment\n"
+    "                          after the coordinates in the FASTA header;\n"
+    "                          default: use just the coordinates\n"
+    "     -version           print the version number and exit\n"
+    "     -help              display the usage message and exit\n"
     "\n";
 
   options.rc = false;
-  options.use_bed_name = false;
+  options.use_both = false;
   options.use_bed_name_only = false;
   options.bed_filename = NULL;
   options.genome_filename = NULL;
   options.fasta_filename = NULL;
+  options.error_filename = NULL;
 
   simple_setopt(argc, argv, num_options, bed_to_fasta_options);
 
@@ -230,14 +218,21 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
     if (strcmp(option_name, "o") == 0){
       options.fasta_filename =  option_value;
     }
-    else if (strcmp(option_name, "name") == 0){
-      options.use_bed_name = true;
+    if (strcmp(option_name, "e") == 0){
+      options.error_filename =  option_value;
     }
-    else if (strcmp(option_name, "nameOnly") == 0){
+    else if (strcmp(option_name, "name") == 0){
       options.use_bed_name_only = true;
+    }
+    else if (strcmp(option_name, "both") == 0){
+      options.use_both = true;
     }
     else if (strcmp(option_name, "version") == 0) {
       fprintf(stdout, VERSION "\n");
+      exit(EXIT_SUCCESS);
+    }
+    else if (strcmp(option_name, "help") == 0) {
+      fprintf(stderr, "%s", options.usage);
       exit(EXIT_SUCCESS);
     }
   }
@@ -256,20 +251,20 @@ static BED_TO_FASTA_OPTIONS_T process_bed_to_fasta_command_line(
 }
 
 int main(int argc, char *argv[]) {
-
-  const char *bed_file_name = argv[1];
-  const char *genome_file_name = argv[2];
-  const char *fasta_file_name = argv[4];
-
+  // Get the program options
   BED_TO_FASTA_OPTIONS_T options = process_bed_to_fasta_command_line(argc, argv);
+
+  // Open an error file if requested, otherwise use stderr.
+  error_file = options.error_filename ? fopen(options.error_filename, "w") : stderr;
 
   // Open genome file as memory mapped 
   errno = 0; 
-  FILE *genome_file  = fopen(options.genome_filename, "r"); 
+  FILE *genome_file = fopen(options.genome_filename, "r"); 
   if (genome_file == NULL) { 
     perror("Error:");
     die("Unable to open the genome FASTA file %s\n", options.genome_filename);
   }
+
   // Get length of file by fseeking to the EOF
   errno = 0;
   int status = fseek(genome_file,  0L, SEEK_END);
@@ -281,8 +276,7 @@ int main(int argc, char *argv[]) {
   int genome_fd = fileno(genome_file);
   char *genome_data = mmap((caddr_t) 0, file_size, PROT_READ, MAP_PRIVATE, genome_fd, 0);
 
-  // Open bed file for reading
-
+  // Open BED file for reading
   errno = 0;
   FILE *bed_file = fopen(options.bed_filename, "r");
   if (bed_file == NULL) {
@@ -348,21 +342,49 @@ int main(int argc, char *argv[]) {
     long chrom_end = strtol(get_nth_string(2, bed_values), NULL, 10);
     char *bed_name = get_nth_string(3, bed_values);
     char strand = '\0';
+    if (chrom_start < 0) {
+      fprintf(error_file, "WARNING: Feature (%s:%ld-%ld) has start < 0. Skipping.\n", 
+        chrom, chrom_start, chrom_end);
+      continue;
+    }
+    if (chrom_end < 0) {
+      fprintf(error_file, "WARNING: Feature (%s:%ld-%ld) has end < 0. Skipping.\n", 
+        chrom, chrom_start, chrom_end);
+      continue;
+    }
+    if (chrom_end - chrom_start < 0) {
+      fprintf(error_file, "WARNING: Feature (%s:%ld-%ld) has length < 0. Skipping.\n", 
+        chrom, chrom_start, chrom_end);
+      continue;
+    }
+    if (chrom_end - chrom_start == 0) {
+      fprintf(error_file, "WARNING: Feature (%s:%ld-%ld) has length = 0. Skipping.\n", 
+        chrom, chrom_start, chrom_end);
+      continue;
+    }
+    // Get the strand field.
     if (num_fields >= 5) {
       strand = get_nth_string(5, bed_values)[0];
+    }
+    // Allow funky strand fields like fastaFromBed and assume positive strand.
+    if (strand != '-') strand = '+';
+    if (0) {
       if (strand != '+' && strand != '-' && strand != '.') {
-        die("Unreognized strand for %s:%ld-%ld: %c\n", chrom, chrom_start, chrom_end, strand);
+        fprintf(error_file, "WARNING: Feature (%s:%ld-%ld) has unrecognized strand '%c'. Skipping.\n", 
+          chrom, chrom_start, chrom_end, strand);
+        continue;
       }
     }
+    
     char *fasta_header = build_fasta_header(
       chrom, chrom_start, chrom_end, 
       bed_name, strand, &options
     );
     INDEX_ENTRY *entry = find_index_entry(entry_hash_table, chrom);
     if (entry) {
-      if (chrom_end < entry->length) {
+      if (chrom_end <= entry->length) {
         fprintf(fasta_file, "%s\n", fasta_header);
-        print_sequence_data(
+        print_region_data(
             fasta_file, 
             genome_data, 
             entry,
@@ -376,8 +398,8 @@ int main(int argc, char *argv[]) {
       }
       else {
         fprintf(
-          stderr, 
-          "Feature (%s:%ld-%ld) beyond length of %s size (%ld bp). Skipping.\n", 
+          error_file, 
+          "WARNING: Feature (%s:%ld-%ld) beyond length of %s size (%ld bp). Skipping.\n", 
           chrom, chrom_start, chrom_end, 
           entry->name, entry->length
         );
@@ -385,9 +407,9 @@ int main(int argc, char *argv[]) {
     }
     else {
         fprintf(
-          stderr, 
-          "Feature (%s:%ld-%ld) not found in genome file %s. Skipping.\n", 
-          chrom, chrom_start, chrom_end, genome_file_name
+          error_file, 
+          "WARNING: Feature (%s:%ld-%ld) not found in genome file %s. Skipping.\n", 
+          chrom, chrom_start, chrom_end, options.genome_filename
         );
     }
     myfree(line);

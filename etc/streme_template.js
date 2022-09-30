@@ -17,7 +17,7 @@ function make_motif_header() {
   }
   if (is_test_set) {
     add_text_header_cell(row, "P-value", "pop_motif_test_pvalue", "motif_pvalue");
-    add_text_header_cell(row, "E-value", "pop_motif_test_evalue", "motif_evalue", "", "", 1);
+    add_text_header_cell(row, "E-value", "pop_motif_test_evalue", "motif_evalue", "", "");
   } else {
     add_text_header_cell(row, "Score", "pop_motif_train_pvalue", "motif_score");
   }
@@ -25,8 +25,8 @@ function make_motif_header() {
   add_text_header_cell(row, "More", "pop_more", "motif_more");
   add_text_header_cell(row, "Submit/Download", "pop_submit_dl", "motif_submit");
   row.className = "more";
-  add_text_header_cell(row, "Positional Distribution", "pop_site_distr", "col_distribution", "", "", 1);
-  add_text_header_cell(row, "Matches per Sequence", "pop_site_hist", "col_histogram", "", "", 1);
+  add_text_header_cell(row, "Positional Distribution", "pop_site_distr", "col_distribution", "", "");
+  add_text_header_cell(row, "Matches per Sequence", "pop_site_hist", "col_histogram", "", "");
   return row;
 } // make_motif_header
 

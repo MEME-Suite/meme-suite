@@ -854,7 +854,7 @@ void ame_usage(char *format, ...) {
 * Get and process the command line options.
 *****************************************************************************/
 void ame_getopt(int argc, char *argv[]) {
-  const int num_options = 27; // change this if the number of options changes
+  const int num_options = 29; // change this if the number of options changes
   cmdoption const motif_scan_options[] = {
     {"xalph", REQUIRED_VALUE},
     {"control", REQUIRED_VALUE},

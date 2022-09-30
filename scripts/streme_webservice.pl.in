@@ -124,6 +124,7 @@ my $maxtotallength = @maxmemory@ * @streme_length_factor@;
 # and we need to generate a FASTA file before passing it to MEME
 if (defined $bedfile_pos) {
   my @bedargs = ();
+  push(@bedargs, '-s', '-both');
   push(@bedargs, '-o', $positives . '.fa', $positives);
   push(@bedargs, $dbdir . '/fasta_databases/' . $genome_pos); 
   $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);
@@ -131,6 +132,7 @@ if (defined $bedfile_pos) {
 }
 if (defined $bedfile_neg) {
   my @bedargs = ();
+  push(@bedargs, '-s', '-both');
   push(@bedargs, '-o', $negatives . '.fa', $negatives);
   push(@bedargs, $dbdir . '/fasta_databases/' . $genome_neg); 
   $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);

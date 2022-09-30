@@ -10,6 +10,6 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 9	0	2	STREME	1-RCCACACCCWGM	STREME-1	RCCACACCCWGM	12	65	1.46e-003	1.06e+000	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0493.1 (Klf1)	http://jaspar2014.genereg.net?ID=MA0493.1&rm=present&collection=CORE
 10	1	3	STREME	3-TAACAGAAAC	STREME-3	TAACAGAAAC	10	28	4.62e-002	3.00e+000	1	STREME	3-TAACAGAAAC	 
 
-# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.4.1 released on Mon Aug 16 16:18:19 2021 -0700
-# The format of this file is described at http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.0 released on Wed Sep 7 14:18:26 2022 -0700
+# The format of this file is described at https://meme-suite.org/meme/doc/xstreme-output-format.html
 # xstreme --p common/Klf1-200.fa --oc results/xstreme8 --verbosity 0 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --dna --ctrim 110 --minw 4 --maxw 18 --order 1 --n common/Klf1-200-100-shuffled.py2.fa --meme-p 6

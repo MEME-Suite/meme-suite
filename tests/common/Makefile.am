@@ -7,6 +7,8 @@ AUTOMAKE_OPTIONS = no-dependencies
 SUBDIRS = motif.crp0 motif.Puf3p
 
 DATAFILES = \
+        a.bed \
+        b.bed \
 	adh.s \
 	alphabet_dna.txt \
 	alphabet_rna.txt \
@@ -60,6 +62,8 @@ DATAFILES = \
 	simple.meme \
 	test.aln \
 	test_tree.txt \
+	tiny_genome.fa \
+	tiny_genome.fa.fai \
 	uprot.freq \
 	yeast.nc.1.freq \
 	yeast.nc.3.freq \

@@ -1,4 +1,4 @@
-<STREME version="5.4.1" release="Mon Aug 16 16:18:19 2021 -0700">
+<STREME version="5.5.0" release="Wed Sep 7 14:18:26 2022 -0700">
   <model>
     <command_line>streme -p common/crp0.s -oc results/streme1 -objfun de -order 1 -nmotifs 2 -dna -usepv -minw 16 -maxw 20 -hofract 0.1 -verbosity 1</command_line>
     <train_positives count="18" positions="1890" maxlen="105" file="common/crp0.s"/>

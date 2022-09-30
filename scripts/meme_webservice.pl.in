@@ -161,6 +161,7 @@ my @alph_args = (defined($alphf) ? ('-alph', $alphf) : ('-' . lc($alpha)));
 # and we need to generate a FASTA file before passing it to MEME
 if (defined $bedfile_pos) {
   my @bedargs = ();
+  push(@bedargs, '-s', '-both');
   push(@bedargs, '-o', $in_seqs . '.fa', $in_seqs);
   push(@bedargs, $dbdir . '/fasta_databases/' . $genome_pos); 
   $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);

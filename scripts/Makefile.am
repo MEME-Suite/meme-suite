@@ -352,13 +352,10 @@ EXTRA_DIST = \
   $(PYTHON_LIB) \
   $(PYTHON3_LIB) \
   combine-meme-logs \
-  create-png-plots \
   dependencies.pl \
   fasta-grep \
-  make-usage-reports \
   obo2dag.jar \
   plotgen \
-  plot-usage \
   sd \
   $(INPUT_FILES)
 

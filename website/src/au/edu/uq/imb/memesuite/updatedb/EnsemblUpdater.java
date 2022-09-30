@@ -27,11 +27,13 @@ import java.util.regex.Pattern;
  */
 public class EnsemblUpdater extends SequenceUpdater {
   private String rest_host;
-  private String vert_host;
+  private String seq_host;
   private String ftpLog;
   private int retrieverId;
   private String Division;
+  private boolean abinitio;
   private String categoryName;
+  private String restSubdir;
   private String dbSubdir;
   private String ftpSubdir;
   private Logger logger;
@@ -39,6 +41,7 @@ public class EnsemblUpdater extends SequenceUpdater {
   private Map<String, String> name2Subdir;
 
   private static final Pattern NUM_RE = Pattern.compile("^release-(\\d+)$");
+  private static final Pattern ABINITIO_RE = Pattern.compile("^.*abinitio$");
 
   public EnsemblUpdater(String division, SQLiteDataSource dataSource,
       ReentrantReadWriteLock dbLock, File binDir, File dbDir,
@@ -49,12 +52,19 @@ public class EnsemblUpdater extends SequenceUpdater {
     // Get the common properties.
     Properties conf = loadConf(EnsemblUpdater.class, dbDir, "EnsemblUpdater.properties");
     rest_host = conf.getProperty("rest_host", "ftp.ebi.ac.uk").trim();
-    vert_host = conf.getProperty("vert_host", "ftp.ensembl.org").trim();
+    Matcher m = ABINITIO_RE.matcher(Division);
+    abinitio = m.matches();
+    if (Division.equals("ensemblvertebrates") || Division.equals("ensemblvertebratesabinitio")) {
+      seq_host = conf.getProperty("vert_host", "ftp.ensembl.org").trim();
+    } else {
+      seq_host = conf.getProperty("other_host", "ftp.ensemblgenomes.org").trim();
+    }
     ftpLog = conf.getProperty("ftp.log", "").trim();
     // Get the properties specific to this division.
     retrieverId = Integer.valueOf(conf.getProperty(division + "_retrieverId", "3").trim());
     categoryName = conf.getProperty(division + "_categoryName", "unknown_categoryName").trim();
-    dbSubdir = conf.getProperty(division + "_dbSubdir", "unknown_dbSubdir").trim();
+    restSubdir = conf.getProperty(division + "_restSubdir", "unknown_restSubdir").trim();
+    dbSubdir = restSubdir + (abinitio ? "Abinitio" : "");
     ftpSubdir = conf.getProperty(division + "_ftpSubdir", "unknown_ftpSubdir").trim();
     logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb.ensembl." + ftpSubdir);
     logger.log(Level.INFO, "Ensembl division: " + division);
@@ -64,8 +74,7 @@ public class EnsemblUpdater extends SequenceUpdater {
   public Void call() {
     int errorCount = 0;
     FTPClient rest_ftp = null;
-    FTPClient vert_ftp = null;
-    FTPClient ftp = null;
+    FTPClient seq_ftp = null;
     File dbTarget;
     int genomeRelease = 0;
 
@@ -87,14 +96,12 @@ public class EnsemblUpdater extends SequenceUpdater {
       }
       if (!loginFtp(rest_ftp, rest_host)) return null;
 
-      // Login to Ensembl MAIN FTP site if required.
-      if (Division.equals("ensemblvertebrates")) {
-	vert_ftp = new FTPClient();
-	if (!ftpLog.isEmpty()) {
-	  vert_ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
-	}
-	if (!loginFtp(vert_ftp, vert_host)) return null;
+      // Login to Ensembl sequences FTP site.
+      seq_ftp = new FTPClient();
+      if (!ftpLog.isEmpty()) {
+	seq_ftp.addProtocolCommandListener(new PrintCommandListener(new PrintWriter(new FileOutputStream(ftpLog)), true));
       }
+      if (!loginFtp(seq_ftp, seq_host)) return null;
 
       // Get the current Ensembl Genome Release number (differs from Ensembl release number).
       progress.setTask("Getting current Ensembl Genome Release number", 0, -1);
@@ -105,12 +112,18 @@ public class EnsemblUpdater extends SequenceUpdater {
         int rel = Integer.parseInt(m.group(1), 10);
         if (rel > genomeRelease) genomeRelease = rel;
       }
+      rest_ftp.logout();
+      rest_ftp.disconnect();
 
       // Get paths to genomes in this Ensembl division.
       progress.setTask("Getting paths to genomes in this division for genome release " + genomeRelease, 0, -1);
-      String rootDir = "/ensemblgenomes/pub/release-" + genomeRelease + "/" + ftpSubdir + "/fasta/";
-      if (Division.equals("ensemblvertebrates")) { rootDir = "/pub/current_fasta/"; }
-      name2Subdir = makeMapName2Subdir(Division.equals("ensemblvertebrates") ? vert_ftp : rest_ftp, rootDir);
+      String rootDir;
+      if (Division.equals("ensemblvertebrates") ||Division.equals("ensemblvertebratesabinitio")) { 
+        rootDir = "/pub/current_fasta/";
+      } else {
+	rootDir = "/pub/release-" + genomeRelease + "/" + ftpSubdir + "/fasta/";
+      }
+      name2Subdir = makeMapName2Subdir(seq_ftp, rootDir);
       Set set=name2Subdir.entrySet();	// Converting to Set so that we can traverse  
       Iterator itr=set.iterator();  
       while(itr.hasNext()){  
@@ -119,8 +132,7 @@ public class EnsemblUpdater extends SequenceUpdater {
       }
 
       // Get the list of available genomes.
-      String host = Division.equals("ensemblvertebrates") ? vert_host : rest_host;
-      List<EnsemblGenome> genomes = ensemblAvailableGenomes(String.valueOf(genomeRelease), retrieverId, categoryName, host, rootDir, dbSubdir, name2Subdir);
+      List<EnsemblGenome> genomes = ensemblAvailableGenomes(String.valueOf(genomeRelease), abinitio, retrieverId, categoryName, seq_host, rootDir, restSubdir, name2Subdir);
       if (genomes.isEmpty()) {
         logger.log(Level.SEVERE, "Failed parsing the genome releases using the Ensembl REST interface... No genomes found!");
         return null;
@@ -145,23 +157,12 @@ public class EnsemblUpdater extends SequenceUpdater {
       logger.log(Level.INFO, "Number of genomes to UPDATE: " + (navailable_genomes - nremoved_genomes));
       if (genomes.isEmpty()) return null;
 
-      // 
-      // Download the genomes from the correct host.
-      //
-      if (Division.equals("ensemblvertebrates")) {
-	rest_ftp.logout();
-	rest_ftp.disconnect();
-	ftp = vert_ftp;
-      } else {
-	ftp = rest_ftp;
-      }
-
       for (EnsemblGenome genome : genomes) {
         try {
           checkWorkerTasks();
-          if (!determineFtpSource(rest_host, ftp, genome, RETRY_COUNT)) continue;
+          if (!determineFtpSource(rest_host, seq_ftp, genome, RETRY_COUNT)) continue;
           checkWorkerTasks();
-          if (!downloadFtpSource(ftp, genome, true, RETRY_COUNT)) continue;
+          if (!downloadFtpSource(seq_ftp, genome, true, RETRY_COUNT)) continue;
           enqueueSequences(new EnsemblSequenceProcessor(genome, dbTarget));
         } catch (IOException e) {
           logger.log(Level.WARNING, "Skipped " + genome + " due to ftp errors", e);
@@ -169,8 +170,8 @@ public class EnsemblUpdater extends SequenceUpdater {
           if (errorCount >= ERROR_COUNT) throw new IOException("Too many IO Exceptions", e);
         }
       }
-      ftp.logout();
-      ftp.disconnect();
+      seq_ftp.logout();
+      seq_ftp.disconnect();
       progress.complete();
       waitForWorkerTasks();
       logger.log(Level.INFO, "Finished update of " + categoryName);
@@ -190,12 +191,12 @@ public class EnsemblUpdater extends SequenceUpdater {
       logger.log(Level.SEVERE, "Error!", e);
       throw e;
     } finally {
-      if (ftp != null && ftp.isConnected()) {
+      if (seq_ftp != null && seq_ftp.isConnected()) {
         try {
-          ftp.logout();
+          seq_ftp.logout();
         } catch (IOException e) { /* ignore */ }
         try {
-          ftp.disconnect();
+          seq_ftp.disconnect();
         } catch (IOException e) { /* ignore */ }
       }
       progress.complete();

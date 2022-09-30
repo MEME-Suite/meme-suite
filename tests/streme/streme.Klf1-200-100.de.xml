@@ -1,4 +1,4 @@
-<STREME version="5.4.1" release="Mon Aug 16 16:18:19 2021 -0700">
+<STREME version="5.5.0" release="Wed Sep 7 14:18:26 2022 -0700">
   <model>
     <command_line>streme -p common/Klf1-200-100.fa -oc results/streme3 -objfun de -order 1 -nmotifs 2 -dna -neval 20 -useer -hofract 0.2 -verbosity 1</command_line>
     <train_positives count="136" positions="13600" maxlen="100" file="common/Klf1-200-100.fa"/>
@@ -57,7 +57,7 @@
     <host>Timothys-Mac-Mini.local</host>
   </model>
   <motifs>
-    <motif id="1-RGCCACACCC" alt="STREME-1" width="10" initial_width="10" seed="GGCCACACCC" score_threshold="10.6317" train_pos_count="41" train_neg_count="1" train_log_pvalue="-12.4881" train_pvalue="3.2e-013" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="13" test_neg_count="0" test_log_pvalue="-4.55239" test_pvalue="2.8e-005" test_log_evalue="-4.25136" test_evalue="5.6e-005" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.4" total_sites="41" site_distr=" 0 0 0 0 0 0 0 0 0 1 0 0 1 0 0 0 0 0 1 1 1 2 0 1 0 1 0 1 0 1 0 0 1 0 0 0 0 2 2 0 0 1 1 0 1 1 0 0 0 0 0 2 1 1 1 1 1 1 1 1 0 0 1 1 1 1 0 0 1 1 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 1 0 1 1 0" max_sites="2" site_hist=" 0 37 4">
+    <motif id="1-RGCCACACCC" alt="STREME-1" width="10" initial_width="10" seed="GGCCACACCC" score_threshold="10.6317" train_pos_count="41" train_neg_count="1" train_log_pvalue="-12.4881" train_pvalue="3.2e-013" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="13" test_neg_count="0" test_log_pvalue="-4.55239" test_pvalue="2.8e-005" test_log_evalue="-4.25136" test_evalue="5.6e-005" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.3" total_sites="41" site_distr=" 0 0 0 0 0 0 0 0 0 1 0 0 1 0 0 0 0 0 1 1 1 2 0 1 0 1 0 1 0 1 0 0 1 0 0 0 0 2 2 0 0 1 1 0 1 1 0 0 0 0 0 2 1 1 1 1 1 1 1 1 0 0 1 1 1 1 0 0 1 1 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 1 0 1 1 0" max_sites="2" site_hist=" 0 37 4">
       <pos A="0.412563" C="0.108903" G="0.369584" T="0.10895"/>
       <pos A="0.304214" C="0.00078448" G="0.629391" T="0.0656108"/>
       <pos A="0.152406" C="0.737974" G="0.0872329" T="0.0223866"/>

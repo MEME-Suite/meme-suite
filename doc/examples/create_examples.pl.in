@@ -21,6 +21,7 @@ create_examples [options] [list of examples to generate]
 
   Possible examples to generate are:
     ame
+    bed2fasta
     centrimo
     dreme
     fimo
@@ -50,6 +51,7 @@ create_examples [options] [list of examples to generate]
 
 my @example_dirs = (
   'ame_example_output_files',
+  'bed2fasta_example_output_files',
   'centrimo_example_output_files',
   'dreme_example_output_files',
   'fimo_example_output_files',
@@ -105,6 +107,22 @@ sub create_examples {
       ["example-datasets/Klf1.fna",
         "example-datasets/JASPAR2018_CORE_non-redundant.meme"],
       [\&test_html, "ame.html", \&test_exists, "ame.tsv", \&test_exists, "sequences.tsv"]);
+  }
+  # bed2fasta
+  if ($negate_list xor $listed_examples->{"bed2fasta"}) {
+    print "Creating BED2FASTA example\n";
+    create_example(
+      ["bed2fasta", "-o", "bed2fasta_example_output_files/Rxra.fa", 
+        "Rxra.bed",
+        "./hg19.fna"
+      ],
+      "bed2fasta_example_output_files",
+      ["example-datasets/Rxra.bed",
+        "../../../dbs/fasta_databases/UCSCMammal/hg19.fna",
+        "../../../dbs/fasta_databases/UCSCMammal/hg19.fna.fai"
+      ],
+      []);
+      #[\&test_exists, "Rxra.fa"]);
   }
   # centrimo
   if ($negate_list xor $listed_examples->{"centrimo"}) {
@@ -388,6 +406,9 @@ sub create_example {
 
   # change to work area
   chdir($work_area);
+  # next line is just for bed2fasta really
+  print STDERR "output directory: $output_directory\n";
+  mkdir $output_directory unless (-e $output_directory);
 
   # run program
   print "Running program\n";

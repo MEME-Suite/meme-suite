@@ -253,51 +253,51 @@
 
           <!-- Advanced Options -->
           <div style="margin-top:5px; margin-bottom: 5px; width:90%;">
-          <!--{advanced_options/}-->
-          <div>
-            <!-- motif width -->
-            <h3 class="meme">How wide can motifs be?</h3>
-            <span class="pad">
-            <label for="minw">&nbsp;&nbsp;Minimum width:</label>
-            <input class="meme intonly sz2" type="number" name="minw" value="8"
-            step="1" min="3" max="30" size="2" id="minw">
-            </span>
-            <label for="maxw">Maximum width:</label>
-            <input class="meme intonly sz2" type="number" name="maxw" value="15"
-            step="1" min="3" max="30"  size="2" id="maxw">
-            <div class="help" data-topic="pop_width"></div>
-            <!-- /motif width -->
-            <!-- limits -->
-            <h3 class="meme top">How should the search be limited?</h3>
-	    <span class="selectopt pad">
-	      <input type="radio" name="srch_limit" id="enable_pvt" value="enable_pvt" checked>
-	      <label for="pvt"><i>p</i>-value threshold:</label>
-	      <input class="meme numonly sz4" type="text" name="pvt" id="pvt" value="0.05" step="any" min="0" size="4">
-	      <input type="radio" name="srch_limit" id="enable_nmotifs" value="enable_nmotifs">
-	      <label for="nmotifs">Number of motifs:</label>
-	      <input class="meme intonly sz2" type="number" name="nmotifs" id="nmotifs" value="10" step="1" min="1" size="2">
-	    </span>
-            <div class="help" data-topic="pop_srch_limit"></div>
-            <!-- /limits -->
-            <!-- order -->
-            <h3 class="meme">What Markov order should be used for shuffling sequences and background model creation?</h3>
-            <span class="enabopt">
-            <input type="checkbox" value="1" name="order_enable" id="order_enable">
-            <label for="order">order: </label>
-            <input class="meme intonly sz2" type="number" name="order" value="0"
-            step="1" min="0" max="4" size="2" id="order">
-            </span>
-            <div class="help" data-topic="pop_order"></div>
-            <!-- /order -->
-            <h3 class="meme">How should sequences be aligned for site positional diagrams?</h3>
-              <label for="align">&nbsp;&nbsp;Align sequences on their:</label>
-              <input type="radio" name="align" id="align_left" value="left">
-              <label for="left"><b>Left Ends</b></label>
-              <input type="radio" name="align" id="align_center" value="center" checked>
-              <label for="left"><b>Centers</b></label>
-              <input type="radio" name="align" id="align_right" value="right">
-              <label for="right"><b>Right Ends</b></label>
-              <div class="help" data-topic="pop_align"></div>
+	    <!--{advanced_options/}-->
+	    <div>
+	      <!-- motif width -->
+	      <h3 class="meme">How wide can motifs be?</h3>
+	      <span class="pad">
+		<label for="minw">&nbsp;&nbsp;Minimum width:</label>
+		<input class="meme intonly sz2" type="number" name="minw" value="8"
+		step="1" min="3" max="30" size="2" id="minw">
+	      </span>
+	      <label for="maxw">Maximum width:</label>
+	      <input class="meme intonly sz2" type="number" name="maxw" value="15"
+		step="1" min="3" max="30"  size="2" id="maxw">
+	      <div class="help" data-topic="pop_width"></div>
+	      <!-- /motif width -->
+	      <!-- limits -->
+	      <h3 class="meme top">How should the search be limited?</h3>
+	      <span class="selectopt pad">
+		<input type="radio" name="srch_limit" id="enable_pvt" value="enable_pvt" checked>
+		<label for="pvt"><i>p</i>-value threshold:</label>
+		<input class="meme numonly sz4" type="text" name="pvt" id="pvt" value="0.05" step="any" min="0" size="4">
+		<input type="radio" name="srch_limit" id="enable_nmotifs" value="enable_nmotifs">
+		<label for="nmotifs">Number of motifs:</label>
+		<input class="meme intonly sz2" type="number" name="nmotifs" id="nmotifs" value="10" step="1" min="1" size="2">
+	      </span>
+	      <div class="help" data-topic="pop_srch_limit"></div>
+	      <!-- /limits -->
+	      <!-- order -->
+	      <h3 class="meme">What Markov order should be used for shuffling sequences and background model creation?</h3>
+	      <span class="enabopt">
+	      <input type="checkbox" value="1" name="order_enable" id="order_enable">
+	      <label for="order">order: </label>
+	      <input class="meme intonly sz2" type="number" name="order" value="0"
+	      step="1" min="0" max="4" size="2" id="order">
+	      </span>
+	      <div class="help" data-topic="pop_order"></div>
+	      <!-- /order -->
+	      <h3 class="meme">How should sequences be aligned for site positional diagrams?</h3>
+	      <label for="align">&nbsp;&nbsp;Align sequences on their:</label>
+	      <input type="radio" name="align" id="align_left" value="left">
+	      <label for="left"><b>Left Ends</b></label>
+	      <input type="radio" name="align" id="align_center" value="center" checked>
+	      <label for="left"><b>Centers</b></label>
+	      <input type="radio" name="align" id="align_right" value="right">
+	      <label for="right"><b>Right Ends</b></label>
+	      <div class="help" data-topic="pop_align"></div>
             </div>
           </div>
 

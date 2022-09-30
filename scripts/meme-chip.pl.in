@@ -775,7 +775,7 @@ sub get_sequences {
       $opts, $registry, 'bed2fasta', [],
       {
         PROG => 'bed2fasta', BIN => $secondary_bin_dir, 
-        ARGS => ["-o", "$seqs.fa", $seqs, $opts->{BEDFILE}],
+        ARGS => ["-s", "-both", "-o", "$seqs.fa", $seqs, $opts->{BEDFILE}],
         OUT_NAME => "$seqs.fa", OUT_FILE => "$seqs.fa"
       }
     );

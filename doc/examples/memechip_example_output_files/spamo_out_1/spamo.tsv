@@ -9,6 +9,6 @@ meme.xml	WGGGTGTGGYYS	MEME-1	WGGGTGTGGYYS	streme.xml	5-AACAAGGAAARA	STREME-5	AAC
 meme.xml	WGGGTGTGGYYS	MEME-1	WGGGTGTGGYYS	streme.xml	4-CTGGGGAGA	STREME-4	CTGGGGAGA	0	0	.	.	.	8.54e+00	42	7	4	155	2.82e-01	9.49e-01
 meme.xml	WGGGTGTGGYYS	MEME-1	WGGGTGTGGYYS	streme.xml	3-CCCCKCCC	STREME-3	CCCCKCCC	0	0	.	.	.	9.00e+00	5	3	3	210	5.89e-01	1.00e+00
 
-# SpaMo (Spaced Motif Analysis Tool): Version 5.4.0 compiled on Aug 21 2021 at 15:32:01
+# SpaMo (Spaced Motif Analysis Tool): Version 5.5.0 compiled on Sep 26 2022 at 11:26:44
 # The format of this file is described at https://meme-suite.org/meme/doc/spamo-output-format.html.
 # spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_1 -bgfile memechip_example_output_files/background -keepprimary -primary WGGGTGTGGYYS memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/streme_out/streme.xml

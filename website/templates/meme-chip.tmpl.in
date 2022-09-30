@@ -346,8 +346,7 @@
 
           <div id="dna2rna_area" style="display:none">
             <p>
-	    <h3 class="meme top">Convert DNA sequences to RNA?
-              &nbsp;<img src="../images/new_icon.png" alt="NEW" id="new_1"></h3>
+	    <h3 class="meme top">Convert DNA sequences to RNA?</h3>
 	    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<input type="checkbox" value="1" id="dna2rna" name="dna2rna">
 	    <label for="dna2rna">Convert DNA to RNA</label>
 	    <div class="help" data-topic="pop_dna2rna"></div>

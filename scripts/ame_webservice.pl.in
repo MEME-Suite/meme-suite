@@ -138,6 +138,7 @@ $status->set_cleanup( sub { unlink('genome_db'); } );
 # and we need to generate a FASTA file before passing it to MEME
 if (defined $bedfile_pos) {
   my @bedargs = ();
+  push(@bedargs, '-s', '-both');
   push(@bedargs, '-o', $sequences . '.fa', $sequences);
   push(@bedargs, 'genome_db/'. $genome_pos); 
   $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);

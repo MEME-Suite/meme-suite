@@ -76,7 +76,7 @@
 	  that is part of the downloadable MEME Suite.  A typical command to
 	  create a scoring file named "<code>ama_out/ama.xml</code>" using AMA would be:</p>
 	  <pre>
-	    <code>ama ama_out -pvalues &lt;motif_file&gt; &lt;fasta_sequence_file&gt; &lt;background_file&gt;</code>
+	    <code>ama -oc ama_out -pvalues &lt;motif_file&gt; &lt;fasta_sequence_file&gt; &lt;background_file&gt;</code>
           </pre> 
 	  <p>By default GOMo uses the <i>p</i>-value given
           for each gene in the CisML file to rank the genes.  
@@ -140,8 +140,9 @@
 	      <td class="popt">--motifs</td><td><span class="pdat">motifs</span></td>
 	      <td>Path to the optional motif file in <a href=meme-format.html>MEME Motif Format</a> 
 	      that was used to generate (all of the) scoring file(s).  The motifs in this
-              file will be used to generate sequence logos in the GOMo
-              HTML output.</td>
+              file will be used to generate sequence logos in the GOMo HTML output.
+              Each mootif may be no wider than 300 positions.
+              </td>
 	      <td>No logos are displayed in the HTML output.</td>
 	    </tr>
 	    <tr>

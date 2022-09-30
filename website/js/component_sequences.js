@@ -15,7 +15,6 @@ var FIH = function (container, indicator, popup, options, change_handler) {
 FIH.prototype = Object.create(FastaHandler.prototype);
 FIH.prototype.constructor = FIH;
 
-
 /******************************************************************************
  * Clears all the indicators.
  ******************************************************************************/
@@ -236,7 +235,6 @@ BEDIH.prototype.reset = function () {
   BedHandler.prototype.reset.apply(this, arguments);
   this.clear_indicators();
 };
-
 
 BEDIH.prototype.begin = function () {
   "use strict";
@@ -592,6 +590,7 @@ var SequenceInput = function(container, options) {
   this.text_update();
   this.file_update();
   this.bed_file_update();
+  this._bed_file_db_category_update();
   // add listeners
   if (this.prior_filter != null) {
     this.prior_filter.addEventListener('click', function() {
@@ -616,15 +615,21 @@ var SequenceInput = function(container, options) {
       me.bed_file_update();
     }, false);
   }
+  // detect BED file db category changes
+  if (typeof this.bed_file_input !== "undefined") {
+    this.bed_file_db_category.addEventListener('change', function() {
+      me._bed_file_db_category_update();
+    }, false);
+  }
   // detect BED db changes
-  if (this.bed_file_db_listing!= null) {
+  if (this.bed_file_db_listing != null) {
     this.bed_file_db_listing.addEventListener('change', function() {
       me._load_bed_file_db_versions(me.bed_file_db_listing.value)
     }, false);
   }
   if (this.bed_file_db_version != null) {
     this.bed_file_db_version.addEventListener('change', function() {
-    this.bed_file_validate();
+      me.bed_file_validate();
     },false);
   }
   // detect db changes
@@ -782,10 +787,10 @@ SequenceInput.prototype.reset = function() {
   this.timer = null;
   this.file_input.value = "";
   this.file_dbh.reset();
-  this.bed_file_input.value = "";
-  this.bed_file_dbh.reset();
   this.text_area.value = "";
   this.text_dbh.reset();
+  this.bed_file_input.value = "";
+  this.bed_file_dbh.reset();
   if (this.db_listing != null) this._clear_select(this.db_listing);
   if (this.db_version != null) this._clear_select(this.db_version);
   if (this.bed_file_db_listing != null) this._clear_select(this.bed_file_db_listing);
@@ -1025,7 +1030,9 @@ SequenceInput.prototype.bed_file_update = function() {
  ******************************************************************************/
 SequenceInput.prototype._bed_file_db_category_update = function() {
   "use strict";
-  this._bed_file_db_load_listings();
+  if (this.source.value == "bedfile") {
+    this._bed_file_load_listings();
+  }
 };
 
 /******************************************************************************
@@ -1033,7 +1040,7 @@ SequenceInput.prototype._bed_file_db_category_update = function() {
  ******************************************************************************/
 SequenceInput.prototype._bed_file_db_listings_update = function() {
   "use strict";
-  this._bed_file_db_load_versions();
+  this._load_versions();
 };
 
 /******************************************************************************
@@ -1238,7 +1245,7 @@ SequenceInput.prototype._load_bed_file_db_versions = function(listing_id) {
     }
     // re-enable the list
     list.disabled = false;
-    me._update_db_alphabets();
+    me._update_bed_file_db_alphabets();
   }, false);
   request.open("GET", url, true);
   request.send();
@@ -1263,6 +1270,29 @@ SequenceInput.prototype._update_db_alphabets = function() {
         );
   } else {
     this.db_alphabets = [];
+  }
+  this._fire_sequences_checked_event();
+};
+
+/******************************************************************************
+ *
+ ******************************************************************************/
+SequenceInput.prototype._update_bed_file_db_alphabets = function() {
+  "use strict";
+  var filter, opt, sequences;
+  filter = this.prior_filter != null && this.prior_filter.checked;
+  if (this.bed_file_db_version) {
+    opt = this.bed_file_db_version.options[this.bed_file_db_version.selectedIndex];
+  }
+  if (opt != null) {
+    sequences = JSON.parse(opt.getAttribute("data-sequences"));
+    this.bed_file_db_alphabets = JSON.parse(opt.getAttribute("data-alphabets")).filter(
+          function (value) { return !filter || sequences[value].priorCount > 0; }
+        ).map(
+          function (value) { return AlphStd[value]; }
+        );
+  } else {
+    this.bed_file_db_alphabets = [];
   }
   this._fire_sequences_checked_event();
 };

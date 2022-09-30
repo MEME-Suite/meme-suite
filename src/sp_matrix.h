@@ -204,7 +204,7 @@ typedef struct seed_packet {
   int ipos;		// offset into seed sequence
   int num_seed_packets; // the total number of seeds
   int nsites0;          // number of sites in the score
-  char seed[MAXSITE];   // the seed sequence
+  char seed[MAXSITE+1]; // the seed sequence
 } SEED_PACKET;
 
 extern void reduce_across_heaps(

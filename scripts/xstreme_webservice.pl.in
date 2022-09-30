@@ -301,6 +301,7 @@ my $maxtotallength = @maxmemory@ * @streme_length_factor@;
 if (defined $bedfile_pos) {
   my @bedargs = ();
 
+  push(@bedargs, '-s', '-both');
   push(@bedargs, '-o');
   push(@bedargs, $posfile . '.fa');
   push(@bedargs, $posfile);
@@ -310,6 +311,7 @@ if (defined $bedfile_pos) {
 if (defined $bedfile_neg) {
   my @bedargs = ();
 
+  push(@bedargs, '-s', '-both');
   push(@bedargs, '-o');
   push(@bedargs, $negfile . '.fa');
   push(@bedargs, $negfile);

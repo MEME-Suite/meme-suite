@@ -1,6 +1,6 @@
 package au.edu.uq.imb.memesuite.servlet;
 
-import au.edu.uq.imb.memesuite.data.LociDataSource;
+import au.edu.uq.imb.memesuite.data.LociDataSource2;
 import au.edu.uq.imb.memesuite.db.TgeneDB;
 import au.edu.uq.imb.memesuite.servlet.util.*;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
@@ -26,7 +26,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
   private HTMLTemplate tmplMain;
   private HTMLTemplate tmplVerify;
   private ComponentHeader header;
-  private ComponentLoci loci;
+  private ComponentLoci2 loci;
   private ComponentTgene tgenePanel;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions advBtn;
@@ -38,7 +38,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
   protected class Data extends SubmitJob.JobData {
     public String email;
     public String description;
-    public LociDataSource loci;
+    public LociDataSource2 loci;
     public TgeneDB tgenePanel;
     public double max_pvalue;
     public boolean closest_locus;
@@ -148,7 +148,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     tmplMain = cache.loadAndCache("/WEB-INF/templates/tgene.tmpl");
     tmplVerify = cache.loadAndCache("/WEB-INF/templates/tgene_verify.tmpl");
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
-    loci = new ComponentLoci(context, tmplMain.getSubtemplate("loci"));
+    loci = new ComponentLoci2(context, tmplMain.getSubtemplate("loci"));
     tgenePanel = new ComponentTgene(context, tmplMain.getSubtemplate("tgene_panel"));
     jobDetails = new ComponentJobDetails(cache);
     advBtn = new ComponentAdvancedOptions(cache);
@@ -206,7 +206,7 @@ public class Tgene extends SubmitJob<Tgene.Data> {
     data.email = jobDetails.getEmail(request, feedback);
     data.description = jobDetails.getDescription(request);
     // get the loci
-    data.loci = (LociDataSource)loci.getLoci(lociName, request, feedback);
+    data.loci = (LociDataSource2)loci.getLoci(lociName, request, feedback);
     // get the panel 
     data.tgenePanel = tgenePanel.getTgenePanel(request);
     // get advanced options

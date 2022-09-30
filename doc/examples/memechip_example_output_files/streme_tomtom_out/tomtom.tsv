@@ -42,6 +42,6 @@ Query_ID	Target_ID	Optimal_offset	p-value	E-value	q-value	Overlap	Query_consensu
 5-AACAAGGAAARA	MA1278.1	0	0.000605936	0.850735	0.200587	12	AACAAGGAAAAA	AAAAAGTAAAAAAAAAAAAAA	-
 5-AACAAGGAAARA	MA1268.1	8	0.000696979	0.978558	0.200587	12	AACAAGGAAAAA	AAAAAAAAAAAAAAGAAAAAGTGAAAA	-
 
-# Tomtom (Motif Comparison Tool): Version 5.4.0 compiled on Aug 21 2021 at 15:32:03
+# Tomtom (Motif Comparison Tool): Version 5.5.0 compiled on Sep 26 2022 at 11:26:46
 # The format of this file is described at https://meme-suite.org/meme/doc/tomtom-output-format.html.
 # tomtom -verbosity 1 -oc memechip_example_output_files/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme

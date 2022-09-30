@@ -60,6 +60,7 @@ public abstract class SequenceUpdater implements Callable<Void> {
   protected static Pattern dnaFilePattern1 = Pattern.compile("^.*\\.dna\\.primary_assembly\\.fa\\.gz$");
   protected static Pattern dnaFilePattern2 = Pattern.compile("^.*\\.dna\\.toplevel\\.fa\\.gz$");
   protected static Pattern aaFilePattern = Pattern.compile("^.*\\.pep\\.all\\.fa\\.gz$");
+  protected static Pattern aiFilePattern = Pattern.compile("^.*\\.pep\\.abinitio\\.fa\\.gz$");
   protected static Pattern releasePattern = Pattern.compile("/release-(\\d+)/");
   protected static Pattern collectionPattern = Pattern.compile("^.*collection$");
   protected static final int RETRY_COUNT = 3;
@@ -123,8 +124,8 @@ public abstract class SequenceUpdater implements Callable<Void> {
   } // ensemblRestRead()
 
 protected List<EnsemblGenome> ensemblAvailableGenomes(
-  String genomeRelease, int retrieverId, String categoryName, 
-  String host, String rootDir, String dbSubdir, Map<String, String> name2Subdir) {
+  String genomeRelease, boolean abinitio, int retrieverId, String categoryName, 
+  String host, String rootDir, String restSubdir, Map<String, String> name2Subdir) {
     progress.setTask("Querying available genomes using REST", 0, -1);
     List<EnsemblGenome> genomes = new ArrayList<EnsemblGenome>();
 
@@ -134,7 +135,7 @@ protected List<EnsemblGenome> ensemblAvailableGenomes(
 
       // Create the REST query.
       String server = "https://rest.ensembl.org";
-      String ext = "/info/genomes/division/" + dbSubdir + "?";
+      String ext = "/info/genomes/division/" + restSubdir + "?";
       URL url = new URL(server + ext);
 
       // Query the REST interface.
@@ -161,8 +162,10 @@ protected List<EnsemblGenome> ensemblAvailableGenomes(
           String dnaPath = path + "/dna/";
           String proteinPath = path + "/pep/";
           logger.log(Level.FINE, "Adding Ensembl DNA and protein genomes for " + displayName);
-          genomes.add(new EnsemblGenome(genomeRelease, retrieverId, categoryName, displayName, ftpDirName, AlphStd.DNA, false, dnaPath, host, dnaFilePattern1, dnaFilePattern2));
-          genomes.add(new EnsemblGenome(genomeRelease, retrieverId, categoryName, displayName, ftpDirName, AlphStd.PROTEIN, false, proteinPath, host, aaFilePattern));
+          if (! abinitio) {
+            genomes.add(new EnsemblGenome(genomeRelease, retrieverId, categoryName, displayName, ftpDirName, AlphStd.DNA, false, dnaPath, host, dnaFilePattern1, dnaFilePattern2));
+          }
+          genomes.add(new EnsemblGenome(genomeRelease, retrieverId, categoryName, displayName, ftpDirName, AlphStd.PROTEIN, abinitio, proteinPath, host, abinitio ? aiFilePattern : aaFilePattern));
         }
       } catch(ParseException pe) {
         logger.log(Level.SEVERE, "position: " + pe.getPosition());

@@ -628,7 +628,7 @@ public class UpdateSequenceDB {
           // use the EnsemblUpdater (or GenbankUpdater and UCSC) 
 	  // with the division specified in its call.
           String division = "unknown_division";
-          Pattern ensemblMethod = Pattern.compile("^ensembl.*$");
+          Pattern ensemblMethod = Pattern.compile("^ensembl.*[abinitio]{0,1}.*$");
           Matcher m = ensemblMethod.matcher(className);
           if (m.matches()) { 
             division = className;
@@ -1157,10 +1157,10 @@ public class UpdateSequenceDB {
       if (description != null) aSwitch.setHelp("Enable downloading " + description + ".");
       parameters.add(aSwitch);
       // add an option to disable the downloader
-      aSwitch = new Switch("no_" + qualifiedClass).setLongFlag("no_" + id);
-      description = setup.getProperty("dl." + id + ".description", id);
-      if (description != null) aSwitch.setHelp("Disable downloading " + description + ".");
-      parameters.add(aSwitch);
+      //aSwitch = new Switch("no_" + qualifiedClass).setLongFlag("no_" + id);
+      //description = setup.getProperty("dl." + id + ".description", id);
+      //if (description != null) aSwitch.setHelp("Disable downloading " + description + ".");
+      //parameters.add(aSwitch);
     }
 
     // define some special parsers for files
@@ -1243,17 +1243,25 @@ public class UpdateSequenceDB {
       break;
     }
 
+    // add any additional updaters
+    int n_specified = updaters.size();
+    updaters.addAll(Arrays.asList(config.getStringArray("updater")));
+    if (updaters.size() > n_specified) { specified_only = true; }
+
     // Remove all but specified updaters if one or more are given.
     iter = updaters.iterator();
     if (specified_only) {
       while (iter.hasNext()) if (! config.getBoolean(iter.next())) iter.remove();
     } else {
       // remove any disabled updaters
-      while (iter.hasNext()) if (config.getBoolean("no_" + iter.next())) iter.remove();
+      //while (iter.hasNext()) if (config.getBoolean("no_" + iter.next())) iter.remove();
     }
 
-    // add any additional updaters
-    updaters.addAll(Arrays.asList(config.getStringArray("updater")));
+    // Error if no updaters given.
+    if (! specified_only) {
+      System.err.println("Error: You must specify at least one database to update.");
+      System.exit(1);
+    }
 
     // determine bin dir
     File binDir;

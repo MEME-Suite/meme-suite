@@ -229,7 +229,8 @@ BedHandler.prototype.configure = function (options) {
 
 BedHandler.prototype.guess_alphabets = function() {
   "use strict";
-  return AlphabetUtil.guess(this.alphabets, this.file_symbols, this.file_counts, true);
+  // Only DNA is currently supported for BED files.
+  return [AlphStd.DNA];
 };
 
 BedHandler.prototype.reset = function () {

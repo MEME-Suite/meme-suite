@@ -191,13 +191,14 @@ void traceback(glam2_aln *aln, int seq_pick, int strand, int end, data *d) {
   double **dp_mat = strand == '+' ? d->sm.dp_mat : d->sm.rc_mat;
   int i = aln->width - 1;
   int j = end - 1;
+  double eps = d->a.algorithm == 2 ? DBL_EPSILON : DBL_MIN;
 
   aln->strands[seq_pick] = strand;
   if (strand == 0)  /* the sequence is unaligned */
     return;
 
   while (i != -1 && j != -1) {
-    const double r = rand_dbl(dp_mat[i+1][j+1]);
+    const double r = rand_dbl(dp_mat[i+1][j+1] + eps);
     const double match = ms[i][seq[j]] * dp_mat[i][j];
     const double delete = ds[i] * dp_mat[i][j+1];
 

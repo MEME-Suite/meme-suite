@@ -175,6 +175,7 @@
         <include name="doc/examples/example-datasets/crp0.fna"/>
         <include name="doc/examples/example-datasets/Klf1.fna"/>
         <include name="doc/examples/example-datasets/At.faa"/>
+        <include name="doc/examples/example-datasets/Rxra.bed"/>
         <include name="doc/examples/example-datasets/lex0.fna"/>
         <include name="doc/examples/example-datasets/dpinteract.meme"/>
         <include name="doc/examples/example-datasets/some_vertebrates.meme"/>
@@ -240,6 +241,7 @@
         <include name="doc/examples/example-datasets/crp0.fna"/>
         <include name="doc/examples/example-datasets/Klf1.fna"/>
         <include name="doc/examples/example-datasets/At.faa"/>
+        <include name="doc/examples/example-datasets/Rxra.bed"/>
         <include name="doc/examples/example-datasets/lex0.fna"/>
         <include name="doc/examples/example-datasets/dpinteract.meme"/>
         <include name="doc/examples/example-datasets/some_vertebrates.meme"/>

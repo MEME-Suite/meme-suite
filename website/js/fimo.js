@@ -82,4 +82,3 @@ function on_load() {
     on_load();
   }, false);
 })();
-
