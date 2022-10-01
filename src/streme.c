@@ -629,6 +629,7 @@ static void print_streme_passing_sequences_tsv(
     Passing_seq *sequences = model->passing_seqs;
     int npassing = model->npassing;
     for (i=0; i<npassing; i++) {
+      // Convert unsigned char to char in sequence descriptor. 
       fprintf(outfile,
         "%d-%s\t"	// Motif ID
         "STREME-%d\t"	// Motif Alternate ID
@@ -641,7 +642,7 @@ static void print_streme_passing_sequences_tsv(
 	model->consensus,		
 	imotif+1,	// STREME-<count>
 	m1, e1,
-	sequences[i].desc, sequences[i].score, (sequences[i].is_tp ? "tp" : "fp"),
+        sequences[i].desc, sequences[i].score, (sequences[i].is_tp ? "tp" : "fp"),
 	sequences[i].dbno
       );
     } // passing sequence
@@ -2305,14 +2306,11 @@ Model *refine_seeds(
 	);
       } else {
         // DE with Fisher Exact test
-//FIXME
 	fprintf(stderr, "#   CAND-%d-%d w %d w0 %d '%*.*s' '%s' sd_pos %d sd_neg %d sd_pv %.2f tr_pos %d tr_neg %d tr_pv %3.1fe%+04.0f tr_rat %.1f test_pos %d test_neg %d test_pv %3.1fe%+04.0f test_rat %.1f score_threshold %g\n",
 	  motifno, candno, w, seed->max_width, w, w, search_word, model->consensus,
 	  seed->pos_count, seed->neg_count, seed->log_pvalue,
 	  model->train_pos_count, model->train_neg_count, m2, e2, model->train_ratio,
-	  model->test_pos_count, model->test_neg_count, m4, e4, model->test_ratio
-//FIXME
-, model->score_threshold
+	  model->test_pos_count, model->test_neg_count, m4, e4, model->test_ratio, model->score_threshold
 	);
       }
     } // print progress

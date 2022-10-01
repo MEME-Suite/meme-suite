@@ -144,6 +144,6 @@ motif_id	motif_alt_id	sequence_name	start	stop	strand	score	p-value	q-value	matc
 4-CACTTCCTGKT	STREME-4	7	117432229	117432239	+	9.30337	9.62e-05	0.252	CACTTCCCCTT
 4-CACTTCCTGKT	STREME-4	5	133702706	133702716	-	9.30337	9.62e-05	0.252	CACTTCCCCTT
 
-# FIMO (Find Individual Motif Occurrences): Version 5.4.0 compiled on Aug 22 2021 at 08:32:45
+# FIMO (Find Individual Motif Occurrences): Version 5.5.0 compiled on Sep 26 2022 at 11:26:34
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_6 --bgfile xstreme_example_output_files/background --motif 4-CACTTCCTGKT xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa

@@ -11,3 +11,4 @@ commons-discovery-0.5.jar sourced from http://commons.apache.org/proper/commons-
 commons-io-2.4.jar sourced from http://commons.apache.org/proper/commons-io/
 commons-net-3.3.jar sourced from http://commons.apache.org/proper/commons-net/
 wsdl4j-1.6.3.jar sourced from http://sourceforge.net/projects/wsdl4j/
+json-simple-1.1.1.jar sourced from https://mvnrepository.com/artifact/com.googlecode.json-simple/json-simple

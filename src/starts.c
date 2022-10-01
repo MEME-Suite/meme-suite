@@ -174,8 +174,12 @@ static int *make_width_prog (
   int *progression = NULL;
   *n_vals = 0;
 
+  // If palindromes are being enforced, make sure max_width is
+  // less than MAXSITE.
+  if (pal && !all_widths && max_width >= MAXSITE) { max_width = MAXSITE-1; }
+
   for (curr_width = min_width; curr_width < max_width;
-       curr_width = all_widths? curr_width+1 :
+       curr_width = all_widths ? curr_width+1 :
          (MAX(curr_width+2, (int)(curr_width*factor)))) {
     (*n_vals)++; // Adding an extra value to the progression.
     Resize(progression, *n_vals, int);
@@ -183,11 +187,11 @@ static int *make_width_prog (
 
     // If palindromes are being enforced, then make sure adjacent widths are
     // "central", so that they will be considered for starting points (we
-    // don't need to do this is all widths are being considered):
+    // don't need to do this if all widths are being considered):
     if (pal && !all_widths) {
       (*n_vals)++;
       Resize(progression, *n_vals, int);
-      progression[*n_vals - 1] = curr_width+1;
+     progression[*n_vals - 1] = curr_width+1;
     }
   }
   // Add the terminal value:

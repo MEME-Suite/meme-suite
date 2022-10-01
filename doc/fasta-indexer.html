@@ -33,11 +33,13 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Create index files for the large genomes in the sequence database directory.</p>
+      <p>Create index files for the genomes in the sequence database directory.</p>
+      <p>This program requires the <code>update-sequence-db</code> program to have been run first.</p>
       <p>If necessary, the program adds the fileSeqIndex column to the tblSequenceFile.
-      Then loops through all the rows in the UCSC mamal genome collection (other collections are yet to be added),
-      and if no index file exists calls, <code>index-fasta-file</code>
-      to create it. The program then updates the tblSequenceFile record to record
+      Then loops through all the databases specified in the SQLite database <code>fasta_db.sqlite</code>
+      that is created by <code>update-sequence-db</code> and uses <code>index-fasta-file</code>
+      to create the FASTA index file for each genome database. 
+      The program then updates the tblSequenceFile record with 
       the name of the index file in the fileSeqIndex column.</p>
     </div>
 
@@ -47,16 +49,17 @@
       <div class="indent">
         <p>The folder to used to store sequence database files that should be indexed. 
         The program expects the folder to contain the sequence FASTA files,
-        and the SQLite database <code>fasta_db.sqlite</code></div>
+        and the SQLite database <code>fasta_db.sqlite</code> created by
+	<code>update-sequence-db</code>.</div>
     </div>
 
     <h3>Output</h3>
     <div class="indent">
       <p>For each sequence file indexed the program creates a corresponding index file
       with the same basename, but the suffix <code>.fai</code>. 
-      The <code>fasta_db.sqlite</code> database if updated with the name of the index file.
+      The <code>fasta_db.sqlite</code> database is updated with the name of the index file.
       The program also creates a folder called 
-      called <code>logs</code> containing datestamped logs of the programs activity.
+      called <code>logs</code> containing date-stamped logs of the program's activity.
     </div>
 
     <h3>Database Schema</h3>

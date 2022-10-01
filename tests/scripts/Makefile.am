@@ -36,7 +36,7 @@ fasta-dinucleotide-shuffle.test: fasta-dinucleotide-shuffle.test.in
 #SEDSPEC = \
 #  -e 's%@DIR@%$($abs_top_src_dir/tests/)%' 
 
-TEST_FILES = motif-in.test ama.test ame.test centrimo.test tgene.test \
+TEST_FILES = bed2fasta.test motif-in.test ama.test ame.test centrimo.test tgene.test \
   create_priors.test dreme.test fasta-center.test \
   fimo.test glam2.test \
   glam2scan.test gomo.test mast.test \

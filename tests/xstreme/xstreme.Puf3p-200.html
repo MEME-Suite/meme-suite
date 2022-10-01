@@ -6,9 +6,9 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.4.1",
-        "revision": "69feb327044e186cd629db061c94b8584d0ca60e",
-        "release": "Mon Aug 16 16:18:19 2021 -0700",
+        "version": "5.5.0",
+        "revision": "f2d477cd7042ca2aea22804f4c36acfd3765987b",
+        "release": "Wed Sep 7 14:18:26 2022 -0700",
         "cmd": [
           "xstreme", "--p", "common/Puf3p-200.s", "--oc", "results/xstreme3",
           "--verbosity", "0", "--rna", "--evt", "0.5", "--meme-evt", "0.05",
@@ -24,14 +24,14 @@
             "cmd": "getsize common/Puf3p-200.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.012168,
+            "time": 0.010401,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -rna -m 2 -pseudo 1 common/Puf3p-200.s results/xstreme3/background",
             "status": 0,
             "oot": false,
-            "time": 0.009764,
+            "time": 0.009484,
             "outputs": [
               {
                 "name": "Background",
@@ -43,7 +43,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme3/streme_out -rna --minw 6 --maxw 15 --order 2 --bfile results/xstreme3/background --seed 0 --align center --evalue --thresh 0.2 --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 1.508383,
+            "time": 1.290953,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -61,7 +61,7 @@
             "cmd": "meme -oc results/xstreme3/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme3/background -markov_order 2 -seed 0 -rna -evt 0.05 -p 6 -nostatus common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 4.576882,
+            "time": 3.888372,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -79,7 +79,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/sea_out --qvalue --thresh 1 --order 2 --bfile results/xstreme3/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme3/meme_out/meme.xml --m results/xstreme3/streme_out/streme.xml --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.089923,
+            "time": 0.067653,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -94,14 +94,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme3/background --seed 0 --motif-pseudo 0.01 --p common/Puf3p-200.s --m results/xstreme3/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.042094,
+            "time": 0.03143,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme3/combined.meme results/xstreme3/combined.meme 1> results/xstreme3/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.035937,
+            "time": 0.028428,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -113,7 +113,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_1 --bgfile results/xstreme3/background --motif UHWWCHUGUAAAUA results/xstreme3/meme_out/meme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.067103,
+            "time": 0.049278,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -131,7 +131,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_2 --bgfile results/xstreme3/background --motif 2-UUAAUAAAAWWAAW results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.039371,
+            "time": 0.029481,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -149,7 +149,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_3 --bgfile results/xstreme3/background --motif 3-UUUUUCUCU results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.043437,
+            "time": 0.028941,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -167,7 +167,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_4 --bgfile results/xstreme3/background --motif 4-GAUGACA results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.043547,
+            "time": 0.034805,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -514,7 +514,7 @@
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.4.1";
+var site_url = "https://meme-suite.org/meme";
 </script>
     <script>
 /*
@@ -6841,7 +6841,8 @@ function get_citation_text(doc_type, extra) {
       return(extra + `
         <span class="citation">
           Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
-          <i>BioRxiv</i>, 2021.
+          <i>BioRxiv</i>, August 24, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.08.23.457422v1">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -6884,7 +6885,8 @@ function get_citation_text(doc_type, extra) {
       return(extra + `
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
-          <i>BioRxiv</i>, 2021.
+          <i>BioRxiv</i>, September 3, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.09.02.458722v1">[full text]</a>
         </span>
       `);
     default:
@@ -7548,7 +7550,7 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html">http://localhost:8080/meme_5.4.1/doc/xstreme-output-format.html</a>.<br>
+      <a href="https://meme-suite.org/meme/doc/xstreme-output-format.html">https://meme-suite.org/meme/doc/xstreme-output-format.html</a>.<br>
       To get a copy of the MEME software please access
       <a href="https://meme-suite.org">https://meme-suite.org</a>.
     </p>

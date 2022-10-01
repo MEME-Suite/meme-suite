@@ -164,6 +164,7 @@ sub load_file {
   $self->{filters} = \@filters;
   my $fh;
   sysopen($fh, $json_file, O_RDONLY) or die("Failed to open file \"$json_file\".");
+  binmode($fh, "encoding(UTF-8)");
   while (<$fh>) {
     $self->parse_more($_);
   }

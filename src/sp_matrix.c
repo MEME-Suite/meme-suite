@@ -943,7 +943,7 @@ void reduce_across_heaps(
     block_lengths[3] = 1;
     block_lengths[4] = 1;
     block_lengths[5] = 1;
-    block_lengths[6] = MAXSITE;	// the maximum length of a seed
+    block_lengths[6] = MAXSITE+1;	// the maximum length of a seed
 
     // calculate the displacements
     MPI_Get_address(&seed_packet.score, &address[0]);

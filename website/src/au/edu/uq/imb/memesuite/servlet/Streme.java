@@ -236,7 +236,7 @@ public class Streme extends SubmitJob<Streme.Data> {
       } else {
 	// p-value threshold
 	data.thresh = paramNumber(feedback, "<i>P</i>-value threshold", request,
-          "thresh", 0.0, 0.5, 0.05);
+          "pvt", 0.0, 0.5, 0.05);
       }
       if (paramBool(request, "order_enable")) {
         data.order = paramInteger(feedback, "Markov order", request, "order", 0, 4, 0);

@@ -31,16 +31,13 @@ SEED *new_seed(
   Resize(seed, 1, SEED);
 
   // Determine w, in order to allocate memory for the seed representation:
-  int w = 0;
-  while (str_seed[w] != '\0') {
-    w++;
-  }
+  int w = strlen(str_seed);
 
   seed->str_seed = NULL;
   Resize(seed->str_seed, w+1, char); 
 
-  // Set the contents of the seed
-  set_seed(seed, str_seed, score, iseq, ipos, nsites0);
+  // Set the contents of the seed->str_seed.
+  set_seed(seed, str_seed, w+1, score, iseq, ipos, nsites0);
   return(seed);
 }
 
@@ -149,6 +146,7 @@ uint8_t *get_e_seed(
 void set_seed(
   SEED *seed,        ///< The seed object whose fields are to be set.
   char *str_seed,    ///< An ascii representation of the seed.
+  int w,	     ///< Width of str_seed array.
   double score,      ///< Score of the seed as a local search starting point.
   int iseq,          ///< Index of sequence seed is from.
   int ipos,          ///< Position in sequence seed is from.
@@ -159,13 +157,8 @@ void set_seed(
   if (seed == NULL) {
     seed->str_seed = NULL;
   } else {
-    int seed_idx = 0;
     // Initialise the SEED ascii representation:
-    while (str_seed[seed_idx] != '\0') {
-      seed->str_seed[seed_idx] = str_seed[seed_idx];
-      seed_idx++;
-    }
-    seed->str_seed[seed_idx] = '\0';
+    strncpy(seed->str_seed, str_seed, w);
   }
 
   seed->score = score;

@@ -157,6 +157,11 @@ div.prog_logo, div.memesuitelogo {
   bottom: 4em;
   left: 15.7em;
 }
+.imtip3 {
+  bottom: 0em;
+  left: 0em;
+  width: 2.5em;
+}
 div.memesuitelogo {
   border-bottom-color: #008F8F;
   border-bottom-style: double;

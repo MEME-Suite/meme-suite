@@ -1192,11 +1192,11 @@
 	  The default location for the notices file is in the top directory of
 	  the installation, but any file placed there will be deleted if
 	  the MEME Suite is reinstalled.  To prevent this, you can instead place it
-          in another servable directory (e.g, <code>webapps/messages</code>)
-	  and specify <code>../messages/notices.txt</code> as the notices file name.
+          in a servable directory named <code>webapps/messages</code>
+	  and specify <code>notices.txt</code> as the notices file name.
           If you have more than one version of MEME Suite
 	  installed, you can specify a different notices file for each one (e.g., 
-	  <code>../messages/notices_<script>version_string("VERSION");</script>.txt</code>).
+	  <code>notices_<script>version_string("VERSION");</script>.txt</code>).
           The notices file is written in the dialect of
           <a href="http://en.wikipedia.org/wiki/Markdown">Markdown</a> known as
           <a href="http://code.google.com/p/pagedown/wiki/PageDown">PageDown</a>.</td>
@@ -1223,11 +1223,11 @@
 	  The default location for the news file is in the top directory of
 	  the installation, but any file placed there will be deleted if
 	  the MEME Suite is reinstalled.  To prevent this, you can instead place it
-          in another servable directory (e.g, <code>webapps/messages</code>)
-	  and specify <code>../messages/news.txt</code> as the news file name.
+          in the servable directory <code>webapps/messages</code>
+	  and specify <code>news.txt</code> as the news file name.
           If you have more than one version of MEME Suite
 	  installed, you can specify a different news file for each one (e.g., 
-	  <code>../messages/news_<script>version_string("VERSION");</script>.txt</code>).
+	  <code>news_<script>version_string("VERSION");</script>.txt</code>).
 
           The news file is written in the dialect of
           <a href="http://en.wikipedia.org/wiki/Markdown">Markdown</a> known as

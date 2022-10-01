@@ -1,4 +1,5 @@
 EXAMPLE_DATASETS = \
+  example-datasets/Rxra.bed \
   example-datasets/crp0.fna \
   example-datasets/Klf1.fna \
   example-datasets/At.faa \

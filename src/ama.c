@@ -745,6 +745,13 @@ ARRAYLST_T* load_motifs(AMA_OPTIONS_T *opts) {
   while (mread_has_motif(mread)) {
     motif = mread_next_motif(mread);
     total_motifs++;
+    if (get_motif_length(motif) > 300) {
+      if (verbosity >= NORMAL_VERBOSE) {
+        fprintf(stderr, "Warning: Skipping motif %s because its width is > 300 (width= %d).\n", 
+          get_motif_id(motif), get_motif_length(motif));
+      }
+      continue;
+    } 
     if (rbtree_size(opts->selected_motifs) == 0 || rbtree_find(opts->selected_motifs, get_motif_id(motif)) != NULL) {
       if (verbosity >= HIGH_VERBOSE) {
         fprintf(stderr, "Using motif %s of width %d.\n", get_motif_id(motif), get_motif_length(motif));

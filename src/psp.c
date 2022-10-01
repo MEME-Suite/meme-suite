@@ -302,7 +302,7 @@ void psp_renormalize(
           if (revcomp) log_psp[-j] = psp_original[-j];
         }
         // set remaining legal sites priors to zero
-        for (j=old_m; j<=new_m; j++) {
+        for (j=old_m+1; j<=new_m; j++) {
           log_psp[j] = 0;
           if (revcomp) log_psp[-j] = 0;
         }

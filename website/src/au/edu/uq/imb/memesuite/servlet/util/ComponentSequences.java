@@ -342,7 +342,7 @@ public class ComponentSequences extends PageComponent {
     BedWriter writer = null;
     boolean success = false;
 
-    // Get genome file  and genome index file for loci
+    // Get genome file and genome index file for loci
     long listingId = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_listing"), 10);
     long edition = Long.parseLong(paramRequire(request, prefix + "_bed_file_db_version"), 10);
     SequenceDBList db = (SequenceDBList)context.getAttribute(SEQUENCE_DB_KEY);

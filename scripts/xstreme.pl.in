@@ -1056,6 +1056,8 @@ sub run_sea {
 
     # Parse the SEA output and update or create the motif objects. 
     my $parser = new JsonRdr();
+#FIXME
+printf "parsing sea 1\n";
     my $info = $parser->load_file(catfile($sea_dir, 'sea.html'));
     my $info_motifs = $info->{data}->{motifs};
     for (my $i=0; $i<scalar(@{$info_motifs}); $i++) {
@@ -1108,7 +1110,10 @@ sub run_sea {
 
     # Parse the SEA output and update or create the motif objects. 
     my $parser = new JsonRdr();
+#FIXME
+printf "parsing sea 2\n";
     my $info = $parser->load_file(catfile($sea_dir, 'sea.html'));
+printf "after parsing sea 2\n";
     my $info_motifs = $info->{data}->{motifs};
     # Get the known motif database sizes from the SEA output.
     if ($n_known_dbs > 0) {

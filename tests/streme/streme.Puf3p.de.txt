@@ -1,9 +1,9 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.4.1 (Release date: Mon Aug 16 16:18:19 2021 -0700)
+MEME version 5.5.0 (Release date: Wed Sep 7 14:18:26 2022 -0700)
 
-For further information on how to interpret these results please access http://localhost:8080/meme_5.4.1.
+For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
 
 ********************************************************************************
@@ -86,5 +86,5 @@ COMMAND:	streme -p common/Puf3p.s -oc results/streme7 -objfun de -order 1 -nmoti
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	4.66 seconds
+FINALTIME:	4.44 seconds
 ********************************************************************************

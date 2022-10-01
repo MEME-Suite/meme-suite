@@ -17,6 +17,8 @@ import java.util.Date;
 import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.logging.SimpleFormatter;
 
 import static au.edu.uq.imb.memesuite.db.SQL.*;
@@ -27,6 +29,7 @@ import static au.edu.uq.imb.memesuite.db.SQL.*;
 public class FastaIndexer {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb");
+  private static final Pattern DIR_FASTA = Pattern.compile("^(.*/)(.+)$");
 
   /**
    * Creates a SQLite DataSource for the file.
@@ -88,35 +91,53 @@ public class FastaIndexer {
    * @param ds the DataSource.
    * @throws SQLException when the SQL doesn't work.
    */
-  private static void indexFastaFiles(String dbDir, SQLiteDataSource ds) throws SQLException {
-    logger.log(Level.INFO, "Update tbleSequenceFile columns.");
+  private static void indexFastaFiles(String dbDir, String binDir, String downloadDir, SQLiteDataSource ds) throws SQLException {
+    logger.log(Level.INFO, "Update tblSequenceFile columns.");
     Connection connection = null;
     try {
       connection = ds.getConnection();
       Statement select = connection.createStatement();
       PreparedStatement update = connection.prepareStatement(UPDATE_FASTA_INDEX_FILE);
 
-      //ResultSet rs = select.executeQuery(SELECT_ENSEMBL_DNA_FASTA_FILES);
-      ResultSet rs = select.executeQuery(SELECT_UCSC_MAMMAL_DNA_FASTA_FILES);
+      ResultSet rs = select.executeQuery(SELECT_DNA_FASTA_FILES);
       while (rs.next()) {
         Integer id = rs.getInt(1);
-        String fastaFile = rs.getString(2);
-        String indexFile = rs.getString(3);
-        if (indexFile == null) {
-          String cmd = "index-fasta-file " + dbDir + "/" + fastaFile + " " 
-            + dbDir + "/" + fastaFile + ".fai";
-          System.out.println("Creating index for " + dbDir + fastaFile);
+        String fastaFileName = rs.getString(2);
+        //String indexFileName = rs.getString(3);
+        String indexFileName = fastaFileName + ".fai";
+        String tmpFileName = "";
+        // Split path prefix from index file name.
+        Matcher m = DIR_FASTA.matcher(fastaFileName);
+        if (m.matches()) {
+          tmpFileName = m.group(2) + ".fai";
+        } else {
+	  logger.log(Level.SEVERE, "Failed to find directory in indexFileName " + indexFileName);
+          continue;
+        }
+        String fastaFilePath = dbDir + "/" + fastaFileName;
+        String indexFilePath = dbDir + "/" + indexFileName;
+        String tmpFilePath = downloadDir + "/" + tmpFileName;
+        File fastaFile = new File(fastaFilePath);
+        File indexFile = new File(indexFilePath);
+        File tmpFile = new File(tmpFilePath);
+        boolean indexFileValid = indexFile.exists() 
+          && indexFile.length() > 0
+          && indexFile.lastModified() >= fastaFile.lastModified();
+        if (indexFileName == null || ! indexFileValid) {
+          String cmd = binDir + "/index-fasta-file " + fastaFilePath + " " + tmpFilePath;
+          System.out.println("Creating index for " + fastaFilePath + " in " + tmpFilePath);
           Process ps = null;
           try {
+            logger.log(Level.INFO, "Executing command: " + cmd );
             ps = Runtime.getRuntime().exec(cmd);
             ps.waitFor();
           }
           catch (Exception e) {
-            logger.log(Level.WARNING, "Failed to create index for " + dbDir + fastaFile + "." );
+            logger.log(Level.WARNING, "Failed to create index for " + fastaFilePath + "." );
             logger.log(Level.WARNING,  e.toString());
           }
           if (ps.exitValue() != 0) {
-            logger.log(Level.WARNING, "Failed to create index for " + dbDir + fastaFile + ".");
+            logger.log(Level.WARNING, "Failed to create index for " + fastaFilePath + ".");
             BufferedReader errorReader = new BufferedReader(
             new InputStreamReader(ps.getErrorStream()));
             String line;
@@ -129,14 +150,19 @@ public class FastaIndexer {
             catch (Exception e) {
               logger.log(Level.WARNING, e.toString());
             }
-          }
-          else {
-            update.setString(1, fastaFile + ".fai");
-            update.setInt(2, id);
-            int numChanged = update.executeUpdate();
-            if (numChanged != 1) {
-              logger.log(Level.WARNING, "Error updating record " + id.toString() + "." );
-            }
+          } else {
+            // Rename the temporary file.
+            if (! tmpFile.renameTo(indexFile)) {
+              logger.log(Level.SEVERE, "Failed to rename \"" + tmpFilePath +
+		"\" to \"" + indexFilePath + "\"");
+            } else {
+	      update.setString(1, fastaFileName + ".fai");
+	      update.setInt(2, id);
+	      int numChanged = update.executeUpdate();
+	      if (numChanged != 1) {
+		logger.log(Level.WARNING, "Error updating record " + id.toString() + "." );
+	      }
+	    }
           }
         }
       }
@@ -144,7 +170,7 @@ public class FastaIndexer {
       update.close();
       connection.close();
       connection = null;
-    } 
+    }
     catch (SQLException e) {
       logger.log(Level.WARNING, "Failed to create fileSeqIndex column. " + e);
     } 
@@ -226,12 +252,12 @@ public class FastaIndexer {
    * 1. the command line option --libexec
    * 2. the environment variable MEME_LIBEXC_DIR
    * 3. the configured value for the ${prefix}/bin
-   * 4. the environment variable PATH looking for a folder containing the program fasta-get-markov
+   * 4. the environment variable PATH looking for a folder containing the program index-fasta-file
    * If options 1-3 are used then the folder is also checked for
-   * fasta-get-markov and a IOException is thrown when it is missing.
+   * index-fasta-file and a IOException is thrown when it is missing.
    * @param config the parsed command line arguments.
-   * @return the directory containing the program fasta-get-markov.
-   * @throws IOException if fasta-get-markov cannot be found.
+   * @return the directory containing the program index-fasta-file
+   * @throws IOException if index-fasta-file cannot be found.
    */
   private static File getBinDir(JSAPResult config) throws IOException {
     File binDir = null;
@@ -256,17 +282,17 @@ public class FastaIndexer {
       String path_var = System.getenv("PATH");
       String[] exe_paths = path_var.split(File.pathSeparator);
       for (String exe_path : exe_paths) {
-        File fastaGetMarkov = new File(exe_path, "fasta-get-markov");
+        File fastaGetMarkov = new File(exe_path, "index-fasta-file");
         if (fastaGetMarkov.exists() && fastaGetMarkov.canExecute()) {
           binDir = new File(exe_path);
           break found;
         }
       }
-      throw new FileNotFoundException("Cannot find runnable fasta-get-markov program in path.");
+      throw new FileNotFoundException("Cannot find runnable index-fasta-file program in path.");
     } else {
-      File fastaGetMarkov = new File(binDir, "fasta-get-markov");
+      File fastaGetMarkov = new File(binDir, "index-fasta-file");
       if (!fastaGetMarkov.exists() || !fastaGetMarkov.canExecute()) {
-        throw new FileNotFoundException("Cannot find runnable fasta-get-markov program at location " + binDir);
+        throw new FileNotFoundException("Cannot find runnable index-fasta-file program at location " + binDir);
       }
     }
     return binDir;
@@ -280,9 +306,6 @@ public class FastaIndexer {
    */
   public static void main(String[] args) throws Exception {
 
-    Properties setup = new Properties();
-    setup.load(UpdateSequenceDB.class.getResourceAsStream("FastaIndexer.properties"));
-
     List<Parameter> parameters = new ArrayList<Parameter>();
 
     // define some special parsers for files
@@ -293,7 +316,7 @@ public class FastaIndexer {
       new FlaggedOption("bin_dir").setStringParser(DIR_PARSER).
           setLongFlag("bin").setShortFlag('b').
           setHelp("Specify the path to the bin directory where the " +
-              "fasta-get-markov tool can be located.")
+              "index-fasta-file tool can be located.")
     );
     parameters.add(
       new FlaggedOption("log_file").setStringParser(FILE_PARSER)
@@ -342,6 +365,18 @@ public class FastaIndexer {
       System.exit(1);
     }
 
+    // create the downloads directory if it does not exist
+    File downloadDir = new File(dbDir, "downloads");
+    if (downloadDir.exists()) {
+      if (!downloadDir.isDirectory()) {
+        throw new IOException("Unable to create download directory \"" +
+            downloadDir + "\" as a file with that name already exists!");
+      }
+    } else if (!downloadDir.mkdirs()) {
+      throw new IOException("Unable to create download directory \"" +
+          downloadDir + "\" as the mkdirs command failed!");
+    }
+
     // configure the logger
     Level level = getLevel(config.getInt("log_level"));
     String logPattern;
@@ -357,6 +392,6 @@ public class FastaIndexer {
     logger.setUseParentHandlers(false);
 
     SQLiteDataSource ds = getInitialisedDatabase(dbDir);
-    indexFastaFiles(dbDir.toString(), ds);
+    indexFastaFiles(dbDir.toString(), binDir.toString(), downloadDir.toString(), ds);
   }
 }

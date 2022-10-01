@@ -77,7 +77,7 @@ public final class SQL {
     "  avgLen REAL NOT NULL,\n" +
     "  stdDLen REAL NOT NULL,\n" +
     "  obsolete INTEGER DEFAULT 0,\n" +
-    "  UNIQUE (listingId, alphabet, edition)\n" +
+    "  UNIQUE (listingId, alphabet, edition, fileSeq)\n" +
     ")";
   /** Create a table to store information about a prior file */
   public static final String CREATE_TBL_PRIOR_FILE =
@@ -355,6 +355,11 @@ public final class SQL {
      "SELECT id, alphabet, fileSeq, fileBg FROM tblSequenceFile";
 
   /** So we can check that the listed files actually exist */
+ public static final String SELECT_SEQUENCE_FILES_BY_FILESEQ =
+     "SELECT id, alphabet, fileSeq, fileBg FROM tblSequenceFile WHERE fileSeq LIKE ?";
+
+
+  /** So we can check that the listed files actually exist */
  public static final String SELECT_ALL_OBSOLETE_SEQUENCE_FILES =
      "SELECT fileSeq, fileBg FROM tblSequenceFile WHERE obsolete != 0";
 
@@ -366,18 +371,10 @@ public final class SQL {
     "SELECT sequenceId, filePrior, fileDist, biosample, assay, source, url, description\n" +
      "FROM tblPriorFile WHERE id = ?";
 
-  public static final String SELECT_ENSEMBL_DNA_FASTA_FILES =
+  public static final String SELECT_DNA_FASTA_FILES =
    "SELECT tblSequenceFile.id, tblSequenceFile.fileSeq, tblSequenceFile.fileSeqIndex\n" +
    "FROM tblCategory, tblListing, tblSequenceFile\n" +
-   "WHERE tblCategory.name LIKE 'Ensembl Genomes and Proteins' \n" +
-     "AND tblListing.CategoryId = tblCategory.id\n" +
-     "AND tblSequenceFile.alphabet = 2\n" +
-     "AND tblSequenceFile.listingId = tblListing.id";
-
-  public static final String SELECT_UCSC_MAMMAL_DNA_FASTA_FILES =
-   "SELECT tblSequenceFile.id, tblSequenceFile.fileSeq, tblSequenceFile.fileSeqIndex\n" +
-   "FROM tblCategory, tblListing, tblSequenceFile\n" +
-   "WHERE tblCategory.name LIKE 'UCSC Mammal Genomes' \n" +
+   "WHERE tblCategory.name LIKE '%Genomes%' \n" +
      "AND tblListing.CategoryId = tblCategory.id\n" +
      "AND tblSequenceFile.alphabet = 2\n" +
      "AND tblSequenceFile.listingId = tblListing.id";

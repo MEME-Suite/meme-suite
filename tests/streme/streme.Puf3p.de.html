@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.4.1",
-        "release": "Mon Aug 16 16:18:19 2021 -0700",
+        "version": "5.5.0",
+        "release": "Wed Sep 7 14:18:26 2022 -0700",
         "cmd": [
           "streme", "-p", "common/Puf3p.s", "-oc", "results/streme7",
           "-objfun", "de", "-order", "1", "-nmotifs", "2", "-rna", "-pvt",
@@ -162,7 +162,7 @@
             "test_evalue": "4.4e-011",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 1.3,
+            "elapsed_time": 1.2,
             "total_sites": 288,
             "site_distr": [
               3, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 6, 1, 2, 0, 4, 0, 2, 2, 1, 1,
@@ -210,7 +210,7 @@
             "test_evalue": "2.2e-003",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 2.3,
+            "elapsed_time": 2.2,
             "total_sites": 165,
             "site_distr": [
               1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0,
@@ -259,7 +259,7 @@
             "test_evalue": "9.0e-003",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 4.5,
+            "elapsed_time": 4.3,
             "total_sites": 111,
             "site_distr": [
               3, 0, 2, 1, 4, 1, 5, 2, 2, 3, 1, 0, 2, 3, 4, 0, 1, 1, 1, 3, 3,
@@ -305,7 +305,7 @@
             "test_evalue": "4.7e-002",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 3.4,
+            "elapsed_time": 3.3,
             "total_sites": 135,
             "site_distr": [
               2, 0, 2, 3, 2, 1, 3, 5, 2, 3, 2, 1, 0, 1, 3, 1, 2, 1, 1, 2, 0,
@@ -337,12 +337,12 @@
         "stop_reason": "Stopped because 3 consecutive motifs exceeded the p-value threshold (1e-10).",
         "runtime": {
           "host": "Timothys-Mac-Mini.local",
-          "cpu": 4.58
+          "cpu": 4.35
         }
       };
     </script>
     <script>
-var site_url = "http://localhost:8080/meme_5.4.1";
+var site_url = "https://meme-suite.org/meme";
 </script>
     <script>
 /*
@@ -4616,7 +4616,7 @@ function make_motif_header() {
   }
   if (is_test_set) {
     add_text_header_cell(row, "P-value", "pop_motif_test_pvalue", "motif_pvalue");
-    add_text_header_cell(row, "E-value", "pop_motif_test_evalue", "motif_evalue", "", "", 1);
+    add_text_header_cell(row, "E-value", "pop_motif_test_evalue", "motif_evalue", "", "");
   } else {
     add_text_header_cell(row, "Score", "pop_motif_train_pvalue", "motif_score");
   }
@@ -4624,8 +4624,8 @@ function make_motif_header() {
   add_text_header_cell(row, "More", "pop_more", "motif_more");
   add_text_header_cell(row, "Submit/Download", "pop_submit_dl", "motif_submit");
   row.className = "more";
-  add_text_header_cell(row, "Positional Distribution", "pop_site_distr", "col_distribution", "", "", 1);
-  add_text_header_cell(row, "Matches per Sequence", "pop_site_hist", "col_histogram", "", "", 1);
+  add_text_header_cell(row, "Positional Distribution", "pop_site_distr", "col_distribution", "", "");
+  add_text_header_cell(row, "Matches per Sequence", "pop_site_hist", "col_histogram", "", "");
   return row;
 } // make_motif_header
 
@@ -7275,7 +7275,8 @@ function get_citation_text(doc_type, extra) {
       return(extra + `
         <span class="citation">
           Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
-          <i>BioRxiv</i>, 2021.
+          <i>BioRxiv</i>, August 24, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.08.23.457422v1">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -7318,7 +7319,8 @@ function get_citation_text(doc_type, extra) {
       return(extra + `
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
-          <i>BioRxiv</i>, 2021.
+          <i>BioRxiv</i>, September 3, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.09.02.458722v1">[full text]</a>
         </span>
       `);
     default:
@@ -8070,7 +8072,7 @@ tbody.collapsed *.less {
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_submit_dl">
-      <script>print_doc_para("pop_submit_dl", "discovery", "submit_dl", "http://localhost:8080/meme_5.4.1");</script>
+      <script>print_doc_para("pop_submit_dl", "discovery", "submit_dl", "https://meme-suite.org/meme");</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_site_distr">
@@ -8303,7 +8305,7 @@ tbody.collapsed *.less {
       </div>
       <p class="spaced">
         For further information on how to interpret these results please access
-        <a href="http://localhost:8080/meme_5.4.1/doc/streme.html">http://localhost:8080/meme_5.4.1/doc/streme.html</a>. <br />
+        <a href="https://meme-suite.org/meme/doc/streme.html">https://meme-suite.org/meme/doc/streme.html</a>. <br />
         To get a copy of the MEME software please access 
         <a href="https://meme-suite.org">https://meme-suite.org</a>.
       </p>
@@ -8319,7 +8321,7 @@ tbody.collapsed *.less {
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="streme.txt">Motifs in MEME Text Format</a>&nbsp;<span id="results_txt_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="sequences.tsv">Matching Sequences</a>&nbsp;<span id="sequences_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_1">
+      <a class="jump" href="sequences.tsv">Matching Sequences</a>&nbsp;<span id="sequences_help"></span>>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="streme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>
       <script>

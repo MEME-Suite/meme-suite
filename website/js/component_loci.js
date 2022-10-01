@@ -55,6 +55,9 @@ LociInput.prototype.reset = function() {
 };
 
 
+/******************************************************************************
+ *
+ ******************************************************************************/
 LociInput.prototype._fire_loci_checked_event = function() {
   "use strict";
   var me;
@@ -85,6 +88,6 @@ LociInput.prototype._file_validate = function() {
   var file;
   if (this.parser) this.parser.cancel();
   // file = this.file_input.files[0];
-  this.parser = new BedChecker(this.file_dbh);
+  this.parser = new LociChecker(this.file_dbh);
   this.parser.process_file(this.file_input);
 };

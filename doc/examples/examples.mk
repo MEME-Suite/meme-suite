@@ -2,6 +2,7 @@ EXAMPLE_OUTPUT_FILES = \
   ame_example_output_files/ame.tsv \
   ame_example_output_files/sequences.tsv \
   ame_example_output_files/ame.html \
+  bed2fasta_example_output_files/Rxra.fa \
   centrimo_example_output_files/site_counts.txt \
   centrimo_example_output_files/centrimo.html \
   centrimo_example_output_files/centrimo.tsv \

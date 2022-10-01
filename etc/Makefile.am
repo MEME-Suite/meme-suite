@@ -8,11 +8,16 @@ memelibexecdir = ${libexecdir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
 
 DATABASE_FILES = \
   db_general.csv \
-  db_other_genomes.csv
+  db_other_genomes.csv \
+  RSATWS.fungi.wsdl \
+  RSATWS.metazoa.wsdl \
+  RSATWS.plants.wsdl \
+  RSATWS.prokaryotes.wsdl \
+  RSATWS.protists.wsdl
 
 SOURCE_CONFIG_FILES = \
   AME_config.xml.in \
-	BED2FASTA_config.xml.in \
+  BED2FASTA_config.xml.in \
   CENTRIMO_config.xml.in \
   DREME_config.xml.in \
   FIMO_config.xml.in \
@@ -68,7 +73,6 @@ SOURCE_ETC_FILES = \
   mcast_template.html.in \
   meme_template.html.in \
   meme-chip_template.html.in \
-  momo_doc.js \
   momo_template.html.in \
   sea_template.html.in \
   spamo_template.html.in \
@@ -125,6 +129,7 @@ NORMAL_ETC_FILES = \
   meme-chip_doc.js \
   meme-chip_template.css \
   meme-chip_template.js \
+  momo_doc.js \
   momo_icon.png \
   momo_template.css \
   momo_template.js \

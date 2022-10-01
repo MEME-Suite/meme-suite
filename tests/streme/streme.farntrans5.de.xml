@@ -1,4 +1,4 @@
-<STREME version="5.4.1" release="Mon Aug 16 16:18:19 2021 -0700">
+<STREME version="5.5.0" release="Wed Sep 7 14:18:26 2022 -0700">
   <model>
     <command_line>streme -p common/farntrans5.s -oc results/streme5 -objfun de -order 1 -nmotifs 2 -protein -maxw 25 -hofract 0.2 -verbosity 1</command_line>
     <train_positives count="5" positions="1900" maxlen="437" file="common/farntrans5.s"/>

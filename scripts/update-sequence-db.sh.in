@@ -1,2 +1,20 @@
 #!/bin/sh
+
+# See if --help given.
+help="false"
+for arg in $@ ; do
+  if [ $arg == "--help" ]; then
+    help="true"
+  fi
+done
+
+# Run updatedb.
+echo java -jar @JAVALIBDIR@/updatedb.jar $@
 java -jar @JAVALIBDIR@/updatedb.jar $@
+
+# Run fasta-indexer.
+status=$?
+if [ $status == 0 ] && [ "$help" != "true" ]; then
+  echo java -jar @JAVALIBDIR@/fasta-indexer.jar ${@:$#}
+  java -jar @JAVALIBDIR@/fasta-indexer.jar ${@:$#}
+fi

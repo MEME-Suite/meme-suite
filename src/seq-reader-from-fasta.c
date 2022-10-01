@@ -20,7 +20,7 @@
 #include "alphabet.h"
 #include "seq-reader-from-fasta.h"
 
-const size_t BUFFER_SIZE = 5000;
+const size_t SEQ_BUFFER_SIZE = 5000;
 
 typedef struct seq_reader_from_fasta {
   bool at_end_of_file;
@@ -92,7 +92,7 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
   fasta_reader->seq_name = NULL;
   fasta_reader->seq_name_len = 0;
   fasta_reader->alphabet = alph_hold(alph);
-  fasta_reader->seq_buffer = mm_calloc(sizeof(char), BUFFER_SIZE);
+  fasta_reader->seq_buffer = mm_calloc(sizeof(char), SEQ_BUFFER_SIZE);
   fasta_reader->seq_buffer_index = 0;
   fasta_reader->seq_buffer_last = 0;
   if (
@@ -178,7 +178,7 @@ bool reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   else {
     rewind(fasta_reader->fasta_file);
   }
-  memset(fasta_reader->seq_buffer, 0, BUFFER_SIZE);
+  memset(fasta_reader->seq_buffer, 0, SEQ_BUFFER_SIZE);
   fasta_reader->seq_buffer_index = 0;
   fasta_reader->seq_buffer_last = 0;
   fasta_reader->current_position = -1;
@@ -245,7 +245,7 @@ bool parse_genomic_coordinates_helper(
 
   #define NUM_SUBMATCHES 6
   #define ERROR_MESSAGE_SIZE 100
-  #define BUFFER_SIZE 512
+  #define CN_BUFFER_SIZE 512
 
   static bool first_time = true;
   static regex_t ucsc_header_regex;
@@ -324,8 +324,17 @@ bool parse_genomic_coordinates_helper(
     found_coordinates = true;
 
     // Get chromosome name (required)
-    char buffer[BUFFER_SIZE];
+    char buffer[CN_BUFFER_SIZE];
     int chr_name_len = matches[1].rm_eo - matches[1].rm_so;
+    if (chr_name_len >= CN_BUFFER_SIZE) {
+      chr_name_len = CN_BUFFER_SIZE-1;
+      fprintf(stderr,
+        "Warning: truncating chromosome name to %d characters. \n"
+        "  Old: %s\n"
+        "  New: %*.*s\n",
+        chr_name_len, header + matches[1].rm_so, chr_name_len, chr_name_len, header + matches[1].rm_so
+      );
+    }
     strncpy(buffer, header + matches[1].rm_so, chr_name_len);
     buffer[chr_name_len] = 0;
     char *chr_name = strdup(buffer);
@@ -366,7 +375,7 @@ bool parse_genomic_coordinates_helper(
 
   #undef NUM_SUBMATCHES
   #undef ERROR_MESSAGE_SIZE
-  #undef BUFFER_SIZE
+  #undef CN_BUFFER_SIZE
 }
 
 /******************************************************************************
@@ -382,7 +391,7 @@ static bool parse_seq_name(
 
   #define NUM_SUBMATCHES 2
   #define ERROR_MESSAGE_SIZE 100
-  #define BUFFER_SIZE 512
+  #define SN_BUFFER_SIZE 512
 
   static bool first_time = true;
   static regex_t ucsc_header_regex;
@@ -424,13 +433,22 @@ static bool parse_seq_name(
     matches, 
     0
   );
-  if(!status) {
+  if (!status) {
     // The sequence header contains genomic coordinates
     found_name = true;
 
     // Copy sequence name to reader
-    char buffer[BUFFER_SIZE];
+    char buffer[SN_BUFFER_SIZE];
     int name_len = matches[1].rm_eo - matches[1].rm_so;
+    if (name_len >= SN_BUFFER_SIZE) {
+      name_len = SN_BUFFER_SIZE-1;
+      fprintf(stderr,
+        "Warning: truncating FASTA sequence ID to %d characters. \n"
+        "  Old: %s\n"
+        "  New: %*.*s\n",
+        name_len, header + matches[1].rm_so, name_len, name_len, header + matches[1].rm_so
+      );
+    }
     strncpy(buffer, header + matches[1].rm_so, name_len);
     buffer[name_len] = 0;
     if (fasta_reader->seq_name) {
@@ -459,7 +477,7 @@ static bool parse_seq_name(
 
   #undef NUM_SUBMATCHES
   #undef ERROR_MESSAGE_SIZE
-  #undef BUFFER_SIZE
+  #undef SN_BUFFER_SIZE
 }
 
 
@@ -510,10 +528,10 @@ bool read_seq_header_from_seq_reader_from_fasta(
     }
     else {
       // Keep looking for EOL
-      if (c > 127) {
-        fprintf(stderr, "FASTA sequence header contains the non-ASCII character code %d; converted to '_'\n", c);
-        c = '_';
-      }
+      //if (c > 127) {
+      //  fprintf(stderr, "FASTA sequence header contains the non-ASCII character code %d; converted to '_'\n", c);
+      //  c = '_';
+      //}
       fasta_reader->seq_header[seq_index] = c;
       ++seq_index;
     }
@@ -598,7 +616,7 @@ bool go_to_next_sequence_in_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
     fasta_reader->at_end_of_seq = false;
     fasta_reader->seq_buffer_index = 0;
     fasta_reader->seq_buffer_last = 0;
-    memset(fasta_reader->seq_buffer, 0, BUFFER_SIZE);
+    memset(fasta_reader->seq_buffer, 0, SEQ_BUFFER_SIZE);
     result = read_seq_header_from_seq_reader_from_fasta(fasta_reader);
     if (result == true && fasta_reader->parse_genomic_coord == true) {
       // Look for genomic coordinates in header
@@ -811,7 +829,7 @@ bool get_next_data_block_from_seq_reader_from_fasta(
   if (fasta_reader->seq_buffer_last == 0) {
     // Seq buffer is completely empty
     fasta_reader->seq_buffer_index = 0;
-    num_char_to_read = BUFFER_SIZE;
+    num_char_to_read = SEQ_BUFFER_SIZE;
   }
   else if (!fasta_reader->at_end_of_seq && !fasta_reader->at_end_of_file) {
     // At the end of the seq buffer. Copy the last data block's worth
@@ -823,14 +841,14 @@ bool get_next_data_block_from_seq_reader_from_fasta(
     );
     fasta_reader->seq_buffer_index = 0;
     fasta_reader->seq_buffer_last = w;
-    num_char_to_read = BUFFER_SIZE - w;
+    num_char_to_read = SEQ_BUFFER_SIZE - w;
   }
 
   int num_copied = 0;
   if (!fasta_reader->at_end_of_seq && !fasta_reader->at_end_of_file) {
 
     // Read more sequence into the tmp buffer from the sequence file.
-    char raw_buffer[BUFFER_SIZE];
+    char raw_buffer[SEQ_BUFFER_SIZE];
     long start_file_pos = ftell(fasta_reader->fasta_file);
     size_t num_char_read = fread(
       raw_buffer,
@@ -930,7 +948,7 @@ bool get_next_data_block_from_seq_reader_from_fasta(
      set set top position index
  else if current position in buffer >= (top of buffer  - width of block)
    copy from (top of buffer - width of block + 1) to origin of buffer
-   read (BUFFER_SIZE - width of block) characters from disk into tmp buffer
+   read (SEQ_BUFFER_SIZE - width of block) characters from disk into tmp buffer
    copy number of bytes read from tmp buffer into buffer starting at (origin + width of block)
      if encounter start of new sequence rewind file to point just before new sequence
      don't copy white space

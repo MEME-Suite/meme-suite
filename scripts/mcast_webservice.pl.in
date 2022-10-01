@@ -110,6 +110,7 @@ if (($psp && $psp =~ m/\.gz$/) || ($pdist && $pdist =~ m/\.gz$/)) {
 # and we need to generate a FASTA file before passing it to MEME
 if (defined $bedfile) {
   my @bedargs = ();
+  push(@bedargs, '-s', '-both');
   push(@bedargs, '-o', $sequences . '.fa', $sequences);
   push(@bedargs, $fasta_db_dir . '/' . $genome); 
   $status->run(PROG => 'bed2fasta', BIN => $libexec_dir, ARGS => \@bedargs);

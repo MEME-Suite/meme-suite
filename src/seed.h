@@ -143,6 +143,7 @@ uint8_t *get_e_seed(
 void set_seed(
   SEED *seed,        ///< The seed object whose fields are to be set
   char *str_seed,    ///< An ascii representation of the seed.
+  int w,             ///< Width of str_seed array.
   double score,      ///< Score of the seed as a local search starting point.
   int iseq,          ///< Index of sequence seed is from.
   int ipos,           ///< Position in sequence seed is from.

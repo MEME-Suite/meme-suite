@@ -1,9 +1,9 @@
 ********************************************************************************
 XSTREME - Motif Discovery and Enrichment Analysis
 ********************************************************************************
-MEME version 5.4.1 (Mon Aug 16 16:18:19 2021 -0700)
+MEME version 5.5.0 (Wed Sep 7 14:18:26 2022 -0700)
 
-For further information on how to interpret these results please access http://localhost:8080/meme_5.4.1.
+For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
 
 ********************************************************************************
@@ -15,7 +15,7 @@ REFERENCE
 If you use this program in your research, please cite:
 
 Charles E. Grant and Timothy L. Bailey, "XSTREME: comprehensive motif analysis of biological sequence datasets",
-BioRxiv, 2021.
+BioRxiv, September 3, 2021.
 ********************************************************************************
 
 

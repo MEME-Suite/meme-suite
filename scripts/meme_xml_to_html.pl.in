@@ -121,6 +121,7 @@ sub start_training_set {
   $info->{sequence_db}->{control_positions} = $control_positions;
   $info->{sequence_db}->{temp} = tempfile("seq_db_info_XXXXXX", 
     SUFFIX => '.tsv', DIR => $temp_dir, UNLINK => 1);
+  binmode($info->{sequence_db}->{temp}, "encoding(UTF-8)");
   $info->{counter} = 0;
 }
 # end_training_set

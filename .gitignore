@@ -1,4 +1,4 @@
-*.class
+.class
 *.gz
 *.la
 *.lo
@@ -45,6 +45,7 @@ doc/js/menu-data.js
 doc/js/menu.js
 doc/scripting.html
 etc/AME_*.xml
+etc/BED2FASTA_*.xml
 etc/CENTRIMO_*.xml
 etc/DREME_*.xml
 etc/FIMO_*.xml
@@ -106,6 +107,7 @@ scripts/cron-usage
 scripts/create-png-plots
 scripts/make-usage-reports
 scripts/plot-usage
+scripts/bed2fasta_webservice
 scripts/centrimo_webservice
 scripts/chen2meme
 scripts/dreme
@@ -157,6 +159,7 @@ scripts/rsat-supported-organisms
 scripts/sea
 scripts/sea_webservice
 scripts/scpd2meme
+scripts/simplepp
 scripts/sites2meme
 scripts/spamo_webservice
 scripts/streme
@@ -179,6 +182,7 @@ src/.dirstamp
 src/alphtype
 src/ama
 src/ame
+src/bed2fasta
 src/centrimo
 src/ceqlogo
 src/citation.js.h
@@ -243,6 +247,7 @@ src/tomtom
 tests/common/Klf1-200-100-shuffled.fa
 tests/scripts/*.log
 tests/scripts/*.trs
+tests/scripts/fasta-dinucleotide-shuffle.test
 tests/scripts/test_driver
 libtool
 website/templates/centrimo.tmpl

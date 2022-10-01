@@ -1,4 +1,4 @@
-<STREME version="5.4.1" release="Mon Aug 16 16:18:19 2021 -0700">
+<STREME version="5.5.0" release="Wed Sep 7 14:18:26 2022 -0700">
   <model>
     <command_line>streme -p common/adh.s -oc results/streme2 -objfun de -order 1 -nmotifs 2 -protein -niter 10 -hofract 0.2 -verbosity 1</command_line>
     <train_positives count="27" positions="8521" maxlen="906" file="common/adh.s"/>
@@ -112,5 +112,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.78"/>
+  <run_time cpu="0.80"/>
 </STREME>

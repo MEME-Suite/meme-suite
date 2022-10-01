@@ -62,13 +62,8 @@
 
     <h3>Output</h3>
     <div class="indent">
-      <p>By default, all of the standard sequence databases supported by the
-        MEME Suite will be updated.  Specifying one or more specific types
-        of databases overrides this default, and then only the specified types
-        of sequence database will be updated.  You can also specify individual
-        types of database to omit using the <code>--no_X</code>
-        options, where <code>X</code> is one of the allowed database types (see
-        the section "Select Databases to Update", below).
+      <p>You must specify one or more types of database to update.
+      See the section "Select Databases to Update", below.
       </p>
       <p>The program creates a folder called <code>downloads</code> and a folder
       called <code>logs</code>. It also creates a SQLite database called
@@ -123,38 +118,123 @@
             <th colspan="4">Select Databases to Update</th>
           </tr>
           <tr>
-            <td class="popt">--[no_]ensembl</td><td></td>
-            <td>[Do not] update genomes from Ensembl.</td>
-            <td>Update all sequence databases.</td>
+            <td class="popt">--ensemblbacteria</td><td></td>
+            <td>Update bacteria genomes and proteins from Ensembl.</td>
+            <td>Do not update this type of database.</td>
           </tr>
           <tr>
-            <td class="popt">--[no_]genbank</td><td></td>
-            <td>[Do not] update genomes from GenBank.</td>
-            <td>Update all sequence databases.</td>
+            <td class="popt">--ensemblfungi</td><td></td>
+            <td>Update fungi genomes and proteins from Ensembl.</td>
+            <td>Do not update this type of database.</td>
           </tr>
           <tr>
-            <td class="popt">--[no_]ucsc</td><td></td>
-            <td>[Do not] update the genomes from UCSC.</td>
-            <td>Update all sequence databases.</td>
+            <td class="popt">--ensemblmetazoa</td><td></td>
+            <td>Update metazoa genomes and proteins from Ensembl.</td>
+            <td>Do not update this type of database.</td>
           </tr>
           <tr>
-            <td class="popt">--[no_]rsat</td><td></td>
-            <td>[Do not] update the upstream sequence databases from RSAT.</td>
-            <td>Update all sequence databases.</td>
+            <td class="popt">--ensemblplants</td><td></td>
+            <td>Update plant genomes and proteins from Ensembl.</td>
+            <td>Do not update this type of database.</td>
           </tr>
           <tr>
-            <td class="popt">--[no_]epd</td><td></td>
-            <td>[Do not] update the Eukaryotic Promoter Database.</td>
-            <td>Update all sequence databases.</td>
+            <td class="popt">--ensemblprotists</td><td></td>
+            <td>Update protist genomes and proteins from Ensembl.</td>
+            <td>Do not update this type of database.</td>
           </tr>
           <tr>
-            <td class="popt">--[no_]misc</td><td></td>
-            <td>[Do not] update the miscellaneous sequence databases specified
+            <td class="popt">--ensemblvertebrates</td><td></td>
+            <td>Update vertebrate genomes and proteins from Ensembl.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--ensemblvertebratesabinitio</td><td></td>
+            <td>Update vertebrate ab initio proteins from Ensembl.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--epd</td><td></td>
+            <td>Update the Eukaryotic Promoter Database.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--misc</td><td></td>
+            <td>Update the miscellaneous sequence databases specified
                 in <code>.csv</code> files in the database subdirectory <code>conf/</code>.
                 There are two example <code>.csv</code> files in the MEME Suite <code>etc/</code>
                 directory.
             </td>
-            <td>Update all sequence databases.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--genbankbacteria</td><td></td>
+            <td>Update bacteria genomes and proteins from GenBank.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--genbankfungi</td><td></td>
+            <td>Update fungi genomes and proteins from GenBank.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--rsatfungi</td><td></td>
+            <td>Update the Fungi upstream sequence databases from RSAT.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--rsatmetazoan</td><td></td>
+            <td>Update the Metazoan upstream sequence databases from RSAT.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--rsatplants</td><td></td>
+            <td>Update the Plant upstream sequence databases from RSAT.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--rsatprokaryotes</td><td></td>
+            <td>Update the Prokaryote upstream sequence databases from RSAT.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--rsatprotists</td><td></td>
+            <td>Update the Protist upstream sequence databases from RSAT.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--ucscdeuterostome</td><td></td>
+            <td>Update the deuterostome  genomes from UCSC.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--ucscinsect</td><td></td>
+            <td>Update the insect genomes from UCSC.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--ucscmammal</td><td></td>
+            <td>Update the mammal genomes from UCSC.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--ucscnematode</td><td></td>
+            <td>Update the nematode genomes from UCSC.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--ucscother</td><td></td>
+            <td>Update the "other" genomes from UCSC.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--ucscvertebrate</td><td></td>
+            <td>Update the vertebrate genomes from UCSC.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--ucscvirus</td><td></td>
+            <td>Update the virus genomes from UCSC.</td>
+            <td>Do not update this type of database.</td>
           </tr>
           <tr>
             <td class="popt">--updater</td><td><span class="pdat">classname</span></td>
@@ -208,7 +288,7 @@
           </tr>
           <tr>
             <td class="popt">--bin</td><td><span class="pdat">directory</span></td>
-            <td>Specify the location to find the fasta-get-markov tool.</td>
+            <td>Specify where to find the fasta-get-markov tool.</td>
             <td>The program will search the configured bin directory and if
               fasta-get-markov is not present it will search the path.</td>
           </tr>
@@ -256,7 +336,7 @@
         any &quot;..&quot; elements.</li>
 
         <li>Create a file listing all the priors one per line with the fields separated by tabs.
-          <table>
+          <table border=1>
             <tr><th>Field</th><th>Description</th></tr>
             <tr><td>Sequence File</td><td>The path to the sequence file relative to the sequence database directory.</td></tr>
             <tr><td>Wig File</td><td>The path to the gzip-ed &quot;.wig&quot; file relative to the sequence database directory.</td></tr>
@@ -283,7 +363,7 @@
       tracks the files using a SQLite database. The schema of the database is
       given below.</p>
       <h4 class="db_table_name">tblCategory</h4>
-      <table class="db_schema">
+      <table class="db_schema" border=1>
         <tr>
           <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
         </tr>
@@ -295,7 +375,7 @@
         </tr>
       </table>
       <h4 class="db_table_name">tblListing</h4>
-      <table class="db_schema">
+      <table class="db_schema" border=1>
         <tr>
           <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
         </tr>
@@ -315,7 +395,7 @@
       <p>The combination of the fields <code>categoryId</code> and <code>name</code> is unique.</p>
 
       <h4 class="db_table_name">tblSequenceFile</h4>
-      <table class="db_schema">
+      <table class="db_schema" border=1>
         <tr>
           <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
         </tr>
@@ -381,7 +461,7 @@
       <p>The combination of the fields <code>listingId</code>, <code>alphabet</code> and <code>edition</code> is unique.</p>
 
       <h4 class="db_table_name">tblPriorFile</h4>
-      <table class="db_schema">
+      <table class="db_schema" border=1>
         <tr>
           <th>Column</th><th>Type</th><th>Constraint</th><th>Description</th>
         </tr>

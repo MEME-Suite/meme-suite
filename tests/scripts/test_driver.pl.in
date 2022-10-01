@@ -490,6 +490,9 @@ sub test {
     $real_arguments = $arguments;
   }
 
+  # Create the working directory.
+  mkpath(catdir($work_dir, updir())) if (!-e $work_dir && !$norun);
+
   # put together options
   my $messages = '';
   %opts = (

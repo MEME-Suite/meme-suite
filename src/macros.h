@@ -155,7 +155,7 @@ DEXTERN(char *, __crash_x__, NULL);
 /* Used for preventing overflow with logarithms */
 #define EPSILON 1e-200		/* smallest LOG2(X) = -664.385 */
 #define LOG(X) log((double)((X) + EPSILON))
-#define DELOG(X) (exp((double)(X)) - EPSILON)
+#define DELOG(X) (X < -460 ? 0 : exp((double)(X)) - EPSILON)
 #define LOG2(X) (LOG(X)/0.6931471805599452862)
 /*#define LOG2(X) log2((double)((X) + EPSILON))*/
 

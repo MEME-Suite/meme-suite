@@ -11,6 +11,7 @@ mast_xml_to_txt <MAST XML file> <MAST text file>
 
 use strict;
 use warnings;
+use open qw( :std :encoding(UTF-8) );
 
 use Carp qw(confess);
 use Cwd qw(abs_path);
@@ -1200,6 +1201,7 @@ sub process_seq {
   {
     $info->{hit_file} = tempfile() unless (defined $info->{hit_file});
     my $fh = $info->{hit_file};
+    binmode($fh, "encoding(UTF-8)");
     my $desc_len = $COMMENT_WIDTH - $strame_len;
     my $elipsis = '';
     if (length($seq->{comment}) > $desc_len) {
@@ -1216,6 +1218,7 @@ sub process_seq {
   {
     $info->{diag_file} = tempfile() unless (defined $info->{diag_file});
     my $fh = $info->{diag_file};
+    binmode($fh, "encoding(UTF-8)");
     my $header = sprintf "%-*.*s%*s %8.2g  ",
         $NAME_WIDTH, $NAME_WIDTH, $seq->{name},
         ($s? $STRAND_WIDTH + 1 : 0), $strand, 
@@ -1226,6 +1229,7 @@ sub process_seq {
   {
     $info->{note_file} = tempfile() unless (defined $info->{note_file});
     my $fh = $info->{note_file};
+    binmode($fh, "encoding(UTF-8)");
     my $strand2 = ($s ? ($score->{strand} == -1 ? " (- strand)" : " (+ strand)") : "");
     print $fh "\n\n", $seq->{name}, $strand2, "\n";
     my $comment_lines = 0;

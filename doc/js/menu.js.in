@@ -438,11 +438,11 @@ MemeMenu.make_menu = function () {
 
   if (MemeMenu.is_server) {
     MemeMenu.check_notices([{
-          "url": MemeMenu.path_prefix + MemeMenu.config["NOTICES"],
+          "url": MemeMenu.config["NOTICES"],
           "cookie": "meme_notice_dismiss_date",
           "important": true
         }, {
-          "url": MemeMenu.path_prefix + MemeMenu.config["NEWS"],
+          "url": MemeMenu.config["NEWS"],
           "cookie": "meme_news_dismiss_date",
           "important": false
         }]);
@@ -736,8 +736,9 @@ MemeMenu.clear_job = function() {
 MemeMenu.check_notices = function(sources) {
   "use strict";
   var xmlhttp, source, url, cookie_name, important;
+  var a_url = new URL(window.location.href);
   source = sources.shift();
-  url = source["url"];
+  url = a_url.protocol + "//" + a_url.host + "/messages/" + source["url"];
   cookie_name = source["cookie"];
   important = source["important"];
   console.log(url);

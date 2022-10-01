@@ -65,7 +65,8 @@ symlink($fasta_db_dir, 'db');
 $status->set_cleanup( sub { unlink('db'); } );
 # Run bed2fasta
 my @bed2fasta_args = ();
-push(@bed2fasta_args , "-s", "-name", '-o', $output_filename, $bed_filename, $genome_filename);
+push(@bed2fasta_args, '-s', '-both');
+push(@bed2fasta_args , '-o', $output_filename, $bed_filename, $genome_filename);
 $status->run(PROG => 'bed2fasta', BIN => $bin_dir, ARGS => \@bed2fasta_args);
 # done
 $status->add_message("Done");

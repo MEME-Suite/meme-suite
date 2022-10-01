@@ -10,7 +10,6 @@
     <script src="js/shared-doc.js"></script>
     <script src="js/citation.js"></script>
     <script>
-
       function draw_range(ctx, x, y, w, h, label) {
         ctx.save();
         
@@ -126,8 +125,11 @@
       }
 
       function draw_margin_diagrams() {
-        draw_diagram1();
-        draw_diagram2();
+        // Put in a 3sec. delay in so that the blurb will have time to be available.
+        setTimeout(function() {
+	  draw_diagram1();
+	  draw_diagram2();
+        }, 3000);
       }
       window.addEventListener('load', draw_margin_diagrams, false);
     </script>
@@ -159,9 +161,7 @@
     </div>
 
     <h3>Description</h3>
-    <div class="indent">
-      <span class="man blurb" data-id="spamo"></span>
-    </div>
+    <div class="indent"> <span class="man blurb" data-id="spamo"></span> </div>
 
     <!-- Command Line Version Doc -->
     <div style='display:inline' id='man_cmd'>
