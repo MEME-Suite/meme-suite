@@ -43,6 +43,7 @@ NORMAL_FILES = \
   ame-tutorial.html \
   authors.html \
   beadstring.html \
+  bed2fasta.html \
   bed-format.html \
   beeml2meme.html \
   bfile-format.html \
@@ -167,7 +168,7 @@ NORMAL_FILES = \
   uniprobe2meme.html \
   update-sequence-db.html \
   xstreme.html \
-	xstreme-output-format.html
+  xstreme-output-format.html
 
 SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g'
 
