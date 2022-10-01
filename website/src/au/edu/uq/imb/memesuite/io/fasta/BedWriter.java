@@ -96,6 +96,6 @@ public class BedWriter {
         " for sequence " + sequenceName + " was greater than it's length (" + seqLength + ").";
       throw new BedException(message);
     }
-    return (end - start + 1);
+    return (end - start);
   }
 }
