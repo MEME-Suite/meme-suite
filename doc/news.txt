@@ -1,5 +1,87 @@
 #### MEME SUITE NEWS
 <p><hr></p>
+* [October 1, 2022] Release 5.5.0 MEME Suite
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li>bed2fasta: (NEW) Extracts sequence regions specified in a BED file
+                from a FASTA genome file. You can use this utility can be used via the
+                MEME Suite web-server to create FASTA files from BED files
+                (such as output by ChIP-seq peak callers).  It can also
+                be used as a stand-alone utility.
+            </li>
+            <li>BED file input for MEME Suite web tools: (NEW) The MEME Suite web tools
+                that allow you to upload a FASTA file now also permit you to upload a BED file
+                and to select the corresponding (supported) genome instead.
+                This makes it unnecessary for the you to create the FASTA file yourself.
+            </li>
+            <li>update-sequence-db: (Improved user interface)
+              You can now download and install DNA and protein sequence databases for
+              your local MEME SUITE web server with more flexibility.  Each
+              of the divisions of the Ensembl, Genbank, UCSC and Upstream
+              databases can be selected separately. This allows you to just
+              download the genomes for bacteria if you do not need metazoan
+              genomes, for example.  You can also download individual sequence databases
+              via FTP or HTTP using the --misc switch.  (Previously, only FTP accessible
+              databases were supported.)  update-sequence-db automatically runs
+              fasta-indexer.  Update-sequence-db no longer updates all the sequence
+              databases by default; you must specify one or more divisions to update.
+            </li>
+            <li>Unicode UTF-8 Characters:
+              FASTA sequence identifiers and <b>Minimal MEME Motif Format</b> motif names
+              may now contain UTF-8 characters (e.g., Japanese and Chinese characters).
+              These should display correctly in HTML and TXT output files from the MEME Suite
+              tools. When displaying TSV output files using Excel, you must import
+              the TSV file using "Data/From text" and then choose "File origin:" "UTF-8".
+              Acceptance of UTF-8 characters is now supported by AME, CentriMo, FIMO, MAST, MCAST,
+              MEME, MEME-ChIP, SEA, STREME, Tomtom and XSTREME.  All the FASTA sequence utilities
+              described in the <a href="https://meme-suite.org/meme/doc/overview.html?man_type=web#fasta">MEME Suite Overview</a>
+              also support UTF-characters in the FASTA sequence identifiers in their input.
+              The utilities meme-get-motif, meme-rename and motif-shuffle columns also
+              support UTF-8 in the motif identifiers in their <b>Minimal MEME Motif Format</b> input.
+            </li>
+            <li>prosite2meme: (NEW) convert PROSITE patterns to MEME motif format.
+            </li>
+            <li>fasta-indexer: (NEW) Creates index files for the genomes in the sequence database directory.
+                This functionality is required by bed2fasta, and depends on a you first creating
+                a MEME Suite database using the update-sequence-databases utility.
+            </li>
+          </ul>
+        <li><b>Bug Fixes</b>
+          <ul>
+            <li>STREME: fixed bug in printing of site_distr in XML file
+              when motif width equals maximum sequence length.</li>
+            <li>Custom alphabets: Fixed bug in reading of MEME text files
+              so that the alphabet section can contain comment lines and trailing comments,
+              as permitted in alphabet files.</li>
+            <li>MoMo: Fixed bug with short FASTA database sequences causing crash.
+            <li>Unicode Characters: repaired a bug that caused Unicode characters (such
+              as Chinese characters) in motif names and sequence names to cause MEME Suite
+              programs to crash.</li>
+            <li>MEME:
+              <ul>
+                <li>Fixed bug when the motif width is the maximum value (-w 300 or -maxw 300) that
+                  caused crashing.</li>
+                <li>Fixed bug with position-specific priors caused by an error in the
+                  DELOG(x) function that caused it to return negative values.</li>
+                <li>Fixed bug with position-specific priors caused by an off-by-1 error in the
+                  psp_renormalize function.</li>
+                <li>Fixed bug with ANR mode caused by setting nsites_dis larger than n_maxima
+                  in the discretization function.</li>
+              </ul>
+            </li>
+            <li>FIMO: fixed bug when FASTA sequence IDs are very long that caused crashing of FIMO.</li>
+            <li>getsize: fixed hash-table bug when FASTA sequence IDs are very long that caused crashing of getsize.</li>
+            <li>GLAM2:
+              <ul>
+                <li>Fixed bug caused by motif counts reaching 0 by adding an epsilon.</li>
+                <li>glam2html: fixed bugs in Python 3 version of this utility.</li>
+              </ul>
+            </li>
+            <li>AMA: fixed bug due to motifs wider than 300.</li>
+          </ul>
+      </ul>
+<p><hr></p>
 * [Mar 20, 2022] Update of MEME Suite <b>Motif Databases</b>
         <ul>
 		<li> The JASPAR 2022 database released on January 18, 2022 has
