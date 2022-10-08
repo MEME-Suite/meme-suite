@@ -19,6 +19,6 @@
     </types>
   </metadata>
   <binaryLocation>@SERVICE_DIR@/bed2fasta_webservice</binaryLocation>
-  <drmaaQueue>@drmaa_queue@</drmaaQueue>
+  <drmaaQueue>@drmaa_queue_short@</drmaaQueue>
   <parallel>false</parallel>
 </appConfig>
