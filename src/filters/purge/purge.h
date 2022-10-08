@@ -20,7 +20,7 @@ Boolean	RmHomologs(long cutoff, char method, long minimum, Boolean query,
                   -4  -4  -4   5  -4 \
                   -4  -4  -4  -4   5 "
 
-#define PURGE_USAGE	"\nusage: purge file score <options>\n\
+#define PURGE_USAGE	"\nUsage: purge <file> <score> <options>\n\
   options:\n\
      [-n]    - sequences are DNA (default: protein)\n\
      [-b]    - use blast heuristic method (default for protein)\n\
