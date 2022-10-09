@@ -28,9 +28,6 @@ Allow two or three minutes for the web server to be completely initialized.
 S MEME Suite web server will then be available on your computer at URL:
 >[http://localhost:8080/meme_@ARCHIVE_VERSION@](http://localhost:8080/meme_@ARCHIVE_VERSION@)
 
-**Note:** If port 8080 is already allocated on your computer, change the *first* port number in the 
-`docker run` command above to a free port, e.g. to 8081, and change the port in the URL above
-to the same number.
 
 ******
 ## Running the MEME Suite Command Line Tools Using Docker
