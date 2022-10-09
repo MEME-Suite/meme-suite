@@ -141,23 +141,20 @@ div.indent > * {
  * Program logo styling
  ****************************************************************************/
 div.prog_logo, div.memesuitelogo {
+  position: relative;
   border-bottom: 0.25em solid #0f5f60;
   height: 4.5em;
-  width: 24em;
+  width: 24.5em;
   display: inline-block;
   text-decoration: none;
 }
 .imtip {
-  position: relative;
-  bottom: 4em;
-  left: 20em;
+  position: absolute;
+  top: 0em;
+  right: 0em;
+  width: 2.5em;
 }
 .imtip2 {
-  position: relative;
-  bottom: 4em;
-  left: 15.7em;
-}
-.imtip3 {
   bottom: 0em;
   left: 0em;
   width: 2.5em;
