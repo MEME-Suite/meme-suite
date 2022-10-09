@@ -99,9 +99,9 @@
         The Docker container includes the current Motif and GOMo databases, but not the T-Gene
         database or sequence databases.</li>
       <li>On macOS using <a href=https://www.macports.org>MacPorts</a>.
-	When you have MacPorts installed, run <code>port install memesuite</code> 
-        to download and install the 
-        <a href="https://ports.macports.org/port/memesuite">MEME Suite command line tools port</a>.
+  If you have MacPorts installed, run 
+  <code>port install memesuite</code> to download and install the
+  MEME Suite command line tools.
       <li>As source code for macOS, Linux or Cygwin.  The source code releases
 	are listed below, newest to oldest.</li>
     </ol>
@@ -113,7 +113,7 @@
   Sequence databases for any program other than GOMo can be bulk downloaded using
   the update-sequence-db tool provided with the MEME Suite software.</p>
   <ul>
-    <li><a href="Databases/motifs/motif_databases.12.19.tgz">Motif Databases</a> (updated 28 Oct 2019)</li>
+    <li><a href="Databases/motifs/motif_databases.12.23.tgz">Motif Databases</a> (updated 20 Mar 2022)</li>
     <li><a href="Databases/gomo/gomo_databases.3.2.tgz">GOMo Databases</a> (updated 17 Feb 2015)</li>
     <li><a href="Databases/tgene/tgene_databases.1.0.tgz">T-Gene Databases</a> (updated 12 Oct 2019)</li>
   </ul>
@@ -131,6 +131,57 @@
       <th class="left">Patches</th>
     </tr>
     <tr class="highlight">
+      <td>5.4.1</td><td>August 25, 2021</td><td></td>
+      <td></td>
+      <td><a href="5.4.1/meme-5.4.1.tar.gz">meme-5.4.1.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>5.4.0</td><td>August 22, 2021</td><td></td>
+      <td></td>
+      <td><a href="5.4.0/meme-5.4.0.tar.gz">meme-5.4.0.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>5.3.3</td><td>February 21, 2021</td><td></td>
+      <td></td>
+      <td><a href="5.3.3/meme-5.3.3.tar.gz">meme-5.3.3.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>5.3.2</td><td>February 7, 2021</td><td></td>
+      <td></td>
+      <td><a href="5.3.2/meme-5.3.2.tar.gz">meme-5.3.2.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>5.3.1</td><td>January 29 2021</td><td></td>
+      <td></td>
+      <td><a href="5.3.1/meme-5.3.1.tar.gz">meme-5.3.1.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>5.3.0</td><td>November 29 2020</td><td></td>
+      <td></td>
+      <td><a href="5.3.0/meme-5.3.0.tar.gz">meme-5.3.0.tar.gz</a></td>
+      <td></td>
+      <td>
+      </td>
+    </tr>
+    <tr>
+      <td>5.2.0</td><td>October 24 2020</td><td></td>
+      <td></td>
+      <td><a href="5.2.0/meme-5.2.0.tar.gz">meme-5.2.0.tar.gz</a></td>
+      <td></td>
+      <td>
+      </td>
+    </tr>
+    <tr> 
       <td>5.1.1</td><td>February 1 2020</td><td></td>
       <td></td>
       <td><a href="5.1.1/meme-5.1.1.tar.gz">meme-5.1.1.tar.gz</a></td>
