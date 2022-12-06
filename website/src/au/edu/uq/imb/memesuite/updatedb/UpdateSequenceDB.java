@@ -1156,11 +1156,6 @@ public class UpdateSequenceDB {
       String description = setup.getProperty("dl." + id + ".description", id);
       if (description != null) aSwitch.setHelp("Enable downloading " + description + ".");
       parameters.add(aSwitch);
-      // add an option to disable the downloader
-      //aSwitch = new Switch("no_" + qualifiedClass).setLongFlag("no_" + id);
-      //description = setup.getProperty("dl." + id + ".description", id);
-      //if (description != null) aSwitch.setHelp("Disable downloading " + description + ".");
-      //parameters.add(aSwitch);
     }
 
     // define some special parsers for files
@@ -1219,6 +1214,11 @@ public class UpdateSequenceDB {
           .setHelp("Specify the logging level [1-8].")
     );
     parameters.add(
+      new Switch("purge_only")
+          .setLongFlag("purge_only")
+          .setHelp("Delete sequence databases for which the files have been lost and exit.")
+    );
+    parameters.add(
       new UnflaggedOption("db_dir").setStringParser(DIR_PARSER).setRequired(true)
           .setHelp("Specify the directory containing the databases.")
     );
@@ -1252,13 +1252,10 @@ public class UpdateSequenceDB {
     iter = updaters.iterator();
     if (specified_only) {
       while (iter.hasNext()) if (! config.getBoolean(iter.next())) iter.remove();
-    } else {
-      // remove any disabled updaters
-      //while (iter.hasNext()) if (config.getBoolean("no_" + iter.next())) iter.remove();
     }
 
     // Error if no updaters given.
-    if (! specified_only) {
+    if (! specified_only && ! config.getBoolean("purge_only", false)) {
       System.err.println("Error: You must specify at least one database to update.");
       System.exit(1);
     }
@@ -1307,7 +1304,9 @@ public class UpdateSequenceDB {
       // are we marking obsolete databases?
       String[] obsoleteGlobs = config.getStringArray("obsolete");
       File priorsFile = config.getFile("load_priors");
-      if (obsoleteGlobs != null && obsoleteGlobs.length > 0) {
+      if (config.getBoolean("purge_only", false)) {
+	purge(ds, binDir, dbDir, false, "%", status);
+      } else if (obsoleteGlobs != null && obsoleteGlobs.length > 0) {
         Progress progress = new Progress(status, "Marking files obsolete");
         for (String obsoleteGlob : obsoleteGlobs) {
           progress.setTask("GLOB " + obsoleteGlob);

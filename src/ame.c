@@ -43,7 +43,7 @@
 
 VERBOSE_T verbosity = NORMAL_VERBOSE;
 
-#define MIN_SEQS 2		// Require at least this many sequences in primary and control sets to prevent crashing.  Change min_seqs to match in website/js/ame.js if this changes.
+#define MIN_SEQS 3		// Require at least this many sequences in primary and control sets to prevent crashing.  Change min_seqs to match in website/js/ame.js if this changes.
 #define MIN_PEARSON_SAMPLES 30	// Don't trust p-value estimate below 30 samples.
 #define NO_WARNING 0
 #define DUPLICATE_WARNING 1

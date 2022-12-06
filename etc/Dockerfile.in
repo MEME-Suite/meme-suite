@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi8
+FROM registry.access.redhat.com/ubi9
 #
 ENV meme_version @ARCHIVE_VERSION@
 #
@@ -14,7 +14,7 @@ RUN dnf clean packages && \
     hostname \
     java-devel \
     perl-CPAN \
-    python2 \
+    python3 \
     wget \
     expat-devel \
     perl-open \
@@ -27,7 +27,7 @@ RUN dnf clean packages && \
 #   openssh-server \
 #
 # Install required Perl modules.
-ENV PERL5LIB /opt/meme/lib/meme-5.4.1/perl
+ENV PERL5LIB /opt/meme/lib/meme-@ARCHIVE_VERSION@/perl
 RUN cpan \
   Test::More \
   Env \
@@ -106,7 +106,7 @@ RUN mkdir meme-src && \
                 --enable-build-libxslt \
                 --enable-webservice=${CATALINA_HOME}/opaldeploy \
                 --enable-web="http://localhost:8080/opal2/services" \
-		--with-python=/usr/bin/python2 \
+		--with-python=/usr/bin/python3 \
                 --with-url="http://localhost:8080/meme_${meme_version}" && \
     make && \
     make install && \

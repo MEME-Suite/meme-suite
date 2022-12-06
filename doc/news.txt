@@ -1,5 +1,19 @@
 #### MEME SUITE NEWS
 <p><hr></p>
+* [October 15, 2022] Update of <b>Docker</b> to Release 5.5.0 MEME Suite and New Genome Archives
+       <ul>
+          <li>You can now easily install the latest version of the MEME Suite on
+                your computer using <a href="https://hub.docker.com/r/memesuite/memesuite">Docker</a>.</li>
+          <li>The new version allows you to easily create a MEME Suite web server
+                or to use just all the command line tools provided by
+                the MEME Suite.</li>
+          <li>You can now download <a href="https://meme-suite.org/meme/doc/download.html#seq_dbs">genomic sequence archives</a>
+                for use with your own MEME Suite webserver.  Archives are
+                provided for many model organisms including human, mouse,
+                rat, frog, zebrafish, fly, worm, yeast, arabidopsis and rice.</li>
+       </ul>
+
+<p><hr></p>
 * [October 1, 2022] Release 5.5.0 MEME Suite
       <ul>
         <li><b>New Features and Enhancements</b>

@@ -61,7 +61,11 @@
         // the iframe then the answer is browsers really really like to cache iframes...
         var iframe = document.createElement("iframe");
         iframe.id = "IF_" + new Date().getTime(); // prevent Safari from using old data.
-        iframe.src = "@SOURCE_URL@/meme-software/index.html?nocache=" + new Date().getTime();
+        if (window.location.hash) {
+          iframe.src = "@SOURCE_URL@/meme-software/index.html" + window.location.hash + "?nocache=" + new Date().getTime();
+        } else {
+          iframe.src = "@SOURCE_URL@/meme-software/index.html?nocache=" + new Date().getTime();
+        }
         document.body.appendChild(iframe);
       })();
     </script>

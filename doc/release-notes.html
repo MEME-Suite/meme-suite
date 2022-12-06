@@ -18,6 +18,35 @@
 
     <p>
     <hr>
+      <b>MEME version 5.5.1 (?? 2022)</b>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+	     <li>update-sequence-db: Added --purge-only switch.</li>
+             <li>Docker:
+               <ul>
+		 <li>Fixed log4j bug in Opal.</li>
+		 <li>Added links to allow fasta_databases and tgene_databases to be on the
+			mounted volume.</li>
+		 <li>Documented new sequence database archives available for downloading
+			from meme-software in Docker.Readme.md.in.</li>
+               </ul>
+             </li>
+          </ul>
+        <li><b>Bug Fixes</b>
+          <ul>
+	    <li>MEME: Fixed bug in discretize() that caused crashing with ANR model and very short sequences.</li>
+	    <li>upload-sequence-db: Fixed documentation in the installation guide.</li>
+	    <li>Macports: modified Portfile to remove building of libxml2 and libxslt.</li>
+            <li>bed2fasta webserver: fixed name of log file (was "bedtofasta")</li>
+	    <li>AME: Fixed bug where input of &le; 2 sequences caused crash with Spearman CC chosen; 
+		mininum number of input sequences is now 3.</li>
+          </ul>
+       </ul>
+    </p>
+
+    <p>
+    <hr>
       <b>MEME version 5.5.0 (October 2022)</b>
       <ul>
         <li><b>New Features and Enhancements</b>

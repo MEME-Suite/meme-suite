@@ -72,7 +72,7 @@ etc/citation.js.xsl
 etc/constants.js
 etc/constants.js.xsl
 etc/constants.xsl
-etc/Docker.Readme.txt
+etc/Docker.Readme.md
 etc/dreme_template.html
 etc/gomo-to-html.xsl
 etc/gomo_doc.js.xsl
@@ -121,6 +121,7 @@ scripts/fasta-dinucleotide-shuffle.py
 scripts/fasta-fetch
 scripts/fasta-hamming-enrich
 scripts/fasta-hamming-enrich.py
+scripts/fasta-indexer
 scripts/fasta-make-index
 scripts/fasta-most
 scripts/fasta-re-match
@@ -152,6 +153,7 @@ scripts/meme_xml_to_html
 scripts/momo_webservice
 scripts/nmica2meme
 scripts/priority2meme
+scripts/prosite2meme
 scripts/psp-gen
 scripts/rna2meme
 scripts/rsat-retrieve-seq
@@ -250,6 +252,8 @@ tests/scripts/*.trs
 tests/scripts/fasta-dinucleotide-shuffle.test
 tests/scripts/test_driver
 libtool
+website/src/au/edu/uq/imb/memesuite/*/*.class
+website/src/au/edu/uq/imb/memesuite/*/*/*.class
 website/templates/centrimo.tmpl
 website/templates/component_footer.tmpl
 website/templates/dreme.tmpl

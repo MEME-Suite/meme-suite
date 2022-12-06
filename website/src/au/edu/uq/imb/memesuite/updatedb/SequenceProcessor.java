@@ -555,7 +555,6 @@ public abstract class SequenceProcessor implements Callable<Void> {
         rs = ps.getGeneratedKeys();
         if (!rs.next()) throw new SQLException("Failed to get generated keys");
         categoryId = rs.getLong(1);
-logger.log(Level.INFO, "Category id: " + categoryId);
         rs.close();
         ps.close();
       }

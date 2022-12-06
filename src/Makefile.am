@@ -12,7 +12,7 @@
 # turn off optimization and turn on the DEBUG preprocessor definition
 # the command line would be:
 #
-#   make CFLAGS=" -ggdb -O0 -DDEBUG"
+#   make CFLAGS=" -ggdb -O0 -std=gnu89 -DDEBUG"
 #
 #####################################################################
 
@@ -263,8 +263,7 @@ alph_in_SOURCES = alph-in.c parser-message.c
 # Describe the source files and build options for each executable
 ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(OPENMP_CFLAGS)
 ama_LDADD = libcommon.la $(LIBXML2_LIBS)
-ama_SOURCES = \
-  ama.c
+ama_SOURCES = ama.c
 
 ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) -lm 
@@ -312,9 +311,7 @@ create_priors_SOURCES = create-priors.c
 
 draw_mhmm_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 draw_mhmm_LDADD = libcommon.la
-draw_mhmm_SOURCES = \
-  draw-mhmm.c \
-  read-mhmm.c
+draw_mhmm_SOURCES = draw-mhmm.c read-mhmm.c
 
 bed2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
 bed2fasta_LDADD = libcommon.la
@@ -429,9 +426,7 @@ index_fasta_file_SOURCES = index-fasta-file.c
 
 mast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mast_LDADD = libcommon.la $(LIBXML2_LIBS)
-mast_SOURCES = \
-  diagram.c \
-  mast.c
+mast_SOURCES = diagram.c mast.c
 
 mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS)
@@ -521,7 +516,6 @@ spamo_SOURCES = \
   spamo-matches.c \
   spamo-output.c \
   spamo-scan.c
-  #spamo-cisml.c
 
 tomtom_CFLAGS =  -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 tomtom_LDADD = libcommon.la $(LIBXML2_LIBS)
@@ -564,7 +558,7 @@ DISTCLEANFILES = dir.h projrel.h $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
 EXTRA_PROGRAMS = $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
-#all the header files
+# all the header files
 EXTRA_DIST = \
   aa.h \
   align.h \

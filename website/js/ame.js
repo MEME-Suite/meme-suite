@@ -32,7 +32,7 @@ function register_component(id, element, controler) {
 function check() {
   "use strict";
   var alphs = null;
-  var min_seqs = 2;		// Change MIN_SEQS in src/ame.c too if this changes.
+  var min_seqs = 3;		// Change MIN_SEQS in src/ame.c too if this changes.
   var num_sequences = 0;
   var num_control_sequences = 0;
   if (alphabet != null) {

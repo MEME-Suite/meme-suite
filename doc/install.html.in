@@ -1397,27 +1397,14 @@
       make it more useful by also installing sequence databases downloaded
       from FTP sites.
       The MEME Suite provides a tool <a href="update-sequence-db.html"><code>update&#8209;sequence&#8209;db</code></a> for
-      automatically downloading these databases and keeping them updated to the
-      latest version.
-      It can take a long time to completely download all the sequences, but
-      you can stop the process at any point by pressing enter to switch the
-      program to command mode, and then typing the command "exit" and pressing
-      enter again. After updating the databases you should restart the all the MEME Suite
-      web applications.</p>
+      downloading these databases.
+      </p>
 
-      <p class="nogap">The most basic way of running the database update
-      command simply specifies the location to store the databases.</p>
-      <div class="command_list"
-        >update-sequence-db <span class="pdat">your install path</span>/db/fasta_databases
-      </div>
-      <p>The above command will cause databases to be downloaded from all the default sources.</p>
-
-      <p class="nogap">The complete set of sequence databases will require about 3Tb of space
-	on your disk. You can install a single group of sequence databases (e.g., Ensembl genomes and proteins)
-	by specifying the name of the database group on your command line, e.g.:
+      <p class="nogap">You can install a single group of sequence databases (e.g., Ensembl vertebrate genomes and proteins)
+	by specifying the correct switch on your command line, e.g.:
       </p>
       <div class="command_list"
-        >update-sequence-db --ensembl <span class="pdat">your install path</span>/db/fasta_databases
+        >update-sequence-db --ensemblvertebrates <span class="pdat">your install path</span>/db/fasta_databases
       </div>
 
       <p></p>
@@ -1427,21 +1414,6 @@
       <div class="command_list"
         >update-sequence-db --help
       </div>
-
-      <p></p>
-      <p class="nogap">If you want to download most, but not all, of the database groups,
-      you can specify which groups not to download with 
-      the <code>--no_<span class="pdat">source</span></code>
-      option, e.g.</p>
-      <div class="command_list"
-        >update-sequence-db --no_rsat <span class="pdat">path to databases</span>/fasta_databases
-      </div>
-      <p>This command will download from all the available sources except the
-      upstream sequences from Regulatory Sequences Analysis Tools.</p>
-
-      <p>In order to keep the sequence databases current, you can place one of
-      the above commands in a <code>cron</code> job that runs at regular
-      intervals.</p>
 
       <p>If you are installing multiple versions of the MEME Suite then you will
       probably want to use a single set of sequence databases. By using the

@@ -247,7 +247,7 @@ logging.conf: logging.conf.in
 	$(SED) $(SED_URLS) $? > $@
 
 Docker.Readme.md: Docker.Readme.md.in
-	$(SED) $(SED_VERSION) $? > $@
+	$(SED) $(SED_VERSION) $(SED_URLS) $? > $@
 
 memedatadir = $(datadir)/$(PACKAGE_NAME)-${PACKAGE_VERSION}
 memedata_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES) $(NODE_ETC_FILES)

@@ -26,7 +26,7 @@ public class Bed2Fasta extends SubmitJob<Bed2Fasta.Data> {
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
 
-  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.bedtofasta");
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.bed2fasta");
   
   protected class Data extends SubmitJob.JobData {
     public String email;
@@ -59,7 +59,7 @@ public class Bed2Fasta extends SubmitJob<Bed2Fasta.Data> {
   
     @Override
     public String cmd() {
-    //    bedtofasta_webservice <loci> <db seqs>
+    //    bed2fasta_webservice <loci> <db seqs>
     //
       StringBuilder args = new StringBuilder();
       addArgs(args, ((LociDataSource)loci).getName());

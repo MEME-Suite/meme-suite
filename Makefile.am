@@ -100,24 +100,38 @@ Portfile: etc/Portfile.in $(DIST_ARCHIVES)
 Dockerfile: etc/Dockerfile.in
 	scripts/simplepp < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:$(VERSION) -f $@ .
+	docker build -t memesuite/memesuite:$(VERSION) --build-arg CACHEBUST="`date`" -f $@ .
 
-#docker build --no-cache=true -t memesuite/memesuite:$(VERSION) -f $@ .
+Dockerfile.tiny: FORCE
+	docker build -t memesuite/memesuite:tiny --build-arg CACHEBUST="`date`" -f $@ .
 
+.PHONY: FORCE
+FORCE:
+
+Dockerfile.multi_arch: etc/Dockerfile.in
+	scripts/simplepp < etc/Dockerfile.in | \
+	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
+	docker buildx build --platform linux/amd64,linux/arm64 -t memesuite/memesuite:$(VERSION)_multi_arch --build-arg CACHEBUST="`date`" -f $@ .
+	docker buildx build --load -t memesuite/memesuite:$(VERSION)_multi_arch -f $@ .
+
+# Use memesuite tar file in local directory instead of pulling from meme-suite.org.
 Dockerfile.local: etc/Dockerfile.in
 	scripts/simplepp -DLOCAL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:$(VERSION)_local --build-arg local=true -f $@ .
+	docker build -t memesuite/memesuite:$(VERSION)_local --build-arg CACHEBUST="`date`" --build-arg local=true -f $@ .
 
+# Don't delete meme-src and include extra perl modules for testing.
 Dockerfile.devel: etc/Dockerfile.in
 	scripts/simplepp -DDEVEL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:devel -f $@ .
+	docker build -t memesuite/memesuite:$(VERSION)_devel --build-arg CACHEBUST="`date`" -f $@ .
 
+# Use memesuite tar file in local directory instead of pulling from meme-suite.org.
+# Don't delete meme-src and include extra perl modules for testing.
 Dockerfile.devel.local: etc/Dockerfile.in
 	scripts/simplepp -DDEVEL -DLOCAL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:devel_local --build-arg local=true -f $@ .
+	docker build -t memesuite/memesuite:$(VERSION)_devel_local --build-arg CACHEBUST="`date`" --build-arg local=true -f $@ .
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE 
 

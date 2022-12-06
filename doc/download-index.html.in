@@ -62,6 +62,10 @@
     }
   </style>
   <script>
+    function change_display(id) {
+      var element=document.getElementById(id);
+      element.style.display=(element.style.display=='none') ? element.style.display='inline' : element.style.display='none';
+    }
     function shrinkwrap(id) {
       var elem = document.getElementById(id);
       if (!elem) throw new Error("shrinkwrap called on non-existant id.");
@@ -108,14 +112,44 @@
   </p>
 
   <h3>Databases</h3>
-  <p>These are the motif databases, GOMo seqence databases and T-Gene 
-  Histone+Expression databases used on the MEME Suite websites.
-  Sequence databases for any program other than GOMo can be bulk downloaded using
-  the update-sequence-db tool provided with the MEME Suite software.</p>
+  <p>These are the motif databases, GOMo seqence databases, T-Gene Histone+Expression databases
+     and some of the genome sequence databases used on the MEME Suite website.
+  </p>
   <ul>
     <li><a href="Databases/motifs/motif_databases.12.23.tgz">Motif Databases</a> (updated 20 Mar 2022)</li>
     <li><a href="Databases/gomo/gomo_databases.3.2.tgz">GOMo Databases</a> (updated 17 Feb 2015)</li>
     <li><a href="Databases/tgene/tgene_databases.1.0.tgz">T-Gene Databases</a> (updated 12 Oct 2019)</li>
+    <li id="seq_dbs"><button onclick="change_display('div_seq_dbs')">Show/Hide <b>Sequence Databases</b></button> (updated 15 Oct 2022)
+      <div style='display:none' id='div_seq_dbs'>
+	<p>You can obtain <b>sequence databases</b> for use with your locally installed MEME Suite website in two ways.  
+	  <ol>
+	    <li>You can run the <a href="https://meme-suite.org/meme/doc/update-sequence-db.html">update-sequence-db</a> 
+		provided with your locally installed version of the MEME Suite to download the same groups of <b>genomes</b>,
+		<b>proteomes</b> and <b>upstream sequences</b> provided on the official MEME Suite Website.</li>
+	    <li>You can download one or more of the <b>genome</b> archives listed
+		below and uncompress them. The archives in the table can be quite large; the Size column shows the download size and the
+		uncompressed size in bytes.  Refer to the installation instructions for installing MEME Suite from 
+		<a href="https://meme-suite.org/meme/doc/install.html?man_type=web#quick_src">source</a>
+		or using <a href=https://meme-suite.org/meme/doc/install.html?man_type=web#quick_docker">Docker</a> 
+		for how to make your chosen sequence database archive visible to your local MEME Suite website.</li>
+	  </ol>
+	</p>
+        <table border=1>
+	  <tr align=center> <th>Archive Name</th><th>Archive Contents</th><th>Size</th><th>Download</th> </tr>
+	  <tr> <td> Human </td><td> hg16, hg17, hg18, hg19, hg38 </td><td> 4.4G / 15G </td> <td><a href="Databases/sequences/fasta_human.tgz">fasta_human.tgz</a></td> </tr>
+	  <tr> <td> Mouse </td><td> mm7, mm8, mm9, mm10, mm39 </td><td> 4.0G / 13G </td> <td><a href="Databases/sequences/fasta_mouse.tgz">fasta_mouse.tgz</a></td> </tr>
+	  <tr> <td> Rat </td><td> rn3, rn4, rn5, rn6, rn7 </td><td> 4.0G / 14G </td> <td><a href="Databases/sequences/fasta_rat.tgz">fasta_rat.tgz</a></td> </tr>
+	  <tr> <td> Frog </td><td> xenTro1, xenTro2, xenTro3, xenTro7, xenTro9, xenTro10</td><td>  2.5G / 8.6G </td> <td><a href="Databases/sequences/fasta_frog.tgz">fasta_frog.tgz</a></td> </tr>
+	  <tr> <td> Zebrafish </td><td> danRer3, danRer4, danRer5, danRer6, danRer7, danRer10, danRer11 </td><td>  3.2G / 10G </td> <td><a href="Databases/sequences/fasta_zebrafish.tgz">fasta_zebrafish.tgz</a></td> </tr>
+	  <tr> <td> Drosophila </td><td> dm1, dm2, dm3, dm6 </td><td> 184M / 672M </td> <td><a href="Databases/sequences/fasta_fly.tgz">fasta_fly.tgz</a></td> </tr>
+	  <tr> <td> Worm </td><td> ce2, ce4, ce6, ce10, ce11 </td><td> 166M / 601M </td> <td><a href="Databases/sequences/fasta_worm.tgz">fasta_worm.tgz</a></td> </tr>
+	  <tr> <td> Yeast </td><td> sacCer1, sacCer2, sacCer3 and Schizosaccaromyces Pombe </td><td> 30M / 164M </td> <td><a href="Databases/sequences/fasta_yeast.tgz">fasta_yeast.tgz</a></td> </tr>
+	  <tr> <td> Arabidoposis thaliana </td><td> TAIR10 </td><td> 58M / 262M </td> <td><a href="Databases/sequences/fasta_arabidopsis.tgz">fasta_arabidopsis.tgz</a></td> </tr>
+	  <tr> <td> Rice </td><td> IRGSP-1.0 </td><td> 133M / 499M </td> <td><a href="Databases/sequences/fasta_rice.tgz">fasta_rice.tgz</a></td> </tr>
+	  <tr> <td> Model Organisms </td><td> Three newest versions of above genomes </td><td> 11G / 35G </td> <td><a href="Databases/sequences/fasta_model_organisms.tgz">fasta_model_organisms.tgz</a></td> </tr>
+	</table>
+      </div>
+    </li>
   </ul>
   
   <h3>MEME Suite Software</h3>
@@ -701,5 +735,11 @@
       <td></td>
     </tr>
   </table>
+  <!-- Script to open a given section if in the URL hash -->
+  <script>
+    if (window.location.hash && window.location.hash.match("^#seq_dbs")) {
+      change_display('div_seq_dbs');
+    }
+  </script>
 </body>
 </html>

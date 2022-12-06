@@ -802,7 +802,11 @@ static int classic_get_width_nsites_pvalue(
   //
   n_maxima = get_max(mtype, dataset, false, model->w, 0, model->maxima, invcomp, false);
 
-  if (n_maxima < min_nsites) return 0; 	// Exit if not enough sites.
+  // Return no sites if not enough sites.
+  if (n_maxima < min_nsites) {
+    model->nsites_dis = 0;
+    return(0);
+  }
 
   //
   // Sort the maxima.

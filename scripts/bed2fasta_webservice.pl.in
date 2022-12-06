@@ -27,7 +27,7 @@ my $bed_filename;
 my $genome_filename;
 my $output_filename = "output.fa";
 #status page
-my $status = new StatusPage('BEDTOFASTA', \@ARGV);
+my $status = new StatusPage('BED2FASTA', \@ARGV);
 $status->add_message('Parsing arguments');
 # parse options
 my @arg_errors = ();
