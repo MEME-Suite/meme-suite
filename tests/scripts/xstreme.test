@@ -18,7 +18,7 @@ my %params = (
   'nrmix.100bp.mea' => ['--mea-only'],
   'Klf1-200-100' => ['--dna', '--evt', '0.2', '--n', 'common/Klf1-200-100-shuffled.py2.fa'],
   'nrmix.100bp' => ['-evt', '0.5', '--meme-nmotifs', '4', '--meme-searchsize', '50000'],
-  'Klf1-200' => ['--dna', '--ctrim', '110', '--minw', '4', '--maxw', '18', '--order', '1', '--n', 'common/Klf1-200-100-shuffled.py2.fa']
+  'Klf1-200' => ['--dna', '--ctrim', '110', '--minw', '4', '--maxw', '30', '--order', '1', '--n', 'common/Klf1-200-100-shuffled.py2.fa']
 );
 
 my %alph = (

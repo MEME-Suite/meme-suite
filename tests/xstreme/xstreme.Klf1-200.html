@@ -7,13 +7,13 @@
       // @JSON_VAR data
       var data = {
         "version": "5.5.0",
-        "revision": "f2d477cd7042ca2aea22804f4c36acfd3765987b",
-        "release": "Wed Sep 7 14:18:26 2022 -0700",
+        "revision": "2d2da249e3c38ba1ebf81b0e9f175b7f6b315a38",
+        "release": "Sun Oct 9 00:31:57 2022 -0700",
         "cmd": [
           "xstreme", "--p", "common/Klf1-200.fa", "--oc", "results/xstreme8",
           "--verbosity", "0", "--m",
           "meme-chip/JASPAR_CORE_2014_vertebrates.meme", "--dna", "--ctrim",
-          "110", "--minw", "4", "--maxw", "18", "--order", "1", "--n",
+          "110", "--minw", "4", "--maxw", "30", "--order", "1", "--n",
           "common/Klf1-200-100-shuffled.py2.fa", "--meme-p", "6"
         ],
         "evt": "0.05",
@@ -26,21 +26,21 @@
             "cmd": "getsize common/Klf1-200.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.017253,
+            "time": 0.013932,
             "outputs": []
           }, {
             "name": "count_control_seqs",
             "cmd": "getsize common/Klf1-200-100-shuffled.py2.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.013259,
+            "time": 0.010442,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 110 < common/Klf1-200.fa 1> results/xstreme8/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.076644,
+            "time": 0.060835,
             "outputs": [
               {
                 "name": "Trimmed Primary Sequences",
@@ -52,7 +52,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 -pseudo 1 common/Klf1-200-100-shuffled.py2.fa results/xstreme8/background",
             "status": 0,
             "oot": false,
-            "time": 0.012356,
+            "time": 0.009645,
             "outputs": [
               {
                 "name": "Background",
@@ -61,10 +61,10 @@
             ]
           }, {
             "name": "streme",
-            "cmd": "streme --verbosity 1 --oc results/xstreme8/streme_out -dna --minw 4 --maxw 18 --order 1 --bfile results/xstreme8/background --seed 0 --align center --evalue --thresh 0.05 --p results/xstreme8/trimmed_primary_seqs --n common/Klf1-200-100-shuffled.py2.fa",
+            "cmd": "streme --verbosity 1 --oc results/xstreme8/streme_out -dna --minw 4 --maxw 30 --order 1 --bfile results/xstreme8/background --seed 0 --align center --evalue --thresh 0.05 --p results/xstreme8/trimmed_primary_seqs --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 1.632459,
+            "time": 1.582351,
             "messages_file": "streme_msgs.txt",
             "outputs": [
               {
@@ -80,10 +80,10 @@
             ]
           }, {
             "name": "meme",
-            "cmd": "meme -oc results/xstreme8/meme_out -mod zoops -minw 4 -maxw 18 -bfile results/xstreme8/background -markov_order 1 -seed 0 -dna -revcomp -evt 0.05 -p 6 -nostatus results/xstreme8/trimmed_primary_seqs",
+            "cmd": "meme -oc results/xstreme8/meme_out -mod zoops -minw 4 -maxw 30 -bfile results/xstreme8/background -markov_order 1 -seed 0 -dna -revcomp -evt 0.05 -p 6 -nostatus results/xstreme8/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 10.157357,
+            "time": 7.650448,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -101,7 +101,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme8/sea_disc_out --qvalue --thresh 1 --order 1 --bfile results/xstreme8/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme8/meme_out/meme.xml --m results/xstreme8/streme_out/streme.xml --p results/xstreme8/trimmed_primary_seqs --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 0.171606,
+            "time": 0.059505,
             "messages_file": "sea_disc_msgs.txt",
             "outputs": [
               {
@@ -117,7 +117,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme8/sea_out --thresh 0.05 --order 1 --bfile results/xstreme8/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme8/meme_out/meme.xml --m results/xstreme8/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p results/xstreme8/trimmed_primary_seqs --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 0.770535,
+            "time": 0.530006,
             "messages_file": "sea_msgs.txt",
             "outputs": [
               {
@@ -136,14 +136,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme8/distr_out --pvalue --thresh 1 --hofract 0 --order 1 --bfile results/xstreme8/background --seed 0 --motif-pseudo 0.01 --p common/Klf1-200.fa --m results/xstreme8/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.182126,
+            "time": 0.131769,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme8/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme8/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.551809,
+            "time": 0.382592,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -161,7 +161,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme8/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme8/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.320493,
+            "time": 0.263288,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -179,7 +179,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme8/combined.meme results/xstreme8/combined.meme 1> results/xstreme8/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.113201,
+            "time": 0.087722,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -191,7 +191,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme8/fimo_out_1 --bgfile results/xstreme8/background --motif 2-SAGATAA results/xstreme8/streme_out/streme.xml common/Klf1-200.fa",
             "status": 0,
             "oot": false,
-            "time": 0.109063,
+            "time": 0.085295,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -209,7 +209,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme8/fimo_out_2 --bgfile results/xstreme8/background --motif RGCCACACCCW results/xstreme8/meme_out/meme.xml common/Klf1-200.fa",
             "status": 0,
             "oot": false,
-            "time": 0.126156,
+            "time": 0.101982,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -227,7 +227,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme8/fimo_out_3 --bgfile results/xstreme8/background --motif 3-TAACAGAAAC results/xstreme8/streme_out/streme.xml common/Klf1-200.fa",
             "status": 0,
             "oot": false,
-            "time": 0.106409,
+            "time": 0.084441,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -420,13 +420,13 @@
             "cluster": 1,
             "seed_motif": 1,
             "pwm": [
-              [0.124575, 0.378794, 0.478258, 0.018373], 
-              [0.64888, 0.0741873, 0.00071996, 0.276213], 
-              [0.0589706, 0.00071996, 0.939599, 0.000710804], 
-              [0.997849, 0.00071996, 0.00071996, 0.000710804], 
-              [0.000710804, 0.00071996, 0.00071996, 0.997849], 
-              [0.997849, 0.00071996, 0.00071996, 0.000710804], 
-              [0.924382, 0.00071996, 0.00071996, 0.0741781]
+              [0.124399, 0.378772, 0.478492, 0.0183375], 
+              [0.648699, 0.0742268, 0.000724103, 0.27635], 
+              [0.0589579, 0.000724103, 0.939603, 0.000714894], 
+              [0.997837, 0.000724103, 0.000724103, 0.000714894], 
+              [0.000714894, 0.000724103, 0.000724103, 0.997837], 
+              [0.997837, 0.000724103, 0.000724103, 0.000714894], 
+              [0.924334, 0.000724103, 0.000724103, 0.0742176]
             ],
             "tomtom_matches": [
               {
@@ -467,7 +467,7 @@
                 "url": "http://jaspar2014.genereg.net?ID=MA0029.1&rm=present&collection=CORE"
               }
             ],
-            "sea_total_sites": 98,
+            "sea_total_sites": 97,
             "sea_site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
               1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -483,7 +483,7 @@
               1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 3, 0,
               0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 2, 1, 1, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1, 0, 0, 0,
-              0, 1, 1, 0, 1, 2, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0,
+              0, 1, 1, 0, 0, 2, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1,
               0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -920,18 +920,18 @@
             "pgm_evalue_accurate": true,
             "cluster": 2,
             "pwm": [
-              [0.410264, 0.000698039, 0.499311, 0.0897272], 
-              [0.125342, 0.748617, 0.000698039, 0.125342], 
-              [0.0719196, 0.748617, 0.000698039, 0.178765], 
-              [0.712993, 0.28562, 0.000698039, 0.000689161], 
-              [0.000689161, 0.997924, 0.000698039, 0.000689161], 
-              [0.712993, 0.000698039, 0.28562, 0.000689161], 
-              [0.000689161, 0.997924, 0.000698039, 0.000689161], 
-              [0.000689161, 0.997924, 0.000698039, 0.000689161], 
-              [0.000689161, 0.980116, 0.000698039, 0.0184968], 
-              [0.641763, 0.000698039, 0.000698039, 0.356841], 
-              [0.21438, 0.143159, 0.463696, 0.178765], 
-              [0.249996, 0.392465, 0.178774, 0.178765]
+              [0.410262, 0.000701708, 0.499307, 0.0897295], 
+              [0.125344, 0.74861, 0.000701708, 0.125344], 
+              [0.0719221, 0.74861, 0.000701708, 0.178766], 
+              [0.712986, 0.285619, 0.000701708, 0.000692783], 
+              [0.000692783, 0.997913, 0.000701708, 0.000692783], 
+              [0.712986, 0.000701708, 0.285619, 0.000692783], 
+              [0.000692783, 0.997913, 0.000701708, 0.000692783], 
+              [0.000692783, 0.997913, 0.000701708, 0.000692783], 
+              [0.000692783, 0.980105, 0.000701708, 0.0185001], 
+              [0.641757, 0.000701708, 0.000701708, 0.35684], 
+              [0.214381, 0.14316, 0.463693, 0.178766], 
+              [0.249996, 0.392463, 0.178775, 0.178766]
             ],
             "tomtom_matches": [
               {
@@ -1024,16 +1024,16 @@
             "cluster": 3,
             "seed_motif": 3,
             "pwm": [
-              [0.084398, 0.0430207, 0.00162276, 0.870959], 
-              [0.705367, 0.0430207, 0.0430207, 0.208592], 
-              [0.912357, 0.0430207, 0.0430207, 0.00160212], 
-              [0.084398, 0.788183, 0.0844186, 0.043], 
-              [0.912357, 0.0430207, 0.0430207, 0.00160212], 
-              [0.00160212, 0.0430207, 0.870979, 0.084398], 
-              [0.870959, 0.00162276, 0.0430207, 0.084398], 
-              [0.663969, 0.125817, 0.125817, 0.084398], 
-              [0.870959, 0.00162276, 0.0430207, 0.084398], 
-              [0.208592, 0.539796, 0.167214, 0.084398]
+              [0.0844035, 0.0430278, 0.00163125, 0.870937], 
+              [0.705351, 0.0430278, 0.0430278, 0.208593], 
+              [0.912334, 0.0430278, 0.0430278, 0.00161051], 
+              [0.0844035, 0.788165, 0.0844243, 0.043007], 
+              [0.912334, 0.0430278, 0.0430278, 0.00161051], 
+              [0.00161051, 0.0430278, 0.870958, 0.0844035], 
+              [0.870937, 0.00163125, 0.0430278, 0.0844035], 
+              [0.663955, 0.125821, 0.125821, 0.0844035], 
+              [0.870937, 0.00163125, 0.0430278, 0.0844035], 
+              [0.208593, 0.539786, 0.167217, 0.0844035]
             ],
             "tomtom_matches": [],
             "sea_total_sites": 67,
@@ -1120,7 +1120,7 @@
       };
     </script>
     <script>
-var site_url = "https://meme-suite.org/meme";
+var site_url = "http://localhost:8080/meme_5.5.0";
 </script>
     <script>
 /*
@@ -8156,7 +8156,7 @@ table.navigation * td
     </div>
     <p>
       For further information on how to interpret these results please access
-      <a href="https://meme-suite.org/meme/doc/xstreme-output-format.html">https://meme-suite.org/meme/doc/xstreme-output-format.html</a>.<br>
+      <a href="http://localhost:8080/meme_5.5.0/doc/xstreme-output-format.html">http://localhost:8080/meme_5.5.0/doc/xstreme-output-format.html</a>.<br>
       To get a copy of the MEME software please access
       <a href="https://meme-suite.org">https://meme-suite.org</a>.
     </p>

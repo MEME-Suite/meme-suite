@@ -223,7 +223,7 @@ EXTERN int COMPINDEX[MAX_ALENGTH+1];
   { \
     int i, j; \
     (model)->min_possible_score = 0; \
-    for (j=0; j<w; j++) { \
+    for (j=0; j<(model)->width; j++) { \
       double min_possible_score_j = 0; \
       for (i=0; i<(model)->alen; i++) { \
 	(model)->pssm[i][j] = ( (order) == 0 ? log((model)->probs[i][j] / (background)[i]) : log((model)->probs[i][j]) ) / log(2); \

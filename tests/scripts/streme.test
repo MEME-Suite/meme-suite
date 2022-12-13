@@ -5,7 +5,7 @@ if (&is_comprehensive()) {
   push(@datasets, 'INO_up800', 'farntrans5', 'lipocalin', 'Puf3p', 'dna_with_covalent');
 }
 my %params = (
-  'crp0' => ['-dna', '-usepv', '-minw', 16, '-maxw', 20, '-hofract', 0.1],
+  'crp0' => ['-dna', '-usepv', '-minw', 16, '-maxw', 30, '-hofract', 0.1],
   'INO_up800' => ['-dna', '-hofract', 0.2],
   'farntrans5' => ['-protein', '-maxw', 25, '-hofract', 0.2], 
   'lipocalin' => ['-protein', '-maxw', 20, '-hofract', 0.2], 

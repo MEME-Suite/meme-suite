@@ -2468,7 +2468,7 @@ Model *find_best_model(
   // For score-based matching only.
   srch_state.minscore = options->minscore;
   srch_state.ignore_depth = options->ignore_depth;
-  srch_state.maxwidth = options->maxwidth;	// maximum depth ever searched
+  srch_state.maxwidth = options->maxwidth + 1;	// maximum depth ever searched, including palindromes
 
   // Initialize the array of evaluated seeds.
   ArrayEvaluatedseed evaluated_seeds;

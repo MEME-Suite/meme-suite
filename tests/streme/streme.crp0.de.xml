@@ -1,6 +1,6 @@
-<STREME version="5.5.0" release="Wed Sep 7 14:18:26 2022 -0700">
+<STREME version="5.5.0" release="Sun Oct 9 00:31:57 2022 -0700">
   <model>
-    <command_line>streme -p common/crp0.s -oc results/streme1 -objfun de -order 1 -nmotifs 2 -dna -usepv -minw 16 -maxw 20 -hofract 0.1 -verbosity 1</command_line>
+    <command_line>streme -p common/crp0.s -oc results/streme1 -objfun de -order 1 -nmotifs 2 -dna -usepv -minw 16 -maxw 30 -hofract 0.1 -verbosity 1</command_line>
     <train_positives count="18" positions="1890" maxlen="105" file="common/crp0.s"/>
     <train_negatives count="18" positions="1890" from="shuffled"/>
     <test_positives count="0" positions="0"/>
@@ -36,7 +36,7 @@
     <objfun>Differential Enrichment</objfun>
     <test>Fisher Exact Test</test>
     <minw>16</minw>
-    <maxw>20</maxw>
+    <maxw>30</maxw>
     <kmer>2</kmer>
     <hofract>0.1</hofract>
     <neval>25</neval>
@@ -99,5 +99,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.17"/>
+  <run_time cpu="0.23"/>
 </STREME>
