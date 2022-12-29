@@ -12,13 +12,14 @@ RUN dnf clean packages && \
     gcc \
     ghostscript \
     hostname \
-    java-devel \
+    java-1.8.0-openjdk-devel \
     perl-CPAN \
     python3 \
     wget \
     expat-devel \
     perl-open \
     zlib-devel
+
 #
 # Needed for MPI support, but still working out MPI
 # issues for Docker
