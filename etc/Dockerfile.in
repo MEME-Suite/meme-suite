@@ -14,7 +14,14 @@ RUN dnf clean packages && \
     hostname \
     java-1.8.0-openjdk-devel \
     perl-CPAN \
-    python3 \
+    'perl(Env)' \
+    'perl(Fatal)' \
+    'perl(File::Copy)' \
+    'perl(File::Which)' \
+    'perl(lib)' \
+    'perl(Sys::Hostname)' \
+    'perl(Test::More)' \
+    'perl(Time::HiRes)' \
     wget \
     expat-devel \
     perl-open \
@@ -28,12 +35,8 @@ RUN dnf clean packages && \
 #   openssh-server \
 #
 # Install required Perl modules.
-ENV PERL5LIB /opt/meme/lib/meme-@ARCHIVE_VERSION@/perl
+ENV PERL5LIB ${PERL5LIB}:/opt/meme/lib/meme-@ARCHIVE_VERSION@/perl
 RUN cpan \
-  Test::More \
-  Env \
-  Fatal \
-  File::Which \
   HTML::Template \
   HTML::TreeBuilder \
   JSON \
