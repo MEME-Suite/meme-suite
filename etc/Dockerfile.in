@@ -19,7 +19,6 @@ RUN dnf clean packages && \
     expat-devel \
     perl-open \
     zlib-devel
-
 #
 # Needed for MPI support, but still working out MPI
 # issues for Docker
@@ -62,17 +61,19 @@ RUN mkdir ${CATALINA_HOME} && \
     tar xf tomcat.tar.gz -C ${CATALINA_HOME} --strip-components=1  && \
     rm tomcat.tar.gz
 #
+
 # Install Opal.
-RUN wget -O opal.tar.gz "https://downloads.sourceforge.net/project/opaltoolkit/opal2-core-java/2.5/opal-ws-2.5.tar.gz" && \
+#RUN wget -O opal.tar.gz "https://downloads.sourceforge.net/project/opaltoolkit/opal2-core-java/2.5/opal-ws-2.5.tar.gz" && \
+RUN wget -O opal.tar.gz "https://meme-suite.org/meme/meme-software/opal/opal2.tgz" && \
     mkdir opal-src && \
     tar xf opal.tar.gz  -C opal-src --strip-components=1 && \
     rm opal.tar.gz && \
     cd  opal-src && \
-    sed -ibak  "s@/path/to/catalina_home@${CATALINA_HOME}@" build.properties && \
- 	  sed -ibak "s@path=deploy@path=${CATALINA_HOME}/opaldeploy@" etc/opal.properties && \
-   ant install && \
-   cd .. && \
-   rm -r opal-src
+    ./configure && \
+    ant install && \
+    cd ..
+    #cd .. && \
+    #rm -r opal-src
 #
 # Install additional Perl modules for "make check".
 #ifdef DEVEL
@@ -93,6 +94,7 @@ RUN cpan \
 ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
 #ifdef LOCAL
 COPY meme-${meme_version}.tar.gz meme.tar.gz
+ARG local=true
 #endif
 RUN mkdir meme-src && \
     if [ "$local" = "false" ] ; then \
@@ -105,7 +107,7 @@ RUN mkdir meme-src && \
     ./configure --prefix=/opt/meme \
                 --enable-build-libxml2 \
                 --enable-build-libxslt \
-                --enable-webservice=${CATALINA_HOME}/opaldeploy \
+                --enable-webservice=${CATALINA_HOME}/deploy \
                 --enable-web="http://localhost:8080/opal2/services" \
 		--with-python=/usr/bin/python3 \
                 --with-url="http://localhost:8080/meme_${meme_version}" && \
@@ -129,8 +131,12 @@ RUN cd ${MEME_DB} && \
     tar xf gomo.tgz && \
     rm gomo.tgz
 #
-# Drop the compiler.
+# Drop the compiler (unless we want to be able to run "make test").
+#ifdef DEVEL
+RUN cd .		# noop
+#else
 RUN dnf remove -y gcc
+#endif
 #
 # Prevent using cache from here on.
 ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache

@@ -243,7 +243,8 @@ DEXTERN(char *, __crash_x__, NULL);
 
 /* make a better free function */
 #define myfree(P) {							\
-  if (P) free((char *) (P)); (P) = NULL;						\
+  if (P) free((char *) (P));						\
+  (P) = NULL;								\
 }
 #define dbmalloc(P, N, T) {						\
   (P) = (N) > 0 ? (T *) malloc((N)*sizeof(T)) : NULL;			\
