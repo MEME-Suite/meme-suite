@@ -62,6 +62,7 @@ RUN mkdir ${CATALINA_HOME} && \
       wget -O tomcat.tar.gz "https://archive.apache.org/dist/tomcat/tomcat-9/v9.0.55/bin/apache-tomcat-9.0.55.tar.gz" \
     ) && \
     tar xf tomcat.tar.gz -C ${CATALINA_HOME} --strip-components=1  && \
+    mkdir ${CATALINA_HOME}/webapps/opal-jobs && \
     rm tomcat.tar.gz
 #
 
@@ -73,6 +74,8 @@ RUN wget -O opal.tar.gz "https://meme-suite.org/meme/meme-software/opal/opal2.tg
     rm opal.tar.gz && \
     cd  opal-src && \
     ./configure && \
+    ant clean && \
+    ant compile && \
     ant install && \
     cd ..
     #cd .. && \
