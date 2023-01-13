@@ -74,12 +74,13 @@ RUN wget -O opal.tar.gz "https://meme-suite.org/meme/meme-software/opal/opal2.tg
     rm opal.tar.gz && \
     cd  opal-src && \
     ./configure && \
-    ant clean && \
-    ant compile && \
     ant install && \
-    cd ..
-    #cd .. && \
-    #rm -r opal-src
+#ifdef DEVEL
+    cd ..       # noop
+#else
+    cd .. && \
+    rm -r opal-src
+#endif
 #
 # Install additional Perl modules for "make check".
 #ifdef DEVEL
@@ -137,16 +138,18 @@ RUN cd ${MEME_DB} && \
     tar xf gomo.tgz && \
     rm gomo.tgz
 #
-# Drop the compiler (unless we want to be able to run "make test").
 #ifdef DEVEL
 RUN cd .		# noop
 #else
+# Drop the compiler (unless we want to be able to run "make test").
 RUN dnf remove -y gcc
 #endif
 #
-# Prevent using cache from here on.
-ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
-#
+#ifdef DEVEL
+# Define variables needed to comprehensive testing.
+ENV OLD_MEME_BIN_DIR /opt/meme/bin
+ENV OLD_MEME_LIBEXEC_DIR /opt/meme/libexec/meme-${meme_version}
+#endif
 # Make directories accessible.
 # Make meme-src accessible in development version.
 RUN mkdir /home/meme && \

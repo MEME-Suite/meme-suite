@@ -563,7 +563,7 @@ void get_tsv_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence, co
     }
   }
   // add the remaining amino acids to the end of modless
-  strncat(*modless, sequence_mod_iterator, strlen(sequence_mod_iterator));
+  strcat(*modless, sequence_mod_iterator);
   
   myfree(sequence_mod_copy);
 }
@@ -671,11 +671,11 @@ void add_phospho_file_to_table(char* phospho_filename,
           sequence[0] = '\0';
           for (i = 0; i < strlen(unprocessed_sequence); ++i) {
             if (unprocessed_sequence[i] == '+' || unprocessed_sequence[i] == '-') {
-              strncat(sequence, "[", 1);
+              strcat(sequence, "[");
             }
             strncat(sequence, unprocessed_sequence + i, 1);
             if (!isalpha(unprocessed_sequence[i]) && isalpha(unprocessed_sequence[i+1])) {
-              strncat(sequence, "]", 1);
+              strcat(sequence, "]");
             }
           }
         } else {

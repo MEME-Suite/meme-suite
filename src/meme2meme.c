@@ -212,12 +212,14 @@ static char** split_url_pattern(char *url_pattern) {
     location = strstr(start, "MOTIF_NAME");
     if (location != NULL) {
       len = location - start;
+      part = mm_malloc(sizeof(char) * (len + 1));
+      strncpy(part, start, len);
+      part[len] = '\0';
     } else {
       len = strlen(start);
+      part = mm_malloc(sizeof(char) * (len + 1));
+      strcpy(part, start);
     }
-    part = mm_malloc(sizeof(char) * (len + 1));
-    strncpy(part, start, len);
-    part[len] = '\0';
     count++;
     parts = mm_realloc(parts, sizeof(char*) * count);
     parts[count - 2] = part;

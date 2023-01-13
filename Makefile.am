@@ -97,41 +97,47 @@ Portfile: etc/Portfile.in $(DIST_ARCHIVES)
 	@cp Portfile ~/ports/science/memesuite
 	@portindex -f -o ~/ports ~/ports
 
-Dockerfile: etc/Dockerfile.in
-	scripts/simplepp < etc/Dockerfile.in | \
-	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:$(VERSION) --build-arg CACHEBUST="`date`" -f $@ .
-
-Dockerfile.tiny: FORCE
-	docker build -t memesuite/memesuite:tiny --build-arg CACHEBUST="`date`" -f $@ .
-
-.PHONY: FORCE
-FORCE:
-
-Dockerfile.multi_arch: etc/Dockerfile.in
-	scripts/simplepp < etc/Dockerfile.in | \
-	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker buildx build --platform linux/amd64,linux/arm64 -t memesuite/memesuite:$(VERSION)_multi_arch --build-arg CACHEBUST="`date`" -f $@ .
-	docker buildx build --load -t memesuite/memesuite:$(VERSION)_multi_arch -f $@ .
-
-# Use memesuite tar file in local directory instead of pulling from meme-suite.org.
+# Create development single architecture Docker image in local repository using tar file in current directory.
+# Tag is $(VERSION)_local.
 Dockerfile.local: etc/Dockerfile.in
-	scripts/simplepp -DLOCAL < etc/Dockerfile.in | \
+	scripts/simplepp -DDEVEL -DLOCAL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:$(VERSION)_local --build-arg CACHEBUST="`date`" --build-arg local=true -f $@ .
+	docker build -t memesuite/memesuite:$(VERSION)_local --build-arg CACHEBUST="`date`" -f $@ .
 
-# Don't delete meme-src and include extra perl modules for testing.
+# Create development single architecture Docker image in local repository using tar file at meme-suite.org.
+# Tag is $(VERSION)_devel.
 Dockerfile.devel: etc/Dockerfile.in
 	scripts/simplepp -DDEVEL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
 	docker build -t memesuite/memesuite:$(VERSION)_devel --build-arg CACHEBUST="`date`" -f $@ .
 
-# Use memesuite tar file in local directory instead of pulling from meme-suite.org.
-# Don't delete meme-src and include extra perl modules for testing.
-Dockerfile.devel.local: etc/Dockerfile.in
+# Create development multiple architecture Docker image in tlbailey/memesuite repository using tar file
+# in current directory.
+# Tag is $(VERSION)_ma_local.
+# Don't delete meme-src or opal-src and include extra perl modules for testing.
+Dockerfile.ma_local: etc/Dockerfile.in
 	scripts/simplepp -DDEVEL -DLOCAL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:$(VERSION)_devel_local --build-arg CACHEBUST="`date`" --build-arg local=true -f $@ .
+	docker buildx create --use 
+	docker buildx build --push --platform linux/amd64,linux/arm64 -t tlbailey/memesuite:$(VERSION)_ma_local --build-arg CACHEBUST="`date`" -f $@ .
+
+# Create final multiple architecture Docker image and push to memesuite/memesuite repository.
+# Create development multiple architecture Docker image in tlbailey/memesuite repository.
+# Tag is $(VERSION)_ma_devel.
+# Don't delete meme-src or opal-src and include extra perl modules for testing.
+Dockerfile.ma_devel: etc/Dockerfile.in
+	scripts/simplepp -DDEVEL < etc/Dockerfile.in | \
+	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
+	docker buildx create --use 
+	docker buildx build --push --platform linux/amd64,linux/arm64 -t tlbailey/memesuite:$(VERSION)_ma_devel --build-arg CACHEBUST="`date`" -f $@ .
+
+# Create final multiple architecture Docker image and push to memesuite/memesuite repository.
+# Tag is $(VERSION).
+Dockerfile.ma: etc/Dockerfile.in
+	scripts/simplepp < etc/Dockerfile.in | \
+	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
+	docker buildx create --use 
+	docker buildx build --push --platform linux/amd64,linux/arm64 -t memesuite/memesuite:$(VERSION) --build-arg CACHEBUST="`date`" -f $@ .
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE 
 

@@ -263,11 +263,12 @@ void create_motifx_motif(ARRAYLST_T* phospho_seqs,
     // create the pattern name
     char* pattern_name = mm_malloc(strlen(pattern) + strlen(modname) + 3);
     pattern_name[0] = '\0';
-    strncat(pattern_name, pattern, strlen(pattern)/2);
-    strncat(pattern_name, "_", 1);
+    int p_over_2 = strlen(pattern)/2;
+    strncat(pattern_name, pattern, p_over_2);
+    strcat(pattern_name, "_");
     strncat(pattern_name, modname, strlen(modname));
-    strncat(pattern_name, "_", 1);
-    strncat(pattern_name, pattern + strlen(pattern)/2 + 1, strlen(pattern)/2);
+    strcat(pattern_name, "_");
+    strncat(pattern_name, pattern + p_over_2 + 1, p_over_2);
 
     // convert this count matrix into frequencies
     normalize_rows(0.0, result_count_matrix);

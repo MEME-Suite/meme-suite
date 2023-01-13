@@ -485,10 +485,12 @@ static bool read_psp(
     number = numberstring(psp_file, false, name, true); // ignore anything after W
 
     // Check that W is a number and is legal (>0)
-    if (number==NULL || sscanf(number, "%d", w) != 1 || *w <= 0) {
-      fprintf(stderr, "\nIllegal value for W: `%s' in PSP record with ID: `%s'.\n", 
-        number, name);
-      if (number != NULL) myfree(number);
+    if (number==NULL) {
+      fprintf(stderr, "\nIllegal value for W: `NULL' in PSP record with ID: `%s'.\n", name);
+      return(true);			// bad W
+    } else if (sscanf(number, "%d", w) != 1 || *w <= 0) {
+      fprintf(stderr, "\nIllegal value for W: `%s' in PSP record with ID: `%s'.\n", number, name);
+      myfree(number);
       return(true);			// bad W
     }
   }
