@@ -442,7 +442,7 @@ static inline bool fimo_score_site(
       break;
     }
     scaled_log_odds += get_matrix_cell(motif_position, aindex, pssm_matrix);
-  }
+  } // position
 
   if (scorable_site == true) {
 
@@ -474,14 +474,17 @@ static inline bool fimo_score_site(
       fprintf(stderr, "Assigning %d to scaled log-odds score.\n", max_log_odds);
       scaled_log_odds = (float) max_log_odds;
     }
+    // Round scores and pvalues to 10 significant digits so they will be consistent across platforms
+    // (especially cross-compiled Docker).
     *score = scaled_to_raw(scaled_log_odds, w, pssm->scale, pssm->offset);
+    RND(*score, 10, *score);
     *pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
+    RND(*pvalue, 10, *pvalue);
 
-  }
+  } // scorable_site
 
   return scorable_site;
-
-}
+} // fimo_score_site
 
 /*************************************************************************
  * Calculate and record the log-odds score and p-value for each 

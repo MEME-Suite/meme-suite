@@ -130,6 +130,25 @@ DEXTERN(char *, __crash_x__, NULL);
     y = 0;								\
   }									\
 }
+/*
+  round x to d significant digits unless less than 1, then round
+  to d total digits after the decimal point
+*/
+#define RND2(x, d, y) {                                                 \
+  if (fabs(x) < pow(10.0, -d)) {                                        \
+    y = 0;                                                              \
+  } else if ((x) > 0) {                                                 \
+    double _x_ = ((x) >= 1) ? (x) : (x+1);                              \
+    double _z_ = pow(10.0, ceil((d)-1-mylog10(_x_)));                   \
+    double _y_ = rint(_z_*(_x_))/_z_;                                   \
+    y = ((x) >= 1) ? _y_ : _y_ - 1;                                     \
+  } else if ((x) < 0) {                                                 \
+    double _x_ = ((x) <= -1) ? (-x) : (-(x)+1);                         \
+    double _z_ = pow(10.0, ceil((d)-1-mylog10(_x_)));                   \
+    double _y_ = -rint(_z_*((_x_)))/_z_;                                \
+    y = ((x) <= -1) ? _y_ : _y_ + 1;                                    \
+  }                                                                     \
+}
 
 /* the largest and smallest double precision numbers */
 #define BIG HUGE_VAL

@@ -6,9 +6,9 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.4.0",
-        "revision": "a811b14dc8b6882270e1887d7db8e534fdd55b99",
-        "release": "Tue Mar 9 17:38:20 2021 -0800",
+        "version": "5.5.1",
+        "revision": "7bcc0abb02f2d064b0c50875dbe62a8c93237b80",
+        "release": "Sat Jan 7 16:00:24 2023 -0800",
         "program": "AME",
         "cmd": [
           "ame", "--verbose", "1", "--method", "ranksum", "--scoring", "sum",
@@ -224,8 +224,8 @@
             "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "4.83e-11",
-            "evalue": "6.28e-10"
+            "corrected_pvalue": "4.85e-11",
+            "evalue": "6.31e-10"
           }, {
             "db": 0,
             "id": "MA0309.1",
@@ -278,8 +278,8 @@
             "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "2.25e-7",
-            "evalue": "2.92e-6"
+            "corrected_pvalue": "2.26e-7",
+            "evalue": "2.93e-6"
           }, {
             "db": 0,
             "id": "MA0079.1",
@@ -334,8 +334,8 @@
             "positive_thresh": 169,
             "true_positive_thresh": 0,
             "number_of_tests": 1,
-            "corrected_pvalue": "7.00e-4",
-            "evalue": "9.10e-3"
+            "corrected_pvalue": "7.02e-4",
+            "evalue": "9.12e-3"
           }, {
             "db": 0,
             "id": "MA0443.1",
@@ -515,7 +515,7 @@
             "true_positive_thresh": 0,
             "number_of_tests": 1,
             "corrected_pvalue": "6.35e-1",
-            "evalue": "8.25e0"
+            "evalue": "8.26e0"
           }
         ]
       };
@@ -533,6 +533,11 @@ var site_url = "https://meme-suite.org/meme";
 function $(el) {
   return document.getElementById(el);
 }
+
+/*
+	"new" icon
+*/
+var new_icon_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC";
 
 /*
  * See http://stackoverflow.com/a/5450113/66387
@@ -1066,10 +1071,19 @@ function add_cell(row, node, cls, click_action) {
  *
  * Add a header cell to the table row.
  */
-function add_header_cell(row, node, help_topic, cls, colspan) {
+function add_header_cell(row, node, help_topic, cls, colspan, is_new) {
   var th = document.createElement("th");
   if (node) th.appendChild(node);
   if (help_topic && help_topic !== "") th.appendChild(help_button(help_topic));
+  if (is_new && is_new !== "") {
+    var br = document.createElement("span");
+    br.innerHTML = "<br>";
+    th.appendChild(br);
+    var new_icon = document.createElement("img");
+    new_icon.src = new_icon_src;
+    new_icon.alt = "NEW";
+    th.appendChild(new_icon);
+  }
   if (cls && cls !== "") th.className = cls;
   if (typeof colspan == "number" && colspan > 1) th.colSpan = colspan;
   row.appendChild(th);
@@ -1091,7 +1105,7 @@ function add_text_cell(row, text, cls, action) {
  *
  * Add a text header cell to the table row.
  */
-function add_text_header_cell(row, text, help_topic, cls, action, colspan) {
+function add_text_header_cell(row, text, help_topic, cls, action, colspan, is_new) {
   var node = null;
   if (typeof(text) != 'undefined') {
     var nbsp = (help_topic ? "\u00A0" : "");
@@ -1118,7 +1132,7 @@ function add_text_header_cell(row, text, help_topic, cls, action, colspan) {
       node.style.cursor = "pointer";
     }
   }
-  add_header_cell(row, node, help_topic, cls, colspan);
+  add_header_cell(row, node, help_topic, cls, colspan, is_new);
 }
 
 function setup_help() {
@@ -4047,8 +4061,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -4657,9 +4670,9 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
-          <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          <i>BioRxiv</i>, August 24, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.08.23.457422v1">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -4702,8 +4715,8 @@ function get_citation_text(doc_type, extra) {
       return(extra + `
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
-          <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
+          <i>BioRxiv</i>, September 3, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.09.02.458722v1">[full text]</a>
         </span>
       `);
     default:
@@ -5270,14 +5283,14 @@ table.navigation * td
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#info_sec">Program information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="ame.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_1">
+      <a class="jump" href="ame.tsv">Results in TSV Format</a>&nbsp;<span id="results_help"></span>
       <script>
         make_help_button($("results_help"), "pop_results");
       </script>
       <script>
         if (data['options']['noseq'] == false) {
           document.write("&nbsp;&nbsp;|&nbsp;&nbsp;\n");
-          document.write('<a class="jump" href="sequences.tsv">Positive sequences for each motif</a>&nbsp;<span id="sequences_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_2">\n');
+          document.write('<a class="jump" href="sequences.tsv">Positive sequences for each motif</a>&nbsp;<span id="sequences_help"></span>\n');
           make_help_button($("sequences_help"), "pop_sequences");
         }
       </script>

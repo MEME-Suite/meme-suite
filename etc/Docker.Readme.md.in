@@ -1,4 +1,4 @@
-This is a Docker image for the [MEME Suite](@SOURCE_URL@) collection of tools for motif analysis. 
+This is the official Docker image for the [MEME Suite](@SOURCE_URL@) collection of tools for motif analysis. 
 It is produced by the MEME Suite development team.
 The MEME Suite Docker container is available under a limited, non-commercial
 use license.  See the [license details](@SOURCE_URL@/doc/copyright.html) here.

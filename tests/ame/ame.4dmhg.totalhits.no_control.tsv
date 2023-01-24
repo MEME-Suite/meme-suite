@@ -11,6 +11,6 @@ rank	motif_DB	motif_ID	motif_alt_ID	consensus	p-value	adj_p-value	E-value	tests	
 12	common/Jaspar-subset.meme	MA0140.1	Tal1::Gata1	CTGBNNNNNDSAGATAAG	2.54e-1	1.00e0	1.30e1	338	16.3	252	0
 13	common/Jaspar-subset2.meme	MA0443.1	btd	RRGGGGCGKR	3.22e-1	1.00e0	1.30e1	338	6.9	229	0
 
-# AME (Analysis of Motif Enrichment): Version 5.4.0 compiled on May 20 2021 at 11:57:07
+# AME (Analysis of Motif Enrichment): Version 5.5.1 compiled on Jan 16 2023 at 11:34:56
 # The format of this file is described at https://meme-suite.org/meme/doc/ame-output-format.html.
 # ame --verbose 1 --method 4dmhg --scoring totalhits --oc results/ame27 --evalue-report-threshold 100 --hit-lo-fraction 0.85 --bgfile --uniform-- common/Klf1-200-100.combined.fa common/Jaspar-subset.meme common/Jaspar-subset2.meme

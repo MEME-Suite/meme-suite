@@ -36,12 +36,16 @@
         <li><b>Bug Fixes</b>
           <ul>
 	    <li>STREME: Fixed bug that caused motifs to be incorrectly initialized.</li>
+	    <li>STREME: Added rounding of scores and p-values to ensure results are consistent across platforms.
+		Note--some STREME results will change slightly due to this bug fix.</li>
 	    <li>MEME: Fixed bug in discretize() that caused crashing with ANR model and very short sequences.</li>
 	    <li>upload-sequence-db: Fixed documentation in the installation guide.</li>
 	    <li>Macports: modified Portfile to remove building of libxml2 and libxslt.</li>
             <li>bed2fasta webserver: fixed name of log file (was "bedtofasta")</li>
 	    <li>AME: Fixed bug where input of &le; 2 sequences caused crash with Spearman CC chosen; 
 		mininum number of input sequences is now 3.</li>
+	    <li>AME: round PWM scores to 10 digits and print "U" differently so
+		results will be consistent across platforms (including Docker).</li>
           </ul>
        </ul>
     </p>

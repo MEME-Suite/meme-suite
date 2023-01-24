@@ -121,7 +121,7 @@ Dockerfile.ma_local: etc/Dockerfile.in
 	docker buildx create --use 
 	docker buildx build --push --platform linux/amd64,linux/arm64 -t tlbailey/memesuite:$(VERSION)_ma_local --build-arg CACHEBUST="`date`" -f $@ .
 
-# Create final multiple architecture Docker image and push to memesuite/memesuite repository.
+# Create final multiple architecture Docker image and push to tlbailey/memesuite repository.
 # Create development multiple architecture Docker image in tlbailey/memesuite repository.
 # Tag is $(VERSION)_ma_devel.
 # Don't delete meme-src or opal-src and include extra perl modules for testing.

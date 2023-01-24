@@ -1,9 +1,9 @@
 ********************************************************************************
 XSTREME - Motif Discovery and Enrichment Analysis
 ********************************************************************************
-MEME version 5.5.0 (Sun Oct 9 00:31:57 2022 -0700)
+MEME version 5.5.1 (Wed Sep 7 14:18:26 2022 -0700)
 
-For further information on how to interpret these results please access http://localhost:8080/meme_5.5.0.
+For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
 
 ********************************************************************************

@@ -2304,6 +2304,9 @@ AME_RESULT_T *ame_get_motif_score(
     rankings[i] = mm_malloc(sizeof(AME_RANK_T));
     rankings[i]->seq_idx = i;
     rankings[i]->pwm_score = scores[i];
+    // Round scores to 10 significant digits so they will be consistent across platforms
+    // (especially cross-compiled Docker).
+    RND(rankings[i]->pwm_score, 10, rankings[i]->pwm_score); 
     // Set FASTA score to input order if no scores were given or they were all the same.
     rankings[i]->f_score = fasta_scores ? get_array_item(i, seq_fscores) : i+1;
     rankings[i]->f_rank = (i+1);	// initialize f-ranks to input sequence order
@@ -2549,7 +2552,7 @@ void output_tsv_result(
     tsvwr("\t%i", result->fp);
     tsvwr("\t%.2f", result->neg > 0 ? (100.0 * result->fp)/result->neg : 0);
   } else if (RANKSUM_METHOD == options.pvalue_method) {
-    tsvwr("\t%.4g\t", result->u);
+    tsvwr("\t%.3e\t", result->u);
     print_log_value(options.tsv_output, result->log_pleft, 2);
     tsvwr("\t");
     print_log_value(options.tsv_output, result->log_pright, 2);

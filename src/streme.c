@@ -1120,6 +1120,7 @@ Sint sbm_processleaf(Uint leafnumber, Bref lcpnode, void *info)
     curr_score += srch_state->model->pssm[aindex][w-1];
     if (bg_order > 0) SUBLCBP(nodestdptr->head, w, srch_state->model->alen, srch_state->multiseq->lcbp, bg_order, curr_score);
     if (w >= srch_state->mindepth && w <= srch_state->maxdepth && curr_score >= srch_state->minscore) {
+      RND(curr_score, STREME_RND, curr_score);
       SETNODESCORE(srch_state, nodestdptr, w, curr_score); 
       PUSHARRAY(&(srch_state->matching_nodes[w]), Subtreedataptr, 128, nodestdptr);
     }
@@ -1183,6 +1184,7 @@ BOOL sbm_processbranch1(Bref nodeptr, void *info)
       SUBLCBP(nodestdptr->head, w, srch_state->model->alen, srch_state->multiseq->lcbp, bg_order, curr_score);
       modelstate.score = curr_score;
     }
+    RND(modelstate.score, STREME_RND, modelstate.score);
     modelstate.depth++;
     PUSHARRAY(&(srch_state->modelstate), Modelstate, 128, modelstate);
   }
@@ -2075,7 +2077,7 @@ void nested_subset_enrichment(
         total_pos_count += match->pos_zoops; 	// The total positive ZOOPS count for seeing if we've got all sites.
         // Count to add: minus the node's log_pvalue scaled by the fraction of its sites that are ZOOPS sites.
         double pos_scale = match->pos_count > 0 ? (double) match->pos_zoops / match->pos_count : 0;
-        double wgt_pos_count = -(match->log_pvalue) * pos_scale;
+        double wgt_pos_count = pos_scale ? -(match->log_pvalue) * pos_scale : 0;
         total_wgt_pos_count += wgt_pos_count;	// Total weighted count for normalizing the counts matrix.
         if (match->is_positive && wgt_pos_count > 0) {
           found_positive_match = True;
@@ -3186,6 +3188,7 @@ int main(int argc, char *argv[])
   ARRAY_T *back = NULL;				// space for the MEME-style background
   Multiseq *test_multiseq = NULL;
   Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, False, False, True, back, &test_multiseq);
+  // print_multiseq(multiseq);
   free_array(back);
 
   // Print the model header if we are outputting candidate motifs.

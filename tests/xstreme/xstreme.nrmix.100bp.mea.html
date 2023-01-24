@@ -6,9 +6,9 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.0",
-        "revision": "f2d477cd7042ca2aea22804f4c36acfd3765987b",
-        "release": "Wed Sep 7 14:18:26 2022 -0700",
+        "version": "5.5.1",
+        "revision": "a554a59e48eaddb19d9b58d1f1203a0851131047",
+        "release": "Thu Jan 12 16:57:06 2023 -0800",
         "cmd": [
           "xstreme", "--p", "common/nrmix.100bp.fa", "--oc",
           "results/xstreme5", "--verbosity", "0", "--m",
@@ -25,14 +25,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.012074,
+            "time": 0.015668,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme5/background",
             "status": 0,
             "oot": false,
-            "time": 0.009185,
+            "time": 0.01243,
             "outputs": [
               {
                 "name": "Background",
@@ -44,7 +44,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/sea_out --thresh 0.05 --order 2 --bfile results/xstreme5/background --seed 0 --align center --motif-pseudo 0.01 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 1.469639,
+            "time": 0.597058,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -62,14 +62,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme5/background --seed 0 --motif-pseudo 0.01 --p common/nrmix.100bp.fa --m results/xstreme5/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.095456,
+            "time": 0.051783,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme5/combined.meme results/xstreme5/combined.meme 1> results/xstreme5/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.073199,
+            "time": 0.07635,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -190,7 +190,7 @@
             "rank": 1,
             "sea_pvalue": "6.81e-006",
             "sea_evalue": "1.40e-003",
-            "sea_qvalue": "3.05e-004",
+            "sea_qvalue": "2.99e-004",
             "pgm_evalue": "1.40e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0035.3&rm=present&collection=CORE",
@@ -231,7 +231,7 @@
             "rank": 2,
             "sea_pvalue": "7.67e-006",
             "sea_evalue": "1.57e-003",
-            "sea_qvalue": "3.05e-004",
+            "sea_qvalue": "2.99e-004",
             "pgm_evalue": "1.57e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0466.1&rm=present&collection=CORE",
@@ -272,7 +272,7 @@
             "rank": 3,
             "sea_pvalue": "7.73e-006",
             "sea_evalue": "1.58e-003",
-            "sea_qvalue": "3.05e-004",
+            "sea_qvalue": "2.99e-004",
             "pgm_evalue": "1.58e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0501.1&rm=present&collection=CORE",
@@ -317,7 +317,7 @@
             "rank": 4,
             "sea_pvalue": "1.70e-005",
             "sea_evalue": "3.48e-003",
-            "sea_qvalue": "5.03e-004",
+            "sea_qvalue": "4.93e-004",
             "pgm_evalue": "3.48e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0591.1&rm=present&collection=CORE",
@@ -361,7 +361,7 @@
             "rank": 5,
             "sea_pvalue": "2.33e-005",
             "sea_evalue": "4.77e-003",
-            "sea_qvalue": "5.52e-004",
+            "sea_qvalue": "5.40e-004",
             "pgm_evalue": "4.77e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0036.2&rm=present&collection=CORE",
@@ -404,7 +404,7 @@
             "rank": 6,
             "sea_pvalue": "4.49e-005",
             "sea_evalue": "9.20e-003",
-            "sea_qvalue": "8.86e-004",
+            "sea_qvalue": "8.67e-004",
             "pgm_evalue": "9.20e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0102.3&rm=present&collection=CORE",
@@ -444,7 +444,7 @@
             "rank": 7,
             "sea_pvalue": "1.03e-004",
             "sea_evalue": "2.12e-002",
-            "sea_qvalue": "1.75e-003",
+            "sea_qvalue": "1.71e-003",
             "pgm_evalue": "2.12e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0478.1&rm=present&collection=CORE",
@@ -484,7 +484,7 @@
             "rank": 8,
             "sea_pvalue": "1.92e-004",
             "sea_evalue": "3.93e-002",
-            "sea_qvalue": "2.61e-003",
+            "sea_qvalue": "2.55e-003",
             "pgm_evalue": "3.93e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0062.2&rm=present&collection=CORE",
@@ -508,7 +508,7 @@
             "sea_site_distr": [
               0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0,
               2, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 2, 2,
-              1, 1, 0, 1, 1, 1, 2, 0, 0, 1, 0, 0, 1, 0, 1, 0, 2, 2, 0, 1, 0,
+              1, 1, 0, 1, 1, 1, 2, 0, 0, 1, 0, 1, 1, 0, 1, 0, 2, 2, 0, 1, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1,
               0, 0, 0, 0, 0, 0
             ],
@@ -525,7 +525,7 @@
             "rank": 9,
             "sea_pvalue": "1.98e-004",
             "sea_evalue": "4.06e-002",
-            "sea_qvalue": "2.61e-003",
+            "sea_qvalue": "2.55e-003",
             "pgm_evalue": "4.06e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0037.2&rm=present&collection=CORE",

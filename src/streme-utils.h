@@ -87,6 +87,9 @@ void mmcheckspaceleak(void);
 
 #define FLOAT_EPS 1e-10
 
+// Number of significant digits after rounding.
+#define STREME_RND 10
+
 // Print the current memory usage.
 // Activate with: make CFLAGS=" -O3 -DMEMORY_MONITOR" <program>
 #ifdef MEMORY_MONITOR
@@ -366,7 +369,7 @@ EXTERN int COMPINDEX[MAX_ALENGTH+1];
       fprintf(stderr, "ERROR: unknown objfun in %s\n", text); \
       exit(EXIT_FAILURE); \
     } \
-    RND((log_pvalue), 8, (log_pvalue)); \
+    RND2((log_pvalue), STREME_RND, (log_pvalue)); \
     (log_pvalue) = MIN(0, (log_pvalue)); \
   }
 
@@ -633,6 +636,8 @@ void append_to_multiseq(
 );
 
 void append_rc_to_multiseq (Multiseq *multiseq);
+
+void print_multiseq(Multiseq *multiseq); 
 
 void score_model_pssm(
   STREME_OPTIONS_T *options,            // STREME options

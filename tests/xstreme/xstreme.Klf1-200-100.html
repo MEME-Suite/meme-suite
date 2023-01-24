@@ -6,9 +6,9 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.0",
-        "revision": "f2d477cd7042ca2aea22804f4c36acfd3765987b",
-        "release": "Wed Sep 7 14:18:26 2022 -0700",
+        "version": "5.5.1",
+        "revision": "a554a59e48eaddb19d9b58d1f1203a0851131047",
+        "release": "Thu Jan 12 16:57:06 2023 -0800",
         "cmd": [
           "xstreme", "--p", "common/Klf1-200-100.fa", "--oc",
           "results/xstreme6", "--verbosity", "0", "--m",
@@ -26,21 +26,21 @@
             "cmd": "getsize common/Klf1-200-100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.012071,
+            "time": 0.012295,
             "outputs": []
           }, {
             "name": "count_control_seqs",
             "cmd": "getsize common/Klf1-200-100-shuffled.py2.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.011079,
+            "time": 0.011722,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/Klf1-200-100-shuffled.py2.fa results/xstreme6/background",
             "status": 0,
             "oot": false,
-            "time": 0.009625,
+            "time": 0.011417,
             "outputs": [
               {
                 "name": "Background",
@@ -52,7 +52,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme6/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile results/xstreme6/background --seed 0 --align center --evalue --thresh 0.2 --p common/Klf1-200-100.fa --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 1.910256,
+            "time": 2.252601,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -70,7 +70,7 @@
             "cmd": "meme -oc results/xstreme6/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme6/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.2 -p 6 -nostatus common/Klf1-200-100.fa",
             "status": 0,
             "oot": false,
-            "time": 4.772608,
+            "time": 5.255494,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -88,7 +88,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme6/sea_disc_out --qvalue --thresh 1 --order 2 --bfile results/xstreme6/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme6/meme_out/meme.xml --m results/xstreme6/streme_out/streme.xml --p common/Klf1-200-100.fa --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 0.072612,
+            "time": 0.177567,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -103,7 +103,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme6/sea_out --thresh 0.2 --order 2 --bfile results/xstreme6/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme6/meme_out/meme.xml --m results/xstreme6/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/Klf1-200-100.fa --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 0.580352,
+            "time": 0.420202,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -121,14 +121,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme6/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme6/background --seed 0 --motif-pseudo 0.01 --p common/Klf1-200-100.fa --m results/xstreme6/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.056868,
+            "time": 0.060191,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme6/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme6/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.680873,
+            "time": 0.988038,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -146,7 +146,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme6/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme6/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.288554,
+            "time": 0.436233,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -164,7 +164,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme6/combined.meme results/xstreme6/combined.meme 1> results/xstreme6/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.153032,
+            "time": 0.2272,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -176,7 +176,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme6/fimo_out_1 --bgfile results/xstreme6/background --motif 1-WGGGTGKGGCYBNNB results/xstreme6/streme_out/streme.xml common/Klf1-200-100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.036768,
+            "time": 0.047422,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -194,7 +194,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme6/fimo_out_2 --bgfile results/xstreme6/background --motif 2-SAGATAA results/xstreme6/streme_out/streme.xml common/Klf1-200-100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.037955,
+            "time": 0.046477,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -212,7 +212,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme6/fimo_out_3 --bgfile results/xstreme6/background --motif 5-AAGAGAAGG results/xstreme6/streme_out/streme.xml common/Klf1-200-100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.036829,
+            "time": 0.046469,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -230,7 +230,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme6/fimo_out_4 --bgfile results/xstreme6/background --motif 4-RMTCTGCTRGC results/xstreme6/streme_out/streme.xml common/Klf1-200-100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.038365,
+            "time": 0.048612,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -358,7 +358,7 @@
             "rank": 1,
             "sea_pvalue": "2.06e-014",
             "sea_evalue": "4.34e-012",
-            "sea_qvalue": "3.39e-012",
+            "sea_qvalue": "3.05e-012",
             "pgm_evalue": "9.31e-002",
             "pgm_evalue_accurate": true,
             "cluster": 1,
@@ -454,7 +454,7 @@
             "rank": 2,
             "sea_pvalue": "8.72e-014",
             "sea_evalue": "1.84e-011",
-            "sea_qvalue": "7.18e-012",
+            "sea_qvalue": "6.45e-012",
             "pgm_evalue": "4.20e-042",
             "pgm_evalue_accurate": true,
             "cluster": 1,
@@ -538,7 +538,7 @@
             "rank": 3,
             "sea_pvalue": "1.02e-012",
             "sea_evalue": "2.15e-010",
-            "sea_qvalue": "5.61e-011",
+            "sea_qvalue": "5.04e-011",
             "pgm_evalue": "1.35e-001",
             "pgm_evalue_accurate": true,
             "cluster": 2,
@@ -613,7 +613,7 @@
             "rank": 4,
             "sea_pvalue": "1.45e-011",
             "sea_evalue": "3.06e-009",
-            "sea_qvalue": "5.97e-010",
+            "sea_qvalue": "5.36e-010",
             "pgm_evalue": "3.06e-009",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0493.1&rm=present&collection=CORE",
@@ -653,7 +653,7 @@
             "rank": 5,
             "sea_pvalue": "4.78e-010",
             "sea_evalue": "1.01e-007",
-            "sea_qvalue": "1.57e-008",
+            "sea_qvalue": "1.41e-008",
             "pgm_evalue": "1.01e-007",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0039.2&rm=present&collection=CORE",
@@ -692,7 +692,7 @@
             "rank": 6,
             "sea_pvalue": "1.36e-009",
             "sea_evalue": "2.88e-007",
-            "sea_qvalue": "3.74e-008",
+            "sea_qvalue": "3.36e-008",
             "pgm_evalue": "2.88e-007",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0599.1&rm=present&collection=CORE",
@@ -731,7 +731,7 @@
             "rank": 7,
             "sea_pvalue": "1.53e-006",
             "sea_evalue": "3.22e-004",
-            "sea_qvalue": "3.60e-005",
+            "sea_qvalue": "3.23e-005",
             "pgm_evalue": "3.22e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0036.2&rm=present&collection=CORE",
@@ -774,7 +774,7 @@
             "rank": 8,
             "sea_pvalue": "1.89e-006",
             "sea_evalue": "3.98e-004",
-            "sea_qvalue": "3.89e-005",
+            "sea_qvalue": "3.49e-005",
             "pgm_evalue": "3.98e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0140.2&rm=present&collection=CORE",
@@ -820,7 +820,7 @@
             "rank": 9,
             "sea_pvalue": "1.09e-005",
             "sea_evalue": "2.29e-003",
-            "sea_qvalue": "1.99e-004",
+            "sea_qvalue": "1.78e-004",
             "pgm_evalue": "2.29e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0482.1&rm=present&collection=CORE",
@@ -860,7 +860,7 @@
             "rank": 10,
             "sea_pvalue": "8.65e-004",
             "sea_evalue": "1.83e-001",
-            "sea_qvalue": "1.43e-002",
+            "sea_qvalue": "1.28e-002",
             "pgm_evalue": "1.83e-001",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2014.genereg.net?ID=MA0516.1&rm=present&collection=CORE",
