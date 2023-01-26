@@ -25,14 +25,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.015668,
+            "time": 0.017864,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme5/background",
             "status": 0,
             "oot": false,
-            "time": 0.01243,
+            "time": 0.014929,
             "outputs": [
               {
                 "name": "Background",
@@ -44,7 +44,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/sea_out --thresh 0.05 --order 2 --bfile results/xstreme5/background --seed 0 --align center --motif-pseudo 0.01 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.597058,
+            "time": 0.712978,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -62,14 +62,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme5/background --seed 0 --motif-pseudo 0.01 --p common/nrmix.100bp.fa --m results/xstreme5/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.051783,
+            "time": 0.063746,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme5/combined.meme results/xstreme5/combined.meme 1> results/xstreme5/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.07635,
+            "time": 0.096387,
             "outputs": [
               {
                 "name": "Motif Alignment",

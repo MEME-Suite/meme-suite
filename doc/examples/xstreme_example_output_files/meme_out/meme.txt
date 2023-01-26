@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.0 (Release date: Wed Sep 7 14:18:26 2022 -0700)
+MEME version 5.5.1 (Release date: Thu Jan 12 16:57:06 2023 -0800)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -140,7 +140,7 @@ TT[TA]T[TC]TT[TA][TC][TC]T[TG]T[CT][TA]
 
 
 
-Time 92.31 secs.
+Time 656.59 secs.
 
 ********************************************************************************
 
@@ -215,7 +215,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 210 E= 3.5e-062
 
 
 
-Time 174.52 secs.
+Time 1009.19 secs.
 
 ********************************************************************************
 
@@ -292,7 +292,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 324 E= 1.3e-045
 
 
 
-Time 261.48 secs.
+Time 1386.31 secs.
 
 ********************************************************************************
 
@@ -377,7 +377,7 @@ CCA[CG][CT]AG[GA][GT]GGC[GA][CG][TC]
 
 
 
-Time 344.32 secs.
+Time 1640.32 secs.
 
 ********************************************************************************
 
@@ -446,7 +446,7 @@ CTTATCT
 
 
 
-Time 424.32 secs.
+Time 1896.71 secs.
 
 ********************************************************************************
 
@@ -531,7 +531,7 @@ letter-probability matrix: alength= 4 w= 15 nsites= 23 E= 8.9e-014
 
 
 
-Time 504.81 secs.
+Time 2113.35 secs.
 
 ********************************************************************************
 
@@ -616,7 +616,7 @@ TGCACTCCAGCCTGG
 
 
 
-Time 588.13 secs.
+Time 2348.07 secs.
 
 ********************************************************************************
 
@@ -693,7 +693,7 @@ AA[AT][CG]AGGAAGT
 
 
 
-Time 670.12 secs.
+Time 2572.79 secs.
 
 ********************************************************************************
 
@@ -770,7 +770,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 103 E= 3.1e-003
 
 
 
-Time 745.34 secs.
+Time 2818.72 secs.
 
 ********************************************************************************
 
@@ -855,7 +855,7 @@ letter-probability matrix: alength= 4 w= 15 nsites= 20 E= 2.8e-002
 
 
 
-Time 821.41 secs.
+Time 3055.43 secs.
 
 ********************************************************************************
 

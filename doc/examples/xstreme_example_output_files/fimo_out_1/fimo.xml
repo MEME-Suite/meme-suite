@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<fimo version="5.5.0" release="Wed Sep 7 14:18:26 2022 -0700">
+<fimo version="5.5.1" release="Thu Jan 12 16:57:06 2023 -0800">
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation=  xmlns:fimo="http://noble.gs.washington.edu/schema/fimo"
 >
@@ -43,11 +43,11 @@
 <motif name="1-CCASYAGRGGGCGCY" alt="STREME-1" width="15" best-possible-match="CCACCAGGGGGCGCC"/>
 <motif name="2-GCTGAGTCATN" alt="STREME-2" width="11" best-possible-match="GCTGAGTCATG"/>
 <motif name="3-GCGCATGCGCAC" alt="STREME-3" width="12" best-possible-match="GCGCATGCGCAC"/>
-<motif name="4-CACTTCCTGKT" alt="STREME-4" width="11" best-possible-match="CACTTCCTGTT"/>
-<motif name="5-AGATAAGG" alt="STREME-5" width="8" best-possible-match="AGATAAGG"/>
+<motif name="4-AGATAAGG" alt="STREME-4" width="8" best-possible-match="AGATAAGG"/>
+<motif name="5-CACTTCCTGKT" alt="STREME-5" width="11" best-possible-match="CACTTCCTGTT"/>
 <motif name="6-CCCCGCCCCCD" alt="STREME-6" width="11" best-possible-match="CCCCGCCCCCT"/>
 <motif name="7-CAAGATGGC" alt="STREME-7" width="9" best-possible-match="CAAGATGGC"/>
-<motif name="8-GGTCACGTGABBS" alt="STREME-8" width="13" best-possible-match="GGTCACGTGACGC"/>
+<motif name="8-GGTCACGTGAYGS" alt="STREME-8" width="13" best-possible-match="GGTCACGTGACGC"/>
 <background source="xstreme_example_output_files/background">
 <value letter="A">0.222</value>
 <value letter="C">0.278</value>
