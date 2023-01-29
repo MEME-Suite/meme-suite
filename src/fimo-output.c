@@ -221,7 +221,7 @@ void print_fimo_xml_file(
   }
   fputs("</background>\n", out);
   /*
-   * FIXME CEG 
+   * TODO CEG 
    * Use Patterns in cisml to get this information
   int num_incomplete_motifs = get_num_strings(incomplete_motifs);
     if (num_incomplete_motifs > 0) {
@@ -476,7 +476,7 @@ void fimo_print_match_table(
   FIMO_OPTIONS_T options
 ) {
 
-  // FIXME Handle output threshold
+  // TODO Handle output threshold
 
   // print table header
   char *table_header = NULL;

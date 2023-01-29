@@ -364,7 +364,7 @@ void ramen_getopt(int argc, char *argv[]) {
   }
 
   args.sequence_filename = argv[option_index];
-  args.motif_filenames = &argv[option_index+1]; // FIXME: must now iterate until argc getting all motif DB filenames
+  args.motif_filenames = &argv[option_index+1]; // TODO: must now iterate until argc getting all motif DB filenames
   args.number_motif_files = argc-option_index-1;
 
   /* Now validate the options.

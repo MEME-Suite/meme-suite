@@ -3,7 +3,7 @@
  * 
  * $Log$
  * Revision 1.1.1.1.2.1  2006/01/31 08:34:53  tbailey
- * Put FIXMEs where we branching search is messing up parallel MEME.
+ * Put TODOs where we branching search is messing up parallel MEME.
  *
  * Revision 1.1.1.1  2005/07/29 17:23:03  nadya
  * Importing from meme-3.0.14, and adding configure/make

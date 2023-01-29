@@ -509,7 +509,7 @@ static int global_max(
       if (value > max) {			// new maximum found
         n_ties = 0;				// no ties yet
         positions[0] = j;			// new maximum postion
-        // FIXME: We are assuming that priors are always symmetrical here.
+        // TODO: We are assuming that priors are always symmetrical here.
 	max = pY[j] + log_not_o[j]; 		// log (pY * Pr(site) * Pr(no overlap))
       } else if (value == max) {		// new candidate found 
         positions[++n_ties] = j;
@@ -576,7 +576,7 @@ static int local_max(
     next_j = MIN(w, last_j+1);			/* next possible maximum */
 
     for (j=0; j<=last_j; j++) {			/* subsequence */
-      // FIXME: We are assuming that priors are always symmetrical here.
+      // TODO: We are assuming that priors are always symmetrical here.
       int prob = pY[j]+log_not_o[j]; 		/* log (pY * Pr(site) * Pr(no overlap)) */
       if (j==next_j) n_maxima++;		/* candidate not exceeded */
       if (n_maxima >= MAX_LOCAL_MAXIMA) {	/* limit number of local maxima */
@@ -789,7 +789,7 @@ int align_top_subsequences(
       // much better, although its kind of a hack.
       // double esw = sw * s->not_o[y];		// Pr(site not overlapped)
       //
-      // FIXME: We are assuming that priors are always symmetrical here.
+      // TODO: We are assuming that priors are always symmetrical here.
       double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
       wN += esw;				/* total sequence wgt */
 

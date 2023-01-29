@@ -705,7 +705,7 @@ size_t read_sequences_from_fasta(
         &start,
         &end
       );
-      // FIXME: Genomic coord are currently coming back as 0-based
+      // TODO: Genomic coord are currently coming back as 0-based
       // Talk to Tim about this.
       ++start;
       ++end;

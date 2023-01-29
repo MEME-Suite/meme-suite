@@ -101,7 +101,7 @@ struct evomodel {
                    const char new_base, 
                    const double t,
                    const EVOMODEL_T* model);
-    // FIXME: Free string-list multiple times.
+    // TODO: Free string-list multiple times.
 };
 
 /****************************************************************************
@@ -181,7 +181,6 @@ EVOMODEL_T** make_motif_models(
       );
     }
     models[i] = model;
-    //FIXME: print_evomodel(model);
     free_array(site_specific_freqs);
   }
 

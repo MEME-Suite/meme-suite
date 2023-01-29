@@ -1160,11 +1160,11 @@ void ame_getopt(int argc, char *argv[]) {
       die("Failed to create output directory `%s' or already exists.\n", options.outputdir);
     }
     char *path = make_path_to_file(options.outputdir, TSV_FILENAME);
-    options.tsv_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+    options.tsv_output = fopen(path, "w"); //TODO: check for errors: MEME doesn't either and we at least know we have a good directory
     myfree(path);
     if (! options.noseq) {
       path = make_path_to_file(options.outputdir, SEQ_FILENAME);
-      options.seq_output = fopen(path, "w"); //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+      options.seq_output = fopen(path, "w"); //TODO check for errors: MEME doesn't either and we at least know we have a good directory
     } 
     myfree(path);
   }

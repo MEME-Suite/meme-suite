@@ -987,8 +987,8 @@ bool get_next_data_block_from_seq_reader_from_fasta_old(
     = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
 
   if (num_read == block_size) {
-    // Block is alread full, shift all elements in the block down by one position
-    // FIXME CEG: Inefficient, replace with circular buffer.
+    // Block is already full, shift all elements in the block down by one position
+    // TODO CEG: Inefficient, replace with circular buffer.
     memmove(raw_seq, raw_seq + 1, block_size - 1);
     num_read = block_size - 1;
     raw_seq[num_read] = 0;

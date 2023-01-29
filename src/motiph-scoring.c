@@ -290,7 +290,7 @@ static double pruning_algorithm(
             // Is it a gap character?
             if ((child_char == '-') || (child_char == '.')) {
               if (prior < min) {
-                // FIXME: Add a user-specified multiplicative factor.
+                // TODO: Add a user-specified multiplicative factor.
                 min = prior;
               }
             }

@@ -8534,7 +8534,7 @@ xmlXPathIdFunction(xmlXPathParserContextPtr ctxt, int nargs) {
 
 	ret = xmlXPathNodeSetCreate(NULL);
         /*
-         * FIXME -- in an out-of-memory condition this will behave badly.
+         * TODO -- in an out-of-memory condition this will behave badly.
          * The solution is not clear -- we already popped an item from
          * ctxt, so the object is in a corrupt state.
          */

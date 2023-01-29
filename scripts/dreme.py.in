@@ -425,7 +425,7 @@ def print_words(word_pvalues, alph):
             rc_word = get_rc(word, alph)
         else:
             rc_word = ''.join([' ' for s in word]) # make some whitespace the same length
-        # FIXME make ambiguous characters lower case for ease of viewing
+        # TODO make ambiguous characters lower case for ease of viewing
         #word = word.translate(string.maketrans("RYKMBVDHSWN", "rykmbvdhswn"))
         #rc_word = rc_word.translate(string.maketrans("RYKMBVDHSWN", "rykmbvdhswn"))
         # print the values after erasing
@@ -742,7 +742,7 @@ def re_extend_cores(re_pvalues, ngen, mink, maxk, maxw, log_add_pthresh,
         refine_from_consensus(re_pvalues, re, nref, pos_seqs, neg_seqs, alph, given_only)
     else:
         refine_from_re(re_pvalues, re, nref, pos_seqs, neg_seqs, alph, given_only)
-    #FIXME: trim Ns from ends?
+    #TODO: trim Ns from ends?
 
 
 def find_best_secondary_re(prim_re, pad, mink, maxk, ngen, log_add_pthresh, use_consensus, pos_seqs, neg_seqs, alph, given_only):
@@ -1069,7 +1069,7 @@ def word_refine(re_pvalues, candidate_pvalues, done_list, pos_seqs, neg_seqs, al
         for new_word in estimated_records:
             record = estimated_records[new_word]
             if record[4] < actual_record[4]:
-                #FIXME : this may never end if estimated pvalues are very low
+                #TODO: this may never end if estimated pvalues are very low
                 index = new_word
                 if not given_only:
                     index = min(new_word, get_rc(new_word, alph))
@@ -1754,7 +1754,7 @@ def main():
     # reset maxw to minw if maxw not given and minw is larger
     if minw > maxw:
         if maxw == -1:
-            maxw = minw # FIXME jj - this assignment looks like a mistake. I suggest max(maxk, minw)
+            maxw = minw # TODO jj - this assignment looks like a mistake. I suggest max(maxk, minw)
         else:
             print >> sys.stderr, "minw (%d) must not be greater than maxw (%d)" % (minw, maxw); sys.exit(1)
 

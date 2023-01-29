@@ -19,7 +19,7 @@
 /**************************************************************************
  * Convert an HMM to or from log form.
  *
- * Allocate space when converting to log form. FIXME
+ * Allocate space when converting to log form.  TODO
  **************************************************************************/
 void convert_to_from_log_hmm (
    bool to_log,              // Convert to log form?

@@ -232,7 +232,7 @@ bool read_one_fasta_segment
 
   // Extract information from the current sequence.
   if (*sequence != NULL) {
-    // FIXME CEG This is inefficient. We should really add a 
+    // TODO CEG This is inefficient. We should really add a 
     // method to allow setting the sequence in SEQ_T objects
     char *old_name = get_seq_name(*sequence);
     int len = strlen(old_name) + 1;
@@ -330,7 +330,7 @@ void new_read_many_fastas
 {
   int i_seq;         /* Index of the current sequence. */
   int num_allocated; /* Number of pointers currently allocated. */
-  char *desc = "";	// doesn't read FASTA descriptions (FIXME)
+  char *desc = "";	// doesn't read FASTA descriptions (TODO)
 
   /* Allocate initial memory. */
   num_allocated = NUM_ALLOC;

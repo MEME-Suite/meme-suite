@@ -540,6 +540,8 @@ void score_model_pssm(
           if (do_rc) rc_score += rc_score_adj;
         }
         // Round the score(s) so sorting will be consistent across platforms.
+        RND(score, RNDDIG, score);
+        if (do_rc) RND(rc_score, RNDDIG, rc_score);
         if (do_rc && rc_score > score) {
           score = rc_score;
           strand = '-';

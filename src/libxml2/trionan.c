@@ -694,7 +694,7 @@ TRIO_ARGS2((number, is_negative),
 #  if defined(USE_IEEE_754)
     *is_negative = trio_is_negative(number);
 #  else
-    *is_negative = TRIO_FALSE; /* FIXME */
+    *is_negative = TRIO_FALSE; /* TODO */
 #  endif
     return TRIO_FP_ZERO;
   }

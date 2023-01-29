@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "version": "5.5.1",
-        "revision": "a554a59e48eaddb19d9b58d1f1203a0851131047",
-        "release": "Thu Jan 12 16:57:06 2023 -0800",
+        "revision": "60542632163a11787c1ac4912d1072afbeb574aa",
+        "release": "Thu Jan 26 11:36:36 2023 -0800",
         "cmd": [
           "xstreme", "--p", "common/Klf1-200.fa", "--oc", "results/xstreme8",
           "--verbosity", "0", "--m",
@@ -26,21 +26,21 @@
             "cmd": "getsize common/Klf1-200.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.017933,
+            "time": 0.017108,
             "outputs": []
           }, {
             "name": "count_control_seqs",
             "cmd": "getsize common/Klf1-200-100-shuffled.py2.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.013458,
+            "time": 0.013913,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 110 < common/Klf1-200.fa 1> results/xstreme8/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.076197,
+            "time": 0.071163,
             "outputs": [
               {
                 "name": "Trimmed Primary Sequences",
@@ -52,7 +52,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 -pseudo 1 common/Klf1-200-100-shuffled.py2.fa results/xstreme8/background",
             "status": 0,
             "oot": false,
-            "time": 0.012348,
+            "time": 0.010552,
             "outputs": [
               {
                 "name": "Background",
@@ -64,7 +64,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme8/streme_out -dna --minw 4 --maxw 30 --order 1 --bfile results/xstreme8/background --seed 0 --align center --evalue --thresh 0.05 --p results/xstreme8/trimmed_primary_seqs --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 2.379224,
+            "time": 2.224893,
             "messages_file": "streme_msgs.txt",
             "outputs": [
               {
@@ -83,7 +83,7 @@
             "cmd": "meme -oc results/xstreme8/meme_out -mod zoops -minw 4 -maxw 30 -bfile results/xstreme8/background -markov_order 1 -seed 0 -dna -revcomp -evt 0.05 -p 6 -nostatus results/xstreme8/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 13.923402,
+            "time": 11.89806,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -101,7 +101,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme8/sea_disc_out --qvalue --thresh 1 --order 1 --bfile results/xstreme8/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme8/meme_out/meme.xml --m results/xstreme8/streme_out/streme.xml --p results/xstreme8/trimmed_primary_seqs --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 0.092755,
+            "time": 0.073232,
             "messages_file": "sea_disc_msgs.txt",
             "outputs": [
               {
@@ -117,7 +117,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme8/sea_out --thresh 0.05 --order 1 --bfile results/xstreme8/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme8/meme_out/meme.xml --m results/xstreme8/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p results/xstreme8/trimmed_primary_seqs --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 0.426073,
+            "time": 0.618723,
             "messages_file": "sea_msgs.txt",
             "outputs": [
               {
@@ -136,14 +136,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme8/distr_out --pvalue --thresh 1 --hofract 0 --order 1 --bfile results/xstreme8/background --seed 0 --motif-pseudo 0.01 --p common/Klf1-200.fa --m results/xstreme8/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.115707,
+            "time": 0.151612,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme8/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme8/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.575111,
+            "time": 0.414053,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -161,7 +161,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme8/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme8/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.399746,
+            "time": 0.28819,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -179,7 +179,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme8/combined.meme results/xstreme8/combined.meme 1> results/xstreme8/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.133439,
+            "time": 0.100569,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -191,7 +191,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme8/fimo_out_1 --bgfile results/xstreme8/background --motif 2-SAGATAA results/xstreme8/streme_out/streme.xml common/Klf1-200.fa",
             "status": 0,
             "oot": false,
-            "time": 0.1406,
+            "time": 0.111187,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -209,7 +209,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme8/fimo_out_2 --bgfile results/xstreme8/background --motif RGCCACACCCW results/xstreme8/meme_out/meme.xml common/Klf1-200.fa",
             "status": 0,
             "oot": false,
-            "time": 0.164669,
+            "time": 0.132873,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -227,7 +227,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme8/fimo_out_3 --bgfile results/xstreme8/background --motif 3-TAACAGAAAC results/xstreme8/streme_out/streme.xml common/Klf1-200.fa",
             "status": 0,
             "oot": false,
-            "time": 0.137613,
+            "time": 0.107804,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -480,10 +480,10 @@
               0, 0, 0, 0, 0, 0, 1, 0, 0, 2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
               0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0,
               1, 0, 0, 1, 0, 2, 0, 0, 1, 1, 1, 0, 1, 3, 2, 1, 2, 2, 1, 0, 1,
-              1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 2, 0, 0, 1, 0, 3, 0,
+              1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 3, 0,
               0, 1, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 2, 1, 1, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 1, 0, 0, 0,
-              0, 1, 1, 0, 0, 2, 0, 1, 0, 0, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0,
+              0, 1, 1, 0, 0, 2, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1,
               0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -701,7 +701,7 @@
             "sea_site_distr": [
               0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,

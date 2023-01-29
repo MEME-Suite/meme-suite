@@ -198,7 +198,7 @@ static void plProcExecChild(struct plProc* proc, int stdinFd, int stdoutFd, int 
 /* child part of process startup. */
 {
 plProcSetup(proc, stdinFd, stdoutFd, stderrFd);
-/* FIXME: add close-on-exec startup error reporting here */
+/* TODO: add close-on-exec startup error reporting here */
 execvp(proc->cmd[0], proc->cmd);
 errnoAbort("exec failed: %s", proc->cmd[0]);
 }

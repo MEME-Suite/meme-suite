@@ -225,7 +225,7 @@ void forward_algorithm
   int       i_row;   // Index of current row in dp matrix.
   int       i_col;   // Index of current column in dp matrix.
   const int num_states = the_log_hmm->num_states; // Number of states in HMM.
-  //FIXME: handle motif scoring here!
+  //TODO: handle motif scoring here!
   bool motif_scoring = false;
 
   // Initialize the first column to zeroes.

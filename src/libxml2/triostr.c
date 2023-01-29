@@ -956,7 +956,7 @@ TRIO_ARGS2((string, delimiters),
    decimal_point ::= '.'
    @endverbatim
 */
-/* FIXME: Add EBNF for hex-floats */
+/* TODO: Add EBNF for hex-floats */
 TRIO_STRING_PUBLIC trio_long_double_t
 trio_to_long_double
 TRIO_ARGS2((source, endp),
@@ -1457,7 +1457,7 @@ TRIO_ARGS1((self),
   assert(self);
 
   result = self->content;
-  /* FIXME: Allocate new empty buffer? */
+  /* TODO: Allocate new empty buffer? */
   self->content = NULL;
   self->length = self->allocated = 0;
   return result;

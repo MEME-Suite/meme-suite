@@ -1938,8 +1938,6 @@ static MOTIF_STATS_T* calculate_best_distance(
   long pve_sites = compute_distance_enrichment(options, ref_point, seq_len, mlen, pve_scores, 
     &threshold, &distance, // &sd, 
     &log_pv, &n_tests, sequences);
-//FIXME
-//fprintf(stderr, "threshold %f distance %f SD %f pv %g\n", threshold, distance, sd, exp(log_pv));
 
   // Compute the adjusted p-value
   double log_adj_pvalue = LOGEV(log(n_tests), log_pv);

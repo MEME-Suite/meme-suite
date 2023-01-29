@@ -573,7 +573,7 @@ xsltNumberFormatGetAnyLevel(xsltTransformContextPtr context,
 	/* process current node */
 	if (count == NULL) {
 	    if ((node->type == cur->type) &&
-		/* FIXME: must use expanded-name instead of local name */
+		/* TODO: must use expanded-name instead of local name */
 		xmlStrEqual(node->name, cur->name)) {
 		    if ((node->ns == cur->ns) ||
 		        ((node->ns != NULL) &&

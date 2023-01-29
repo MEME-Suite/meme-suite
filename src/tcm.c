@@ -88,7 +88,7 @@ double tcm_e_step(
       // log ( Pr(X_ij | Z_ij=1, \theta1) \lambda P_ij )
       double log_pXijtheta1 = log_lambda + log_Pij;
       double log_pXijtheta1n = 0;
-      // FIXME: this will change if P_i,j != P_i,-j
+      // TODO: this will change if P_i,j != P_i,-j
       if (invcomp) log_pXijtheta1n = log_pXijtheta1;
 
       /* calculate the probability of positions in the site under the

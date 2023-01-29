@@ -234,7 +234,7 @@ xsltFunctionLocalTime(xmlXPathParserContextPtr ctxt, int nargs) {
 
 
     /*
-     * FIXME: it's been too long since I did manual memory management.
+     * TODO: it's been too long since I did manual memory management.
      * (I swore never to do it again.) Does this introduce a memory leak?
      */
     local_tm = localtime(&gmt);
@@ -246,7 +246,7 @@ xsltFunctionLocalTime(xmlXPathParserContextPtr ctxt, int nargs) {
     lmt = gmt - timezone;
 
     /*
-     * FIXME: it's been too long since I did manual memory management.
+     * TODO: it's been too long since I did manual memory management.
      * (I swore never to do it again.) Does this introduce a memory leak?
      */
     local_tm = localtime(&lmt);

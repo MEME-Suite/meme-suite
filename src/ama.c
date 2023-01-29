@@ -432,7 +432,7 @@ void post_process(CISML_T* cisml, ARRAYLST_T* motifs, bool normalize_scores){
     PATTERN_T* pattern = get_cisml_patterns(cisml)[m_index];
     double maxscore = 1;
     
-    // FIXME: This should be done to the PSSM, not the individual scores!!!
+    // TODO: This should be done to the PSSM, not the individual scores!!!
     // Normalize the scores to RMA format if necessary.
     if (normalize_scores) {
       int k;
@@ -1024,11 +1024,11 @@ int main(int argc, char **argv) {
       exit(1);
     }
     path = make_path_to_file(options.out_dir, text_filename);
-    //FIXME check for errors: MEME doesn't either and we at least know we have a good directory
+    //TODO check for errors: MEME doesn't either and we at least know we have a good directory
     text_output = fopen(path, "w");
     free(path);
     path = make_path_to_file(options.out_dir, cisml_filename);
-    //FIXME check for errors
+    //TODO check for errors
     cisml_output = fopen(path, "w");
     free(path);
     print_cisml(cisml_output, cisml, true, NULL, false);

@@ -2593,7 +2593,7 @@ TRIO_ARGS5((self, wstring, flags, width, precision),
  *  and string representations performed by the libray routine in
  *  <stdio.h>"
  */
-/* FIXME: handle all instances of constant long-double number (L)
+/* TODO: handle all instances of constant long-double number (L)
  *   and *l() math functions.
  */
 TRIO_PRIVATE void
@@ -5155,7 +5155,7 @@ TrioGetCollation(TRIO_NOARGS)
 /*************************************************************************
  * TrioGetCharacterClass
  *
- * FIXME:
+ * TODO:
  *  multibyte
  */
 TRIO_PRIVATE int
@@ -5248,7 +5248,7 @@ TRIO_ARGS4((format, indexPointer, flagsPointer, characterclass),
 	    {
 	    case QUALIFIER_DOT: /* Collating symbol */
 	      /*
-	       * FIXME: This will be easier to implement when multibyte
+	       * TODO: This will be easier to implement when multibyte
 	       * characters have been implemented. Until now, we ignore
 	       * this feature.
 	       */
@@ -5754,7 +5754,7 @@ TRIO_ARGS4((self, target, flags, width),
 /*************************************************************************
  * TrioReadGroup
  *
- * FIXME: characterclass does not work with multibyte characters
+ * TODO: characterclass does not work with multibyte characters
  */
 TRIO_PRIVATE BOOLEAN_T
 TrioReadGroup
@@ -5791,7 +5791,7 @@ TRIO_ARGS5((self, target, characterclass, flags, width),
 /*************************************************************************
  * TrioReadDouble
  *
- * FIXME:
+ * TODO:
  *  add long double
  *  handle base
  */

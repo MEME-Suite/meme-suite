@@ -1094,7 +1094,7 @@ EOF
       # flag for every libtool invocation.
       # allow_undefined=no
 
-      # FIXME: Unfortunately, there are problems with the above when trying
+      # TODO: Unfortunately, there are problems with the above when trying
       # to make a dll which has undefined symbols, in which case not
       # even a static library is built.  For now, we need to specify
       # -no-undefined on the libtool link line when we can be certain
@@ -1474,7 +1474,7 @@ EOF
 	;;
 
       -allow-undefined)
-	# FIXME: remove this flag sometime in the future.
+	# TODO: remove this flag sometime in the future.
 	$echo "$modename: \`-allow-undefined' is deprecated because it is the default" 1>&2
 	continue
 	;;
@@ -3015,7 +3015,7 @@ EOF
 	  eval tmp_libs=\"\$$var\"
 	  new_libs=
 	  for deplib in $tmp_libs; do
-	    # FIXME: Pedantically, this is the right thing to do, so
+	    # TODO: Pedantically, this is the right thing to do, so
 	    #        that some nasty dependency loop isn't accidentally
 	    #        broken:
 	    #new_libs="$deplib $new_libs"
@@ -6595,7 +6595,7 @@ relink_command=\"$relink_command\""
 	      done
 	      IFS="$save_ifs"
 	    fi
-	    # FIXME: should reinstall the best remaining shared library.
+	    # TODO: should reinstall the best remaining shared library.
 	    ;;
 	  esac
 	fi

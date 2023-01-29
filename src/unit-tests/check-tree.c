@@ -15,7 +15,7 @@
 /*******************************************************************
  * This functions tests reading an alignment into memory from a
  * clustalw file.
- * FIXME this doesn't appear to actually test anything?!
+ * TODO this doesn't appear to actually test anything?!
  ********************************************************************/
 START_TEST(test_get_leaf_distances) {
   TREE_T *tree = read_tree_from_file("yeast.tree");

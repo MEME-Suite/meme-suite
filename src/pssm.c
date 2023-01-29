@@ -1101,7 +1101,7 @@ PSSM_T* build_matrix_pssm(
   // create the pssm
   PSSM_T* pssm = allocate_pssm(alphabet, w, asize, 0);
   pssm->matrix_is_log = true;
-  //FIXME what if the matrix is too large because of ambiguous characters?!
+  //TODO what if the matrix is too large because of ambiguous characters?!
   copy_matrix(matrix, pssm->matrix); 
 
   // Scale the pssm and set the scale and offset in the PSSM object.
@@ -1249,7 +1249,7 @@ double get_ama_pv(
   int n_1, n_2; 
   int gc_1, gc_2;
   // Sequence length bins:
-  // FIXME: test if linear n-axis better
+  // TODO: test if linear n-axis better
   double seq_n_bin = my_log2(n);        // make n-axis logarithmic
   n_1 = floor(seq_n_bin);
   n_2 = n_1 == seq_n_bin ? n_1 : n_1 + 1;       // avoid making extra table if on boundary

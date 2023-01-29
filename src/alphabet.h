@@ -464,7 +464,7 @@ ARRAY_T* get_mast_frequencies(ALPH_T *alph, bool has_ambigs, bool translate);
 
 /*
  * Load the non-redundant database frequencies into the array.
- * FIXME broken function, currently aliased to get_uniform_frequencies
+ * TODO: broken function, currently aliased to get_uniform_frequencies
  */
 ARRAY_T* get_nrdb_frequencies(ALPH_T *alph, ARRAY_T* freqs);
 

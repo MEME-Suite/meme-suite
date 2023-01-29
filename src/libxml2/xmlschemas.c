@@ -2643,7 +2643,7 @@ xmlSchemaFacetErr(xmlSchemaAbstractCtxtPtr actxt,
 
 	    char len[25], actLen[25];
 
-	    /* FIXME, TODO: What is the max expected string length of the
+	    /* TODO: What is the max expected string length of the
 	    * this value?
 	    */
 	    if (nodeType == XML_ATTRIBUTE_NODE)
@@ -13201,7 +13201,7 @@ xmlSchemaResolveElementReferences(xmlSchemaElementPtr elemDecl,
 	xmlSchemaElementPtr substHead;
 
 	/*
-	* FIXME TODO: Do we need a new field in _xmlSchemaElement for
+	* TODO: Do we need a new field in _xmlSchemaElement for
 	* substitutionGroup?
 	*/
 	substHead = xmlSchemaGetElem(ctxt->schema, elemDecl->substGroup,

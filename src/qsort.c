@@ -1,7 +1,7 @@
 #include <stdio.h>
 static void rqsort();
 
-/* FIXME: This file has no header, no author, no copyright.  I don't
+/* TODO: This file has no header, no author, no copyright.  I don't
    understand why it's even here.  I renamed the qsort function to
    tims_qsort so it wouldn't get used by my code.  Otherwise, it
    causes my code (scored-sites.c) to run forever.  With the system

@@ -228,7 +228,7 @@ START_TEST(test_k2_model) {
   double t;
   for (t = 0.0; t < 2.0; t += 0.2) {
     // Analytic express for K2 model
-    // From "Biological Sequence Analysis, page FIXME"
+    // From "Biological Sequence Analysis, page TODO"
     double st = 0.25 * (1.0 
       - exp(-2.0 * rate * t /(transition_transversion + 1.0)));
     double ut = 0.25 * (1.0 

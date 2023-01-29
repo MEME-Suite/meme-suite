@@ -116,7 +116,7 @@ MATRIX_T *reorder_matrix(
 
   out_matrix = allocate_matrix(alen2, alen2);
 
-  //FIXME should probably be rewritten to use alph_index
+  //TODO: should probably be rewritten to use alph_index
   for (i = 0; i < alen2; i++) {
     int ii = strchr(source_alphabet_string, alph_char(target_alphabet, i)) - source_alphabet_string;
     for (j = 0; j < alen2; j++) {
@@ -166,7 +166,7 @@ MATRIX_T* gen_pam_matrix(
                                 */
 )
 {
-  //FIXME this only works with DNA and PROTEIN alphabets
+  //TODO: this only works with DNA and PROTEIN alphabets
   assert(alph != NULL && (alph_is_builtin_dna(alph) || alph_is_builtin_protein(alph)));
   int i, j;
   MATRIX_T *matrix, *mul;

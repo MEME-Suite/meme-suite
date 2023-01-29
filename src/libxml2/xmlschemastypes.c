@@ -1921,7 +1921,7 @@ xmlSchemaWhiteSpaceReplace(const xmlChar *value) {
     if (*cur == 0)
 	return (NULL);
     ret = xmlStrdup(value);
-    /* TODO FIXME: I guess gcc will bark at this. */
+    /* TODO : I guess gcc will bark at this. */
     mcur = (xmlChar *)  (ret + (cur - value));
     do {
 	if ( ((*mcur) == 0xd) || ((*mcur) == 0x9) || ((*mcur) == 0xa) )
@@ -5185,7 +5185,7 @@ xmlSchemaValidateLengthFacetInternal(xmlSchemaFacetPtr facet,
 	    case XML_SCHEMAS_NCNAME:
 	    case XML_SCHEMAS_ID:		
 		/*
-		* FIXME: What exactly to do with anyURI?
+		* TODO : What exactly to do with anyURI?
 		*/
 	    case XML_SCHEMAS_ANYURI:
 		if (value != NULL)

@@ -719,7 +719,7 @@ static void fimo_build_pssms(
   PSSM_T **rev_pssm
 ) {
   // Build PSSM for motif and tables for p-value calculation.
-  // FIXME: the non-averaged freqs should be used for p-values
+  // TODO: the non-averaged freqs should be used for p-values
   *pos_pssm = build_motif_pssm(
      motif, 
      bg_freqs, 
@@ -757,7 +757,7 @@ static void fimo_build_pssms(
 
   // If needed, build the PSSM for the reverse complement motif.
   if (options.scan_both_strands) {
-    // FIXME: the non-averaged freqs should be used for p-values
+    // TODO: the non-averaged freqs should be used for p-values
     *rev_pssm = build_motif_pssm(
       rev_motif, 
       bg_freqs, 

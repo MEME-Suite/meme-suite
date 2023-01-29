@@ -339,7 +339,7 @@ void write_mhmm_xml(
   fprintf(model_file, "</command_line>\n");
 
   // Start the alphabet element
-  // TODO FIXME make output support custom alphabets
+  // TODO make output support custom alphabets
   fprintf(model_file, "<alphabet");
   fprintf(
     model_file, 

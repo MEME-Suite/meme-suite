@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "version": "5.5.1",
-        "revision": "a554a59e48eaddb19d9b58d1f1203a0851131047",
-        "release": "Thu Jan 12 16:57:06 2023 -0800",
+        "revision": "60542632163a11787c1ac4912d1072afbeb574aa",
+        "release": "Thu Jan 26 11:36:36 2023 -0800",
         "cmd": [
           "xstreme", "--p", "common/Klf1-200-100.fa", "--oc",
           "results/xstreme6", "--verbosity", "0", "--m",
@@ -26,21 +26,21 @@
             "cmd": "getsize common/Klf1-200-100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.015154,
+            "time": 0.014328,
             "outputs": []
           }, {
             "name": "count_control_seqs",
             "cmd": "getsize common/Klf1-200-100-shuffled.py2.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.0143,
+            "time": 0.013801,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/Klf1-200-100-shuffled.py2.fa results/xstreme6/background",
             "status": 0,
             "oot": false,
-            "time": 0.013257,
+            "time": 0.012433,
             "outputs": [
               {
                 "name": "Background",
@@ -52,7 +52,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme6/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile results/xstreme6/background --seed 0 --align center --evalue --thresh 0.2 --p common/Klf1-200-100.fa --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 2.84449,
+            "time": 2.510081,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -70,7 +70,7 @@
             "cmd": "meme -oc results/xstreme6/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme6/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.2 -p 6 -nostatus common/Klf1-200-100.fa",
             "status": 0,
             "oot": false,
-            "time": 6.131132,
+            "time": 5.035654,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -88,7 +88,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme6/sea_disc_out --qvalue --thresh 1 --order 2 --bfile results/xstreme6/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme6/meme_out/meme.xml --m results/xstreme6/streme_out/streme.xml --p common/Klf1-200-100.fa --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 0.090104,
+            "time": 0.071106,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -103,7 +103,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme6/sea_out --thresh 0.2 --order 2 --bfile results/xstreme6/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme6/meme_out/meme.xml --m results/xstreme6/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/Klf1-200-100.fa --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 0.406848,
+            "time": 0.564277,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -121,14 +121,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme6/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme6/background --seed 0 --motif-pseudo 0.01 --p common/Klf1-200-100.fa --m results/xstreme6/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.055455,
+            "time": 0.096474,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme6/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme6/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.908826,
+            "time": 0.638987,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -146,7 +146,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme6/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme6/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.377439,
+            "time": 0.28172,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -164,7 +164,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme6/combined.meme results/xstreme6/combined.meme 1> results/xstreme6/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.192076,
+            "time": 0.154738,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -176,7 +176,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme6/fimo_out_1 --bgfile results/xstreme6/background --motif 1-WGGGTGKGGCYBNNB results/xstreme6/streme_out/streme.xml common/Klf1-200-100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.053963,
+            "time": 0.041114,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -194,7 +194,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme6/fimo_out_2 --bgfile results/xstreme6/background --motif 2-SAGATAA results/xstreme6/streme_out/streme.xml common/Klf1-200-100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.052129,
+            "time": 0.039473,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -212,7 +212,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme6/fimo_out_3 --bgfile results/xstreme6/background --motif 5-AAGAGAAGG results/xstreme6/streme_out/streme.xml common/Klf1-200-100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.050067,
+            "time": 0.040653,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -230,7 +230,7 @@
             "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme6/fimo_out_4 --bgfile results/xstreme6/background --motif 4-RMTCTGCTRGC results/xstreme6/streme_out/streme.xml common/Klf1-200-100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.051355,
+            "time": 0.041343,
             "outputs": [
               {
                 "name": "FIMO GFF",

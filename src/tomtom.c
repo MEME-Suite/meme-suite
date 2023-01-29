@@ -248,7 +248,7 @@ static void create_logo(MOTIF_DB_T *target_db, MOTIF_T *target,
 /**************************************************************************
  * Create a lookup table for the pv.
  *
- * FIXME: document what this really does!
+ * TODO: document what this really does!
  *
  **************************************************************************/
 void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int range,

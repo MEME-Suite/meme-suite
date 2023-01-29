@@ -405,7 +405,6 @@ HASH_TABLE_ENTRY *hash_lookup_internal(
 {
   /* compute the position in hash table of entry */
   *hash_value = hash_keys(key1, key2, ht->n);
-//FIXME
   assert(*hash_value >= 0);
   /* get collision list for this hash index */
   HASH_TABLE_ENTRY *hte = ht->table[*hash_value];

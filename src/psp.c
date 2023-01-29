@@ -259,7 +259,7 @@ void psp_renormalize(
 )
 {
   // check for improper/unneccesary call
-  assert(mtype == Oops || mtype == Zoops);	// PM FIXME need to add Tcm
+  assert(mtype == Oops || mtype == Zoops);	// PM TODO need to add Tcm
 
   if (dataset->log_psp_w == new_w) return;	// nothing needed
 

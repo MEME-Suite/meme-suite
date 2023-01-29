@@ -67,7 +67,7 @@ static char get_motif_id_char
 
   // Get position where ID starts relative to start of motif.
   id_start = id_width <= m_width ? ((m_width - id_width) / 2) : 0;
-  // FIXME: (tlb) The following if() was put in to make the smoke tests of mhmm
+  // TODO: (tlb) The following if() was put in to make the smoke tests of mhmm
   // pass.  It should be removed and the smoke test comparison files changed.
   if (m_width % 2 == 0 && id_width % 2 == 0) {
     id_start++; 

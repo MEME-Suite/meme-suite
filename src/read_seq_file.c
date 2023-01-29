@@ -604,7 +604,7 @@ void shuffle_dataset_letters(
       // Create a shuffled copy of the sequence.
       char *shuf = NULL; Resize(shuf, length+1, char);
       shuf[length] = '\0';
-      //FIXME replace with simple call to ushuffle()
+      //TODO replace with simple call to ushuffle()
       ushuffle1(s->seq, length, kmer);
       ushuffle2(shuf);
       // Create a new sample.
@@ -731,7 +731,7 @@ static SAMPLE *create_sample(
     // convert anything that's not a core alphabet symbol into wildcard
     int e = alph_encodec(alph, sequence[i]);
     new1->res[i] = e;
-    // FIXME: make resic obsolete
+    // TODO : make resic obsolete
     if (new1->resic) new1->resic[length-i-1] = alph_complement(alph, e);
     new1->weights[i] = 1.0;
   }

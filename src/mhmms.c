@@ -208,7 +208,7 @@ void print_parameters(
     fprintf(out_stream, "  P-value threshold for motif hits: %g\n", p_threshold);
   }
   if (alph_has_complement(alph)) {
-    // FIXME: Add this if we ever implement scoring both strands.
+    // TODO: Add this if we ever implement scoring both strands.
     //fprintf(out_stream, "  Matches can be on: %s\n", 
     //	   both_strands ? "either strand" : "given strand only");
     if (both_strands) both_strands = true;	// prevent compiler warning
@@ -749,7 +749,7 @@ void store_sequence
     score_set->scores[score_set->n].nhits = nhits;
     score_set->scores[score_set->n].span = span;
     if (length > score_set->max_t) score_set->max_t = length;
-    // FIXME:  Bill: do I need to worry about the sequence offset if
+    // TODO:  Bill: do I need to worry about the sequence offset if
     // the match doesn't contain the whole sequence?
     if (has_seq_gc(sequence)) { // save GC content
       // the GC count is (gc[match_end] - gc[match_start-1])
@@ -1535,7 +1535,7 @@ int main (int argc, char *argv[])
   // Force motif_scoring if using p-value scoring.
   if (use_pvalues) motif_scoring = true;
 
-  // FIXME: both-strands not implemented
+  // TODO: both-strands not implemented
   if (both_strands) {
     die("Sorry, -both-strands not yet implemented.");
   }
@@ -1659,7 +1659,7 @@ int main (int argc, char *argv[])
 				 the_log_hmm,
 				 &motif_score_matrix);
     } else {
-      //FIXME: remove 
+      //TODO: remove 
       motif_score_matrix = NULL;
     }
 
@@ -1682,7 +1682,7 @@ int main (int argc, char *argv[])
 			get_int_sequence(sequence),
 			get_seq_length(sequence),
 			the_log_hmm,
-			//motif_score_matrix, // FIXME
+			//motif_score_matrix, // TODO
 			dp_matrix,
 			this_match
 			);
@@ -1787,7 +1787,7 @@ int main (int argc, char *argv[])
     output_width,
     e_threshold,
     sort_output, 
-    NULL, // FIXME: GFF output?
+    NULL, // TODO: GFF output?
     stdout
   );
 

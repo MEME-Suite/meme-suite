@@ -184,7 +184,7 @@ void copy_mhmm
   copy_string(&(new_mhmm->description), an_mhmm->description);
   copy_string(&(new_mhmm->motif_file), an_mhmm->motif_file);
   copy_string(&(new_mhmm->sequence_file), an_mhmm->sequence_file);
-  // FIXME: Copy hot states array.
+  // TODO: Copy hot states array.
   new_mhmm->num_hot_states = an_mhmm->num_hot_states;
 
   /* Copy each state. */

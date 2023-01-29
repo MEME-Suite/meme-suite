@@ -90,7 +90,7 @@ typedef enum {NORMAL, X_ONLY, ALL, NO_POINT_B} POINT_BRANCHES;
 
 // tlb 6-18-99; added with wgt_total_res 
 // TLB 8-OCT-2018; added the scale factor to account for just the included sequences
-//FIXME revert
+//TODO revert
 //#define wps(d, w, inc) ( MAX (wps1(d, w, inc), 2) )
 //#define wps1(d, w, inc) ( (d)->wgt_total_res - ((d)->n_samples * ( (w) - 1) ) )
 #define wps(d, w, inc) ( MAX (wps1(d, w, inc), 2) )

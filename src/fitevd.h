@@ -27,7 +27,7 @@
 #define EV(p, n) \
         (((p)*(n) < .001) ? (p)*(n) : 1.0 - pow((1.0 - (p)), (double)(n)))
 
-//FIXME: TLB global for printing score sets
+//TODO: TLB global for printing score sets
 extern char *OUTPUT_DIRNAME;
 
 /******************************************************************************/
@@ -306,7 +306,7 @@ extern SCORE_SET *set_up_score_set(
 );
 
 #ifdef DEBUG_SCORE
-//FIXME CEG
+//TODO CEG
 void print_score_set(DISTR_T dtype, SCORE_SET score_set, EVD evd);
 #endif
 

@@ -45,7 +45,7 @@ int main(int argc, char *argv[]) {
   bool output_pthresh_set = false;
   bool output_qthresh_set = false;
   int ref_seq_index = 0;  // Which sequence provides reference coords.
-  //FIXME: Eventually, above should be accessible via a command-line switch.
+  //TODO: Eventually, above should be accessible via a command-line switch.
   char *output_dirname = "shadow_out";
   char* bg_filename = NULL;
   int max_stored_scores = 100000;
@@ -465,7 +465,7 @@ int main(int argc, char *argv[]) {
                                 DNA_ALPH,
 				ref_seq_index,
 				trimmed_alignment,
-				"shadow", // motif ID (FIXME?)
+				"shadow", // motif ID (TODO?)
 				trimmed_tree,
 				1, // Window size
 				models, // 0 = background, 1 = foreground

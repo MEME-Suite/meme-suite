@@ -3070,7 +3070,7 @@ void print_cisml_start(FILE* out, char *program_name, bool print_header,
   fputs("\n", out);
   fputs("  xsi:schemaLocation=", out);
   fputs("\"http://zlab.bu.edu/schema/cisml cisml.xsd\"\n", out);
-  // FIXME the next line causes problems for the cisml reader
+  // TODO the next line causes problems for the cisml reader
   if (print_namespace){
           fputs("  xmlns=\"http://zlab.bu.edu/schema/cisml\"\n", out);
   }
@@ -3742,7 +3742,7 @@ CISML_T* read_cisml(const char* cisml_filename) {
   callbacks.end_cisml = cismlp_end_cisml;
   // parse the file
   if (!parse_cisml(&callbacks, &data, cisml_filename)) {
-    return NULL; //FIXME cleanup
+    return NULL; //TODO cleanup
   }
   // return the result
   return data.cisml;

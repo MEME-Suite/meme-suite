@@ -88,7 +88,7 @@ void mmcheckspaceleak(void);
 #define FLOAT_EPS 1e-10
 
 // Number of significant digits after rounding.
-#define STREME_RND 8 
+#define STREME_RND 10
 
 // Print the current memory usage.
 // Activate with: make CFLAGS=" -O3 -DMEMORY_MONITOR" <program>

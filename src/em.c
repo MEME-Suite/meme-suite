@@ -150,7 +150,7 @@ void em(
 
 #ifdef FIXME
   // Check that EM didn't wander off; starting point should be among sites.
-  // FIXME: Test if Classic would be improved by this step as well.
+  // TODO: Test if Classic would be improved by this step as well.
   if (dataset->objfun != Classic && s_point) {
     int iseq = s_point->iseq;
     int ioff = s_point->iseq;
@@ -169,7 +169,7 @@ void em(
         // Check if start word matches a site.
         iseq = model->maxima[i].x;
         ioff = model->maxima[i].y;
-//FIXME: handle wild cards
+//TODO: handle wild cards
         if (!strncmp(s_point->cons0, dataset->samples[iseq]->seq+ioff, w)) {
 	  start_in_motif = true;
 	  break;

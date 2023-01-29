@@ -104,27 +104,6 @@ Dockerfile.local: etc/Dockerfile.in
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
 	docker build -t memesuite/memesuite:$(VERSION)_local --build-arg CACHEBUST="`date`" -f $@ .
 
-# Create development ARM64 Docker image in remote repository using tar file in current directory.
-# Tag is $(VERSION)-arm64.
-Dockerfile.arm64: etc/Dockerfile.in
-	scripts/simplepp -DDEVEL -DLOCAL < etc/Dockerfile.in | \
-	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -f Dockerfile.arm64 -t tlbailey/memesuite:$(VERSION)-arm64 --build-arg ARCH=arm64/ --platform linux/arm64
-	docker push tlbailey/memesuite:$(VERSION)-arm64
-
-# Create development AMD64 Docker image in remote repository using tar file in current directory.
-# Tag is $(VERSION)-amd64.
-Dockerfile.amd64: etc/Dockerfile.in
-	scripts/simplepp -DDEVEL -DLOCAL < etc/Dockerfile.in | \
-	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -f Dockerfile.amd64 -t tlbailey/memesuite:$(VERSION)-amd64 --build-arg ARCH=amd64/ --platform linux/amd64
-	docker push tlbailey/memesuite:$(VERSION)-amd64
-
-# Create development multiple architecture Docker Manifest in remote repository using tar file in current directory.
-Dockerfile.manifest: etc/Dockerfile.in
-	docker manifest create tlbailey/memesuite:$(VERSION) --amend tlbailey/memesuite:$(VERSION)-amd64 --amend tlbailey/memesuite:$(VERSION)-arm64
-	docker manifest push tlbailey/memesuite:$(VERSION)
-
 # Create development single architecture Docker image in local repository using tar file at meme-suite.org.
 # Tag is $(VERSION)_devel.
 Dockerfile.devel: etc/Dockerfile.in

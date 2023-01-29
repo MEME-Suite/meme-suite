@@ -1045,7 +1045,7 @@ static RBTREE_T* EPS_tokens(LP_PARAMS_T* params) {
   // calculate the bar height
   rbtree_put(tokens, "$BARBITS", params->logotype == SHANNON ? STR_dbl(log2(alph_size_core(params->alphabet))) : STR_dbl(1));
   // calculate if strandedness is referenced, ie 3' and 5' or N terminus and C terminus
-  // FIXME this may have to be changed to support other alphabets?
+  // TODO this may have to be changed to support other alphabets?
   rbtree_put(tokens, "$LOGOTYPE", (alph_has_complement(params->alphabet) ? "NA" : "AA"));
 
   // Date of creation
@@ -1192,7 +1192,7 @@ static void PNG_output(LP_PARAMS_T* params, const char *outpath) {
 static void add_motif(LP_PARAMS_T* params, MOTIF_T *motif,
     bool reverse_complement, int shift, int samples, char* label) {
   assert(alph_has_complement(get_motif_alph(motif)) || !(reverse_complement));
-  //FIXME I'm worried that this modification of the input motif may cause problems elsewhere.
+  //TODO I'm worried that this modification of the input motif may cause problems elsewhere.
   if (reverse_complement) reverse_complement_motif(motif);
   LP_add_line(params, get_motif_freqs(motif), 
       samples > 0 ? samples : get_motif_nsites(motif), 

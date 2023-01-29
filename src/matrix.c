@@ -129,7 +129,7 @@ void remove_matrix_row
   // Copy all the other rows.
   num_rows = get_num_rows(matrix);
   for (i_row = row_index + 1; i_row < num_rows; i_row++) {
-    // FIXME: CEG Do we really need to copy the arrays?
+    // TODO: CEG Do we really need to copy the arrays?
     // Can't we just move the row pointers?
     copy_array(matrix->rows[i_row], matrix->rows[i_row-1]);
   }

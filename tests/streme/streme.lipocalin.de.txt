@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.5.1 (Release date: Thu Jan 12 16:57:06 2023 -0800)
+MEME version 5.5.1 (Release date: Thu Jan 26 11:36:36 2023 -0800)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -58,5 +58,5 @@ COMMAND:	streme -p common/lipocalin.s -oc results/streme6 -objfun de -order 1 -n
 ********************************************************************************
 CPU:		Timothys-Mac-Mini.local
 ********************************************************************************
-FINALTIME:	0.18 seconds
+FINALTIME:	0.16 seconds
 ********************************************************************************

@@ -130,7 +130,7 @@ static void convert_to_from_log_state(
 
   // Set the odds for the ambiguous characters as the (unweighted) average
   // of the odds for the characters they match.
-  //FIXME: should be weighted average for statistics to really be kosher.
+  //TODO: should be weighted average for statistics to really be kosher.
   calc_ambigs(alph, false, target_state->emit_odds);
 
   // Copy the remaining stuff.

@@ -1608,7 +1608,7 @@ xhtmlNodeDumpOutput(xmlSaveCtxtPtr ctxt, xmlNodePtr cur) {
 		    (xmlStrchr(child->content, '&') == NULL) &&
 		    (xmlStrstr(child->content, BAD_CAST "]]>") == NULL)) {
 		    /* Nothing to escape, so just output as is... */
-		    /* FIXME: Should we do something about "--" also? */
+		    /* TODO: Should we do something about "--" also? */
 		    int level = ctxt->level;
 		    int indent = ctxt->format;
 

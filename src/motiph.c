@@ -74,7 +74,7 @@ int main(int argc, char *argv[]) {
   int bls_distance = 20;
   int ref_seq_index = 0;  // Which sequence provides reference coords.
   int max_stored_scores = 100000;
-  //FIXME: Eventually, above should be accessible via a command-line switch.
+  //TODO: Eventually, above should be accessible via a command-line switch.
   char* command_line = NULL;
   char* bg_filename = NULL;
   char *output_dirname = "motiph_out";
@@ -101,7 +101,7 @@ int main(int argc, char *argv[]) {
    **********************************************/
 
   // Define command line options.
-  // FIXME: Note that if you add or remove options you
+  // TODO: Note that if you add or remove options you
   // must change n_options.
   int n_options = 29;
   cmdoption const motiph_options[] = {
@@ -419,7 +419,7 @@ int main(int argc, char *argv[]) {
   mread_destroy(mread);
   // check motifs
   if (arraylst_size(motifs) == 0) die("No motifs in motif file.");
-  // TODO FIXME check that this is really required
+  // TODO check that this is really required
   if (!alph_is_builtin_dna(alph)) die("Expected DNA motifs");
   assert(bg_freqs != NULL);
 
@@ -436,7 +436,7 @@ int main(int argc, char *argv[]) {
   // TLB; need to resize bg_freqs array to 4 items
   // or copy array breaks in HB mode.  This throws away
   // the freqs for the ambiguous characters;
-  // FIXME: fix this so that ambigs are allowed
+  // TODO: fix this so that ambigs are allowed
   resize_array(bg_freqs, 4);
 
   // Only SIMULATED column frequencies are supported for SINGLE model.
@@ -459,7 +459,7 @@ int main(int argc, char *argv[]) {
     }
     alignment_col_freqs_list = get_alignment_column_freqs_list(alph, filenames, true);
   } else if (column_freqs_type == PRECOMPUTED_COL_FREQS) {
-    // FIXME: add switch --column-freqs-file <file> and read that
+    // TODO: add switch --column-freqs-file <file> and read that
     // file of column frequency distributions for different sets of species.
     die("PRECOMPUTED column frequencies not yet supported.\n");
   } else {
@@ -917,7 +917,7 @@ int main(int argc, char *argv[]) {
   free_string_list(selected_motifs);
   free_cisml(cisml);
 
-  //FIXME: (tlb) this is useful for checking p-value accuracy
+  //TODO: (tlb) this is useful for checking p-value accuracy
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(stderr, "Total number of positions scored: %d\n", n_scored);
   }

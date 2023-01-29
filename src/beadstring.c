@@ -355,7 +355,7 @@ void search_with_model(
         get_int_sequence(sequence),
         seq_length,
         the_log_hmm,
-        //motif_score_matrix, // FIXME
+        //motif_score_matrix, // TODO
         dp_matrix,
         this_match
       );
@@ -574,7 +574,7 @@ static void print_beadstring_xml_file(
   fputs("  xmlns:bstr=\"http://noble.gs.washington.edu/schema/beadstring\"\n>\n", out);
   fprintf(out, "<command-line>%s</command-line>\n", options->command_line);
   print_settings_xml(out, options);
-  //TODO FIXME make work with other alphabets
+  //TODO make work with other alphabets
   fprintf(
     out,
     "<alphabet>%s</alphabet>\n",
@@ -627,7 +627,7 @@ void print_sequences(FILE *out, OPTIONS_T *options, CISML_T *cisml) {
   while (read_one_fasta(options->alphabet, fasta_file, MAX_SEQ, &sequence)) {
     char *seq_name = get_seq_name(sequence);
     int seq_length = get_seq_length(sequence);
-    // FIXME Only print those sequences that contain a matched element
+    // TODO Only print those sequences that contain a matched element
     if (seq_length <= max_size_recorded) {
       // If sequence is less then limit record raw sequence
       char *raw_sequence = get_raw_sequence(sequence);
@@ -835,7 +835,7 @@ void print_beadstring_results(
       DEFAULT_OUTPUT_WIDTH,
       options->e_threshold,
       true, // Sort output
-      NULL, // FIXME: GFF output?
+      NULL, // TODO: GFF output?
       text_file
     );
     */

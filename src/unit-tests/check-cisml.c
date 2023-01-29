@@ -254,7 +254,7 @@ START_TEST(test_scanned_sequence) {
   fail_if(lsid != NULL);
 
   // Test adding matched_elements to scanned_sequence
-  /* FIXME This block of tests disabled while finishing modifications to 
+  /* TODO: This block of tests disabled while finishing modifications to 
    * Cisml memory handling*/
   MATCHED_ELEMENT_T *element = 
     allocate_matched_element(44, 55, scanned_sequence);
@@ -566,7 +566,7 @@ START_TEST(test_cisml_readwrite) {
         MATCHED_ELEMENT_T *element = allocate_matched_element(k, k+10, scanned_seq);
         set_matched_element_score(element, (i*j*k));
         set_matched_element_pvalue(element, known_pvalue);
-        // FIXME CEG mem:qvalue incompatible with DTD
+        // TODO CEG mem:qvalue incompatible with DTD
         //set_matched_element_qvalue(element, known_qvalue);
         set_matched_element_clusterid(element,cluster);
         fail_if(add_pattern_matched_element(pattern, element) != TRUE);
@@ -699,7 +699,7 @@ START_TEST(test_cisml_readwrite) {
         fail_if(score != i*j*k);
         double pvalue = get_matched_element_pvalue(matches[k]);
         fail_if(!almost_equal(pvalue, known_pvalue, tolerence));
-        // FIXME CEG mem:qvalue incompatible with DTD
+        // TODO CEG mem:qvalue incompatible with DTD
         // double qvalue = get_matched_element_qvalue(matches[k]);
         // fail_if(!almost_equal(qvalue, known_qvalue, tolerence));
         char* r_cluster = get_matched_element_clusterid(matches[k]);
