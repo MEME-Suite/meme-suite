@@ -184,6 +184,6 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 180	1	18	MEME	TGCACTCCAGCCTGG	MEME-7	TGCACTCCAGCCTGG	15	15	2.35e-004	2.10e-005	1	MEME	TGCACTCCAGCCTGG	 
 181	1	19	MEME	RGCTCACTGCAGCCT	MEME-10	RGCTCACTGCAGCCT	15	20	5.81e-004	2.80e-002	1	MEME	RGCTCACTGCAGCCT	 
 
-# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.1 released on Thu Jan 26 11:36:36 2023 -0800
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.1 released on Sun Jan 29 10:33:12 2023 -0800
 # The format of this file is described at https://meme-suite.org/meme/doc/xstreme-output-format.html
 # xstreme -oc xstreme_example_output_files --meme-p 1 --p nrmix.nseqs.100.100bp.seed.1.fa --m JASPAR2018_CORE_non-redundant.meme

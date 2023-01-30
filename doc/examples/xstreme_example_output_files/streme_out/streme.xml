@@ -1,4 +1,4 @@
-<STREME version="5.5.1" release="Thu Jan 26 11:36:36 2023 -0800">
+<STREME version="5.5.1" release="Sun Jan 29 10:33:12 2023 -0800">
   <model>
     <command_line>streme --verbosity 1 --oc xstreme_example_output_files/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --evalue --thresh 0.05 --p nrmix.nseqs.100.100bp.seed.1.fa</command_line>
     <train_positives count="1890" positions="189000" maxlen="100" file="nrmix.nseqs.100.100bp.seed.1.fa"/>
@@ -57,7 +57,7 @@
     <host>Timothys-Mac-Mini.local</host>
   </model>
   <motifs>
-    <motif id="1-CCASYAGRGGGCGCY" alt="STREME-1" width="15" initial_width="12" seed="CCAGCAGAGGGCGCC" score_threshold="11.9729" train_pos_count="157" train_neg_count="9" train_log_pvalue="-36.9287" train_pvalue="1.2e-037" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="13" test_neg_count="0" test_log_pvalue="-3.99653" test_pvalue="1.0e-004" test_log_evalue="-3.09344" test_evalue="8.1e-004" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="6.4" total_sites="157" site_distr=" 1 0 0 2 1 1 0 0 0 1 2 1 1 0 2 0 1 1 3 3 0 1 2 2 0 2 4 1 3 2 3 2 1 5 3 2 0 6 0 6 2 5 3 5 3 5 3 2 4 1 2 2 1 3 1 4 4 3 1 2 3 3 0 0 1 2 1 3 5 0 0 0 3 2 0 2 0 2 0 0 2 1 0 2 0 4" max_sites="2" site_hist=" 0 156 1">
+    <motif id="1-CCASYAGRGGGCGCY" alt="STREME-1" width="15" initial_width="12" seed="CCAGCAGAGGGCGCC" score_threshold="11.9729" train_pos_count="157" train_neg_count="9" train_log_pvalue="-36.9287" train_pvalue="1.2e-037" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="13" test_neg_count="0" test_log_pvalue="-3.99653" test_pvalue="1.0e-004" test_log_evalue="-3.09344" test_evalue="8.1e-004" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="6.9" total_sites="157" site_distr=" 1 0 0 2 1 1 0 0 0 1 2 1 1 0 2 0 1 1 3 3 0 1 2 2 0 2 4 1 3 2 3 2 1 5 3 2 0 6 0 6 2 5 3 5 3 5 3 2 4 1 2 2 1 3 1 4 4 3 1 2 3 3 0 0 1 2 1 3 5 0 0 0 3 2 0 2 0 2 0 0 2 1 0 2 0 4" max_sites="2" site_hist=" 0 156 1">
       <pos A="0.0633491" C="0.890298" G="0.000230389" T="0.0461222"/>
       <pos A="0.00018383" C="0.999402" G="0.000230389" T="0.00018383"/>
       <pos A="0.666298" C="0.0461688" G="0.195473" T="0.0920606"/>
@@ -74,7 +74,7 @@
       <pos A="0.11503" C="0.603181" G="0.247151" T="0.0346376"/>
       <pos A="0.160968" C="0.379222" G="0.115079" T="0.344731"/>
     </motif>
-    <motif id="2-GCTGAGTCATN" alt="STREME-2" width="11" initial_width="11" seed="GCTGAGTCATA" score_threshold="11.3302" train_pos_count="165" train_neg_count="6" train_log_pvalue="-42.4706" train_pvalue="3.4e-043" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="16" test_neg_count="1" test_log_pvalue="-3.97608" test_pvalue="1.1e-004" test_log_evalue="-3.07299" test_evalue="8.5e-004" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="3.1" total_sites="165" site_distr=" 1 0 0 0 0 0 2 1 0 0 1 1 0 3 1 0 0 0 4 3 1 1 1 1 2 1 6 4 3 2 3 3 3 2 1 2 7 5 3 1 0 4 5 2 4 3 4 4 0 1 3 5 3 4 6 4 3 4 4 0 2 0 4 1 2 2 0 0 2 0 4 0 1 1 0 0 1 1 1 0 1 1 1 1 0 0 1 1 3 2" max_sites="3" site_hist=" 0 157 7 1">
+    <motif id="2-GCTGAGTCATN" alt="STREME-2" width="11" initial_width="11" seed="GCTGAGTCATA" score_threshold="11.3302" train_pos_count="165" train_neg_count="6" train_log_pvalue="-42.4706" train_pvalue="3.4e-043" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="16" test_neg_count="1" test_log_pvalue="-3.97608" test_pvalue="1.1e-004" test_log_evalue="-3.07299" test_evalue="8.5e-004" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="3.2" total_sites="165" site_distr=" 1 0 0 0 0 0 2 1 0 0 1 1 0 3 1 0 0 0 4 3 1 1 1 1 2 1 6 4 3 2 3 3 3 2 1 2 7 5 3 1 0 4 5 2 4 3 4 4 0 1 3 5 3 4 6 4 3 4 4 0 2 0 4 1 2 2 0 0 2 0 4 0 1 1 0 0 1 1 1 0 1 1 1 1 0 0 1 1 3 2" max_sites="3" site_hist=" 0 157 7 1">
       <pos A="0.0165666" C="0.0205905" G="0.928765" T="0.0340776"/>
       <pos A="0.157305" C="0.767699" G="0.0476901" T="0.027306"/>
       <pos A="0.0137601" C="0.000271636" G="0.000271636" T="0.985697"/>
@@ -87,7 +87,7 @@
       <pos A="0.0205304" C="0.185988" G="0.103186" T="0.690296"/>
       <pos A="0.218358" C="0.290512" G="0.318782" T="0.172349"/>
     </motif>
-    <motif id="3-GCGCATGCGCAC" alt="STREME-3" width="12" initial_width="11" seed="GCGCATGCGCAC" score_threshold="13.1592" train_pos_count="73" train_neg_count="3" train_log_pvalue="-18.2971" train_pvalue="5.0e-019" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="9" test_neg_count="0" test_log_pvalue="-2.74727" test_pvalue="1.8e-003" test_log_evalue="-1.84418" test_evalue="1.4e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="15.3" total_sites="73" site_distr=" 1 0 3 1 0 1 0 1 0 1 0 1 0 0 2 5 0 0 3 0 0 1 0 1 2 0 0 0 1 0 0 1 1 1 1 2 0 0 2 2 0 0 1 0 0 0 0 2 1 1 0 0 1 1 2 2 1 0 1 0 0 2 3 0 1 0 2 1 1 1 2 0 1 0 1 0 1 0 2 1 0 2 1 0 1 0 0 0 1" max_sites="3" site_hist=" 0 41 30 2">
+    <motif id="3-GCGCATGCGCAC" alt="STREME-3" width="12" initial_width="11" seed="GCGCATGCGCAC" score_threshold="13.1592" train_pos_count="73" train_neg_count="3" train_log_pvalue="-18.2971" train_pvalue="5.0e-019" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="9" test_neg_count="0" test_log_pvalue="-2.74727" test_pvalue="1.8e-003" test_log_evalue="-1.84418" test_evalue="1.4e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="16.3" total_sites="73" site_distr=" 1 0 3 1 0 1 0 1 0 1 0 1 0 0 2 5 0 0 3 0 0 1 0 1 2 0 0 0 1 0 0 1 1 1 1 2 0 0 2 2 0 0 1 0 0 0 0 2 1 1 0 0 1 1 2 2 1 0 1 0 0 2 3 0 1 0 2 1 1 1 2 0 1 0 1 0 1 0 2 1 0 2 1 0 1 0 0 0 1" max_sites="3" site_hist=" 0 41 30 2">
       <pos A="0.0940248" C="0.000625298" G="0.889266" T="0.0160841"/>
       <pos A="0.0628426" C="0.889272" G="0.0473868" T="0.000498934"/>
       <pos A="0.0160841" C="0.000625298" G="0.982792" T="0.000498934"/>
@@ -101,7 +101,7 @@
       <pos A="0.764393" C="0.0473957" G="0.187713" T="0.000498934"/>
       <pos A="0.140783" C="0.60864" G="0.203322" T="0.0472544"/>
     </motif>
-    <motif id="4-AGATAAGG" alt="STREME-4" width="8" initial_width="8" seed="AGATAAGG" score_threshold="8.60511" train_pos_count="264" train_neg_count="84" train_log_pvalue="-24.4181" train_pvalue="3.8e-025" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="24" test_neg_count="9" test_log_pvalue="-2.2943" test_pvalue="5.1e-003" test_log_evalue="-1.39121" test_evalue="4.1e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="9.5" total_sites="261" site_distr=" 3 1 4 4 4 3 4 2 2 2 5 1 3 4 3 2 2 1 3 4 3 4 2 2 5 3 5 0 3 3 2 4 2 4 3 1 1 3 4 4 4 1 3 1 2 1 1 1 3 4 3 2 3 4 2 1 2 4 4 1 2 2 3 4 1 5 3 2 3 2 1 3 2 1 3 3 4 2 3 6 3 6 1 2 2 3 7 2 4 2 6 3 1" max_sites="2" site_hist=" 0 225 36">
+    <motif id="4-AGATAAGG" alt="STREME-4" width="8" initial_width="8" seed="AGATAAGG" score_threshold="8.60511" train_pos_count="264" train_neg_count="84" train_log_pvalue="-24.4181" train_pvalue="3.8e-025" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="24" test_neg_count="9" test_log_pvalue="-2.2943" test_pvalue="5.1e-003" test_log_evalue="-1.39121" test_evalue="4.1e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="10.1" total_sites="261" site_distr=" 3 1 4 4 4 3 4 2 2 2 5 1 3 4 3 2 2 1 3 4 3 4 2 2 5 3 5 0 3 3 2 4 2 4 3 1 1 3 4 4 4 1 3 1 2 1 1 1 3 4 3 2 3 4 2 1 2 4 4 1 2 2 3 4 1 5 3 2 3 2 1 3 2 1 3 3 4 2 3 6 3 6 1 2 2 3 7 2 4 2 6 3 1" max_sites="2" site_hist=" 0 225 36">
       <pos A="0.938337" C="0.0225257" G="0.00902449" T="0.0301127"/>
       <pos A="0.0970298" C="0.0213129" G="0.846658" T="0.0349989"/>
       <pos A="0.995108" C="0.00152008" G="0.0017954" T="0.00157604"/>
@@ -111,7 +111,7 @@
       <pos A="0.137158" C="0.02807" G="0.828203" T="0.00656951"/>
       <pos A="0.11351" C="0.177531" G="0.673227" T="0.0357321"/>
     </motif>
-    <motif id="5-CACTTCCTGKT" alt="STREME-5" width="11" initial_width="9" seed="CACTTCCTGGT" score_threshold="12.2175" train_pos_count="77" train_neg_count="8" train_log_pvalue="-15.1355" train_pvalue="7.3e-016" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="10" test_neg_count="1" test_log_pvalue="-2.27102" test_pvalue="5.4e-003" test_log_evalue="-1.36793" test_evalue="4.3e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="18.0" total_sites="77" site_distr=" 0 0 0 2 0 0 1 1 3 1 0 0 0 1 1 1 0 0 1 3 1 0 1 1 2 1 1 1 1 1 3 1 1 1 0 1 0 0 2 0 1 0 2 0 0 4 0 0 2 3 3 1 0 1 1 0 2 0 1 2 1 0 0 0 2 1 2 0 0 1 0 0 0 0 0 0 0 0 1 3 3 0 0 0 1 1 1 1 0 0" max_sites="2" site_hist=" 0 73 4">
+    <motif id="5-CACTTCCTGKT" alt="STREME-5" width="11" initial_width="9" seed="CACTTCCTGGT" score_threshold="12.2175" train_pos_count="77" train_neg_count="8" train_log_pvalue="-15.1355" train_pvalue="7.3e-016" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="10" test_neg_count="1" test_log_pvalue="-2.27102" test_pvalue="5.4e-003" test_log_evalue="-1.36793" test_evalue="4.3e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="19.3" total_sites="77" site_distr=" 0 0 0 2 0 0 1 1 3 1 0 0 0 1 1 1 0 0 1 3 1 0 1 1 2 1 1 1 1 1 3 1 1 1 0 1 0 0 2 0 1 0 2 0 0 4 0 0 2 3 3 1 0 1 1 0 2 0 1 2 1 0 0 0 2 1 2 0 0 1 0 0 0 0 0 0 0 0 1 3 3 0 0 0 1 1 1 1 0 0" max_sites="2" site_hist=" 0 73 4">
       <pos A="0.155575" C="0.579884" G="0.145498" T="0.119043"/>
       <pos A="0.998521" C="0.00052876" G="0.00052876" T="0.000421906"/>
       <pos A="0.000421906" C="0.998627" G="0.00052876" T="0.000421906"/>
@@ -124,7 +124,7 @@
       <pos A="0.167523" C="0.0548134" G="0.295981" T="0.481683"/>
       <pos A="0.184946" C="0.199818" G="0.182858" T="0.432378"/>
     </motif>
-    <motif id="6-CCCCGCCCCCD" alt="STREME-6" width="11" initial_width="9" seed="CCCCGCCCCCT" score_threshold="9.39489" train_pos_count="279" train_neg_count="104" train_log_pvalue="-21.1228" train_pvalue="7.5e-022" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="31" test_neg_count="15" test_log_pvalue="-2.03844" test_pvalue="9.2e-003" test_log_evalue="-1.13535" test_evalue="7.3e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="12.5" total_sites="279" site_distr=" 3 1 4 2 3 6 2 6 1 2 2 1 3 4 1 2 6 2 0 3 2 4 0 3 1 3 1 2 2 5 7 2 1 4 2 2 1 5 5 6 2 5 3 5 3 4 5 3 5 2 4 7 2 3 2 5 2 3 0 1 5 5 4 4 5 2 3 4 3 0 3 11 3 4 3 5 2 7 1 2 3 2 2 1 4 2 1 4 2 3" max_sites="4" site_hist=" 0 238 34 5 2">
+    <motif id="6-CCCCGCCCCCD" alt="STREME-6" width="11" initial_width="9" seed="CCCCGCCCCCT" score_threshold="9.39489" train_pos_count="279" train_neg_count="104" train_log_pvalue="-21.1228" train_pvalue="7.5e-022" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="31" test_neg_count="15" test_log_pvalue="-2.03844" test_pvalue="9.2e-003" test_log_evalue="-1.13535" test_evalue="7.3e-002" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="13.3" total_sites="279" site_distr=" 3 1 4 2 3 6 2 6 1 2 2 1 3 4 1 2 6 2 0 3 2 4 0 3 1 3 1 2 2 5 7 2 1 4 2 2 1 5 5 6 2 5 3 5 3 4 5 3 5 2 4 7 2 3 2 5 2 3 0 1 5 5 4 4 5 2 3 4 3 0 3 11 3 4 3 5 2 7 1 2 3 2 2 1 4 2 1 4 2 3" max_sites="4" site_hist=" 0 238 34 5 2">
       <pos A="0.110569" C="0.649744" G="0.0194444" T="0.220242"/>
       <pos A="0.00144902" C="0.848549" G="0.0756926" T="0.0743094"/>
       <pos A="0.040983" C="0.945579" G="0.000175491" T="0.0132621"/>
@@ -137,7 +137,7 @@
       <pos A="0.0130664" C="0.764956" G="0.142984" T="0.0789933"/>
       <pos A="0.228033" C="0.133146" G="0.307248" T="0.331573"/>
     </motif>
-    <motif id="7-CAAGATGGC" alt="STREME-7" width="9" initial_width="9" seed="CAAGATGGC" score_threshold="11.7246" train_pos_count="53" train_neg_count="4" train_log_pvalue="-11.667" train_pvalue="2.2e-012" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="4" test_neg_count="1" test_log_pvalue="-0.73048" test_pvalue="1.9e-001" test_log_evalue="0.17261" test_evalue="1.5e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="26.1" total_sites="52" site_distr=" 1 2 0 0 0 0 0 0 1 1 2 1 0 0 0 2 0 1 0 1 0 3 0 1 0 1 1 0 0 2 0 2 0 1 1 0 1 0 1 2 1 0 0 1 0 0 0 0 0 2 1 0 0 0 1 0 0 0 1 1 0 1 1 0 0 0 0 0 1 1 0 1 1 2 1 0 0 0 0 2 0 0 0 0 0 1 1 1 1 0 0 0" max_sites="2" site_hist=" 0 51 1">
+    <motif id="7-CAAGATGGC" alt="STREME-7" width="9" initial_width="9" seed="CAAGATGGC" score_threshold="11.7246" train_pos_count="53" train_neg_count="4" train_log_pvalue="-11.667" train_pvalue="2.2e-012" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="4" test_neg_count="1" test_log_pvalue="-0.73048" test_pvalue="1.9e-001" test_log_evalue="0.17261" test_evalue="1.5e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="27.7" total_sites="52" site_distr=" 1 2 0 0 0 0 0 0 1 1 2 1 0 0 0 2 0 1 0 1 0 3 0 1 0 1 1 0 0 2 0 2 0 1 1 0 1 0 1 2 1 0 0 1 0 0 0 0 0 2 1 0 0 0 1 0 0 0 1 1 0 1 1 0 0 0 0 0 1 1 0 1 1 2 1 0 0 0 0 2 0 0 0 0 0 1 1 1 1 0 0 0" max_sites="2" site_hist=" 0 51 1">
       <pos A="0.000703427" C="0.865748" G="0.132845" T="0.000703427"/>
       <pos A="0.953579" C="0.000881582" G="0.000881582" T="0.0446576"/>
       <pos A="0.997533" C="0.000881582" G="0.000881582" T="0.000703427"/>
@@ -148,7 +148,7 @@
       <pos A="0.0226763" C="0.0539749" G="0.856702" T="0.0666472"/>
       <pos A="0.000703427" C="0.960829" G="0.000881582" T="0.0375856"/>
     </motif>
-    <motif id="8-GGTCACGTGAYGS" alt="STREME-8" width="13" initial_width="10" seed="GGTCACGTGACGC" score_threshold="13.1656" train_pos_count="69" train_neg_count="4" train_log_pvalue="-16.1573" train_pvalue="7.0e-017" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="5" test_neg_count="2" test_log_pvalue="-0.648608" test_pvalue="2.2e-001" test_log_evalue="0.254482" test_evalue="1.8e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="23.5" total_sites="68" site_distr=" 0 0 0 0 1 1 1 1 0 0 0 0 1 1 1 0 1 0 0 0 1 1 2 1 0 0 0 2 2 2 0 1 2 1 1 0 2 2 0 1 0 2 1 1 2 2 1 0 1 0 1 1 0 1 1 0 0 0 0 1 1 0 4 0 1 0 1 0 0 1 0 0 1 0 4 0 1 3 0 1 0 0 0 1 1 1 1 0" max_sites="4" site_hist=" 0 49 17 1 1">
+    <motif id="8-GGTCACGTGAYGS" alt="STREME-8" width="13" initial_width="10" seed="GGTCACGTGACGC" score_threshold="13.1656" train_pos_count="69" train_neg_count="4" train_log_pvalue="-16.1573" train_pvalue="7.0e-017" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="5" test_neg_count="2" test_log_pvalue="-0.648608" test_pvalue="2.2e-001" test_log_evalue="0.254482" test_evalue="1.8e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="25.1" total_sites="68" site_distr=" 0 0 0 0 1 1 1 1 0 0 0 0 1 1 1 0 1 0 0 0 1 1 2 1 0 0 0 2 2 2 0 1 2 1 1 0 2 2 0 1 0 2 1 1 2 2 1 0 1 0 1 1 0 1 1 0 0 0 0 1 1 0 4 0 1 0 1 0 0 1 0 0 1 0 4 0 1 3 0 1 0 0 0 1 1 1 1 0" max_sites="4" site_hist=" 0 49 17 1 1">
       <pos A="0.0147126" C="0.0575967" G="0.798929" T="0.128762"/>
       <pos A="0.0717373" C="0.100365" G="0.827441" T="0.000456389"/>
       <pos A="0.0432249" C="0.086109" G="0.0290843" T="0.841582"/>
@@ -165,5 +165,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because 3 consecutive motifs exceeded the E-value threshold (0.05).</reason_for_stopping>
-  <run_time cpu="26.32"/>
+  <run_time cpu="27.95"/>
 </STREME>
