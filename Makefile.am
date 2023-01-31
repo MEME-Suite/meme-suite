@@ -102,16 +102,16 @@ Portfile: etc/Portfile.in $(DIST_ARCHIVES)
 Dockerfile.local: etc/Dockerfile.in
 	scripts/simplepp -DDEVEL -DLOCAL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:$(VERSION)_local --build-arg CACHEBUST="`date`" -f $@ .
+	docker build -t tlbailey/memesuite:$(VERSION)_local --build-arg CACHEBUST="`date`" -f $@ .
 
 # Create development single architecture Docker image in local repository using tar file at meme-suite.org.
 # Tag is $(VERSION)_devel.
 Dockerfile.devel: etc/Dockerfile.in
 	scripts/simplepp -DDEVEL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t memesuite/memesuite:$(VERSION)_devel --build-arg CACHEBUST="`date`" -f $@ .
+	docker build -t tlbaildy/memesuite:$(VERSION)_devel --build-arg CACHEBUST="`date`" -f $@ .
 
-# Create development multiple architecture Docker image in tlbailey/memesuite repository using tar file
+# Create development multiple architecture Docker image in tlbailey/memesuite on hub using tar file
 # in current directory.
 # Tag is $(VERSION)_ma_local.
 # Don't delete meme-src or opal-src and include extra perl modules for testing.
@@ -121,7 +121,6 @@ Dockerfile.ma_local: etc/Dockerfile.in
 	docker buildx create --use 
 	docker buildx build --push --platform linux/amd64,linux/arm64 -t tlbailey/memesuite:$(VERSION)_ma_local --build-arg CACHEBUST="`date`" -f $@ .
 
-# Create final multiple architecture Docker image and push to tlbailey/memesuite repository.
 # Create development multiple architecture Docker image in tlbailey/memesuite repository.
 # Tag is $(VERSION)_ma_devel.
 # Don't delete meme-src or opal-src and include extra perl modules for testing.
@@ -131,13 +130,14 @@ Dockerfile.ma_devel: etc/Dockerfile.in
 	docker buildx create --use 
 	docker buildx build --push --platform linux/amd64,linux/arm64 -t tlbailey/memesuite:$(VERSION)_ma_devel --build-arg CACHEBUST="`date`" -f $@ .
 
-# Create final multiple architecture Docker image and push to memesuite/memesuite repository.
+# Create final multiple architecture Docker image and push to tlbailey/memesuite repository.
 # Tag is $(VERSION).
+# After testing, tag it with memesuite/memesuite:$(VERSION) and push it to the hub.
 Dockerfile.ma: etc/Dockerfile.in
 	scripts/simplepp < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
 	docker buildx create --use 
-	docker buildx build --push --platform linux/amd64,linux/arm64 -t memesuite/memesuite:$(VERSION) --build-arg CACHEBUST="`date`" -f $@ .
+	docker buildx build --push --platform linux/amd64,linux/arm64 -t tlbailey/memesuite:$(VERSION) --build-arg CACHEBUST="`date`" -f $@ .
 
 BUILT_SOURCES = ARCHIVE_REVISION ARCHIVE_DATE 
 
