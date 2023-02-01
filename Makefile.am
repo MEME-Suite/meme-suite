@@ -133,7 +133,7 @@ Dockerfile.ma_devel: etc/Dockerfile.in
 # Create final multiple architecture Docker image and push to tlbailey/memesuite repository.
 # Tag is $(VERSION).
 # After testing, tag it with memesuite/memesuite:$(VERSION) and push it to the hub.
-Dockerfile.ma: etc/Dockerfile.in
+Dockerfile: etc/Dockerfile.in
 	scripts/simplepp < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
 	docker buildx create --use 
