@@ -1,5 +1,37 @@
 #### MEME SUITE NEWS
 <p><hr></p>
+* [February 2, 2023] Release 5.5.1 MEME Suite
+      <ul>
+        <li><b>New Features and Enhancements</b>
+             <li>update-sequence-db: Added --purge-only switch.</li>
+             <li>Docker:
+               <ul>
+                 <li>Added Docker image for ARM architecture (Apple M1 chip) yielding 20x speedup.</li>
+                 <li>Added links to allow fasta_databases and tgene_databases to be on the
+                        mounted volume.</li>
+                 <li>Documented new sequence database archives available for downloading
+                        from meme-software in Docker.Readme.md.in.</li>
+                 <li>Fixed log4j bug in Opal.</li>
+               </ul>
+             </li>
+          </ul>
+        <li><b>Bug Fixes</b>
+          <ul>
+            <li>STREME: Fixed bug that caused motifs to be incorrectly initialized.</li>
+            <li>STREME: Added rounding of scores and p-values to ensure results are consistent across platforms.
+                Note--some STREME, XSTREME and SEA results will change slightly due to this bug fix.</li>
+            <li>MEME: Fixed bug in discretize() that caused crashing with ANR model and very short sequences.</li>
+            <li>upload-sequence-db: Fixed documentation in the installation guide.</li>
+            <li>Macports: modified Portfile to remove building of libxml2 and libxslt.</li>
+            <li>bed2fasta webserver: fixed name of log file (was "bedtofasta")</li>
+            <li>AME: Fixed bug where input of &le; 2 sequences caused crash with Spearman CC chosen;
+                mininum number of input sequences is now 3.</li>
+            <li>AME: round PWM scores to 10 digits and print "U" differently so
+                results will be consistent across platforms (including Docker).</li>
+          </ul>
+       </ul>
+
+<p><hr></p>
 * [October 15, 2022] Update of <b>Docker</b> to Release 5.5.0 MEME Suite and New Genome Archives
        <ul>
           <li>You can now easily install the latest version of the MEME Suite on
@@ -96,6 +128,7 @@
           </ul>
       </ul>
 <p><hr></p>
+
 * [Mar 20, 2022] Update of MEME Suite <b>Motif Databases</b>
         <ul>
 		<li> The JASPAR 2022 database released on January 18, 2022 has
