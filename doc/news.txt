@@ -1,6 +1,6 @@
 #### MEME SUITE NEWS
 <p><hr></p>
-* [February 2, 2023] Release 5.5.1 MEME Suite
+* [February 5, 2023] Release 5.5.1 MEME Suite
       <ul>
         <li><b>New Features and Enhancements</b>
              <li>update-sequence-db: Added --purge-only switch.</li>

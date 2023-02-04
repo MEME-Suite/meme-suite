@@ -246,7 +246,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="TTTTYTTTTYTTTYW" alt="MEME-1" width="15" sites="154" ic="14.1" re="15.6" llr="1662" p_value="2.9e-374" e_value="2.7e-059" bayes_threshold="11.6444" elapsed_time="225.266156">
+<motif id="motif_1" name="TTTTYTTTTYTTTYW" alt="MEME-1" width="15" sites="154" ic="14.1" re="15.6" llr="1662" p_value="2.9e-374" e_value="2.7e-059" bayes_threshold="11.6444" elapsed_time="223.464037">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -441,7 +441,7 @@ TT[TA]T[TC]TT[TA][TC][TC]T[TG]T[CT][TA]
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VATGACTCAG" alt="MEME-2" width="10" sites="210" ic="14.5" re="14.7" llr="2135" p_value="1.5e-461" e_value="3.5e-062" bayes_threshold="12.0454" elapsed_time="393.616567">
+<motif id="motif_2" name="VATGACTCAG" alt="MEME-2" width="10" sites="210" ic="14.5" re="14.7" llr="2135" p_value="1.5e-461" e_value="3.5e-062" bayes_threshold="12.0454" elapsed_time="387.811578">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -576,7 +576,7 @@ TT[TA]T[TC]TT[TA][TC][TC]T[TG]T[CT][TA]
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_3" name="SCCCCGCCCCC" alt="MEME-3" width="11" sites="324" ic="14.1" re="12.9" llr="2905" p_value="9.2e-611" e_value="1.3e-045" bayes_threshold="11.2494" elapsed_time="562.978564">
+<motif id="motif_3" name="SCCCCGCCCCC" alt="MEME-3" width="11" sites="324" ic="14.1" re="12.9" llr="2905" p_value="9.2e-611" e_value="1.3e-045" bayes_threshold="11.2494" elapsed_time="549.770823">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -723,7 +723,7 @@ TT[TA]T[TC]TT[TA][TC][TC]T[TG]T[CT][TA]
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_4" name="CCASYAGRKGGCRSY" alt="MEME-4" width="15" sites="214" ic="15.8" re="15.0" llr="2219" p_value="3.3e-454" e_value="4.6e-056" bayes_threshold="11.366" elapsed_time="727.188234">
+<motif id="motif_4" name="CCASYAGRKGGCRSY" alt="MEME-4" width="15" sites="214" ic="15.8" re="15.0" llr="2219" p_value="3.3e-454" e_value="4.6e-056" bayes_threshold="11.366" elapsed_time="709.656601">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -918,7 +918,7 @@ CCA[CG][CT]AG[GA][GT]GGC[GA][CG][TC]
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_5" name="CTTATCT" alt="MEME-5" width="7" sites="107" ic="13.9" re="14.4" llr="1069" p_value="3.2e-262" e_value="1.1e-014" bayes_threshold="12.4946" elapsed_time="896.556933">
+<motif id="motif_5" name="CTTATCT" alt="MEME-5" width="7" sites="107" ic="13.9" re="14.4" llr="1069" p_value="3.2e-262" e_value="1.1e-014" bayes_threshold="12.4946" elapsed_time="863.949685">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1017,7 +1017,7 @@ CTTATCT
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_6" name="GACTACAWYTCCCAG" alt="MEME-6" width="15" sites="23" ic="22.7" re="22.7" llr="363" p_value="3.6e-088" e_value="8.9e-014" bayes_threshold="14.4989" elapsed_time="1060.298440">
+<motif id="motif_6" name="GACTACAWYTCCCAG" alt="MEME-6" width="15" sites="23" ic="22.7" re="22.7" llr="363" p_value="3.6e-088" e_value="8.9e-014" bayes_threshold="14.4989" elapsed_time="1017.086708">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1212,7 +1212,7 @@ CTTATCT
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_7" name="TGCACTCCAGCCTGG" alt="MEME-7" width="15" sites="15" ic="27.0" re="26.3" llr="273" p_value="3.5e-051" e_value="2.1e-005" bayes_threshold="14.2297" elapsed_time="1221.579758">
+<motif id="motif_7" name="TGCACTCCAGCCTGG" alt="MEME-7" width="15" sites="15" ic="27.0" re="26.3" llr="273" p_value="3.5e-051" e_value="2.1e-005" bayes_threshold="14.2297" elapsed_time="1169.388100">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1407,7 +1407,7 @@ TGCACTCCAGCCTGG
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_8" name="AAASAGGAAGT" alt="MEME-8" width="11" sites="75" ic="14.6" re="14.9" llr="777" p_value="1.6e-205" e_value="2.9e-004" bayes_threshold="12.7308" elapsed_time="1384.198627">
+<motif id="motif_8" name="AAASAGGAAGT" alt="MEME-8" width="11" sites="75" ic="14.6" re="14.9" llr="777" p_value="1.6e-205" e_value="2.9e-004" bayes_threshold="12.7308" elapsed_time="1322.302161">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1554,7 +1554,7 @@ AA[AT][CG]AGGAAGT
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_9" name="GCGCMTGCGCG" alt="MEME-9" width="11" sites="103" ic="16.4" re="15.3" llr="1093" p_value="1.9e-197" e_value="3.1e-003" bayes_threshold="11.9979" elapsed_time="1544.123641">
+<motif id="motif_9" name="GCGCMTGCGCG" alt="MEME-9" width="11" sites="103" ic="16.4" re="15.3" llr="1093" p_value="1.9e-197" e_value="3.1e-003" bayes_threshold="11.9979" elapsed_time="1473.304413">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1701,7 +1701,7 @@ AA[AT][CG]AGGAAGT
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_10" name="RGCTCACTGCAGCCT" alt="MEME-10" width="15" sites="20" ic="22.0" re="21.8" llr="302" p_value="1.1e-072" e_value="2.8e-002" bayes_threshold="13.3919" elapsed_time="1700.727971">
+<motif id="motif_10" name="RGCTCACTGCAGCCT" alt="MEME-10" width="15" sites="20" ic="22.0" re="21.8" llr="302" p_value="1.1e-072" e_value="2.8e-002" bayes_threshold="13.3919" elapsed_time="1623.435136">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

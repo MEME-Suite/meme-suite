@@ -1597,8 +1597,6 @@ sub summary {
   );
 
   # Remove the distr_out directory to save space.
-#FIXME
-if (0) {
   my $distr_dir = catdir($opts->{OUT_DIR}, 'distr_out');
   my $tmpfile = $distr_dir . '/sea.html';
   unlink($tmpfile);
@@ -1607,7 +1605,6 @@ if (0) {
   $tmpfile = $distr_dir . '/sequences.tsv';
   unlink($tmpfile);
   rmdir($distr_dir);
-}
   
 } # summary
 

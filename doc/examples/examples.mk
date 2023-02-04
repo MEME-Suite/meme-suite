@@ -277,9 +277,6 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/sea_out/sequences.tsv \
   xstreme_example_output_files/sea_out/sea.html \
   xstreme_example_output_files/xstreme.tsv \
-  xstreme_example_output_files/distr_out/sea.tsv \
-  xstreme_example_output_files/distr_out/sequences.tsv \
-  xstreme_example_output_files/distr_out/sea.html \
   xstreme_example_output_files/fimo_out_1/fimo.tsv \
   xstreme_example_output_files/fimo_out_1/fimo.xml \
   xstreme_example_output_files/fimo_out_1/fimo.gff \

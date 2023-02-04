@@ -37,7 +37,8 @@
         <li><b>Bug Fixes</b>
           <ul>
 	    <li>STREME: Fixed bug that caused motifs to be incorrectly initialized.</li>
-	    <li>STREME: Added rounding of scores and p-values to ensure results are consistent across platforms.
+	    <li>STREME: Added rounding of scores and p-values to ensure results are consistent across platforms
+		(including Ubuntu).
 		Note--some STREME, XSTREME and SEA results will change slightly due to this bug fix.</li>
 	    <li>MEME: Fixed bug in discretize() that caused crashing with ANR model and very short sequences.</li>
 	    <li>upload-sequence-db: Fixed documentation in the installation guide.</li>
@@ -46,7 +47,7 @@
 	    <li>AME: Fixed bug where input of &le; 2 sequences caused crash with Spearman CC chosen; 
 		mininum number of input sequences is now 3.</li>
 	    <li>AME: round PWM scores to 10 digits and print "U" differently so
-		results will be consistent across platforms (including Docker).</li>
+		results will be consistent across platforms (including Docker and Ubuntu).</li>
           </ul>
        </ul>
     </p>
