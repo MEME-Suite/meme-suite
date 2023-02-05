@@ -136,7 +136,9 @@ RUN cd ${MEME_DB} && \
     rm motifs.tgz && \
     wget -O gomo.tgz "https://meme-suite.org/meme/meme-software/Databases/gomo/gomo_databases.latest.tgz" && \
     tar xf gomo.tgz && \
-    rm gomo.tgz
+    rm gomo.tgz && \
+    ln -s /home/meme/fasta_databases fasta_databases && \
+    ln -s /home/meme/tgene_databases tgene_databases
 #
 #ifdef DEVEL
 RUN cd .		# noop

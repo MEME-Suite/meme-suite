@@ -109,7 +109,7 @@ Dockerfile.local: etc/Dockerfile.in
 Dockerfile.devel: etc/Dockerfile.in
 	scripts/simplepp -DDEVEL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t tlbaildy/memesuite:$(VERSION)_devel --build-arg CACHEBUST="`date`" -f $@ .
+	docker build -t tlbailey/memesuite:$(VERSION)_devel --build-arg CACHEBUST="`date`" -f $@ .
 
 # Create development multiple architecture Docker image in tlbailey/memesuite on hub using tar file
 # in current directory.
@@ -132,7 +132,9 @@ Dockerfile.ma_devel: etc/Dockerfile.in
 
 # Create final multiple architecture Docker image and push to tlbailey/memesuite repository.
 # Tag is $(VERSION).
-# After testing, tag it with memesuite/memesuite:$(VERSION) and push it to the hub.
+# After testing, push it to the hub in memesuite/memesuite and tag it as "latest".
+# docker buildx imagetools create --tag memesuite/memesuite:5.5.1 tlbailey/memesuite:5.5.1
+# docker buildx imagetools create --tag memesuite/memesuite:latest memesuite/memesuite:5.5.1
 Dockerfile: etc/Dockerfile.in
 	scripts/simplepp < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
