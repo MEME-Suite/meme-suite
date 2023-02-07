@@ -25,6 +25,8 @@ checksums           rmd160  @RMD160@ \
                     size    @FILESIZE@
 
 set perl_vers       5.34
+set python_vers     3.11 
+set python_vs       311 
 
 depends_lib         port:expat \
                     port:gawk \
@@ -39,13 +41,13 @@ depends_lib         port:expat \
                     port:p${perl_vers}-sys-info \
                     port:p${perl_vers}-xml-parser \
                     port:p${perl_vers}-xml-simple \
-                    port:python310 \
-                    port:py310-gnureadline \
+                    port:python${python_vs} \
+                    port:py${python_vs}-gnureadline \
                     port:libxml2 \
                     port:libxslt \
                     port:zlib
 
-configure.args      --with-python=${prefix}/bin/python3.10 \
+configure.args      --with-python=${prefix}/bin/python${python_vers} \
                     --with-perl=${prefix}/bin/perl${perl_vers} \
                     --with-gs=${prefix}/bin/gs
 
