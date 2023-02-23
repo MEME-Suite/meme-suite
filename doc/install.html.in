@@ -101,12 +101,12 @@
     To run the MEME Suite on Windows we recommend using the 
     <a href="#quick_docker">MEME Suite Docker image</a>,
     or installing and building from the MEME Suite source using 
-    <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Windows Subsystem for Linux</a>.
+    <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Windows Subsystem for Linux (WSL)</a>.
     <h3>Table of Contents:</h3>
     <ul>
       <li><a href="#quick_docker">Quick Install using Docker</a> (for macOS and Windows; command line tools and web server)</li>
       <li><a href="#quick_macports">Quick Install using MacPorts</a> (for macOS; command line tools only)</li>
-      <li><a href="#quick_src">Quick Install from Source</a> (for macOS, Linux and Cygwin; command line tools only)</li>
+      <li><a href="#quick_src">Quick Install from Source</a> (for macOS, Linux and WSL; command line tools only)</li>
       <li><a href="#prerequisite">Prerequisite Software for Installing from Source</a></li>
       <li><a href="#getting">Getting the source</a></li>
       <li><a href="#patch">Getting and installing the patches</a></li>
@@ -170,7 +170,7 @@
       </li>
     </ol>
 
-    <h2 id="quick_src">Quick Install from Source (for macOS, Linux and Cygwin)</h2>
+    <h2 id="quick_src">Quick Install from Source (for macOS, Linux and WSL)</h2>
     <b>Note:</b> This installs only the command line versions of the MEME Suite tools.  
     If you wish to install a MEME Suite web server as well, you must install 
     using <a href="quick_docker">Docker</a> or from a <a href="#installingtar">tarball</a>.
