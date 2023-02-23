@@ -97,7 +97,11 @@
     In addition, the web server requires that a batch scheduler be installed, 
     and SGE and PBS are known to work.
     </p>
-
+    The MEME Suite no longer offically supports Cygwin.
+    To run the MEME Suite on Windows we recommend using the 
+    <a href="#quick_docker">MEME Suite Docker image</a>,
+    or installing and building from the MEME Suite source using 
+    <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Windows Subsystem for Linux</a>.
     <h3>Table of Contents:</h3>
     <ul>
       <li><a href="#quick_docker">Quick Install using Docker</a> (for macOS and Windows; command line tools and web server)</li>
