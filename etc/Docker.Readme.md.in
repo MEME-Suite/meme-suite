@@ -22,7 +22,7 @@ This will download the latest Docker image for MEME Suite
 to your computer (if necessary) and start a container running.
 Whatever directory (and all its subdirectories) that you run
 this command in will be accessible to the container.
-(You can also download and run earlier versions of the MEME Suite and run Docker
+(You can also download and run <b>previous</b> versions of the MEME Suite and run Docker
 appending the appropriate tag after `memesuite/memesuite`, e.g.,
 `memesuite/memesuite:5.5.0`.)
 

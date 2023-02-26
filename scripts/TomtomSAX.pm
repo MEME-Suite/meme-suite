@@ -39,7 +39,7 @@ my $ST_IN_MOTIFS = [
       {ATR => 'id', VAL => $nospace_re},
       {ATR => 'alt', OPT => $nospace_re},
       {ATR => 'length', VAL => $int_re},
-      {ATR => 'nsites', OPT => $int_re},
+      {ATR => 'nsites', OPT => $num_re},
       {ATR => 'evalue', OPT => \&_value_evalue},
       {ATR => 'url', OPT => $nospace_re}]}
 ];

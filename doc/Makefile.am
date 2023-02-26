@@ -28,6 +28,7 @@ BUILT_HTML_FILES = \
   download-index.html \
   general-faq.html \
   install.html \
+  meme.html \
   scripting.html
 
 # Files Included in distribution and installed.
@@ -110,7 +111,6 @@ NORMAL_FILES = \
   matrix2meme.html \
   mcast.html \
   mcast-output-format.html \
-  meme.html \
   meme2alph.html \
   meme-chip.html \
   meme-chip-output-format.html \
