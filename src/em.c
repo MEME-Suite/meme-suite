@@ -100,8 +100,7 @@ void em(
 
     if (PRINTALL) { printf("\niter %d\n", iter); }
     if ((!NO_STATUS) && ((iter % 10) == 0)) {
-      fprintf(stderr, 
-        "\rem: w=%4d, psites=%4.0f, iter=%4d ", w, model->psites, iter);
+      fprintf(stderr, "\rem: w=%4d, psites=%4.0f, iter=%4d ", w, model->psites, iter);
     }
 
     // save current contents of theta 

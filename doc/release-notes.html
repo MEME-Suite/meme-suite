@@ -37,7 +37,7 @@
 
     <p>
     <hr>
-      <b>MEME version 5.5.2 (Month Year)</b>
+      <b>MEME version 5.5.2 (March 2023)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
@@ -51,6 +51,9 @@
         <li><b>Bug Fixes</b>
           <ul>
 	    <li>Tomtom: fixed problem parsing motif files when the number of sites of a motif was very large.</li>
+	    <li>MEME: fixed warning with MPICH due to not freeing declared MPI datatypes.</li>
+	    <li>MEME: fixed crash when running in parallel mode due to nodes all having the same score in reduction.</li>
+	    <li>README file: updated with SEA, STREME, XSTREME tools.</li>
 	    <li></li>
           </ul>
 	</li>

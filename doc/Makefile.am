@@ -21,6 +21,7 @@ SOURCE_HTML_FILES = \
   download-index.html.in \
   general-faq.html.in \
   install.html.in \
+  meme.html.in \
   scripting.html.in 
 
 BUILT_HTML_FILES = \

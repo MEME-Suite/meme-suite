@@ -6,6 +6,7 @@ ENV meme_version @ARCHIVE_VERSION@
 ARG local=false
 #
 # diffutils was added for "make check".
+#ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
 RUN dnf clean packages && \
     dnf install -y \
     diffutils \
@@ -13,6 +14,8 @@ RUN dnf clean packages && \
     ghostscript \
     hostname \
     java-1.8.0-openjdk-devel \
+    openssh-server \
+    openssh-clients \
     perl-CPAN \
     'perl(Env)' \
     'perl(Fatal)' \
@@ -26,12 +29,6 @@ RUN dnf clean packages && \
     expat-devel \
     perl-open \
     zlib-devel
-#
-# Needed for MPI support, but still working out MPI
-# issues for Docker
-#   libopenmpi-dev \
-#   openmpi-bin \
-#   openssh-server \
 #
 # Install required Perl modules.
 ENV PERL5LIB ${PERL5LIB}:/opt/meme/lib/meme-@ARCHIVE_VERSION@/perl
@@ -96,6 +93,24 @@ RUN cpan \
   Pod::Usage 
 #endif
 #
+# Install mpich
+#ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
+  #wget -O mpich.tar.gz "https://download.open-mpi.org/release/open-mpi/v4.1/openmpi-4.1.5.tar.gz" &&  \
+RUN mkdir mpich-src && \
+  wget -O mpich.tar.gz "https://www.mpich.org/static/downloads/4.1/mpich-4.1.tar.gz" && \
+  cd mpich-src && \
+  tar xf /mpich.tar.gz -C . --strip-components=1 && \
+  rm /mpich.tar.gz && \
+  ./configure --disable-fortran --prefix='/' && \
+  make && \
+  make install && \
+  cd ..	&& \
+#ifdef DEVEL
+    cd .	# noop
+#else
+    rm -r /meme-src
+#endif
+#
 # Install the MEME Suite.
 # Prevent using cache from here on.
 ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
@@ -126,7 +141,6 @@ RUN mkdir meme-src && \
     rm -r /meme-src
 #endif
 ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-${meme_version}:$PATH"
-#
 #
 # Install the motif and GOMO databases.
 ENV MEME_DB=/opt/meme/share/meme-${meme_version}/db

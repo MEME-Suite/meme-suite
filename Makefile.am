@@ -102,7 +102,7 @@ Portfile: etc/Portfile.in $(DIST_ARCHIVES)
 Dockerfile.local: etc/Dockerfile.in
 	scripts/simplepp -DDEVEL -DLOCAL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
-	docker build -t tlbailey/memesuite:$(VERSION)_local --build-arg CACHEBUST="`date`" -f $@ .
+	docker build -t tlbailey/memesuite:$(VERSION)_local --build-arg CACHEBUST="`date`" --progress plain -f $@ .
 
 # Create development single architecture Docker image in local repository using tar file at meme-suite.org.
 # Tag is $(VERSION)_devel.

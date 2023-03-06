@@ -8,13 +8,15 @@ suite represents motifs as position-dependent scoring matrices.
 The MEME suite consists of programs which allow you to: 
 
 * MEME      - for discovery of motifs shared by a group of sequences, 
-* STREME    - for discovery expression motifs in large datasets
-* MEME-ChIP - for analysis of large DNA datasets like ChIPseq output,
+* STREME    - for discovery expression motifs in large datasets,
+* XSTREME   - for motif analysis of large sequences of varying length,
+* MEME-ChIP - for motif analysis of large DNA datasets of fixed length like ChIPseq output,
 * GLAM2     - for discovery of gapped motifs,
 * MoMo      - for finding post-translationally modified protein motifs,
 * DREME     - [deprecated] for discovery of short regular expression motifs,
+* SEA       - for general enrichment analysis of motifs,
 * CentriMo  - for central enrichment analysis of motifs,
-* AME       - for general enrichment analysis of motifs,
+* AME       - for general enrichment analysis of motifs in scored sequences,
 * SpaMo     - for finding motif complexes by analysing motif spacing,
 * GOMo      - for finding Gene Ontology terms linked to the motifs,
 * FIMO      - for scanning sequences with motifs,
@@ -22,7 +24,8 @@ The MEME suite consists of programs which allow you to:
 * MCAST     - for scanning sequences for motif clusters,
 * GLAM2scan - for scanning sequences with gapped motifs,
 * Tomtom    - for comparing motifs to other motifs,
-* T-Gene    - for predicting regulatory links between genomic loci and genes
+* T-Gene    - for predicting regulatory links between genomic loci and genes,
+* BED2FASTA - for extracting genomic sequences given a BED file
 
 and that's just the web enabled tools.
 
