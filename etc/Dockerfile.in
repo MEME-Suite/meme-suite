@@ -93,14 +93,13 @@ RUN cpan \
   Pod::Usage 
 #endif
 #
-# Install mpich
+# Install openmpi
 #ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
-  #wget -O mpich.tar.gz "https://download.open-mpi.org/release/open-mpi/v4.1/openmpi-4.1.5.tar.gz" &&  \
-RUN mkdir mpich-src && \
-  wget -O mpich.tar.gz "https://www.mpich.org/static/downloads/4.1/mpich-4.1.tar.gz" && \
-  cd mpich-src && \
-  tar xf /mpich.tar.gz -C . --strip-components=1 && \
-  rm /mpich.tar.gz && \
+RUN mkdir openmpi-src && \
+  wget -O openmpi.tar.gz "https://download.open-mpi.org/release/open-mpi/v4.1/openmpi-4.1.5.tar.gz" &&  \
+  cd openmpi-src && \
+  tar xf /openmpi.tar.gz -C . --strip-components=1 && \
+  rm /openmpi.tar.gz && \
   ./configure --disable-fortran --prefix='/' && \
   make && \
   make install && \
