@@ -12,14 +12,21 @@ use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
 
-# Get number of cores.
+# Get number of cores and use them all for MEME test.
 my $cores = 1;
+# macOS or Linux?
 eval {
   require Sys::Info;
   my $info = Sys::Info->new;
   my $cpu = $info->device(CPU => ());
   $cores = $cpu->count;
 };
+# Docker?
+if ($cores == 1) {
+  eval {
+    $cores = `nproc` + 0;
+  }
+}
 #print "CORES $cores\n";
 
 =head1 NAME
