@@ -48,6 +48,13 @@ command in the container:
 
 ``ls /opt/meme/bin ; ls /opt/meme/libexec/meme-@ARCHIVE_VERSION@``
 
+**Note:** If your computer has multiple CPUs you can run MEME in
+parallel mode, using `meme -p n` where `n` is the number of CPUs available.
+This will greatly reduce running time.  You can also specify the `-meme-p`
+switch to MEME-ChiP and the `--meme-p` switch to XSTREME, which will
+greatly reduce their running times as well.
+
+`-m 10g --memory-swap 10g` to the `docker run` command above.
 **Note:** If you run STREME with large input files, you may need to add 
 `-m 10g --memory-swap 10g` to the `docker run` command above.
 

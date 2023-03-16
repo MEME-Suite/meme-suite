@@ -1,5 +1,42 @@
 #### MEME SUITE NEWS
 <p><hr></p>
+* [March 19, 2023] Release 5.5.2 MEME Suite
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li>Docker: Added parallel mode to MEME (-p N switch), resulting in
+                N-times speedup for MEME, and speedup of MEME-ChIP and XSTREME.
+                On a typical Mac with the M1 ChIP, MEME 5.5.2 running via the Docker is now
+                at least <b>40 times faster</b> than version 5.5.0.
+            </li>
+            <li>MEME: The input files for the MEME example command lines
+                can now be downloaded by clicking on them in the MEME command documentation.
+                This is useful when MEME has not been installed from source (e.g., was
+                installed using MacPorts or via a Docker image).</li>
+            <li></li>
+          </ul>
+        </li>
+        <li><b>Bug Fixes</b>
+          <ul>
+            <li>Tomtom: fixed problem parsing motif files when the number of sites of a motif was very large.</li>
+            <li>MEME: fixed warning with MPICH due to not freeing declared MPI datatypes.</li>
+            <li>MEME: fixed crash when running in parallel mode due to nodes all having the same score in reduction.</li>
+            <li>STREME: fixed problem generating HTML when the input has very long sequences.</li>
+            <li>README file: updated with SEA, STREME, XSTREME tools.</li>
+            <li>Docker: fix check for the number of cores in test_driver.</li>
+            <li></li>
+          </ul>
+        </li>
+        <li><b>Deprecated features</b>
+          <ul>
+            <li>Cygwin is no longer officially supported.
+            Windows users should use the Docker image or install
+            <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Windows Subsystem
+            for Linux</a>.</li>
+         </ul>
+      </ul>
+
+<p><hr></p>
 * [February 5, 2023] Release 5.5.1 MEME Suite
       <ul>
         <li><b>New Features and Enhancements</b>

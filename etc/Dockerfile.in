@@ -4,6 +4,7 @@ ENV meme_version @ARCHIVE_VERSION@
 #
 # Default is to pull source tarball from memesuite repository.
 ARG local=false
+ARG local_opal=false
 #
 # diffutils was added for "make check".
 #ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
@@ -62,21 +63,21 @@ RUN mkdir ${CATALINA_HOME} && \
     mkdir ${CATALINA_HOME}/webapps/opal-jobs && \
     rm tomcat.tar.gz
 #
-
 # Install Opal.
 #RUN wget -O opal.tar.gz "https://downloads.sourceforge.net/project/opaltoolkit/opal2-core-java/2.5/opal-ws-2.5.tar.gz" && \
-RUN wget -O opal.tar.gz "https://meme-suite.org/meme/meme-software/opal/opal2.tgz" && \
-    mkdir opal-src && \
+RUN mkdir opal-src && \
+    wget -O opal.tar.gz "https://meme-suite.org/meme/meme-software/opal/opal2.tgz" \
     tar xf opal.tar.gz  -C opal-src --strip-components=1 && \
     rm opal.tar.gz && \
     cd  opal-src && \
     ./configure && \
     ant install && \
+    cd .. && \
 #ifdef DEVEL
     cd ..       # noop
 #else
-    cd .. && \
-    rm -r opal-src
+     cd .. && \
+     rm -r opal-src
 #endif
 #
 # Install additional Perl modules for "make check".
@@ -104,11 +105,7 @@ RUN mkdir openmpi-src && \
   make && \
   make install && \
   cd ..	&& \
-#ifdef DEVEL
-    cd .	# noop
-#else
-    rm -r /meme-src
-#endif
+  rm -r /openmpi-src
 #
 # Install the MEME Suite.
 # Prevent using cache from here on.
@@ -139,6 +136,7 @@ RUN mkdir meme-src && \
 #else
     rm -r /meme-src
 #endif
+#
 ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-${meme_version}:$PATH"
 #
 # Install the motif and GOMO databases.

@@ -133,8 +133,8 @@ Dockerfile.ma_devel: etc/Dockerfile.in
 # Create final multiple architecture Docker image and push to tlbailey/memesuite repository.
 # Tag is $(VERSION).
 # After testing, push it to the hub in memesuite/memesuite and tag it as "latest".
-# docker buildx imagetools create --tag memesuite/memesuite:5.5.1 tlbailey/memesuite:5.5.1
-# docker buildx imagetools create --tag memesuite/memesuite:latest memesuite/memesuite:5.5.1
+# docker buildx imagetools create --tag memesuite/memesuite:5.5.2 tlbailey/memesuite:5.5.2
+# docker buildx imagetools create --tag memesuite/memesuite:latest memesuite/memesuite:5.5.2
 Dockerfile: etc/Dockerfile.in
 	scripts/simplepp < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
