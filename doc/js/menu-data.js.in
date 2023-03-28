@@ -99,6 +99,12 @@ MemeMenu.data = {
   },
   "topics": [
     {
+      "title": "jobqueue",
+      "info": "Status of job queue. Refresh page to update.",
+      "server": true,
+      "topics": []
+    },
+    {
       "title": "Motif Discovery",
       "info": MemeMenu.blurbs["motif_discovery"],
       "server": true,

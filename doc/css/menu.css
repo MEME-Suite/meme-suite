@@ -88,6 +88,29 @@ div.menu_topic {
   padding-left:20px;
 }
 
+div.menu_topic_static {
+  /* make it behave like a link */
+  cursor: pointer;
+  /* heading font styling */
+  font-size: 0.7em; 
+  font-style: normal;
+  font-family: Arial, serif;
+  font-weight: bold;
+  /* curved border */
+  border: 2px outset #02656A;
+  border-radius: 5px;
+  /* padding */
+  margin: 2px 0 0 0;
+  padding: 2px 5px;
+  /* background failback */
+  background-color: #A6C9CA;
+  /* background gradient on modern browsers */ 
+  background: -webkit-linear-gradient(top, #A6C9CA, #E4ECEC); 
+  background: -moz-linear-gradient(top, #A6C9CA, #E4ECEC); 
+  background: -ms-linear-gradient(top, #A6C9CA, #E4ECEC); 
+  background: -o-linear-gradient(top, #A6C9CA, #E4ECEC);
+}
+
 div.menu_subtopics {
   visibility: hidden;
   overflow-y: hidden;

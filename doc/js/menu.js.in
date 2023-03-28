@@ -12,6 +12,20 @@ ga('send', 'pageview');
 // Needed to get URL right for menu header in index.html.
 var is_index_html = 0;
 
+// This function fetches the job queue status from a JSON file
+// on the MEME Suite web server.
+async function get_job_queue_status() {
+
+    const response = await fetch("@URL@../meme-software/job-queue.json");
+
+    if (!response.ok) {
+        const message = `Unable to read job queue status: ${response.status}`;
+        throw new Error(message);
+    }
+
+    return await response.json()
+}
+
 var MemeMenu = function() {
 };
 
@@ -162,27 +176,45 @@ MemeMenu.sub_data = function (val, re) {
   }
 };
 
-MemeMenu.make_topic = function (is_open, title, info, id) {
+MemeMenu.make_topic = function (is_open, title, info, has_subtopics, id) {
   "use strict";
-  var topic, closed_arrow, open_arrow;
+  var topic, closed_arrow, open_arrow, num_running, num_pending;
   // make a menu item
   topic = document.createElement("div");
-  topic.className = "menu_topic" + (is_open ? " open" : "");
+  if (has_subtopics) { 
+    topic.className = "menu_topic" + (is_open ? " open" : "");
+  }
+  else {
+    topic.className = "menu_topic_static";
+  }
   topic.setAttribute("data-info", info);
   topic.setAttribute("data-id", id);
   // add some arrows
   closed_arrow = document.createElement("div");
   closed_arrow.className = "menu_arrow closed";
   closed_arrow.appendChild(document.createTextNode("\u25B6"));
-  topic.appendChild(closed_arrow);
+  if (has_subtopics) { 
+    topic.appendChild(closed_arrow);
+  }
   open_arrow = document.createElement("div");
   open_arrow.className = "menu_arrow open";
   open_arrow.appendChild(document.createTextNode("\u25BC"));
-  topic.appendChild(open_arrow);
+  if (has_subtopics) { 
+    topic.appendChild(open_arrow);
+  }
   // add the title
-  topic.appendChild(document.createTextNode(title));
-  // add the click handler
-  topic.addEventListener('click', MemeMenu.toggle, false);
+  if (has_subtopics) {
+    topic.appendChild(document.createTextNode(title));
+  }
+  else {
+    // For job queue status
+    topic.innerHTML = title;
+  }
+
+  if (has_subtopics) { 
+    // add the click handler
+    topic.addEventListener('click', MemeMenu.toggle, false);
+  }
   topic.addEventListener('mouseover', MemeMenu.show_info, false);
   topic.addEventListener('mouseout', MemeMenu.hide_info, false);
   return topic;
@@ -266,7 +298,7 @@ MemeMenu.make_clear_jobs = function() {
   return clear_jobs_btn;
 };
 
-MemeMenu.make_menu = function () {
+MemeMenu.make_menu = async function () {
   "use strict";
   var i, j, allow_server, open_topic, is_open;
   var _all_body, _body, container, header, prev_link, topic, subtopics, measure_box;
@@ -352,15 +384,31 @@ MemeMenu.make_menu = function () {
     data_topic = data_topics[i];
     if (data_topic["server"] && !allow_server) continue;
     if (data_topic["local"] && MemeMenu.is_server) continue;
-    // add the topic
-    container.appendChild(MemeMenu.make_topic(is_open, data_topic["title"], data_topic["info"], i));
+    // Get data for job queue if available
+    if (data_topic["title"] === "jobqueue") {
+      try {
+        let job_queue_status;
+        job_queue_status = await get_job_queue_status();
+        data_topic["title"] = "Jobs running: " + job_queue_status.running;
+        data_topic["title"] += "<br>" ;
+        data_topic["title"] += "Jobs waiting to run: " + job_queue_status.pending;
+      }
+      catch {
+        // We couldn't retrieve the job queue status.
+        // Skip further processing of the jobqueue topic.
+        continue;
+      }
+    }
+    // Get subtopics
+    data_sts = data_topic["topics"];
+    // Add the topic
+    container.appendChild(MemeMenu.make_topic(is_open, data_topic["title"], data_topic["info"], data_sts.length > 0, i));
     // process sub-topics
     subtopics = document.createElement("div");
     subtopics.className = "menu_subtopics";
     if (!is_open) subtopics.style.maxHeight = 0;
     measure_box = document.createElement("div");
-    // get subtopics
-    data_sts = data_topic["topics"];
+    // Process subtopics
     for (j = 0; j < data_sts.length; j++) {
       data_st = data_sts[j];
       if (data_st["server"] && !allow_server) continue;
@@ -397,6 +445,7 @@ MemeMenu.make_menu = function () {
     container.appendChild(
         MemeMenu.make_topic(is_open, "Recent Jobs", 
           "The recent jobs you have run from this web browser.",
+          true, 
           data_topics.length));
     // process sub-topics
     subtopics = document.createElement("div");
