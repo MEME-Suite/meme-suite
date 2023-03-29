@@ -16,7 +16,8 @@ var is_index_html = 0;
 // on the MEME Suite web server.
 async function get_job_queue_status() {
 
-    const response = await fetch("@URL@../meme-software/job-queue.json");
+    //const response = await fetch("@URL@../meme-software/job-queue.json");
+    const response = await fetch("@SITE_URL@/meme-software/job-queue.json");
 
     if (!response.ok) {
         const message = `Unable to read job queue status: ${response.status}`;
