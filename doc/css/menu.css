@@ -88,7 +88,7 @@ div.menu_topic {
   padding-left:20px;
 }
 
-div.menu_topic_static {
+div.menu_topic_jobqueue {
   /* make it behave like a link */
   cursor: pointer;
   /* heading font styling */

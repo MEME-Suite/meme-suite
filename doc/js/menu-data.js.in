@@ -100,7 +100,7 @@ MemeMenu.data = {
   "topics": [
     {
       "title": "jobqueue",
-      "info": "Status of job queue. Refresh page to update.",
+      "info": "Status of job queue. Click to update.",
       "server": true,
       "topics": []
     },

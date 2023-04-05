@@ -178,6 +178,12 @@ MemeMenu.sub_data = function (val, re) {
 };
 
 MemeMenu.make_topic = function (is_open, title, info, has_subtopics, id) {
+
+  // Note that has_subtopics property = false is used to detect
+  // when we're dealing with the job queue status topic. 
+  // This is currently the only topic  with no sub-topics. 
+  // This will need to be revised if we add other topics that don't have subtopics.
+
   "use strict";
   var topic, closed_arrow, open_arrow, num_running, num_pending;
   // make a menu item
@@ -186,7 +192,7 @@ MemeMenu.make_topic = function (is_open, title, info, has_subtopics, id) {
     topic.className = "menu_topic" + (is_open ? " open" : "");
   }
   else {
-    topic.className = "menu_topic_static";
+    topic.className = "menu_topic_jobqueue";
   }
   topic.setAttribute("data-info", info);
   topic.setAttribute("data-id", id);
@@ -215,6 +221,10 @@ MemeMenu.make_topic = function (is_open, title, info, has_subtopics, id) {
   if (has_subtopics) { 
     // add the click handler
     topic.addEventListener('click', MemeMenu.toggle, false);
+  }
+  else {
+    // We use a different handler for the job queue status topic
+    topic.addEventListener('click', MemeMenu.update_job_queue_status, false);
   }
   topic.addEventListener('mouseover', MemeMenu.show_info, false);
   topic.addEventListener('mouseout', MemeMenu.hide_info, false);
@@ -505,6 +515,21 @@ function version_string(default_value) {
     document.write('<span class="version_string">' + default_value + '</span>');
   } else {
     document.write(MemeMenu.config["VERSION"]);
+  }
+}
+
+MemeMenu.update_job_queue_status = async function(e) {
+  try {
+    let topic = document.getElementsByClassName("menu_topic_jobqueue")[0];
+    let job_queue_status;
+    job_queue_status = await get_job_queue_status();
+    let title= "Jobs running: " + job_queue_status.running;
+    title += "<br>" ;
+    title += "Jobs waiting to run: " + job_queue_status.pending;
+    topic.innerHTML = title;
+  }
+  catch {
+    // We couldn't retrieve the job queue status.
   }
 }
 
