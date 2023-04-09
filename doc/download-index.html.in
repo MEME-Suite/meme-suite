@@ -106,7 +106,7 @@
   If you have MacPorts installed, run 
   <code>port install memesuite</code> to download and install the
   MEME Suite command line tools.
-      <li>As source code for macOS, Linux or Cygwin.  The source code releases
+      <li>As source code for macOS, Linux, or Windows Subsystem for Linux.  The source code releases
 	are listed below, newest to oldest.</li>
     </ol>
   </p>
@@ -155,7 +155,7 @@
   <h3>MEME Suite Software</h3>
   <p>These releases include the complete source code of the MEME Suite which
   can be compiled to run on OS X or Linux. They can be compiled on a Windows PC
-  using a virtual machine (running Linux) or a Cygwin install.</p>
+  using a virtual machine (running Linux) or the Windows Subsystem for Linux.</p>
   <p>Whenever possible use the patched version of the newest release otherwise
   refer to the readme (or patch readme) for patch installation instructions.</p>
   <table>
