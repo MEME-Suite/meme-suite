@@ -165,6 +165,20 @@
       <th class="left">Patches</th>
     </tr>
     <tr class="highlight">
+      <td>5.5.2</td><td>April 9, 2023</td><td></td>
+      <td></td>
+      <td><a href="5.5.2/meme-5.5.2.tar.gz">meme-5.5.2.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>5.5.1</td><td>February 4, 2023</td><td></td>
+      <td></td>
+      <td><a href="5.5.1/meme-5.5.1.tar.gz">meme-5.5.1.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
       <td>5.5.0</td><td>October 9, 2022</td><td></td>
       <td></td>
       <td><a href="5.5.0/meme-5.5.0.tar.gz">meme-5.5.0.tar.gz</a></td>
