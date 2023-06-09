@@ -88,6 +88,14 @@
                 named <span class="pdat">filename</span>.</td>
             <td>Rejected central regions are not output.</td>
           </tr>
+          <tr>
+            <td class="popt">-parse-genomic-coord</td><td></td>
+            <td>If possible, output centered (and flanking) sequences with FASTA headers
+		containing their correct genomic coordinates.  This 
+		requires that the FASTA headers of the input
+		sequences be in valid UCSC or Galaxy format.
+            <td>Output sequences with their FASTA headers unmodified.</td>
+          </tr>
           <script>
             wropt("all-help", {"short": true});
           </script>

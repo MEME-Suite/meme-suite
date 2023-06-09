@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
+<MEME version="5.5.3" release="Wed Apr 12 11:17:02 2023 -0700">
 <training_set primary_sequences="common/adh.s" primary_count="33" primary_positions="14974" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="0" control_positions="0">
 <alphabet name="Protein" like="protein">
 <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -261,7 +261,7 @@
 </training_set>
 <model>
 <command_line>meme -nsites 27 common/adh.s -oc results/meme46 -mod anr -protein -nmotifs 2 -objfun nz -w 12 -hsfrac 0.5 -shuf 2 -nostatus -mpi </command_line>
-<host>Timothys-Mac-Mini.local</host>
+<host>Timothys-iMac.local</host>
 <type>anr</type>
 <nmotifs>2</nmotifs>
 <evalue_threshold>inf</evalue_threshold>
@@ -316,7 +316,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="LGRVDVLVNNAG" alt="MEME-1" width="12" sites="27" ic="34.5" re="30.1" llr="563" p_value="3.8e-003" e_value="3.8e-003" bayes_threshold="8.9365" elapsed_time="0.337257">
+<motif id="motif_1" name="LGRVDVLVNNAG" alt="MEME-1" width="12" sites="27" ic="34.5" re="30.1" llr="563" p_value="3.8e-003" e_value="3.8e-003" bayes_threshold="8.9365" elapsed_time="0.565098">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1345,7 +1345,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VLVTGAGSGIGK" alt="MEME-2" width="12" sites="27" ic="35.9" re="29.5" llr="552" p_value="3.4e-003" e_value="3.4e-003" bayes_threshold="8.9365" elapsed_time="0.605296">
+<motif id="motif_2" name="VLVTGAGSGIGK" alt="MEME-2" width="12" sites="27" ic="35.9" re="29.5" llr="552" p_value="3.4e-003" e_value="3.4e-003" bayes_threshold="8.9365" elapsed_time="0.966727">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

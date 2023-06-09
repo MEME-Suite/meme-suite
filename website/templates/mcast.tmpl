@@ -39,6 +39,14 @@
       </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_pgc">
+      <p>When this option is selected, if the FASTA sequence header of an input
+        sequence contains genomic coordinates in UCSC or Galaxy format the discovered motif sites
+        will be output in genomic coordinates.  If the sequence header does
+        not contain valid coordinates, the sites will be output with
+        the start of the sequences as position 1.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_motif_pv">
       <p>This value sets the scale for calculating p-scores of motif hits. Hit
       <i>p</i>-values below this threshold get positive scores while hit
@@ -94,15 +102,18 @@
 
           <!--{job_details/}-->
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
-            <!--{advanced_options/}-->
+            <!--{advanced_options}-->
+              <!--{banner}-->NEW OPTIONS<!--{/banner}-->
+            <!--{/advanced_options}-->
             <div>
               <!-- hit pvalue -->
-              <h3 class="meme">What <i>p</i>-value threshold should be used for scoring motif hits?</h3>
-              <label for="motif_pv">Hit <i>p</i>-value &lt;</label>
-              <input class="meme numonly sz5" type="text" id="motif_pv"
-              name="motif_pv" value="0.0005" step="any" min="0" max="1" size="5">
-              <div class="help" data-topic="pop_motif_pv"></div>
+	      <h3 class="meme top">What <i>p</i>-value threshold should be used for scoring motif hits?</h3>
+	      <label for="motif_pv">Hit <i>p</i>-value &lt;</label>
+	      <input class="meme numonly sz5" type="text" id="motif_pv"
+	      name="motif_pv" value="0.0005" step="any" min="0" max="1" size="5">
+	      <div class="help" data-topic="pop_motif_pv"></div>
               <!-- /hit pvalue -->
+
               <!-- max gap -->
               <h3 class="meme">How far apart can adjacent motif hits be spaced?</h3>
               <label for="max_gap">Spacing &le;</label>
@@ -110,26 +121,36 @@
               name="max_gap" value="50" step="1" min="0" size="2">
               <div class="help" data-topic="pop_max_gap"></div>
               <!-- /max gap -->
+
               <!-- output evalue -->
-              <h3 class="meme">How should matches be filtered before output?</h3>
-              <label for="output_ev">Match <i>E</i>-value &lt;</label>
-              <select class="meme" name="output_ev" id="output_ev">
-                <option value="0.01">0.01</option>
-                <option value="0.1">0.1</option>
-                <option value="1">1.0</option>
-                <option value="10" selected>10.0</option>
-                <option value="100">100.0</option>
-                <option value="1000">1000.0</option>
-                <option value="10000">10000.0</option>
-              </select>
-              <div class="help" data-topic="pop_output_ev"></div>
+	      <h3 class="meme">How should matches be filtered before output?</h3>
+	      <label for="output_ev">Match <i>E</i>-value &lt;</label>
+	      <select class="meme" name="output_ev" id="output_ev">
+		<option value="0.01">0.01</option>
+		<option value="0.1">0.1</option>
+		<option value="1">1.0</option>
+		<option value="10" selected>10.0</option>
+		<option value="100">100.0</option>
+		<option value="1000">1000.0</option>
+		<option value="10000">10000.0</option>
+	      </select>
+	      <div class="help" data-topic="pop_output_ev"></div>
               <!-- /output evalue -->
+
               <!-- hardmask -->
               <h3 class="meme">Should lower-case nucleotides be masked?</h3>
               <input class="meme" type="checkbox" id="hardmask" name="hardmask" value="1" checked>
-	      <label for="hardmask">convert lower-case nucleotides to 'N'</label>
+	      <label for="hardmask">Convert lower-case nucleotides to 'N'.</label>
               <div class="help" data-topic="pop_hardmask"></div>
               <!-- /hardmask -->
+
+              <!-- pgc -->
+	      <h3 class="meme">Should MCAST parse genomic coordinates?</h3>
+	      <input class="meme" type="checkbox" id="pgc" name="pgc" value="1" checked>
+	      <label for="pgc">Parse genomic coordinates.</label>
+	      <div class="help" data-topic="pop_pgc"></div>
+	      <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
+              <!-- /pgc -->
             </div>
           </div>
           <!--{submit_reset/}-->

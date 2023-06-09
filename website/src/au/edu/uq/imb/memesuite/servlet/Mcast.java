@@ -25,7 +25,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
   private ComponentMotifs motifs;
   private ComponentSequences sequences;
   private ComponentJobDetails jobDetails;
-  private ComponentAdvancedOptions advBtn;
+  private ComponentAdvancedOptions advancedOptions;
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
 
@@ -38,6 +38,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     public SequenceInfo sequences;
     public SequencePrior priors;
     public boolean hardmask;
+    public boolean pgc;
     public double motifPv;
     public int maxGap;
     public double outputEv;
@@ -52,6 +53,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
       out.property("maxGap", maxGap);
       out.property("outputEv", outputEv);
       out.property("hardmask", hardmask);
+      out.property("pgc", pgc);
       out.endObject();
     }
 
@@ -80,18 +82,6 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     public String cmd() {
       assert(sequences != null);
       assert(motifs != null);
-  //    mcast_webservice [options] <motifs> <sequence db>
-  //
-  //          Options:
-  //            -bedfile              Input sequence is a BED file
-  //            -genome  <genome>     Reference genome for BED file
-  //            -upseqs <file>        Uploaded sequences
-  //            -bgweight <b>         Add b * background frequency to each count in query
-  //            -motif_pvthresh <pv>  p-value threshold for motif hits
-  //            -max_gap  <gap>       Maximum allowed distance between adjacent hits
-  //            -output_evthresh <ev> Print matches with E-values less than E
-  //		        -hardmask	            Hard mask lower-case nucleotides
-  //            -help                 brief help message
       StringBuilder args = new StringBuilder();
       if (sequences instanceof SequenceDataSource) {
         addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
@@ -105,6 +95,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
         addArgs(args, "-prior-dist", priors.getPriorsDistName());
       }
       if (hardmask) addArgs(args, "-hardmask");
+      if (pgc) addArgs(args, "-parse-genomic-coord");
       addArgs(args, "-motif_pvthresh", motifPv);
       addArgs(args, "-max_gap", maxGap);
       addArgs(args, "-output_evthresh", outputEv);
@@ -156,7 +147,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     jobDetails = new ComponentJobDetails(cache);
-    advBtn = new ComponentAdvancedOptions(cache);
+    advancedOptions = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("advanced_options"));
     submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
@@ -185,13 +176,13 @@ public class Mcast extends SubmitJob<Mcast.Data> {
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
-        sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
+        sequences.getHelp(), jobDetails.getHelp(), advancedOptions.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
     main.set("motifs", motifs.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("job_details", jobDetails.getComponent());
-    main.set("advanced_options", advBtn.getComponent());
+    main.set("advanced_options", advancedOptions.getComponent());
     main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
     response.setContentType("text/html; charset=UTF-8");
@@ -220,6 +211,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
     data.priors = sequences.getPrior(request);
     // get the advanced options
     data.hardmask = WebUtils.paramBool(request, "hardmask");
+    data.pgc = WebUtils.paramBool(request, "pgc");
     data.motifPv = WebUtils.paramNumber(feedback, "motif p-value",
         request, "motif_pv", 0.0, 1.0, 0.0005);
     data.maxGap = WebUtils.paramInteger(feedback, "max gap between hits",

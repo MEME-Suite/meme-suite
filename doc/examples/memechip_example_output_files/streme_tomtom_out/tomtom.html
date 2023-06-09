@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "Tomtom",
-        "version": "5.5.0",
-        "release": "Wed Sep 7 14:18:26 2022 -0700",
+        "version": "5.5.3",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "cmd": [
           "tomtom", "-verbosity", "1", "-oc",
           "memechip_example_output_files/streme_tomtom_out", "-min-overlap",
@@ -104,7 +104,7 @@
             "name": "streme.xml",
             "loaded": 6,
             "excluded": 0,
-            "last_modified": "Mon Sep 26 11:32:33 2022"
+            "last_modified": "Wed Jun  7 16:52:26 2023"
           }
         ],
         "target_dbs": [
@@ -192,8 +192,26 @@
             ]
           }, {
             "db": 0,
-            "id": "5-AACAAGGAAARA",
+            "id": "5-AAACGCCCW",
             "alt": "STREME-5",
+            "len": 9,
+            "nsites": 24,
+            "evalue": "4.9e-008",
+            "pwm": [
+              [0.691203, 0.131578, 0.174643, 0.00257695], 
+              [0.992227, 0.00259803, 0.00259803, 0.00257695], 
+              [0.777054, 0.21777, 0.00259803, 0.00257695], 
+              [0.00257695, 0.992248, 0.00259803, 0.00257695], 
+              [0.00257695, 0.00259803, 0.992248, 0.00257695], 
+              [0.00257695, 0.949268, 0.0455773, 0.00257695], 
+              [0.00257695, 0.949268, 0.00259803, 0.0455562], 
+              [0.00257695, 0.992248, 0.00259803, 0.00257695], 
+              [0.476158, 0.0885778, 0.00259803, 0.432667]
+            ]
+          }, {
+            "db": 0,
+            "id": "6-AACAAGGAAARA",
+            "alt": "STREME-6",
             "len": 12,
             "nsites": 20,
             "evalue": "1.0e+000",
@@ -210,24 +228,6 @@
               [0.676874, 0.00287537, 0.0478071, 0.272444], 
               [0.452215, 0.00287537, 0.407261, 0.137649], 
               [0.856601, 0.0927388, 0.0478071, 0.00285333]
-            ]
-          }, {
-            "db": 0,
-            "id": "6-AAACGCCCW",
-            "alt": "STREME-6",
-            "len": 9,
-            "nsites": 24,
-            "evalue": "4.9e-008",
-            "pwm": [
-              [0.691203, 0.131578, 0.174642, 0.00257695], 
-              [0.992227, 0.00259803, 0.00259803, 0.00257695], 
-              [0.777054, 0.21777, 0.00259803, 0.00257695], 
-              [0.00257695, 0.992248, 0.00259803, 0.00257695], 
-              [0.00257695, 0.00259803, 0.992248, 0.00257695], 
-              [0.00257695, 0.949268, 0.0455773, 0.00257695], 
-              [0.00257695, 0.949268, 0.00259803, 0.0455562], 
-              [0.00257695, 0.992248, 0.00259803, 0.00257695], 
-              [0.476158, 0.0885778, 0.00259803, 0.432667]
             ]
           }
         ],
@@ -1327,7 +1327,7 @@
               }
             ]
           }, {
-            "idx": 4,
+            "idx": 5,
             "matches": [
               {
                 "idx": 17,
@@ -1397,10 +1397,10 @@
           }
         ],
         "runtime": {
-          "host": "Timothys-Mac-Mini.local",
-          "when": "Mon Sep 26 11:32:52 2022",
-          "cycles": 2648227,
-          "seconds": 2.648
+          "host": "Timothys-iMac.local",
+          "when": "Wed Jun  7 16:52:44 2023",
+          "cycles": 2658105,
+          "seconds": 2.658
         }
       };
     </script>
@@ -2169,6 +2169,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `

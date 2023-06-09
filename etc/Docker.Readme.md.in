@@ -54,7 +54,6 @@ This will greatly reduce running time.  You can also specify the `-meme-p`
 switch to MEME-ChiP and the `--meme-p` switch to XSTREME, which will
 greatly reduce their running times as well.
 
-`-m 10g --memory-swap 10g` to the `docker run` command above.
 **Note:** If you run STREME with large input files, you may need to add 
 `-m 10g --memory-swap 10g` to the `docker run` command above.
 
@@ -93,18 +92,19 @@ computer and then make them accessible to the Docker MEME Suite container.
 
 You can download genome sequence database archives for model organisms from 
 [@SOURCE_URL@/doc/download.html](@SOURCE_URL@/doc/download.html#seq_dbs).
-There are archives for Human (hg16, hg17, hg18, hg19, hg38);
-Mouse (mm7, mm8, mm9, mm10, mm39);
-Rat (rn3, rn4, rn5, rn6, rn7);
-Frog (xenTro1, xenTro2, xenTro3, xenTro7, xenTro9, xenTro10);
-Zebrafish (danRer3, danRer4, danRer5, danRer6, danRer7, danRer10, danRer11);
-Drosophila (dm1, dm2, dm3, dm6);
-Worm (ce2, ce4, ce6, ce10, ce11);
-Yeast (sacCer1, sacCer2, sacCer3 and Schizosaccaromyces Pombe);
-Arabidoposis thaliana (TAIR10);
-and Rice (IRGSP-1.0).
+There are archives for **Human** (hg16, hg17, hg18, hg19, hg38);
+**Mouse** (mm7, mm8, mm9, mm10, mm39);
+**Rat** (rn3, rn4, rn5, rn6, rn7);
+**Frog** (xenTro1, xenTro2, xenTro3, xenTro7, xenTro9, xenTro10);
+**Zebrafish** (danRer3, danRer4, danRer5, danRer6, danRer7, danRer10, danRer11);
+**Drosophila** (dm1, dm2, dm3, dm6);
+**Worm** (ce2, ce4, ce6, ce10, ce11);
+**Yeast** (sacCer1, sacCer2, sacCer3 and Schizosaccaromyces Pombe);
+**Arabidoposis thaliana** (TAIR10);
+and 
+**Rice** (IRGSP-1.0).
 There is also an archive containing the three most recent genome versions of each of 
-the above "model" organisms.
+the above **Model Organisms**.
 Download the database file archive that you want to your computer and then expand it.
 Create a soft link to this database directory with the name `fasta_databases` in 
 the directory where you exectued the `docker run` command.
@@ -122,6 +122,9 @@ To make the sequence databases visible to your local Docker web server,
 restart the Docker container (or start it using the command from the previous section).
 You can restart a running container within Docker Desktop using the restart button in
 the upper left corner screen after you select the the container.
+
+**Note:** You will only be able to access the FASTA databases you installed if they
+are in a directory at or below the directory where you did the Docker run command.
 
 If you require genome, proteome or upstream sequences not available in the archives listed
 above, you can use the [update-sequence-db](@SOURCE_URL@/doc/update-sequence-db.html) command

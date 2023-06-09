@@ -8,15 +8,16 @@ fimo_webservice - Run fimo in a restricted mode and create an index webpage.
 fimo_webservice [options] <motifs> <db seqs>
 
   Options:
-    -bedfile          Sequence file is a BED file
-    -genome <file>   Reference genome for BED file sequences
-    -upseqs <file>    uploaded sequences
-    -bfile <file>     background file (0-order)
-    -psp <db>         database containing priors
-    -prior-dist <db>  database containing priors
-    -pvthresh <pv>    output p-value threshold
-    -norc             scan given strand only
-    -help             brief help message
+    -bedfile			Sequence file is a BED file
+    -genome <file>		Reference genome for BED file sequences
+    -upseqs <file>		uploaded sequences
+    -bfile <file>		background file (0-order)
+    -psp <db>			database containing priors
+    -prior-dist <db>		database containing priors
+    -pvthresh <pv>		output p-value threshold
+    -norc 			scan given strand only
+    -parse-genomic-coord	parse genomic coordinates
+    -help             		brief help message
 
 =cut
 
@@ -44,7 +45,8 @@ my $bfile;
 my $psp;
 my $pdist;
 my $pvthresh;
-my $norc = 0; #FALSE
+my $norc = 0;		# FALSE
+my $pgc = 0;		# FALSE
 #status page
 my $status = new StatusPage('FIMO', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -53,15 +55,16 @@ my @arg_errors = ();
 my $opts_ok = do {
   local $SIG{__WARN__} = sub { my ($msg) = @_; chomp($msg); push(@arg_errors, $msg); };
   GetOptions(
-  '<>' => arg_checks(opt_uploaded(\$motifs), opt_db(\$sequences, $fasta_db_dir, 'db')),
-  'bedfile'     => \$bedfile,
-  'genome=s'    => \$genome,
-  'upseqs=s' => opt_uploaded(\$sequences),
-  'bfile=s' => opt_uploaded(\$bfile),
-  'psp=s' => opt_db(\$psp, $fasta_db_dir, 'db'),
-  'prior-dist=s' => opt_db(\$pdist, $fasta_db_dir, 'db'),
-  'pvthresh=f' => opt_number(\$pvthresh, '>', 0, '<=', 1),
-  'norc' => \$norc
+  '<>' 			=> arg_checks(opt_uploaded(\$motifs), opt_db(\$sequences, $fasta_db_dir, 'db')),
+  'bedfile'     	=> \$bedfile,
+  'genome=s'    	=> \$genome,
+  'upseqs=s' 		=> opt_uploaded(\$sequences),
+  'bfile=s' 		=> opt_uploaded(\$bfile),
+  'psp=s' 		=> opt_db(\$psp, $fasta_db_dir, 'db'),
+  'prior-dist=s' 	=> opt_db(\$pdist, $fasta_db_dir, 'db'),
+  'pvthresh=f' 		=> opt_number(\$pvthresh, '>', 0, '<=', 1),
+  'norc' 		=> \$norc,
+  'parse-genomic-coord' => \$pgc
   );
 };
 # add additional error messages for missing sequences and motifs
@@ -153,9 +156,15 @@ if ($pdist && $pdist =~ m/\.gz$/) {
   # update the cleanup function to remove the pdist
   push(@cleanup_files, $local_pdist);
 }
-# if it is a sequence database then get the computed background
-if ($sequences =~ m/^db\// && -e ($sequences . '.bfile') && !defined($bfile)) {
-  $bfile = $sequences. '.bfile';
+# No bfile given; use default.
+if (!defined($bfile)) {
+  if ($sequences =~ m/^db\// && -e ($sequences . '.bfile')) {
+    # Use pre-computed background of supported dabases.
+    $bfile = $sequences. '.bfile';
+  } else {
+    # Use NRDB if not a supported database
+    $bfile = "--nrdb--";
+  }
 }
 
 # Run FIMO
@@ -165,6 +174,7 @@ push(@fimo_args, '--psp', $psp) if (defined($psp));
 push(@fimo_args, '--prior-dist', $pdist) if (defined($pdist));
 push(@fimo_args, '--thresh', $pvthresh) if (defined($pvthresh));
 push(@fimo_args, '--norc') if ($norc);
+push(@fimo_args, '--parse-genomic-coord') if ($pgc);
 push(@fimo_args, $motifs, $sequences);
 $status->run(PROG => 'fimo', BIN => $bin_dir, ARGS => \@fimo_args);
 # done

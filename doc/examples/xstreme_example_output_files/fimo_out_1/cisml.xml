@@ -74,7 +74,7 @@ clusterid CDATA #IMPLIED
 >
 <program-name>fimo</program-name>
 <parameters>
-<command-line>fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_1 --bgfile xstreme_example_output_files/background --motif 2-GCTGAGTCATN xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa</command-line>
+<command-line>fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_1 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 2-GCTGAGTCATN xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa</command-line>
 <pattern-file>xstreme_example_output_files/streme_out/streme.xml</pattern-file>
 <sequence-file>nrmix.nseqs.100.100bp.seed.1.fa</sequence-file>
 <site-pvalue-cutoff>0.0001</site-pvalue-cutoff>

@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.4.0 (Release date: Tue Mar 9 17:38:20 2021 -0800)
+MEME version 5.5.3 (Release date: Wed Apr 12 11:17:02 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -273,7 +273,7 @@ GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
 
 
 
-Time  0.46 secs.
+Time  0.92 secs.
 
 ********************************************************************************
 
@@ -442,7 +442,7 @@ letter-probability matrix: alength= 20 w= 14 nsites= 21 E= 6.1e-021
 
 
 
-Time  0.71 secs.
+Time  1.47 secs.
 
 ********************************************************************************
 
@@ -479,6 +479,6 @@ CAL1_YEAST                       5.59e-23  35_[2(5.20e-07)]_76_[2(1.06e-08)]_\
 Stopped because requested number of motifs (2) found.
 ********************************************************************************
 
-CPU: Timothys-Mac-Mini.local
+CPU: Timothys-iMac.local
 
 ********************************************************************************

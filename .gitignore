@@ -1,4 +1,4 @@
-.class
+class
 *.gz
 *.la
 *.lo
@@ -95,6 +95,7 @@ etc/tomtom_template.html
 etc/utilities.js.xsl
 etc/xstreme_template.html
 scripts/*.pyc
+scripts/Citation.pm
 scripts/Globals.pm
 scripts/MemeWebUtils.pm
 scripts/MotifUtils.pm
@@ -248,6 +249,7 @@ src/streme
 src/tgene
 src/tomtom
 tests/common/Klf1-200-100-shuffled.fa
+tests/results
 tests/scripts/*.log
 tests/scripts/*.trs
 tests/scripts/fasta-dinucleotide-shuffle.test

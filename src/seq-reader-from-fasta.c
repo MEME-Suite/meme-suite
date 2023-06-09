@@ -236,11 +236,11 @@ static bool parse_genomic_coordinates(
  * Returns true if it was able to find genomic coordinates, false otherwise.
  *****************************************************************************/
 bool parse_genomic_coordinates_helper(
-  char*  header,	  // sequence name 
-  char** chr_name_ptr,    // chromosome name ((chr[^:]))
-  size_t * chr_name_len_ptr,// number of characters in chromosome name
-  int *  start_ptr,	  // start position of sequence (chr:(\d+)-)
-  int *  end_ptr	  // end position of sequence (chr:\d+-(\d+))
+  char *header,	  		// sequence name 
+  char **chr_name_ptr,		// chromosome name ((chr[^:]))
+  size_t *chr_name_len_ptr,	// number of characters in chromosome name
+  int *start_ptr,		// start position of sequence (chr:(\d+)-)
+  int *end_ptr			// end position of sequence (chr:\d+-(\d+))
 ) {
 
   #define NUM_SUBMATCHES 6

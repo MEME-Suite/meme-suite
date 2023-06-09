@@ -50,7 +50,8 @@ function make_motif_row(tbody, ordinal, motif) {
   } else {
     add_text_cell(row, motif["train_pvalue"], "motif_score");
   }
-  var tp = motif["train_pos_count"] + motif["test_pos_count"];
+  // npassing added in 5.5.3
+  var tp = motif["npassing"] > 0 ? motif["npassing"] : motif["train_pos_count"] + motif["test_pos_count"];
   var tp_percent = (100 * tp / (data["train_positives"]["count"] + data["test_positives"]["count"])).toFixed(1);
   add_text_cell(row, tp + " (" + tp_percent + "%)", "motif_sites");
   add_cell(row, make_sym_btn(text_pair("\u21A7", "less", "\u21A5", "more"), "Show more information.", function(e) { toggle_class(tbody, "collapsed"); }, "\u21A5", ""), "motif_more");

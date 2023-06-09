@@ -8,16 +8,17 @@ mcast_webservice - Run mcast in a restricted mode and create an index webpage.
 mcast_webservice [options] <motifs> <sequence db>
 
       Options:
-        -bedfile              Sequence file is a BED file
-        -genome <file>        Reference genome for BED file sequences
-        -upseqs <file>        Uploaded sequences
+        -bedfile              sequence file is a BED file
+        -genome <file>        reference genome for BED file sequences
+        -upseqs <file>        uploaded sequences
         -bfile <file>         background file (0-order)
         -psp <db>             database containing priors
         -prior-dist <db>      database containing priors
         -motif_pvthresh <pv>  p-value threshold for motif hits
-        -max_gap  <gap>       Maximum allowed distance between adjacent hits
+        -max_gap  <gap>       maximum allowed distance between adjacent hits
         -output_evthresh <ev> Print matches with E-values less than 
-        -hardmask             Mask any lowercase sequence
+        -hardmask             mask any lowercase sequence
+        -parse-genomic-coord  parse genomic coordinates
         -help                 brief help message
 
 =cut
@@ -41,7 +42,7 @@ my $max_total_width = 1000;	# maximum combined motif width to prevent to large j
 # required parameters
 my ($motifs, $sequences);
 # option defaults
-my ($bfile, $bedfile, $genome, $hardmask, $psp, $pdist, 
+my ($bfile, $bedfile, $genome, $hardmask, $pgc, $psp, $pdist, 
     $motif_pvthresh, $max_gap, $output_evthresh);
 #status page
 my $status = new StatusPage('MCAST', \@ARGV);
@@ -51,17 +52,18 @@ my @arg_errors = ();
 my $opts_ok = do {
   local $SIG{__WARN__} = sub { my ($msg) = @_; chomp($msg); push(@arg_errors, $msg); };
   GetOptions(
-  '<>' => arg_checks(opt_uploaded(\$motifs), opt_db(\$sequences, $fasta_db_dir, 'db')),
-  'bedfile'     => \$bedfile,
-  'genome=s'    => \$genome,
-  'upseqs=s' => opt_uploaded(\$sequences),
-  'bfile=s' => opt_uploaded(\$bfile),
-  'psp=s' => opt_db(\$psp, $fasta_db_dir, 'db'),
-  'prior-dist=s' => opt_db(\$pdist, $fasta_db_dir, 'db'),
-  'motif_pvthresh=f' => opt_number(\$motif_pvthresh, '>', 0, '<=', 1),
-  'max_gap=i' => opt_integer(\$max_gap, 0),
-  'output_evthresh=f' => opt_evalue(\$output_evthresh),
-  'hardmask' => \$hardmask
+  '<>'				=> arg_checks(opt_uploaded(\$motifs), opt_db(\$sequences, $fasta_db_dir, 'db')),
+  'bedfile'			=> \$bedfile,
+  'genome=s'			=> \$genome,
+  'upseqs=s'			=> opt_uploaded(\$sequences),
+  'bfile=s'			=> opt_uploaded(\$bfile),
+  'psp=s'			=> opt_db(\$psp, $fasta_db_dir, 'db'),
+  'prior-dist=s'		=> opt_db(\$pdist, $fasta_db_dir, 'db'),
+  'motif_pvthresh=f'		=> opt_number(\$motif_pvthresh, '>', 0, '<=', 1),
+  'max_gap=i'			=> opt_integer(\$max_gap, 0),
+  'output_evthresh=f'		=> opt_evalue(\$output_evthresh),
+  'hardmask'			=> \$hardmask,
+  'parse-genomic-coord'		=> \$pgc
   );
 };
 # add additional error messages for missing sequences and motifs
@@ -152,6 +154,7 @@ if ($sequences =~ m/^db\//) {
 # Run MCAST
 my @mcast_args = ('--oc', '.', '--verbosity', 1);
 push(@mcast_args, '--hardmask') if ($hardmask);
+push(@mcast_args, '--parse-genomic-coord') if ($pgc);
 push(@mcast_args, '--bgfile', $bfile) if (defined($bfile));
 push(@mcast_args, '--psp', $psp) if (defined($psp));
 push(@mcast_args, '--prior-dist', $pdist) if (defined($pdist));

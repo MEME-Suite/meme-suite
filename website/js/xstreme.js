@@ -72,6 +72,7 @@ function general_changed() {
   if ($("order_enable").checked) return true;
   if ($("ctrim_enable").checked) return true;
   if (!$("align_center").checked) return true;
+  if (! $("pgc").checked) return true;
   return false;
 }
 
@@ -89,6 +90,7 @@ function general_reset(evt) {
   $("ctrim").value = 100;
   $("ctrim").disabled = true;
   $("align_center").checked = true;
+  $("pgc").checked = true;
 }
 
 function streme_check(alphs) {

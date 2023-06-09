@@ -1,0 +1,710 @@
+<?xml version='1.0' encoding='UTF-8' standalone='yes'?>
+<!-- Document definition -->
+<!-- http://zlab.bu.edu/~phaverty/SupplementalData/CisML/cisml.dtd -->
+<!DOCTYPE cis-element-search[
+<!ELEMENT cis-element-search (program-name, parameters, (pattern | multi-pattern-scan)*)>
+<!ELEMENT program-name (#PCDATA)>
+<!ELEMENT parameters (
+  pattern-file, 
+  sequence-file, 
+  background-seq-file?,
+  pattern-pvalue-cutoff?,
+  sequence-pvalue-cutoff?,
+  site-pvalue-cutoff?,
+  sequence-filtering,
+  ANY*
+ )>
+<!ELEMENT command-line (#PCDATA)>
+<!ELEMENT pattern-file (#PCDATA)>
+<!ELEMENT sequence-file (#PCDATA)>
+<!ELEMENT background-seq-file (#PCDATA)>
+<!ELEMENT pattern-pvalue-cutoff (#PCDATA)>
+<!ELEMENT sequence-pvalue-cutoff (#PCDATA)>
+<!ELEMENT site-pvalue-cutoff (#PCDATA)>
+<!ELEMENT sequence-filtering EMPTY>
+<!ELEMENT multi-pattern-scan (pattern+, ANY*)>
+<!ELEMENT pattern (scanned-sequence+, ANY*)>
+<!ELEMENT scanned-sequence (matched-element*, ANY*)>
+<!ELEMENT matched-element (sequence)>
+<!ELEMENT sequence (#PCDATA)>
+<!ATTLIST cis-element-search
+xmlns:xsi CDATA #IMPLIED
+xmlns:mem CDATA #IMPLIED
+xsi:schemaLocation CDATA #IMPLIED
+>
+<!ATTLIST sequence-filtering
+on-off CDATA #REQUIRED
+type CDATA #IMPLIED
+>
+<!ATTLIST multi-pattern-scan
+score CDATA #IMPLIED
+pvalue CDATA #IMPLIED
+>
+<!ATTLIST pattern
+accession CDATA #REQUIRED
+name CDATA #REQUIRED
+pvalue CDATA #IMPLIED
+score CDATA #IMPLIED
+db CDATA #IMPLIED
+lsid CDATA #IMPLIED
+>
+<!ATTLIST scanned-sequence
+accession CDATA #REQUIRED
+name CDATA #REQUIRED
+score CDATA #IMPLIED
+pvalue CDATA #IMPLIED
+length CDATA #IMPLIED
+db CDATA #IMPLIED
+lsid CDATA #IMPLIED
+>
+<!ATTLIST matched-element
+start CDATA #REQUIRED
+stop CDATA #REQUIRED
+score CDATA #IMPLIED
+pvalue CDATA #IMPLIED
+clusterid CDATA #IMPLIED
+>
+
+]>
+<cis-element-search
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://zlab.bu.edu/schema/cisml cisml.xsd"
+  xmlns="http://zlab.bu.edu/schema/cisml"
+  xmlns:mem="http://noble.gs.washington.edu/meme"
+>
+<program-name>mcast</program-name>
+<parameters>
+<pattern-file>/Users/t.bailey/meme_git/meme/tests/fimo/GCN4.meme.txt</pattern-file>
+<sequence-file>/Users/t.bailey/meme_git/meme/tests/fimo/GCN4_YPD.fasta</sequence-file>
+<pattern-pvalue-cutoff>0.01</pattern-pvalue-cutoff>
+<sequence-pvalue-cutoff>1</sequence-pvalue-cutoff>
+</parameters>
+<multi-pattern-scan score="24.7064" pvalue="8.1844e-06">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOL059W" name="iYOL059W">
+<matched-element start="375" stop="395" pvalue="4.7772e-05">
+<sequence>CGCTATGTTAGTCACTACTGA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOL059W" name="iYOL059W">
+<matched-element start="440" stop="420" pvalue="2.0938e-05">
+<sequence>TTTTTAGTGACTCATGTCGCA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOL059W" name="iYOL059W">
+<matched-element start="490" stop="510" pvalue="0.0004563">
+<sequence>GTATGGAAGAGTCATTTAAAG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOL059W" name="iYOL059W">
+<matched-element start="518" stop="538" pvalue="1.763e-05">
+<sequence>AGAGAGATTACTCATCTTCAT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-56" seq-name="iYOL059W" start="375" stop="538" evalue="0.00059746" qvalue="0.00059746">CGCTATGTTAGTCACTACTGACGGCTCTCCAGTCATTTATGTGATTTTTTAGTGACTCATGTCGCATTTGGCCCGTTTTTTTCCGCTGTCGCAACCTATTTCCATTAACGGTGCCGTATGGAAGAGTCATTTAAAGGCAGGAGAGAGAGATTACTCATCTTCAT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="21.4482" pvalue="5.107e-05">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJL089W" name="iYJL089W">
+<matched-element start="48" stop="28" pvalue="1.3745e-05">
+<sequence>CTTCGTATTACTCATTCAGCT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJL089W" name="iYJL089W">
+<matched-element start="80" stop="100" pvalue="5.7973e-07">
+<sequence>CACGTCGTGACTCATATGCTT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-39" seq-name="iYJL089W" start="28" stop="100" evalue="0.0037281" qvalue="0.001864">CTTCGTATTACTCATTCAGCTCTTCCTCTGATAGCAGTGAATTTTCGAGGGTCACGTCGTGACTCATATGCTT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="18.7527" pvalue="0.00018862">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYHR018C" name="iYHR018C">
+<matched-element start="181" stop="201" pvalue="5.2622e-07">
+<sequence>CAAAAAGTGAGTCATTCATCT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYHR018C" name="iYHR018C">
+<matched-element start="244" stop="224" pvalue="0.00015067">
+<sequence>CTGCCAATGAGTAACCACCAC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-34" seq-name="iYHR018C" start="181" stop="244" evalue="0.013769" qvalue="0.0045897">CAAAAAGTGAGTCATTCATCTACTAATCATGATTTTCGGGATTCTGCCAATGAGTAACCACCAC
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="14.4515" pvalue="0.0022453">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYDR126W" name="iYDR126W">
+<matched-element start="23" stop="3" pvalue="1.8484e-06">
+<sequence>ATGCATATGACTCATCCCGAA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYDR126W" name="iYDR126W">
+<matched-element start="42" stop="62" pvalue="0.0047644">
+<sequence>TCGGTTTTTTCTCACCGCCAT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYDR126W" name="iYDR126W">
+<matched-element start="92" stop="72" pvalue="0.0046141">
+<sequence>CCGCAAATGTCGAACAAATTC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYDR126W" name="iYDR126W">
+<matched-element start="137" stop="157" pvalue="0.00037167">
+<sequence>GTAACCATTAGTAACAGATCA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-16" seq-name="iYDR126W" start="3" stop="157" evalue="0.16391" qvalue="0.040977">ATGCATATGACTCATCCCGAACATGAAATTTTTTTTCACTCGGTTTTTTCTCACCGCCATAGATTCTAACCGCAAATGTCGAACAAATTCATTATACAAGCGGTTTATTAATATAGAAGGTAGGACGCCGACTCGTAACCATTAGTAACAGATCA
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="13.5702" pvalue="0.0030744">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJR109C" name="iYJR109C">
+<matched-element start="290" stop="310" pvalue="0.00067387">
+<sequence>ATCAATAAGAGTCATTCACAA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJR109C" name="iYJR109C">
+<matched-element start="316" stop="336" pvalue="0.0080649">
+<sequence>TATAGAATGCCGCAGGAAAGA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJR109C" name="iYJR109C">
+<matched-element start="363" stop="343" pvalue="8.9527e-06">
+<sequence>TGGTGGATGAGTCATTTTCTC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-43" seq-name="iYJR109C" start="290" stop="363" evalue="0.22443" qvalue="0.044616">ATCAATAAGAGTCATTCACAATAATCTATAGAATGCCGCAGGAAAGAAGACAGTGGTGGATGAGTCATTTTCTC
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="13.5345" pvalue="0.0036671">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYGR267C" name="iYGR267C">
+<matched-element start="43" stop="63" pvalue="8.4275e-07">
+<sequence>CAAAAAATGAGTCACGCACGC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-33" seq-name="iYGR267C" start="43" stop="63" evalue="0.2677" qvalue="0.044616">CAAAAAATGAGTCACGCACGC
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="13.2055" pvalue="0.0048733">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYHR070W" name="iYHR070W">
+<matched-element start="36" stop="56" pvalue="4.7772e-05">
+<sequence>AACGAGATGACTAACACCTTT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYHR070W" name="iYHR070W">
+<matched-element start="89" stop="109" pvalue="4.8168e-05">
+<sequence>TGCGCGATGCGTCATACTACT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-35" seq-name="iYHR070W" start="36" stop="109" evalue="0.35575" qvalue="0.050822">AACGAGATGACTAACACCTTTATCTTCGAGAAGGCGCGGGGCTGACAGGGCACTGCGCGATGCGTCATACTACT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="12.2603" pvalue="0.0064454">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYER052C" name="iYER052C">
+<matched-element start="287" stop="307" pvalue="2.0383e-06">
+<sequence>GAAAAGGTGAGTCATGGGCCT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-18" seq-name="iYER052C" start="287" stop="307" evalue="0.47051" qvalue="0.056911">GAAAAGGTGAGTCATGGGCCT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="12.43" pvalue="0.0070165">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYNL005C" name="iYNL005C">
+<matched-element start="610" stop="630" pvalue="1.8122e-06">
+<sequence>CGAATGGTGAGTCACCATTTA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-50" seq-name="iYNL005C" start="610" stop="630" evalue="0.5122" qvalue="0.056911">CGAATGGTGAGTCACCATTTA
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="11.8802" pvalue="0.0086913">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOL141W" name="iYOL141W">
+<matched-element start="39" stop="59" pvalue="2.6528e-06">
+<sequence>CGCTATGTGACTCACTTAAAG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-59" seq-name="iYOL141W" start="39" stop="59" evalue="0.63446" qvalue="0.063446">CGCTATGTGACTCACTTAAAG
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="11.3247" pvalue="0.0096662">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYER068W" name="iYER068W">
+<matched-element start="391" stop="371" pvalue="5.2366e-05">
+<sequence>ATCCGAATGACTCAGTCTACA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYER068W" name="iYER068W">
+<matched-element start="437" stop="417" pvalue="0.00022597">
+<sequence>TAATTGATGACTCTTCTATTT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-23" seq-name="iYER068W" start="371" stop="437" evalue="0.70563" qvalue="0.064148">ATCCGAATGACTCAGTCTACATCAAAAAACTGTGGCCGAATGGTGGTAATTGATGACTCTTCTATTT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="11.5306" pvalue="0.012095">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYLR355C" name="iYLR355C">
+<matched-element start="316" stop="296" pvalue="2.4794e-05">
+<sequence>ACGCGGATGAGTCACTGACAG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYLR355C" name="iYLR355C">
+<matched-element start="325" stop="345" pvalue="0.00093089">
+<sequence>GAGGTTCTGACTCCTACTGAG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-46" seq-name="iYLR355C" start="296" stop="345" evalue="0.88296" qvalue="0.066398">ACGCGGATGAGTCACTGACAGCCACCGCAGAGGTTCTGACTCCTACTGAG
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="11.4514" pvalue="0.01228">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYNL104C" name="iYNL104C">
+<matched-element start="351" stop="371" pvalue="0.00036898">
+<sequence>CCAAGTATGACACACATTCAA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYNL104C" name="iYNL104C">
+<matched-element start="396" stop="376" pvalue="0.0079466">
+<sequence>GCTTTTCTGAGGCCTTCTTTC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYNL104C" name="iYNL104C">
+<matched-element start="434" stop="414" pvalue="4.4735e-05">
+<sequence>AGAGCGATGACTAACCTACTA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-52" seq-name="iYNL104C" start="351" stop="434" evalue="0.89648" qvalue="0.066398">CCAAGTATGACACACATTCAACTCAGCTTTTCTGAGGCCTTCTTTCTTTTCCTGCGCGTCGGTAGAGCGATGACTAACCTACTA
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="11.2461" pvalue="0.013402">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYHR161C" name="iYHR161C">
+<matched-element start="396" stop="376" pvalue="0.0043486">
+<sequence>CTGCCAGGGCGTCATCTTTTT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYHR161C" name="iYHR161C">
+<matched-element start="405" stop="425" pvalue="7.7632e-05">
+<sequence>GCCAGGCTGAGTCACGTCAGT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYHR161C" name="iYHR161C">
+<matched-element start="473" stop="453" pvalue="0.00022974">
+<sequence>CTACGAATTACTCATTTGTTT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-36" seq-name="iYHR161C" start="376" stop="473" evalue="0.97834" qvalue="0.066398">CTGCCAGGGCGTCATCTTTTTCTACAAAAGCCAGGCTGAGTCACGTCAGTTGCTGACCCTGGGGGCTGCATTGTTTCCTACGAATTACTCATTTGTTT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="10.8026" pvalue="0.013644">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYEL063C" name="iYEL063C">
+<matched-element start="379" stop="359" pvalue="5.5989e-06">
+<sequence>AGCCGTATGACTCACCCGGAA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-17" seq-name="iYEL063C" start="359" stop="379" evalue="0.99598" qvalue="0.066398">AGCCGTATGACTCACCCGGAA
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="10.3755" pvalue="0.016741">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOR130C" name="iYOR130C">
+<matched-element start="222" stop="202" pvalue="0.0028526">
+<sequence>ACGTATATGTCACATTTTTCG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOR130C" name="iYOR130C">
+<matched-element start="225" stop="245" pvalue="2.3988e-05">
+<sequence>CTCAAGGTGAGTCACGATGCA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-61" seq-name="iYOR130C" start="202" stop="245" evalue="1.2221" qvalue="0.071525">ACGTATATGTCACATTTTTCGAGCTCAAGGTGAGTCACGATGCA
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="10.5102" pvalue="0.017349">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYCL030C" name="iYCL030C">
+<matched-element start="198" stop="218" pvalue="6.8569e-06">
+<sequence>AAAAACGTGAGTCACTGTGCA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-10" seq-name="iYCL030C" start="198" stop="218" evalue="1.2665" qvalue="0.071525">AAAAACGTGAGTCACTGTGCA
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="10.72" pvalue="0.017636">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJL072C" name="iYJL072C">
+<matched-element start="73" stop="93" pvalue="0.0014752">
+<sequence>CTTTAGGCGACTGATTTTTCA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJL072C" name="iYJL072C">
+<matched-element start="134" stop="154" pvalue="9.1817e-06">
+<sequence>AAAAAGGTTAGTCATCACTGA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJL072C" name="iYJL072C">
+<matched-element start="177" stop="157" pvalue="0.0059052">
+<sequence>TTCCCATGGAGTCATAAGCAC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-38" seq-name="iYJL072C" start="73" stop="177" evalue="1.2874" qvalue="0.071525">CTTTAGGCGACTGATTTTTCATTAAATGGAAAATATCACAAGAAATTTCACGCTGGAGAAAAAAAAGGTTAGTCATCACTGATCTTCCCATGGAGTCATAAGCAC
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="10.3517" pvalue="0.018932">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYDL198C" name="iYDL198C">
+<matched-element start="155" stop="135" pvalue="7.6529e-06">
+<sequence>TGCACAGTGACTCACGAGTTT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-13" seq-name="iYDL198C" start="135" stop="155" evalue="1.3821" qvalue="0.07274">TGCACAGTGACTCACGAGTTT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="10.2238" pvalue="0.024917">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYMR062C" name="iYMR062C">
+<matched-element start="95" stop="115" pvalue="0.0017147">
+<sequence>CCGAGGATGAGGCTTTTATAT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYMR062C" name="iYMR062C">
+<matched-element start="146" stop="166" pvalue="1.1662e-05">
+<sequence>TACGCAGTGAGTCATCCTACC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-47" seq-name="iYMR062C" start="95" stop="166" evalue="1.8189" qvalue="0.090946">CCGAGGATGAGGCTTTTATATACTCGACGACTAAAGAAGTTGGCAACGAATTACGCAGTGAGTCATCCTACC
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="9.53842" pvalue="0.031766">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYDL171C" name="iYDL171C">
+<matched-element start="569" stop="589" pvalue="5.7508e-05">
+<sequence>CAGGGTCTGAGTCATCAAAGA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYDL171C" name="iYDL171C">
+<matched-element start="599" stop="619" pvalue="0.0015223">
+<sequence>TACAATAAGAGTCTTACTTAA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-12" seq-name="iYDL171C" start="569" stop="619" evalue="2.3189" qvalue="0.10675">CAGGGTCTGAGTCATCAAAGAAAAAGAAATTACAATAAGAGTCTTACTTAA
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="9.27231" pvalue="0.032173">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOR107W" name="iYOR107W">
+<matched-element start="507" stop="487" pvalue="1.6172e-05">
+<sequence>TAGTGAATGACTCATATTTTT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-60" seq-name="iYOR107W" start="487" stop="507" evalue="2.3486" qvalue="0.10675">TAGTGAATGACTCATATTTTT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="9.37277" pvalue="0.035197">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYER055C" name="iYER055C">
+<matched-element start="188" stop="208" pvalue="1.5084e-05">
+<sequence>GTAGAGGTGACTCACTTGGAA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-19" seq-name="iYER055C" start="188" stop="208" evalue="2.5694" qvalue="0.10715">GTAGAGGTGACTCACTTGGAA
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="9.35495" pvalue="0.036428">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOR301W" name="iYOR301W">
+<matched-element start="149" stop="129" pvalue="8.9761e-05">
+<sequence>GGGTGTTTGACTCATCATCGC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOR301W" name="iYOR301W">
+<matched-element start="160" stop="180" pvalue="0.001056">
+<sequence>CTCATGATGAGTAAATAGTTG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-65" seq-name="iYOR301W" start="129" stop="180" evalue="2.6593" qvalue="0.10715">GGGTGTTTGACTCATCATCGCATCGCATTACCTCATGATGAGTAAATAGTTG
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="9.30067" pvalue="0.036695">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYPL274W" name="iYPL274W">
+<matched-element start="233" stop="253" pvalue="1.5857e-05">
+<sequence>CAGAGTATTAGTCATTTTTGA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-69" seq-name="iYPL274W" start="233" stop="253" evalue="2.6787" qvalue="0.10715">CAGAGTATTAGTCATTTTTGA
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="9.21634" pvalue="0.038471">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYBR043C" name="iYBR043C">
+<matched-element start="362" stop="342" pvalue="1.6811e-05">
+<sequence>TTTACAATGACTCATTCTGAC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-2" seq-name="iYBR043C" start="342" stop="362" evalue="2.8084" qvalue="0.10801">TTTACAATGACTCATTCTGAC
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="8.82011" pvalue="0.044241">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYBR248C" name="iYBR248C">
+<matched-element start="196" stop="216" pvalue="0.00011488">
+<sequence>TACGATATGACTCAATTTTTT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYBR248C" name="iYBR248C">
+<matched-element start="238" stop="218" pvalue="0.0018362">
+<sequence>TTGCAGAAGAGTAACTGATAG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-6" seq-name="iYBR248C" start="196" stop="238" evalue="3.2296" qvalue="0.11961">TACGATATGACTCAATTTTTTTTTGCAGAAGAGTAACTGATAG
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="9.10012" pvalue="0.050367">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJR111C" name="iYJR111C">
+<matched-element start="79" stop="99" pvalue="0.0019898">
+<sequence>CCTGCAGTGTGGCACTTGTAT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJR111C" name="iYJR111C">
+<matched-element start="124" stop="104" pvalue="0.0023454">
+<sequence>GTATGTGTAAGTCAGTACACA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYJR111C" name="iYJR111C">
+<matched-element start="176" stop="156" pvalue="7.3556e-05">
+<sequence>GTAATTATTAGTCACACATTT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-44" seq-name="iYJR111C" start="79" stop="176" evalue="3.6768" qvalue="0.13131">CCTGCAGTGTGGCACTTGTATATATGTATGTGTAAGTCAGTACACAAGTATAAGCATATATGGTTATGCTTCGTTGAGTAATTATTAGTCACACATTT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="8.37332" pvalue="0.062048">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOL119C" name="iYOL119C">
+<matched-element start="170" stop="150" pvalue="0.00030138">
+<sequence>TCGCCTGTGACTCTTTGCCAT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOL119C" name="iYOL119C">
+<matched-element start="196" stop="216" pvalue="0.0003037">
+<sequence>GCACGGCTGACTAATTTGAAG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-58" seq-name="iYOL119C" start="150" stop="216" evalue="4.5295" qvalue="0.15619">TCGCCTGTGACTCTTTGCCATCTCGCCTGTTAATTACCGCTCATAGGCACGGCTGACTAATTTGAAG
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="8.20715" pvalue="0.071084">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYER072W" name="iYER072W">
+<matched-element start="617" stop="597" pvalue="3.3838e-05">
+<sequence>AGACTTCTGACTCATCACTAC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-27" seq-name="iYER072W" start="597" stop="617" evalue="5.1892" qvalue="0.17297">AGACTTCTGACTCATCACTAC
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="7.97885" pvalue="0.079217">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYNR050C" name="iYNR050C">
+<matched-element start="209" stop="229" pvalue="3.9639e-05">
+<sequence>CAGAGTATGAGTAATTCTTTT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-55" seq-name="iYNR050C" start="209" stop="229" evalue="5.7829" qvalue="0.18087">CAGAGTATGAGTAATTCTTTT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="8.00187" pvalue="0.079594">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOR336W" name="iYOR336W">
+<matched-element start="222" stop="202" pvalue="3.9012e-05">
+<sequence>CTCCCCATGACTCATTAGATT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-67" seq-name="iYOR336W" start="202" stop="222" evalue="5.8103" qvalue="0.18087">CTCCCCATGACTCATTAGATT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="8.09594" pvalue="0.081764">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYBR113W" name="iYBR113W">
+<matched-element start="459" stop="479" pvalue="0.0081846">
+<sequence>CGAACGAGGAGTGACGTGGAC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYBR113W" name="iYBR113W">
+<matched-element start="503" stop="483" pvalue="3.8703e-05">
+<sequence>ATGAAGGTGACTCAGCCAATC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-3" seq-name="iYBR113W" start="459" stop="503" evalue="5.9688" qvalue="0.18087">CGAACGAGGAGTGACGTGGACGCGATGAAGGTGACTCAGCCAATC
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="7.9319" pvalue="0.088167">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYGL184C" name="iYGL184C">
+<matched-element start="345" stop="365" pvalue="0.0026901">
+<sequence>TATTGTGTGAAGCACATGCCA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYGL184C" name="iYGL184C">
+<matched-element start="382" stop="402" pvalue="7.0973e-05">
+<sequence>GTCAGAATGAGTCAGCCGGAT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-32" seq-name="iYGL184C" start="345" stop="402" evalue="6.4362" qvalue="0.18467">TATTGTGTGAAGCACATGCCACACTTTCCAAAAAAGAGTCAGAATGAGTCAGCCGGAT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="7.68574" pvalue="0.08854">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYOL064C" name="iYOL064C">
+<matched-element start="146" stop="166" pvalue="4.8569e-05">
+<sequence>GCTCGTCTGAGTCATTCGCGC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-57" seq-name="iYOL064C" start="146" stop="166" evalue="6.4634" qvalue="0.18467">GCTCGTCTGAGTCATTCGCGC
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="7.81802" pvalue="0.09118">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYKL016C" name="iYKL016C">
+<matched-element start="281" stop="261" pvalue="0.00025542">
+<sequence>CCGCTCATTAGTCACGTGGTC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYKL016C" name="iYKL016C">
+<matched-element start="349" stop="329" pvalue="0.00018441">
+<sequence>ATGGGATTGAGTCATCGGATA</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-45" seq-name="iYKL016C" start="261" stop="349" evalue="6.6562" qvalue="0.18489">CCGCTCATTAGTCACGTGGTCATCACGTGAGCATAATATATCACGTGATATACACCCATACCTCGTTTATGGGATTGAGTCATCGGATA
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="7.13852" pvalue="0.1354">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYGL184C" name="iYGL184C">
+<matched-element start="266" stop="286" pvalue="7.0973e-05">
+<sequence>GATGCGATGAGTCTTCCAAGG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-31" seq-name="iYGL184C" start="266" stop="286" evalue="9.8839" qvalue="0.26205">GATGCGATGAGTCTTCCAAGG
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="6.826" pvalue="0.13641">
+<pattern accession="MA0303.1" name="MA0303.1">
+<scanned-sequence accession="iYER068W" name="iYER068W">
+<matched-element start="240" stop="260" pvalue="8.8139e-05">
+<sequence>GCAAGAATGACTAATTCATAG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-22" seq-name="iYER068W" start="240" stop="260" evalue="9.9578" qvalue="0.26205">GCAAGAATGACTAATTCATAG
+</mem:match>
+</multi-pattern-scan>
+</cis-element-search>

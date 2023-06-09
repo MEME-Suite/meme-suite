@@ -1,4 +1,8 @@
 
+#ifdef MAIN
+#define DEFINE_GLOBALS
+#endif
+
 #include <getopt.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -6,8 +10,6 @@
 #include "alphabet.h"
 #include "motif-in.h"
 #include "utils.h"
-
-VERBOSE_T verbosity = QUIET_VERBOSE;
 
 typedef struct motif_get_alph_options {
   char *motifs_file;

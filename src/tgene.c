@@ -6,7 +6,10 @@
  * COPYRIGHT: 2019, UNR
  ********************************************************************/
 
+#ifdef MAIN
 #define DEFINE_GLOBALS
+#endif
+
 #define _GNU_SOURCE // for asprintf
 #include <assert.h>
 #include <getopt.h>
@@ -74,8 +77,6 @@ const double mpv = 0.05;
 const char* TEMPLATE_FILENAME = "tgene_template.html";
 const char* TSV_FILENAME = "tgene.tsv";		// Name of TSV tgene output
 const char* HTML_FILENAME = "tgene.html";	// Name of HTML tgene output
-
-VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 // Structure for tracking tgene command line parameters.
 typedef struct options {

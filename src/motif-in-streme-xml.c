@@ -12,7 +12,6 @@
 #include "alph-in.h"
 #include "alphabet.h"
 
-
 struct fscope {
   int options_found;
   int options_returned;

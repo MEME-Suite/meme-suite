@@ -183,7 +183,7 @@
 
     <div class="pop_content wide" id="pop_score">
       <dl>
-      <dt><b>score &ge;</b></dt>
+      <dt><b>Score &ge;</b></dt>
       <dd>
         <ul>
           <li>Increase the match score threshold if want CentriMo to ignore
@@ -192,7 +192,7 @@
           in computating that motif's enrichment.
         </ul>
       </dd>
-      <dt><b>optimize score</b></dt>
+      <dt><b>Optimize Score</b></dt>
       <dd>
         <ul>
           <li>Select option this if you want CentriMo to find the optimal match score threshold. 
@@ -319,7 +319,7 @@
           <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
             <!--{advanced_options/}-->
             <div>
-              <h3 class="meme">Select how to treat the reverse-complement strand</h3>
+              <h3 class="meme top">Select how to treat the reverse-complement strand</h3>
               <select class="meme" name="strands" id="strands">
                 <option value="both" selected>match either strand</option>
                 <option value="given">match given strand only</option>
@@ -331,10 +331,10 @@
               <h3 class="meme">Choose the match score threshold (bits)</h3>
 	      <span class="selectopt pad">
 		<input type="radio" name="score" id="enable_min_score" value="enable_min_score" checked>
-                <label for="min_score">score &ge;</label>
+                <label for="min_score">Score &ge;</label>
                 <input class="meme numonly sz3" type="text" id="min_score" name="min_score" size="3" value="5" step="any">
 		<input type="radio" name="score" id="enable_opt_score" value="enable_opt_score" style="margin-left:20px;">
-                <label for="opt_score">optimize score</label>
+                <label for="opt_score">Optimize Score</label>
                 <div class="help" data-topic="pop_score"></div>
 	      </span>
 
@@ -342,7 +342,7 @@
               <span class="enabopt">
               <input class="meme" type="checkbox" id="use_max_region"
               name="use_max_region" value="1">
-              <label for="max_region">region width &le;</label>
+              <label for="max_region">Region Width &le;</label>
               <input class="meme intonly sz5" type="number" id="max_region" 
               name="max_region" value="200" step="1" min="1" size="5">
               </span>

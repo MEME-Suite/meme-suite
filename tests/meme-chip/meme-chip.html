@@ -7,13 +7,13 @@
       // @JSON_VAR data
       var data = {
         "filter_thresh": "0.05",
-        "version": "5.4.0",
-        "revision": "69feb327044e186cd629db061c94b8584d0ca60e",
-        "release": "Mon Aug 16 16:18:19 2021 -0700",
+        "version": "5.5.3",
+        "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "cmd": [
           "meme-chip", "-oc", "results/meme-chip1", "-db",
           "meme-chip/JASPAR_CORE_2014_vertebrates.meme",
-          "meme-chip/Klf1.100.fa", "--meme-p", "6"
+          "-parse-genomic-coord", "meme-chip/Klf1.100.fa", "--meme-p", "4"
         ],
         "programs": [
           {
@@ -21,21 +21,21 @@
             "cmd": "getsize results/meme-chip1/Klf1.100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.02789,
+            "time": 0.022236,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip1/Klf1.100.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.093888,
+            "time": 0.071109,
             "outputs": []
           }, {
             "name": "center_seqs",
-            "cmd": "fasta-center -dna -len 100 < results/meme-chip1/Klf1.100.fa 1> results/meme-chip1/seqs-centered",
+            "cmd": "fasta-center -dna -len 100 --parse-genomic-coord < results/meme-chip1/Klf1.100.fa 1> results/meme-chip1/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.106229,
+            "time": 0.076547,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -47,7 +47,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 results/meme-chip1/Klf1.100.fa results/meme-chip1/background",
             "status": 0,
             "oot": false,
-            "time": 0.021851,
+            "time": 0.015614,
             "outputs": [
               {
                 "name": "Background",
@@ -56,10 +56,10 @@
             ]
           }, {
             "name": "meme",
-            "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile results/meme-chip1/background -dna -p 6 -revcomp -nostatus",
+            "cmd": "meme results/meme-chip1/seqs-centered -oc results/meme-chip1/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile results/meme-chip1/background -dna -seed 0 -p 4 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 5.647331,
+            "time": 4.31378,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -74,10 +74,10 @@
             ]
           }, {
             "name": "streme",
-            "cmd": "streme --verbosity 1 --oc results/meme-chip1/streme_out -dna --p results/meme-chip1/seqs-centered --minw 6 --maxw 15 --order 2",
+            "cmd": "streme --verbosity 1 --oc results/meme-chip1/streme_out -dna --seed 0 --p results/meme-chip1/seqs-centered --minw 6 --maxw 15 --order 2 --parse-genomic-coord",
             "status": 0,
             "oot": false,
-            "time": 3.123827,
+            "time": 1.471102,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -88,6 +88,12 @@
               }, {
                 "name": "STREME XML",
                 "file": "streme_out/streme.xml"
+              }, {
+                "name": "STREME SEQUENCES",
+                "file": "streme_out/sequences.tsv"
+              }, {
+                "name": "STREME SITES",
+                "file": "streme_out/sites.tsv"
               }
             ]
           }, {
@@ -95,7 +101,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip1/centrimo_out -bfile results/meme-chip1/background results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.06904,
+            "time": 0.515053,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -110,7 +116,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.053708,
+            "time": 0.599577,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -128,7 +134,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip1/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc results/meme-chip1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.952794,
+            "time": 0.560012,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -146,7 +152,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip1/combined.meme results/meme-chip1/combined.meme 1> results/meme-chip1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.135906,
+            "time": 0.084044,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -158,7 +164,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip1/spamo_out_1 -bgfile results/meme-chip1/background -keepprimary -primary WGGGTGTGGY results/meme-chip1/Klf1.100.fa results/meme-chip1/meme_out/meme.xml results/meme-chip1/meme_out/meme.xml results/meme-chip1/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.166686,
+            "time": 0.101148,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -167,10 +173,10 @@
             ]
           }, {
             "name": "fimo1",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --motif WGGGTGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.fa",
+            "cmd": "fimo --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --parse-genomic-coord --motif WGGGTGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.fa",
             "status": 0,
             "oot": false,
-            "time": 0.115452,
+            "time": 0.082846,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -368,7 +374,7 @@
             "consensus": "WGGGYGTG",
             "len": 8,
             "evalue": "1.6e-001",
-            "sites": 33,
+            "sites": 34,
             "sig": "1.8e-009",
             "pwm": [
               [0.566698, 0.0344997, 0.0344997, 0.364303], 
@@ -5436,6 +5442,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `
@@ -6181,7 +6234,8 @@ function make_distribution(seq_len, motif) {
     canvas.height = 90;
     var rset = new CentrimoRSet(seq_len);
     rset.add("", "", "#000", motif["len"], motif["centrimo_total_sites"], motif["centrimo_sites"]);
-    var graph = new CentrimoGraph(rset, triangular_weights(20));
+    var smooth_width = Math.min(20, motif["centrimo_sites"].length);
+    var graph = new CentrimoGraph(rset, triangular_weights(smooth_width));
     add_draw_task(canvas, new DelayCentrimoPlotTask(graph, canvas));
     var link = document.createElement("a");
     link.appendChild(canvas);
@@ -6635,7 +6689,8 @@ function get_citation_text(doc_type, extra) {
       return(extra + `
         <span class="citation">
           Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
-          <i>BioRxiv</i>, 2021.
+          <i>BioRxiv</i>, August 24, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.08.23.457422v1">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -6678,7 +6733,8 @@ function get_citation_text(doc_type, extra) {
       return(extra + `
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
-          <i>BioRxiv</i>, 2021.
+          <i>BioRxiv</i>, September 3, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.09.02.458722v1">[full text]</a>
         </span>
       `);
     default:

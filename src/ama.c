@@ -18,7 +18,10 @@
  * AMA works on DNA data only.
  ********************************************************************/
 
+#ifdef MAIN
 #define DEFINE_GLOBALS
+#endif
+
 #include <assert.h>
 #include <ctype.h>
 #include <errno.h>
@@ -119,8 +122,6 @@ const char* PROGRAM_NAME = "ama";
 static char *default_output_dirname = "ama_out";  // default output directory name
 static const char *text_filename = "ama.txt";
 static const char *cisml_filename = "ama.xml";
-
-VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 // Structure for tracking ama command line parameters.
 typedef struct options {

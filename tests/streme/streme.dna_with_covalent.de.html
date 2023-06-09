@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.5.1",
-        "release": "Thu Jan 26 11:36:36 2023 -0800",
+        "version": "5.5.3",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "cmd": [
           "streme", "-p", "common/dna_with_covalent.fa", "-oc",
           "results/streme8", "-objfun", "de", "-order", "1", "-nmotifs", "2",
@@ -28,6 +28,7 @@
           "niter": 20,
           "patience": 3,
           "seed": 0,
+          "notrim": false,
           "useer": false,
           "minscore": 0,
           "ignore_depth": 5,
@@ -206,6 +207,7 @@
             "initial_width": 6,
             "seed": "1CCATCTTGTAA",
             "score_threshold": 13.9852,
+            "npassing": 224,
             "train_pos_count": 185,
             "train_neg_count": 1,
             "train_log_pvalue": -55.6374,
@@ -220,8 +222,8 @@
             "test_evalue": "1.5e-010",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 13.4,
-            "total_sites": 184,
+            "elapsed_time": 16.0,
+            "total_sites": 185,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 0,
               1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
@@ -237,7 +239,7 @@
               0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0, 2, 1, 0, 0, 0, 0,
               0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1,
-              0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 0, 1, 3, 2, 0,
+              0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 2, 0, 0, 0, 1, 3, 3, 0,
               1, 0, 1, 0, 1, 1, 2, 0, 1, 2, 0, 0, 2, 0, 0, 4, 1, 0, 1, 1, 0,
               0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 2, 1, 2, 0, 0, 0,
               2, 1, 0, 0, 3, 1, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0,
@@ -249,7 +251,7 @@
               0, 0, 0, 0, 0, 0
             ],
             "max_sites": 2,
-            "site_hist": [0, 160, 24],
+            "site_hist": [0, 161, 24],
             "len": 12,
             "nsites": 222,
             "evalue": "0",
@@ -312,6 +314,7 @@
             "initial_width": 6,
             "seed": "AAGAAAAAG",
             "score_threshold": 9.18298,
+            "npassing": 1531,
             "train_pos_count": 835,
             "train_neg_count": 377,
             "train_log_pvalue": -56.2971,
@@ -326,8 +329,8 @@
             "test_evalue": "8.3e-010",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 26.5,
-            "total_sites": 833,
+            "elapsed_time": 31.7,
+            "total_sites": 835,
             "site_distr": [
               6, 7, 2, 2, 5, 4, 6, 2, 2, 5, 2, 1, 6, 4, 6, 2, 4, 1, 2, 2, 2,
               5, 2, 1, 5, 1, 0, 4, 3, 5, 5, 5, 3, 2, 1, 1, 1, 6, 1, 4, 1, 3,
@@ -343,10 +346,10 @@
               0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 3, 0, 0, 0,
               0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0,
-              3, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 2, 1, 2,
+              3, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 2, 1, 2,
               0, 1, 2, 0, 0, 1, 1, 0, 1, 4, 0, 0, 0, 4, 0, 0, 3, 1, 1, 2, 1,
               0, 2, 1, 3, 0, 2, 0, 0, 0, 1, 0, 1, 1, 1, 1, 3, 0, 1, 0, 0, 3,
-              2, 0, 1, 2, 0, 1, 2, 0, 2, 0, 2, 2, 1, 1, 1, 2, 5, 0, 3, 1, 2,
+              2, 1, 1, 2, 0, 1, 2, 0, 2, 0, 2, 2, 1, 1, 1, 2, 5, 0, 3, 1, 2,
               2, 5, 1, 3, 2, 2, 3, 1, 5, 2, 4, 2, 1, 1, 2, 2, 0, 0, 2, 7, 0,
               1, 0, 3, 4, 2, 3, 3, 2, 4, 1, 2, 1, 2, 4, 4, 3, 0, 1, 3, 2, 2,
               1, 1, 2, 3, 0, 2, 4, 1, 6, 1, 2, 3, 4, 1, 0, 4, 1, 1, 3, 4, 5,
@@ -355,7 +358,7 @@
               3, 3, 4, 1, 3, 3, 4, 2, 4
             ],
             "max_sites": 12,
-            "site_hist": [0, 473, 176, 82, 51, 25, 12, 6, 3, 4, 0, 0, 1],
+            "site_hist": [0, 472, 177, 83, 52, 22, 15, 5, 2, 6, 0, 0, 1],
             "len": 9,
             "nsites": 1040,
             "evalue": "0",
@@ -402,8 +405,8 @@
         ],
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
-          "host": "Timothys-Mac-Mini.local",
-          "cpu": 27.40
+          "host": "Timothys-iMac.local",
+          "cpu": 32.74
         }
       };
     </script>
@@ -4715,7 +4718,8 @@ function make_motif_row(tbody, ordinal, motif) {
   } else {
     add_text_cell(row, motif["train_pvalue"], "motif_score");
   }
-  var tp = motif["train_pos_count"] + motif["test_pos_count"];
+  // npassing added in 5.5.3
+  var tp = motif["npassing"] > 0 ? motif["npassing"] : motif["train_pos_count"] + motif["test_pos_count"];
   var tp_percent = (100 * tp / (data["train_positives"]["count"] + data["test_positives"]["count"])).toFixed(1);
   add_text_cell(row, tp + " (" + tp_percent + "%)", "motif_sites");
   add_cell(row, make_sym_btn(text_pair("\u21A7", "less", "\u21A5", "more"), "Show more information.", function(e) { toggle_class(tbody, "collapsed"); }, "\u21A5", ""), "motif_more");
@@ -5116,6 +5120,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `
@@ -5340,6 +5391,36 @@ function get_streme_doc_text(doc_type, extra) {
           <tr> <td>5</td> <td>seq_Score</td> <td>` + get_doc_text('shared', 'motif-match-score', "", "The seq_Score of a sequence is its maximum motif match score over all sequence positions.") + `</td> </tr>
           <tr> <td>5</td> <td>seq_Class</td> <td>Whether the sequence is a true positive, 'tp', or a false positive, 'fp'.</td> </tr>
           <tr> <td>6</td> <td>is_holdout?</td> <td>Whether the sequence was in the holdout set, '1', or not, '0'.</td> </tr>
+        </table>
+      `);
+    case 'streme-sites-tsv':
+      return(`
+        <p>STREME outputs a tab-separated values (TSV) file ('sites.tsv') containing one line for
+        each primary sequence site whose score passes the motif's match threshold for each motif discovered by STREME.
+        The lines are grouped by motif, and groups are separated by a line
+        starting with the character "#".
+        The first line in the file contains the (tab-separated) names of the fields.
+        The names and meanings of each of the fields are described in the table below.
+        </p>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th>field</th> <th>name</th>       <th>contents</th> </tr>
+          <tr> <td>1</td> <td>motif_ID</td>       <td>` + get_doc_text('streme', 'streme-motif-id') + `</td> </tr>
+          <tr> <td>2</td> <td>motif_ALT_ID</td>   <td>` + get_doc_text('streme', 'streme-motif-alt-id') + `</td> </tr>
+          <tr> <td>3</td> <td>seq_ID</td>         <td>The FASTA ID of the sequence unless you used the
+						      --parse-genomic-coord option, in which case 'seq_ID' is just
+						      the chromosome name.</td> </tr>
+          <tr> <td>4</td> <td>site_Start</td>     <td>The starting position of the site in the input sequence (even if the site is on the
+						      reverse complement strand of the input sequence). 
+						      The first position of in the input sequence is position '1' unless you used the
+						      --parse-genomic-coord option, in which case the first position of the input
+						      sequence is the number following the chromosome name in its FASTA ID.</td> </tr>
+          <tr> <td>5</td> <td>site_End</td>       <td>The ending position of the site in the sequence.</td> </tr>
+          <tr> <td>6</td> <td>site_Strand</td>    <td>The strand (+/-) of the sequence containing the site (or '.' if the alphabet is single-stranded).
+                                                      The value '+' means the input sequence, '-' means its reverse-complement.</td> </tr>
+          <tr> <td>7</td> <td>site_Score</td>     <td>The score of the site is the log of the ratio of the probability of the site
+						      given the motif position-specific frequency matrix over the probability
+						      of the site given the background Markov model.</td></tr>
+          <tr> <td>8</td> <td>site_Sequence</td>  <td>The sequence of the site on the matching strand.</td> </tr>
         </table>
       `);
     default:
@@ -5649,14 +5730,14 @@ function action_show_outpop(e, ordinal) {
     // setup program selection
     tbl_submit = $("programs");
     // when not dna, hide the inputs for programs that require dna motifs
-    toggle_class(tbl_submit, "alphabet_dna", current_alphabet.has_complement());//TODO FIXME alphabet_dna is a bad name for a field when allowing custom alphabets
+    toggle_class(tbl_submit, "alphabet_dna", current_alphabet.has_complement());//TODO alphabet_dna is a bad name for a field when allowing custom alphabets
     // add a click listener for the radio buttons
     inputs = tbl_submit.querySelectorAll("input[type='radio']");
     for (i = 0; i < inputs.length; i++) {
       inputs[i].addEventListener("click", action_outpop_program, false);
     }
     // ensure that a default program option is selected for DNA and Protein
-    default_prog = document.getElementById(current_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO FIXME Tomtom might require a more strict definition of DNA
+    default_prog = document.getElementById(current_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO Tomtom might require a more strict definition of DNA
     default_prog.checked = true;
     action_outpop_program.call(default_prog);
     // disable reverse-complement when not DNA
@@ -8105,6 +8186,7 @@ tbody.collapsed *.less {
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
     <div class="pop_content" id="pop_results_xml">
       <p>STREME results in XML format.</p>
       <div style="float:right; bottom:0px;">[
@@ -8115,6 +8197,12 @@ tbody.collapsed *.less {
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content" id="pop_sites">
+      <script>print_doc("pop_sites", "streme", "streme-sites-tsv");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_motifs_word">
       <script> print_doc_para("pop_motifs_word", "streme", "streme-motif-id"); </script>
       <p>
@@ -8387,13 +8475,16 @@ tbody.collapsed *.less {
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="streme.txt">Motifs in MEME Text Format</a>&nbsp;<span id="results_txt_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="sequences.tsv">Matching Sequences</a>&nbsp;<span id="sequences_help"></span>>
+      <a class="jump" href="sequences.tsv">Matching Sequences</a>&nbsp;<span id="sequences_help"></span>
+      &nbsp;&nbsp;|&nbsp;&nbsp;
+      <a class="jump" href="sites.tsv">Matching Sites</a>&nbsp;<span id="sites_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="streme.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>
       <script>
         make_help_button($("results_txt_help"), "pop_results_txt");
         make_help_button($("results_xml_help"), "pop_results_xml");
         make_help_button($("sequences_help"), "pop_sequences");
+        make_help_button($("sites_help"), "pop_sites");
       </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
@@ -8499,6 +8590,7 @@ tbody.collapsed *.less {
         <tr class="experimental"><th>Maximum Palindrome Edit Distance</th><td id="opt_max_pal_ed"></td></tr>
         <tr class="experimental"><th>Print Candidate Motifs?</th><td id="opt_cand"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
+        <tr><th>Trimming of Control Sequences</th><td id="opt_notrim"></td></tr>
         <tr><th>Total Length</th><td id="opt_totallength"></td></tr>
         <tr><th>Maximum Motif <span id="opt_thresh_type"></span></th><td id="opt_stop_sig"></td></tr>
         <tr><th>Maximum Motifs to Find</th><td id="opt_stop_nmotifs"></td></tr>
@@ -8542,6 +8634,7 @@ tbody.collapsed *.less {
         $("opt_max_pal_ed").innerHTML = data.options.max_pal_ed;
         $("opt_cand").innerHTML = data.options.cand ? "Yes.  Candidate motifs are printed to TEXT output only." : "No."
         $("opt_seed").innerHTML = data.options.seed;
+        $("opt_notrim").innerHTML = data.options.notrim ? "Trimming of control sequences was NOT allowed." : "Trimming of control sequences was allowed.";
         $("opt_totallength").innerHTML = (data.options.totallength == 0) ? 
           "The total length of the sequence set(s) was not limited." : 
           "The total length of each sequence set was limited to " + data.options.totallength.toPrecision(3) + ".";

@@ -174,7 +174,7 @@ sub transform_data {
 
     # "sites" is misleading for CentriMo since it is encoded in the motif
     # so use "centrimo_total_sites" instead.
-    # FIXME: we should add "centrimo_sites_in_region" to memechip output instead
+    # TODO: we should add "centrimo_sites_in_region" to memechip output instead
     if ($keys_to_use =~ /\bsites\b/ && $keys_to_use =~ /\bprog\b/ 
       && $this_motif->{"prog"} eq "CENTRIMO" && $keys_to_use =~ /\bcentrimo_total_sites\b/) {
       $this_motif->{"sites"} = $this_motif->{"centrimo_total_sites"};

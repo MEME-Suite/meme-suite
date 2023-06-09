@@ -1,3 +1,8 @@
+
+#ifdef MAIN
+#define DEFINE_GLOBALS
+#endif
+
 #include <getopt.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -10,11 +15,7 @@
 #include "user.h"
 #include "utils.h"
 
-
 #define DEFAULT_PSEUDOCOUNTS 0
-
-
-VERBOSE_T verbosity = QUIET_VERBOSE;
 
 typedef struct meme2images_options {
   bool png;

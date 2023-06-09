@@ -467,7 +467,6 @@ void mcast_print_results_as_html(
   long max_stored_scores,
   double motif_pthresh,
   double alpha,
-  bool synth,
   uint32_t seed,
   bool genome_coords,
   bool stats_available,

@@ -88,7 +88,7 @@
             <!--{advanced_options/}-->
             <div>
               <!-- Significance threshold -->
-              <h2 class="meme">Set the significance threshold</h2>
+              <h3 class="meme top">Set the significance threshold</h3>
               <div class="subcontent">
                 <label for="threshold"><i>q</i>-value &lt;</label>
                 <input class="meme numonly sz4" type="text" id="threshold"
@@ -96,19 +96,19 @@
                 <div class="help" data-topic="pop_threshold"></div><br>
               </div>
               <!-- score shuffling rounds -->
-              <h2 class="meme">Set the number of score shuffling rounds</h2>
+              <h3 class="meme">Set the number of score shuffling rounds</h3>
               <div class="subcontent">
-                <label for="shuffle_rounds">rounds:</label>
-                <input class="meme intonly sz3" type="number" id="shuffle_rounds"
-                name="shuffle_rounds" value="1000" step="1" min="1" size="5"> 
+                <label for="shuffle_rounds">Rounds:</label>
+                <input class="meme intonly sz4" type="number" id="shuffle_rounds"
+                name="shuffle_rounds" value="1000" step="1" min="1" max="10000" size="6"> 
                 <div class="help" data-topic="pop_shuffle_rounds"></div><br>
               </div>
               <!-- enable multi-genome mode -->
-              <h2 class="meme">Use multiple genomes?</h2>
+              <h3 class="meme">Use multiple genomes?</h3>
               <div class="subcontent">
                 <input class="meme" type="checkbox" id="multi_genome"
                 name="multi_genome" value="1" checked>
-                <label for="multi_genome">Use multiple genomes when available</label>
+                <label for="multi_genome">Use multiple genomes when available.</label>
                 <div class="help" data-topic="pop_multi_genome"></div>
               </div>
             </div>

@@ -1,5 +1,6 @@
 var motifs = null;
 var sequences = null;
+var background = null;
 
 function register_component(id, element, controler) {
   "use strict";
@@ -15,6 +16,8 @@ function register_component(id, element, controler) {
     if (motifs != null) {
       sequences.set_expected_alphabet(motifs.get_alphabet());
     }
+  } else if (id == "background") {
+    background = controler;
   }
 }
 
@@ -28,6 +31,7 @@ function check() {
     if (!sequences.check(alphs)) return false;
   }
   if (!check_job_details()) return false;
+  if (background != null && !background.check(alphs)) return false;
   return true;
 }
 
@@ -35,12 +39,16 @@ function options_changed() {
   var output_pv = +($("output_pv").value);
   if (typeof output_pv !== "number" || isNaN(output_pv) || output_pv != 1e-4) return true;
   if ($("norc").checked) return true;
+  if (! $("pgc").checked) return true;
+  if (background != null && background.changed()) return true;
   return false;
 }
 
 function options_reset(evt) {
-  $("output_pv").value = "1e-4";
+  $("output_pv").value = "1E-4";	// Must be quoted and must be capital-E.
   $("norc").checked = false;
+  $("pgc").checked = true;
+  if (background != null) background.reset();
 }
 
 function fix_reset() {
@@ -64,6 +72,7 @@ function on_form_reset(evt) {
 function on_pageshow() {
   motifs._source_update();
   sequences._source_update();
+  background._source_update();
 }
 
 function on_load() {

@@ -38,7 +38,7 @@ int main(int argc, char *argv[]) {
 
   // Read each prior, find max and min of distribution.
   DATA_BLOCK_READER_T *psp_reader = NULL;
-  psp_reader = new_prior_reader_from_psp(false /* Don't try to parse genomic coord.*/, filename);
+  psp_reader = new_prior_reader_from_psp(false /* Don't try to parse genomic coord.*/, filename, 0);
   DATA_BLOCK_T *psp_block = new_prior_block();
 
   int prior_array_size = 100;

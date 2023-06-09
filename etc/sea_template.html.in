@@ -111,7 +111,7 @@
         <h2>Simple Enrichment Analysis</h2>
       </div>
       <p>
-        4For further information on how to interpret these results please access
+        For further information on how to interpret these results please access
         <a href="@SITE_URL@/doc/sea-output-format.html">@SITE_URL@/doc/sea-output-format.html</a>.<br>
 	To get a copy of the MEME software please access 
         <a href="@SOURCE_URL@">@SOURCE_URL@</a>. 
@@ -135,7 +135,7 @@
       <script>
         make_help_button($("results_help"), "pop_results");
         make_help_button($("sequences_help"), "pop_sequences");
-        sequences_file.style.display = (data.options.noseqs == "false") ? "inline" : "none";
+        sequences_file.style.display = (! data.options.noseqs) ? "inline" : "none";
       </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
@@ -276,6 +276,7 @@
         <tr><th>Pseudocount</th><td id="opt_pseudo"></td></tr>
         <tr><th>Significance threshold</th><td id="opt_thresh"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
+        <tr><th>Trimming of Control Sequences</th><td id="opt_notrim"></td></tr>
       </table>
     </div>
     <script>
@@ -296,6 +297,7 @@
 	    "<i>p</i>-value" : (data.options.thresh_type == "qvalue" ?  "q-value" : "<i>E</i>-value")) +
           " of " + data.options.thresh + " or smaller.";
         $("opt_seed").innerHTML = data.options.seed;
+        $("opt_notrim").innerHTML = data.options.notrim ? "Trimming of control sequences was NOT allowed." : "Trimming of control sequences was allowed.";
         $("opt_is_holdout").innerHTML = data.options.is_holdout ? 100*data.options.hofract + "% of the input sequences were randomly assigned to the hold-out set to improve <i>p</i>-value accuracy." : "There were not enough input sequences to create a hold-out set so the <i>p</i>-values will be less accurate.";
       }
     </script>

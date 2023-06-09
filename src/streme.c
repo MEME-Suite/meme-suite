@@ -3,6 +3,7 @@
 //
 #define DEFINE_GLOBALS
 #include "streme-utils.h"
+#include "seq-reader-from-fasta.h"
 #include "citation.js.h"
 
 // Nasty global variable for compare_node_score().
@@ -22,33 +23,54 @@ static void usage(char *format, ...) {
     "\n"
     "   Options:\n"
     "     --p <filename>            primary (positive) sequence file name (required)\n"
-    "     --n <filename>            control (negative) sequence file name;\n"
+    "     --o <output_dir>          output directory; default: '%s'\n"
+    "     --oc <output_dir>         allow overwriting; default: '%s'\n"
     "                               default: if --n is not given, then STREME\n"
     "                               creates control sequences by shuffling each of\n"
     "                               the primary sequences preserving the positions\n"
     "                               of non-core characters and k-mer frequencies\n"
     "                               (see --order, below; ignored if --objfun cd given)\n"
-    "     --order <m>               estimates an m-order background model for scoring\n"
-    "                               sites and uses an m-order shuffle if creating\n"
-    "                               control sequences from primary sequences;\n"
-    "                               default: %d (DNA), %d (RNA), %d (Protein), %d (custom)\n"
-    "     --kmer <m>                [deprecated: use --order instead]\n"
-    "     --bfile <bfile>           use the background model contained in bfile instead\n"
-    "                               of creating it from the control sequences;\n"
-    "                               default: see --order\n"
+    "     --text                    output text only; overrides --o and --oc;\n"
+    "                               default: create text, HTML, TSV and XML files in <output_dir>\n"
     "     --objfun de|cd            objective function to optimize in motif discovery\n"
     "                                 de : Differential Enrichment\n"
     "                                 cd : Central Distance\n"
     "                               default: de\n"
-    "     --o <output_dir>          output directory; default: '%s'\n"
-    "     --oc <output_dir>         allow overwriting; default: '%s'\n"
-    "     --text                    output text only; overrides --o and --oc;\n"
-    "                               default: create text, HTML, TSV and XML files in <output_dir>\n"
+    "     --parse-genomic-coord     Show actual genomic coordinates for the discovered motif\n"
+    "                               sites reported in the Sites TSV file.\n"
+    "     --n <filename>            control (negative) sequence file name;\n"
+    "     --notrim                  do not trim the control sequences even if their\n"
+    "                               average length is greater the than primary sequences;\n"
+    "                               default: trim control sequences if needed\n"
+    "     --order <m>               estimates an m-order background model for scoring\n"
+    "                               sites and uses an m-order shuffle if creating\n"
+    "                               control sequences from primary sequences;\n"
+    "                               default: %d (DNA), %d (RNA), %d (Protein), %d (custom)\n"
+    "     --bfile <bfile>           use the background model contained in bfile instead\n"
+    "                               of creating it from the control sequences;\n"
+    "                               default: see --order\n"
+    "     --kmer <m>                [deprecated: use --order instead]\n"
+    "     --hofract <hofract>       fraction of sequences in hold-out set;\n"
+    "                               default: %g\n"
+    "     --totallength <len>       truncate each sequence set to length <len>;\n"
+    "                               default: 0 (do not truncate)\n"
+    "     --seed <seed>             random seed for shuffling sequences;\n"
+    "                               default: %d\n"
     "     --dna                     sequences use standard DNA alphabet (default)\n"
     "     --rna                     sequences use standard RNA alphabet\n"
     "     --protein                 sequences use standard protein alphabet\n"
     "     --alph <alph_file>        sequences use alphabet defined in <alph_file>;\n"
     "                               converts to uppercase unless both cases in core\n"
+    "     --thresh <thresh>         significance threshold for reporting enriched motifs;\n"
+    "                               default: p-value= %g (%g if --evalue given)\n"
+    "     --evalue                  use p-value significance threshold; default: p-value\n"
+    "     --patience <patience>     quit after <patience> consecutive motifs exceed <thresh>;\n"
+    "                               default: %d\n"
+    "     --nmotifs <nmotifs>       stop if <nmotifs> motifs have been output;\n"
+    "                               overrides --thresh if > 0;\n"
+    "                               default: quit when new motif significance exceeds <thresh>\n"
+    "     --time <t>                quit before <t> CPU seconds consumed;\n"
+    "                               default: no time limit\n"
     "     --minw <minwidth>         minimum width for motifs (must be >= %d); \n"
     "                               default: %d\n"
     "     --maxw <maxwidth>         maximum width for motifs (must be <= %d);\n"
@@ -68,20 +90,6 @@ static void usage(char *format, ...) {
     "                               overrides --nmotifs;\n"
     "                               default: %g\n"
 */
-    "     --thresh <thresh>         significance threshold for reporting enriched motifs;\n"
-    "                               default: p-value= %g (%g if --evalue given)\n"
-    "     --evalue                  use p-value significance threshold; default: p-value\n"
-    "     --patience <patience>     quit after <patience> consecutive motifs exceed <thresh>;\n"
-    "                               default: %d\n"
-    "     --nmotifs <nmotifs>       stop if <nmotifs> motifs have been output;\n"
-    "                               overrides --thresh if > 0;\n"
-    "                               default: quit when new motif significance exceeds <thresh>\n"
-    "     --time <t>                quit before <t> CPU seconds consumed;\n"
-    "                               default: no time limit\n"
-    "     --totallength <len>       truncate each sequence set to length <len>;\n"
-    "                               default: 0 (do not truncate)\n"
-    "     --hofract <hofract>       fraction of sequences in hold-out set;\n"
-    "                               default: %g\n"
 #ifdef EXP
     "     --max_pal_ed <mpe>        consider a palindromic model if the edit distance\n"
     "                               between the model and its reverse complement\n"
@@ -103,8 +111,6 @@ static void usage(char *format, ...) {
     "                               to TEXT output only;\n"
     "                               default: print only final motifs\n"
 #endif
-    "     --seed <seed>             random seed for shuffling sequences;\n"
-    "                               default: %d\n"
     "     --align left|center|right align sequences left/center/right for site\n"
     "                               positional distribution plots; default: center\n"
     "     --desc <desc>             include this description text in HTML\n"
@@ -123,16 +129,20 @@ static void usage(char *format, ...) {
     va_end(argp);
     fprintf(stderr, "\n");
   }
-  fprintf(stderr, usage, DEFAULT_DNA_ORDER, DEFAULT_RNA_ORDER, DEFAULT_PROT_ORDER, DEFAULT_CUSTOM_ORDER,
+  fprintf(stderr, usage, 
     DEFAULT_OUTPUT_DIRNAME, DEFAULT_OUTPUT_DIRNAME, 
-    MIN_WIDTH, DEFAULT_MINWIDTH, MAX_WIDTH, DEFAULT_MAXWIDTH, MAX_WIDTH,
-    DEFAULT_NEVAL, DEFAULT_NREF, DEFAULT_NITER, DEFAULT_PVT, DEFAULT_EVT, DEFAULT_PATIENCE,
+    DEFAULT_DNA_ORDER, DEFAULT_RNA_ORDER, DEFAULT_PROT_ORDER, DEFAULT_CUSTOM_ORDER,
     DEFAULT_HOFRACT, 
+    DEFAULT_SEED, 
+    DEFAULT_PVT, DEFAULT_EVT, 
+    DEFAULT_PATIENCE,
+    MIN_WIDTH, DEFAULT_MINWIDTH, MAX_WIDTH, DEFAULT_MAXWIDTH, MAX_WIDTH,
+    DEFAULT_NEVAL, DEFAULT_NREF, DEFAULT_NITER, 
 #ifdef EXP
     DEFAULT_MAX_PAL_ED, DEFAULT_MIN_PAL_RATIO,
     DEFAULT_MINSCORE, DEFAULT_IGNORE_DEPTH, DEFAULT_NSUBSETS,
 #endif
-    DEFAULT_SEED, DEFAULT_VERBOSITY
+    DEFAULT_VERBOSITY
   );
   fflush(stderr);
   exit(EXIT_FAILURE);
@@ -142,7 +152,7 @@ static void usage(char *format, ...) {
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
 enum Opts {
-  OPT_P, OPT_N, OPT_ORDER, OPT_KMER, OPT_BFILE, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
+  OPT_P, OPT_N, OPT_PGC, OPT_NOTRIM, OPT_ORDER, OPT_KMER, OPT_BFILE, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_WIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
   OPT_TIME, OPT_TOTALLENGTH, OPT_PVT, OPT_THRESH, OPT_EVALUE, OPT_PATIENCE, OPT_MPR, OPT_MPE, OPT_HOFRACT, 
@@ -158,6 +168,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   struct option streme_options[] = {
     {"p", required_argument, NULL, OPT_P},
     {"n", required_argument, NULL, OPT_N},
+    {"parse-genomic-coord", no_argument, NULL, OPT_PGC},
+    {"notrim", no_argument, NULL, OPT_NOTRIM},
     {"order", required_argument, NULL, OPT_ORDER},
     {"kmer", required_argument, NULL, OPT_KMER},
     {"bfile", required_argument, NULL, OPT_BFILE},
@@ -205,9 +217,11 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   memset(options, 0, sizeof(STREME_OPTIONS_T));
   options->output_dirname = DEFAULT_OUTPUT_DIRNAME;
   options->allow_clobber = True;
-  options->text_only = false;
+  options->text_only = False;
   options->posfile = NULL;
   options->negfile = NULL;
+  options->parse_genomic_coord = False;
+  options->notrim = False;
   options->objfun = DEFAULT_OBJFUN;
   options->order = -1;			// flags no option given
   options->kmer = -1;			// flags no option given
@@ -230,8 +244,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->time = DEFAULT_TIME;
   options->totallength = 0;		// don't truncate input sets
   options->hofract = DEFAULT_HOFRACT;
-  options->usepv = true;
-  options->cand = false;
+  options->usepv = True;
+  options->cand = False;
   options->minscore = DEFAULT_MINSCORE;
   options->ignore_depth = DEFAULT_IGNORE_DEPTH;
   options->nsubsets = DEFAULT_NSUBSETS;
@@ -242,9 +256,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->text_output = NULL;
   options->commandline = NULL;
 # ifdef EXP
-  options->experimental = true;
+  options->experimental = True;
 #else
-  options->experimental = false;
+  options->experimental = False;
 # endif
 
   // Process arguments.
@@ -254,7 +268,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
     switch (opt) {
       case OPT_O: // Set output directory with no clobber
         options->output_dirname = optarg;
-        options->allow_clobber = false;
+        options->allow_clobber = False;
         options->text_only = False;
         break;
       case OPT_OC: // Set output directory with clobber
@@ -270,6 +284,12 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
         break;
       case OPT_N:
         options->negfile = optarg;
+        break;
+      case OPT_PGC:
+        options->parse_genomic_coord = True;
+        break;
+      case OPT_NOTRIM:
+        options->notrim = True;
         break;
       case OPT_OBJFUN:
         if (! strcmp(optarg, "de")) {
@@ -566,7 +586,7 @@ void print_streme_header(
     PSTARS(stream);
     alph_print_header(alph, stream);
     PSTARS(stream);
-    alph_print(alph, false, stream);
+    alph_print(alph, False, stream);
     PSTARS(stream);
   }
   fprintf((stream), "\n");
@@ -584,9 +604,9 @@ void print_streme_header(
 //
 static void print_streme_passing_sequences_tsv(
   STREME_OPTIONS_T *options,    // STREME options
-  char *tsv_path,		// path to TSV output file
+  char *seqs_tsv_path,		// path to passing sequences TSV output file
   Model **models,               // the discovered motifs
-  BOOL have_holdout,		// true if there was a holdout set
+  BOOL have_holdout,		// True if there was a holdout set
   int n_out_motifs              // the number of motifs to output
 ) {
   int i;
@@ -594,8 +614,8 @@ static void print_streme_passing_sequences_tsv(
 
   // Create the TSV output file.
   FILE *outfile;
-  if ((outfile = fopen(tsv_path, "w")) == NULL) {
-    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Unable to open SEQUENCES TSV file \"%s\" for writing.\n", tsv_path);
+  if ((outfile = fopen(seqs_tsv_path, "w")) == NULL) {
+    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Unable to open SEQUENCES TSV file \"%s\" for writing.\n", seqs_tsv_path);
     return;
   }
 
@@ -625,7 +645,7 @@ static void print_streme_passing_sequences_tsv(
     } else {
       exp10_logx(model->train_log_pvalue/log(10), m1, e1, prec); \
     }
-    MOTIF_T *motif = model->motif;
+    //MOTIF_T *motif = model->motif;
     Passing_seq *sequences = model->passing_seqs;
     int npassing = model->npassing;
     for (i=0; i<npassing; i++) {
@@ -2163,7 +2183,7 @@ void nested_subset_enrichment(
   if (srch_state->test_multiseq) {
     // Score the hold out sequences using the score_threshold in the model
     // to get an unbiased p-value.
-    score_model_pssm(options, srch_state->test_multiseq, model, False, True, NONE, True, False);
+    score_model_pssm(options, srch_state->test_multiseq, model, False, True, NONE, True, False, False);
   } else {
     // Set the p-value if there is no hold-out set.
     model->test_log_pvalue = DEFAULT_LOG_PVALUE;
@@ -2552,13 +2572,13 @@ int erase_matches(
   int i, j;
 
   // Identify the sites to erase and store them in the model.
-  score_model_pssm(options, multiseq, model, False, False, PASSING, is_ho, !is_ho);
+  score_model_pssm(options, multiseq, model, False, False, PASSING, is_ho, !is_ho, False);
 
   // Set the site distribution in the model using the PASSING sites in the training set.
   if (!is_ho) get_site_distr(model, multiseq, CENTER);
 
-  // Add (or append if is_ho=true) the passing sequences to the model.
-  get_passing_sequences(options, model, multiseq, is_ho, true);
+  // Add (or append if is_ho=True) the passing sequences to the model.
+  get_passing_sequences(options, model, multiseq, is_ho, True);
 
   // Make PSSM using 0-order background for use in erasing.
   INIT_PSSM_FROM_PROBS(model, multiseq->background, 0);
@@ -2678,7 +2698,7 @@ static void print_streme_model_xml(
     outfile,
     "  <model>\n"
     "    <command_line>%s</command_line>\n",
-    xmlify(options->commandline, b, false)
+    xmlify(options->commandline, b, False)
   );
 
   // Print the sequence input information.
@@ -2725,7 +2745,7 @@ static void print_streme_model_xml(
 
   // Print the background model.
   char *bfile = options->bfile ? options->bfile : "--negatives--";
-  fprintf(outfile, "    <background_frequencies source=\"%s\" order=\"%d\">\n", xmlify(bfile, b, true), options->order);
+  fprintf(outfile, "    <background_frequencies source=\"%s\" order=\"%d\">\n", xmlify(bfile, b, True), options->order);
   fprintf(outfile, "      <alphabet_array>\n");
   for (i = 0; i < alph_size_core(multiseq->alph); i++) {
     fprintf(outfile, "        <value letter_id=\"%s\">%.3g</value>\n", alph_xml_id(multiseq->alph, i, b), multiseq->background[i]);
@@ -2760,6 +2780,7 @@ static void print_streme_model_xml(
     "    <niter>%d</niter>\n"
     "    <patience>%d</patience>\n"
     "    <seed>%d</seed>\n"
+    "    <notrim>%s</notrim>\n"
     "    <useer>%s</useer>\n"
     "    <minscore>%g</minscore>\n"
     "    <ignore_depth>%d</ignore_depth>\n"
@@ -2787,6 +2808,7 @@ static void print_streme_model_xml(
     options->niter,
     options->patience,
     options->seed,
+    options->notrim ? "yes" : "no",
     options->usepv ? "no" : "yes",
     options->minscore,
     options->ignore_depth,
@@ -2797,7 +2819,7 @@ static void print_streme_model_xml(
     options->experimental ? "yes" : "no",
     options->totallength,
     options->align_txt,
-    xmlify(hostname, b, false)
+    xmlify(hostname, b, False)
   );
   if (options->description) { 
    fprintf(outfile, "    <description>%s</description>\n", options->description);
@@ -2805,7 +2827,7 @@ static void print_streme_model_xml(
 
   // Finish the model section
   fprintf(outfile, "  </model>\n");
-  str_destroy(b, false);
+  str_destroy(b, False);
 } // print_streme_model_xml
 
 /**********************************************************************
@@ -2813,7 +2835,7 @@ static void print_streme_model_xml(
 **********************************************************************/
 static void print_streme_psfm_xml(
   Model *model,		// the model
-  FILE* outfile // pointer to output file
+  FILE* outfile		// pointer to output file
 ) {
   int i = 0;
   int j = 0;
@@ -2831,7 +2853,7 @@ static void print_streme_psfm_xml(
     }
     fprintf(outfile, "/>\n");
   }
-  str_destroy(b, false);
+  str_destroy(b, False);
 } // print_streme_psfm_xml
 
 /**********************************************************************
@@ -2861,6 +2883,7 @@ static void print_streme_motifs_xml(
       " initial_width=\"%d\""
       " seed=\"%s\""
       " score_threshold=\"%g\""
+      " npassing=\"%d\""
       " train_pos_count=\"%d\""
       " train_neg_count=\"%d\""
       " train_log_pvalue=\"%g\""
@@ -2886,12 +2909,13 @@ static void print_streme_motifs_xml(
       models[i]->initial_width,
       models[i]->seed,
       models[i]->score_threshold,
+      models[i]->npassing,
       models[i]->train_pos_count,
       models[i]->train_neg_count,
       models[i]->train_log_pvalue/log(10),
       m1, e1,				// train_pvalue
       models[i]->train_dtc,
-      multiseq->bernoulli,
+      multiseq->use_binomial ? multiseq->bernoulli : -1,
       models[i]->test_pos_count,
       models[i]->test_neg_count,
       models[i]->test_log_pvalue/log(10),
@@ -2899,7 +2923,7 @@ static void print_streme_motifs_xml(
       models[i]->test_log_evalue/log(10),
       m3, e3,				// test_evalue
       models[i]->test_dtc,
-      test_multiseq ? test_multiseq->bernoulli : -1,
+      test_multiseq && multiseq->use_binomial ? test_multiseq->bernoulli : -1,
       multiseq->do_rc ? (models[i]->is_palindromic ? "yes" : "no") : "n/a",
       models[i]->elapsed_time,
       models[i]->total_sites
@@ -2924,7 +2948,7 @@ static void print_streme_motifs_xml(
 //
 static void print_streme_file_txt(
   STREME_OPTIONS_T *options,	// STREME options
-  BOOL have_holdout,		// true if there is a hold-out set
+  BOOL have_holdout,		// True if there is a hold-out set
   BOOL do_rc,			// doing reverse complement
   char *stopping_reason,	// reason search stopped
   double *background,		// 0-order background model
@@ -2947,126 +2971,112 @@ static void print_streme_file_txt(
 //
 // Print positive sequences for each motif in TSV format.
 //
-static void print_streme_positive_sequences_tsv(
+static void print_streme_positive_sites_tsv(
   STREME_OPTIONS_T *options,    // STREME options
-  char *tsv_path,		// path to TSV output file
+  char *sites_tsv_path,		// path to positive sites TSV output file
   Model **models,               // the discovered motifs
   int n_out_motifs              // the number of motifs to output
 ) {
-  int imotif, imatch, ipassing;
+  int imotif, isite;
 
   // Create the TSV output file.
   FILE *outfile;
-  if ((outfile = fopen(tsv_path, "w")) == NULL) {
-    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Unable to open SEQUENCES TSV file \"%s\" for writing.\n", tsv_path);
+  if ((outfile = fopen(sites_tsv_path, "w")) == NULL) {
+    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Unable to open SITES TSV file \"%s\" for writing.\n", sites_tsv_path);
     return;
   }
 
-  // Reread the sequences because sites got erased.
+  // Reread the ALL primary sequences because sites got erased.
   BOOL do_rc = alph_has_complement(options->alph);
   ARRAY_T *back = NULL;				// space for the MEME-style background
   Multiseq *test_multiseq = NULL;
-  Multiseq *train_multiseq = read_pos_neg_seqs(options, do_rc, False, False, True, back, &test_multiseq);
+  double saved_hofract = options->hofract;	// Fake out--don't create hold-out set.
+  options->hofract = -1;			// Tell read_pos_neg_seqs to not set nmotifs instead of pvt.
+  Multiseq *multiseq = read_pos_neg_seqs(options, do_rc, False, False, options->notrim, True, back, &test_multiseq);
+  options->hofract = saved_hofract;		// Restore options after fake-out.
   free_array(back);
 
+  // Process each motif.
   for (imotif=0; imotif<n_out_motifs; imotif++) {
     Model *model = models[imotif];
     double score_threshold = model->score_threshold;
-    // Score the training set of sequences getting just the ZOOPS sites (ignores score threshold).
-    score_model_pssm(options, train_multiseq, model, False, False, ZOOPS, False, False);
-    int nmatches =  model->nmatches;
-    int npassing = 0;
-    int npos = train_multiseq->npos;
-    int nneg = train_multiseq->nneg;
-    int nseqs = npos + nneg;
-    // Add each training sequence with a passing site to the list of passing sequences.
-    Passing_seq *sequences = (Passing_seq *) malloc(nmatches * sizeof(Passing_seq));
-    for (imatch=0; imatch<nmatches; imatch++) {
-      double score = model->matches[imatch].score;
-      if (score >= score_threshold) {
-	int seqno = model->matches[imatch].seqno;
-	sequences[npassing].dbno = 0;                 // present to allow unique sort order
-	sequences[npassing].seqno = seqno;            // present to allow unique sort order
-	sequences[npassing].desc = DESCRIPTIONPTR(train_multiseq, seqno);
-	sequences[npassing].score = score;
-	sequences[npassing].is_tp = (seqno < npos);
-	npassing++;
-      } // passing
-    } // imatch
+    int width = model->width;
 
-   // Add passing sites from the test set if there is one.
-    if (test_multiseq) {
-      // Free the matches in the model.
-      free(model->matches);
-      model->matches = NULL;
-      model->nmatches = 0;
-      // Score the test set of sequences getting just the ZOOPS sites (ignores score threshold).
-      score_model_pssm(options, test_multiseq, model, False, False, ZOOPS, False, False);
-      // Add the passing sequences to the array.
-      int nmatches = model->nmatches;
-      if (nmatches > 0) {
-	npos = test_multiseq->npos;
-	sequences = (Passing_seq *) realloc(sequences, (npassing+nmatches) * sizeof(Passing_seq));
-	for (imatch=0; imatch<nmatches; imatch++) {
-	  double score = model->matches[imatch].score;
-	  if (score >= score_threshold) {
-	    int seqno = model->matches[imatch].seqno;
-	    sequences[npassing].dbno = 1;                 // present to allow unique sort order
-	    sequences[npassing].seqno = seqno;            // present to allow unique sort order
-	    sequences[npassing].desc = DESCRIPTIONPTR(test_multiseq, seqno);
-	    sequences[npassing].score = score;
-	    sequences[npassing].is_tp = (seqno < npos);
-	    npassing++;
-	  }
-        } // imatch
-      } // nmatches > 0
-    } // test_multiseq != NULL
+    // Score ALL positive sequences saving all passing matches.
+    score_model_pssm(options, multiseq, model, False, False, PASSING, False, False, True);
+    Site *sites = model->matches;
+    int nsites = model->nmatches;
 
-    // Sort the passing sequences.
-    qsort(sequences, npassing, sizeof(Passing_seq), compare_sequence_score);
+    // Sort the positive sites by decreasing score.
+    qsort(sites, nsites, sizeof(Site), compare_site_score);
 
     // Print the TSV header for first motif.
     if (imotif == 0) {
       fprintf(outfile,
-	"%s\t"
-	"%s\t"
-	"%s\t"
-	"%s\t"
-	"%s\t"
-	"%s\t"
-	"%s\n",
-	"ID", "ALT_ID", (test_multiseq ? "P-value" : "Score"), "seq_ID", "seq_Score", "seq_Class", "is_holdout?"
+	"%s\t"			// motif ID
+	"%s\t"			// motif Alternate ID
+	"%s\t"			// sequence ID
+	"%s\t"			// site start
+	"%s\t"			// site end
+	"%s\t"			// strand
+	"%s\t"			// site score
+	"%s\n",			// site sequence
+	"motif_ID", "motif_ALT_ID", "seq_ID", "site_Start", "site_End", "site_Strand", "site_Score", "site_Sequence"
       );
     } else {
       fprintf(outfile, "#\n");
     }
 
-    // Print the sorted passing sequences.
-    double m1, e1, prec=1;
-    if (test_multiseq) {
-      exp10_logx(model->test_log_pvalue/log(10), m1, e1, prec); \
-    } else {
-      exp10_logx(model->train_log_pvalue/log(10), m1, e1, prec); \
-    }
-    for (ipassing=0; ipassing<npassing; ipassing++) {
+    // Print the sorted positive sites.
+    for (isite=0; isite<nsites; isite++) {
+      Site *site = sites + isite;
+      int seqno = site->seqno;
+      char *seq_id = (char *) DESCRIPTIONPTR(multiseq, seqno);
+      char *chr_name = NULL;
+      size_t chr_name_len;
+      int seq_start, seq_end;
+      if (options->parse_genomic_coord && 
+        parse_genomic_coordinates_helper(seq_id, &chr_name, &chr_name_len, &seq_start, &seq_end)
+      ) {
+        seq_id = chr_name; 
+        seq_start++;
+      } else {
+        seq_start = 1;
+      }
+      // Get the start of the site in the positive or rc sequence as needed.
+      Uchar *word;
+      if (do_rc && site->strand == '-') {
+        Uint seqlen = multiseq->seqlengths[seqno];
+        Uint rc_seqstart = multiseq->seqstarts[seqno] + multiseq->totallength/2 + 1;
+        word = multiseq->sequence + rc_seqstart + (seqlen - site->pos) - width;
+      } else {
+        word = multiseq->sequence + multiseq->seqstarts[seqno] + site->pos;
+      }
       fprintf(outfile,
 	"%d-%s\t"		// Motif ID
 	"STREME-%d\t"		// Motif Alternate ID
-        "%3.1fe%+04.0f\t"	// Motif P-value or Score
-	"%s\t"    // Sequence ID
-	"%.2f\t"  // Score
-	"%s\t"    // tf/fp
-	"%d\n",   // holdout set?
-	imotif+1, model->consensus, imotif+1, m1, e1,
-	sequences[ipassing].desc, sequences[ipassing].score, (sequences[ipassing].is_tp ? "tp" : "fp"),
-	sequences[ipassing].dbno
+	"%s\t"    		// Sequence ID
+        "%d\t"	  		// site start position
+        "%d\t"	  		// site end position
+        "%c\t"	  		// site strand
+	"%.2f\t"		// site score
+	"%*.*s\n",		// site sequence
+	imotif+1, model->consensus,			// Motif_ID
+        imotif+1,					// Motif Alternate ID
+        seq_id,						// Sequence ID
+        seq_start + site->pos,				// site start
+        seq_start + site->pos + width - 1,		// site end
+        (do_rc ? site->strand : '.'),			// site strand
+        site->score,					// site score
+        width, width, word				// site sequence
       );
+      if (chr_name) free(chr_name);
     } // passing sequence
 
-    // Free the passing sequences.
-    free(sequences);
+    // Free the sites.
+    free(sites);
   } // motif
-} // print_streme_positive_sequences_tsv
+} // print_streme_positive_sites_tsv
 
 //
 // Print STREME results in XML format. 
@@ -3124,7 +3134,7 @@ static void print_streme_file_html(
     }
 
     // Cleanup.
-    str_destroy(cmd, false);
+    str_destroy(cmd, False);
     free(prog);
   } else {
     DEBUG_MSG(QUIET_VERBOSE, "# Warning: could not find streme_xml_to_html. "
@@ -3143,8 +3153,9 @@ int main(int argc, char *argv[])
   char *text_filename = "streme.txt";		// motifs in MEME format
   char *xml_filename = "streme.xml";		// interactive output
   char *html_filename = "streme.html";		// interactive output
-  char *tsv_filename = "sequences.tsv";		// passing sequences
-  char *xml_path=NULL, *html_path=NULL, *tsv_path=NULL;
+  char *seqs_tsv_filename = "sequences.tsv";	// passing sequences
+  char *sites_tsv_filename = "sites.tsv";	// positive sites
+  char *xml_path=NULL, *html_path=NULL, *seqs_tsv_path=NULL, *sites_tsv_path=NULL;
   #define MAX_REASON_LENGTH 255
   char stopping_reason[MAX_REASON_LENGTH]; 
 
@@ -3176,7 +3187,8 @@ int main(int argc, char *argv[])
     // Create the paths for XML, HTML and TSV files.
     xml_path = make_path_to_file(options.output_dirname, xml_filename);
     html_path = make_path_to_file(options.output_dirname, html_filename);
-    tsv_path = make_path_to_file(options.output_dirname, tsv_filename);
+    seqs_tsv_path = make_path_to_file(options.output_dirname, seqs_tsv_filename);
+    sites_tsv_path = make_path_to_file(options.output_dirname, sites_tsv_filename);
   }
 
   // Initialize the alphabet.
@@ -3187,7 +3199,7 @@ int main(int argc, char *argv[])
   // Also reads or creates the background model.
   ARRAY_T *back = NULL;				// space for the MEME-style background
   Multiseq *test_multiseq = NULL;
-  Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, False, False, True, back, &test_multiseq);
+  Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, True, False, options.notrim, True, back, &test_multiseq);
   // print_multiseq(multiseq);
   free_array(back);
 
@@ -3309,10 +3321,12 @@ int main(int argc, char *argv[])
   if (! options.text_only) {
     print_streme_file_xml(&options, xml_path, stopping_reason, multiseq, test_multiseq, models, n_out_motifs);
     print_streme_file_html(&options, xml_path, html_path);
-    print_streme_passing_sequences_tsv(&options, tsv_path, models, (test_multiseq != NULL), n_out_motifs);
+    print_streme_passing_sequences_tsv(&options, seqs_tsv_path, models, (test_multiseq != NULL), n_out_motifs);
+    print_streme_positive_sites_tsv(&options, sites_tsv_path, models, n_out_motifs);
     free(xml_path);
     free(html_path);
-    free(tsv_path);
+    free(seqs_tsv_path);
+    free(sites_tsv_path);
   }
 
   // Free the sequences.

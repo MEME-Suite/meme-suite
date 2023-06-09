@@ -938,7 +938,7 @@ close(\*INFILE);
 ########################################################################
 # Print out some introductory information.
 # 
-# FIXME: This could be formatted better.
+# TODO: This could be formatted better.
 ########################################################################
 sub make_introduction {
   my($infile, @sections) = @_;

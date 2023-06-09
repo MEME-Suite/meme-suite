@@ -244,6 +244,9 @@ public class ComponentSequences extends PageComponent {
       sequences.empty("db_section");
     }
 
+    if (disableText) sequences.empty("text_option");
+    if (disableFile) sequences.empty("file_option");
+
     if (!disableBed && db != null) {
       try {
         HTMLTemplate genome_opt = tmplSequences.getSubtemplate("component").
@@ -251,8 +254,6 @@ public class ComponentSequences extends PageComponent {
         sequences.getSub("bed_file_section").getSub("genome_options").set("genome_option",
             new IndexedGenomeCategoryTemplate(db, genome_opt, selectFirstDB));
         sequences.getSub("bed_file_section").set("prefix", prefix);
-        if (disableText) sequences.empty("text_option");
-        if (disableFile) sequences.empty("file_option");
       } catch (SQLException e) {
         logger.log(Level.SEVERE, "Error loading indexed genome categories", e);
       }

@@ -287,7 +287,7 @@ int main(int argc, char *argv[])
   BOOL set_back = False;			// don't set the background in the objects
   ARRAY_T *back = NULL;				// space for the MEME-style background
   Multiseq *holdout_multiseq = NULL;
-  Multiseq *train_multiseq = read_pos_neg_seqs(&options, do_rc, True, no_trim, set_back, back, &holdout_multiseq);
+  Multiseq *train_multiseq = read_pos_neg_seqs(&options, do_rc, True, True, no_trim, set_back, back, &holdout_multiseq);
   free_array(back);
 
   // 

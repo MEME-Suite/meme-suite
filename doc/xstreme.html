@@ -10,11 +10,6 @@
     <script src="js/shared-doc.js"></script>
     <script src="js/xstreme_doc.js"></script>
     <script src="js/citation.js"></script>
-    <style>
-      div.example {
-        font-family: monospace;
-      }
-    </style>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -38,7 +33,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>xstreme [options] --p &lt;primary sequences&gt; [--m &lt;motif file&gt;]*</code>
+        <code>xstreme [options] [--m &lt;motifs&gt;]* --p &lt;primary sequences&gt;</code>
       </div>
     </div>
 
@@ -55,19 +50,10 @@
         <span class='popt'><b>--p &lt;primary sequences&gt;</b></span>
         <div class="indent">
           <p>The name of a file containing the primary (positive) sequences in 
-          <a href="fasta-format.html">FASTA format</a>.  The file must contain
+          <a href="fasta-format.html">FASTA format</a>
+	  on which to perform comprehensive motif analysis. The file must contain
 	  at least two valid sequences or XSTREME will reject it.
         </div>
-        <span class='popt'><b>--m &lt;motif file&gt;</b></span>
-        <div class="indent">
-          <p>[Optional] The name of a file containing motifs in 
-          <a href="meme-format.html">MEME format</a> that XSTREME will 
-	  test for enrichment in the primary sequence.  This argument
-          may be <b>repeated</b>, allowing you to simultaneously
-	  analyze motifs in several motif files.  Outputs from MEME, STREME and DREME
-	  are supported. You can convert many other motif formats to MEME Motif format
-          using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
-          available with the MEME Suite.
       </div>
 
       <h3>Output</h3>
@@ -122,6 +108,24 @@
             <script>
               wropt("all-o", {"ddash": true, "dir": "xstreme_out"});
               wropt("all-oc", {"ddash": true, "dir": "xstreme_out"});
+            </script>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Primary Sequences</th>
+            </tr>
+            <tr>
+              <td class="popt">--p</td>
+              <td><span class="pdat">primary sequences</span></td>
+              <td>[REQUIRED] The name of a file containing primary (positive) sequences in 
+		  <a href="fasta-format.html">FASTA format</a>.
+		  XSTREME will perform comprehensive motif analysis on these sequences.
+              </td>
+              <td>None.  This input is required.</td>
+            </tr>
+            <script>
+              wropt("all-pgc", {"ddash": true});
             </script>
           </tbody>
 
@@ -188,6 +192,23 @@
               <td><span class="pdat">seed</span></td>
 	      <td>Random seed to be passed to STREME, MEME and SEA.</td>
 	      <td>XSTREME uses a random seed of 0.</td>
+            </tr>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Input Motifs</th>
+            </tr>
+            <tr>
+              <td class="popt">--m</td><td><span class="pdat">motifs</span></td>
+              <td><span class="recommended">recommended</span> The name of a file containing known
+                <a href="meme-format.html">MEME formatted motifs</a>.
+                Outputs from MEME, STREME and DREME are supported, as well as Minimal MEME
+                Format. You can convert many other motif formats to MEME Motif format
+                using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
+                available with the MEME Suite.
+                This option may be repeated to pass multiple files of motifs.
+              <td>When no files are provided, XSTREME cannot report similar known motifs.</td>
             </tr>
           </tbody>
 

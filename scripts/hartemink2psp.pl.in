@@ -19,7 +19,7 @@
 # value used to scale score values > 0 and < 1. The values are a probability distribution
 # rather than scores, that sum to 1 for an oops model, and < 1 per sequence for a zoops
 # model.
-# FIXME: not yet implemented for TCM, for which the probabilities should sum to 1 over
+# TODO: not yet implemented for TCM, for which the probabilities should sum to 1 over
 # all sequences. 
 
 # reads stdin

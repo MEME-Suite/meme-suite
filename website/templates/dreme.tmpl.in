@@ -206,7 +206,7 @@
             <div class="help" data-topic="pop_limit"></div>
             <!-- /limits -->
             <!-- norc -->
-            <h3 class="meme top">Can motif sites be on both strands?</h3>
+            <h3 class="meme">Can motif sites be on both strands?</h3>
             <input class="meme" type="checkbox" id="norc" name="norc" value="1">
             <label for="norc">search given strand only</label>
             <div class="help" data-topic="pop_norc"></div>

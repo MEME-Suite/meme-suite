@@ -1,3 +1,8 @@
+
+#ifdef MAIN
+#define DEFINE_GLOBALS
+#endif
+
 #include <getopt.h>
 #include <stdarg.h>
 #include <stdbool.h>
@@ -10,8 +15,6 @@
 
 
 #define PAGEWIDTH 80
-
-VERBOSE_T verbosity = QUIET_VERBOSE;
 
 /**************************************************************************
  * Holds the program options.
@@ -36,7 +39,7 @@ static void usage(char *format, ...) {
   char *usage = 
     "Usage: meme-get-motif [options] [<MEME file>]\n"
     "Options:\n"
-    "    -id <id>       id of motif to extract from the MEME file\n"
+    "    [-id <id>]+    id of motif to extract from the MEME file\n"
     "    -a             match alternate id instead of id\n"
     "    -ia            match either id or alternate id\n"
     "    -rc            reverse complement motifs (assuming alphabet allows)\n"

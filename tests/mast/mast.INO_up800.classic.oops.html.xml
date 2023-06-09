@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast6</arg><arg>-nostatus</arg><arg>/Users/t.bailey/meme_git/meme-xstreme/tests/meme/meme.INO_up800.classic.oops.html</arg><arg>common/INO_up800.s</arg></command_line>
+<mast version="5.5.3" release="Wed Apr 12 11:17:02 2023 -0700">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast6</arg><arg>-nostatus</arg><arg>/Users/t.bailey/meme_git/meme/tests/meme/meme.INO_up800.classic.oops.html</arg><arg>common/INO_up800.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
 		<letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -21,7 +21,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="/Users/t.bailey/meme_git/meme-xstreme/tests/meme/meme.INO_up800.classic.oops.html" last_mod_date="Fri Mar  5 17:35:26 2021">
+		<motif_db source="/Users/t.bailey/meme_git/meme/tests/meme/meme.INO_up800.classic.oops.html" last_mod_date="Wed May 31 10:28:01 2023">
 			<background A="0.324" C="0.176" G="0.176" T="0.324"/>
 		</motif_db>
 	</motif_dbs>
@@ -63,7 +63,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.22"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/INO_up800.s" last_mod_date="Sun Mar  1 14:58:12 2020" seq_count="7" residue_count="5600"/>
+		<sequence_db source="common/INO_up800.s" last_mod_date="Mon Aug 16 16:20:50 2021" seq_count="7" residue_count="5600"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="CHO2" comment="sequence of the region upstream from YGR157W" length="800">
@@ -186,5 +186,5 @@ GCTTAGCAAAATCCAACCATTTTTTTTTTATCTCCCGCGTTTTCACATGCTACCTCATTCGCCTCGTAACGTTAC
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-Mac-Mini.local" when="Sat May 22 12:11:14 2021" cycles="5600" seconds="0.006"/>
+	<runtime host="Timothys-iMac.local" when="Wed Jun  7 16:10:14 2023" cycles="8518" seconds="0.009"/>
 </mast>

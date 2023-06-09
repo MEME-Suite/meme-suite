@@ -99,6 +99,7 @@ public class FastaIndexer {
       Statement select = connection.createStatement();
       PreparedStatement update = connection.prepareStatement(UPDATE_FASTA_INDEX_FILE);
 
+      // Only selects from Categories with "Genomes" in the name.
       ResultSet rs = select.executeQuery(SELECT_DNA_FASTA_FILES);
       while (rs.next()) {
         Integer id = rs.getInt(1);

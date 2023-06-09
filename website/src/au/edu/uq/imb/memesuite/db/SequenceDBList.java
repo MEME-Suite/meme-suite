@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.db.SQL.*;
+import static au.edu.uq.imb.memesuite.db.DBList.*;
 
 /**
  * Access information on sequence databases from the sqlite database.

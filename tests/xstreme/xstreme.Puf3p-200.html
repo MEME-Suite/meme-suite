@@ -6,13 +6,13 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.1",
-        "revision": "60542632163a11787c1ac4912d1072afbeb574aa",
-        "release": "Thu Jan 26 11:36:36 2023 -0800",
+        "version": "5.5.3",
+        "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "cmd": [
           "xstreme", "--p", "common/Puf3p-200.s", "--oc", "results/xstreme3",
           "--verbosity", "0", "--rna", "--evt", "0.5", "--meme-evt", "0.05",
-          "--streme-evt", "0.2", "--meme-p", "6"
+          "--streme-evt", "0.2", "--meme-p", "4"
         ],
         "evt": "0.5",
         "align": "center",
@@ -24,14 +24,14 @@
             "cmd": "getsize common/Puf3p-200.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.015643,
+            "time": 0.016633,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -rna -m 2 -pseudo 1 common/Puf3p-200.s results/xstreme3/background",
             "status": 0,
             "oot": false,
-            "time": 0.013611,
+            "time": 0.013715,
             "outputs": [
               {
                 "name": "Background",
@@ -43,7 +43,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme3/streme_out -rna --minw 6 --maxw 15 --order 2 --bfile results/xstreme3/background --seed 0 --align center --evalue --thresh 0.2 --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 1.967789,
+            "time": 1.784316,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -54,14 +54,20 @@
               }, {
                 "name": "STREME XML",
                 "file": "streme_out/streme.xml"
+              }, {
+                "name": "STREME SEQUENCES",
+                "file": "streme_out/sequences.tsv"
+              }, {
+                "name": "STREME SITES",
+                "file": "streme_out/sites.tsv"
               }
             ]
           }, {
             "name": "meme",
-            "cmd": "meme -oc results/xstreme3/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme3/background -markov_order 2 -seed 0 -rna -evt 0.05 -p 6 -nostatus common/Puf3p-200.s",
+            "cmd": "meme -oc results/xstreme3/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme3/background -markov_order 2 -seed 0 -rna -evt 0.05 -p 4 -nostatus common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 5.000329,
+            "time": 5.030395,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -79,7 +85,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/sea_out --qvalue --thresh 1 --order 2 --bfile results/xstreme3/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme3/meme_out/meme.xml --m results/xstreme3/streme_out/streme.xml --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.074693,
+            "time": 0.082295,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -94,14 +100,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme3/background --seed 0 --motif-pseudo 0.01 --p common/Puf3p-200.s --m results/xstreme3/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.03542,
+            "time": 0.045606,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme3/combined.meme results/xstreme3/combined.meme 1> results/xstreme3/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.040145,
+            "time": 0.035656,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -110,10 +116,10 @@
             ]
           }, {
             "name": "fimo1",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_1 --bgfile results/xstreme3/background --motif UHWWCHUGUAAAUA results/xstreme3/meme_out/meme.xml common/Puf3p-200.s",
+            "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_1 --bgfile results/xstreme3/background --motif UHWWCHUGUAAAUA results/xstreme3/meme_out/meme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.066526,
+            "time": 0.057888,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -128,10 +134,10 @@
             ]
           }, {
             "name": "fimo2",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_2 --bgfile results/xstreme3/background --motif 2-UUAAUAAAAWWAAW results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
+            "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_2 --bgfile results/xstreme3/background --motif 2-UUAAUAAAAWWAAW results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.03769,
+            "time": 0.035387,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -146,10 +152,10 @@
             ]
           }, {
             "name": "fimo3",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_3 --bgfile results/xstreme3/background --motif 3-UUUUUCUCU results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
+            "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_3 --bgfile results/xstreme3/background --motif 3-UUUUUCUCU results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.035167,
+            "time": 0.038374,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -164,10 +170,10 @@
             ]
           }, {
             "name": "fimo4",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme3/fimo_out_4 --bgfile results/xstreme3/background --motif 4-GAUGACA results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
+            "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_4 --bgfile results/xstreme3/background --motif 4-GAUGACA results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.035639,
+            "time": 0.035679,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -325,7 +331,7 @@
             "alt": "STREME-1",
             "consensus": "CHUGUAAAUAWW",
             "len": 12,
-            "sites": 72,
+            "sites": 85,
             "rank": 2,
             "sea_pvalue": "1.54e-010",
             "sea_evalue": "7.68e-010",
@@ -365,7 +371,7 @@
             "alt": "STREME-2",
             "consensus": "UUAAUAAAAWWAAW",
             "len": 14,
-            "sites": 37,
+            "sites": 40,
             "rank": 3,
             "sea_pvalue": "5.59e-005",
             "sea_evalue": "2.79e-004",
@@ -409,7 +415,7 @@
             "alt": "STREME-3",
             "consensus": "UUUUUCUCU",
             "len": 9,
-            "sites": 26,
+            "sites": 29,
             "rank": 4,
             "sea_pvalue": "2.02e-004",
             "sea_evalue": "1.01e-003",
@@ -448,7 +454,7 @@
             "alt": "STREME-4",
             "consensus": "GAUGACA",
             "len": 7,
-            "sites": 41,
+            "sites": 51,
             "rank": 5,
             "sea_pvalue": "8.56e-001",
             "sea_evalue": "4.28e+000",
@@ -4173,6 +4179,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `

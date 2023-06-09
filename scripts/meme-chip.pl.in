@@ -6,6 +6,7 @@ my $DEFAULT_MAXW = 15;
 my $DEFAULT_GROUP_THRESH = 0.05;
 my $DEFAULT_FILTER_THRESH = 0.05;
 my $DEFAULT_MEME_NMOTIFS = 3;
+my $DEFAULT_STREME_ALIGN = "center";
 
 =head1 NAME
 
@@ -13,98 +14,119 @@ meme-chip - Does an automated analysis of a ChIPseq DNA sequence dataset with th
 
 =cut
 
+# TODO
+#  -bedfile     <pos genome> : primary sequence database is a BED file, argument is path to underlying genome
+#  -neg-bedfile <neg genome> : control sequence database is a BED file, argument is path to underlying genome
+
 my $USAGE = <<"END_USAGE";
 
 meme-chip [options] <primary sequence file>
 
  Options:
-  -bedfile     <pos genome> : primary sequence database is a BED file, argument is path to underlying genome
-  -neg-bedfile <neg genome> : control sequence database is a BED file, argument is path to underlying genome
-  -o                <dir>   : output to the specified directory, failing if the directory exists
-  -oc               <dir>   : output to the specified directory, overwriting if the directory exists
-  -db               <path>  : target database for use by Tomtom and CentriMo; if not present,
-                              Tomtom and CentriMo are not run
-  -neg              <path>  : negative (control) sequence file name;
-			      the control sequences will be input to MEME, CentriMo and STREME, 
-                              and MEME will use the Differential Enrichment objective function; 
-                              sequences are assumed to originate from the same alphabet as the 
-                              primary sequence file and should be the same length as those;
-                              default: no negative sequences are used for MEME 
-			      or CentriMo, and for STREME, the primary sequences 
-			      are shuffled to create the negative set
-  -psp-gen                    use the psp-gen program to create a position-specific
-                              prior for use by MEME with its Classic objective function;
-			      requires -neg;  default: input control sequences directly
-			      to MEME and use its Differential Enrichment objective function
-  -dna                        set the alphabet to DNA; this is the default
-  -rna                        set the alphabet to RNA
-  -[x]alph          <path>  : alphabet file; when the x is specified the motif
-                              databases are converted to the specified alphabet;
-                              default: DNA
-  -dna2rna                  : input DNA sequences will be treated as RNA and discoverd motifs
-                              will use the RNA alphabet; known motifs be in the RNA alphabet
-                              unless you also specify --xalph with an RNA alphabet file
-  -bfile            <path>  : background file
-  -order            <ord>   : set the order of the Markov background model
-                              that is generated from the sequences when a
-                              background file is not given; default: $DEFAULT_ORDER 
-  -seed             <seed>  : seed for the randomized selection of sequences
-                              for MEME and the shuffling of sequences for STREME;
-                              default: 1
-  -minw             <num>   : minimum motif width; default: $DEFAULT_MINW
-  -maxw             <num>   : maximum motif width; default: $DEFAULT_MAXW
-  -ccut             <num>   : maximum size of a sequence before it is cut down 
-                              to a centered section; a value of 0 indicates the
-                              sequences should not be cut down; default: 100
-  -group-thresh     <gthr>  : primary threshold for clustering motifs; default: $DEFAULT_GROUP_THRESH
-  -group-weak       <gwk>   : secondary threshold for clustering motifs; default: 2*gthr
-  -filter-thresh    <fthr>  : E-value threshold for including motifs; default: $DEFAULT_FILTER_THRESH
-  -time          <minutes>  : maximum time that this program has to run and 
-                              create output in; default: no limit
-  -desc             <text>  : description of the job
-  -dfile            <file>  : file containing plain text description of the job
-  -old-clustering           : pick cluster seed motifs based only on significance;
-                              default: preferentially select discovered motifs as
-                              clustering seeds even if there is a library motif
-                              that appears more enriched
-  -noecho                   : don't echo the commands run
-  -help                     : display this help message
-  -version                  : print the version and exit
+
+                                      ***OUTPUT***
+  -o                <dir>         : output to the specified directory, failing if the directory exists
+  -oc               <dir>         : output to the specified directory, overwriting if the directory exists
+
+                                      ***PRIMARY SEQUENCES***
+  -parse-genomic-coord	          : if possible show actual genomic coordinates of discovered motif sites
+                                    in the STREME sites TSV output and FIMO outputs
+
+                                      ***CONTROL SEQUENCES AND BACKGROUND MODEL***
+  -neg              <path>        : negative (control) sequence file name;
+                                    the control sequences will be input to MEME, CentriMo and STREME, 
+                                    and MEME will use the Differential Enrichment objective function; 
+                                    sequences are assumed to originate from the same alphabet as the 
+                                    primary sequence file and should be the same length as those;
+                                    default: no negative sequences are used for MEME 
+			            or CentriMo, and for STREME, the primary sequences 
+			            are shuffled to create the negative set
+  -order            <ord>         : set the order of the Markov background model
+                                    that is generated from the sequences when a
+                                    background file is not given; default: $DEFAULT_ORDER 
+  -bfile            <path>        : background file
+  -psp-gen                          use the psp-gen program to create a position-specific
+                                    prior for use by MEME with its Classic objective function;
+			            requires -neg;  default: input control sequences directly
+			            to MEME and use its Differential Enrichment objective function
+  -seed             <seed>        : seed for the randomized selection of sequences
+                                    for MEME and the shuffling of sequences for STREME;
+                                    default: 1
+
+                                       ***INPUT MOTIFS***
+  -db               <path>        : file of known motifs in MEME format; (RECOMMENDED, may be repeated)
+
+                                      ***ALPHABET***
+  -dna                            : set the alphabet to DNA; this is the default
+  -rna                            : set the alphabet to RNA
+  -[x]alph          <path>        : alphabet file; when the x is specified the motif
+                                    databases are converted to the specified alphabet;
+                                    default: DNA
+  -dna2rna                        : input DNA sequences will be treated as RNA and discoverd motifs
+                                    will use the RNA alphabet; known motifs be in the RNA alphabet
+                                    unless you also specify --xalph with an RNA alphabet file
+
+                                      ***OUTPUT FILTERING AND NUMBER OF MOTIFS***
+  -filter-thresh    <fthr>        : E-value threshold for including motifs; default: $DEFAULT_FILTER_THRESH
+  -time          <minutes>        : maximum time that this program has to run and 
+                                    create output in; default: no limit
+
+                                      ***MOTIF WIDTH***
+  -minw             <num>         : minimum motif width; default: $DEFAULT_MINW
+  -maxw             <num>         : maximum motif width; default: $DEFAULT_MAXW
+
+                                       ***MISC***
+  -ccut             <num>         : maximum size of a sequence before it is cut down 
+                                    to a centered section; a value of 0 indicates the
+                                    sequences should not be cut down; default: 100
+  -group-thresh     <gthr>        : primary threshold for clustering motifs; default: $DEFAULT_GROUP_THRESH
+  -group-weak       <gwk>         : secondary threshold for clustering motifs; default: 2*gthr
+  -old-clustering                 : pick cluster seed motifs based only on significance;
+				    default: preferentially select discovered motifs as
+				    clustering seeds even if there is a library motif
+				    that appears more enriched
+  -desc             <text>        : description of the job
+  -dfile            <file>        : file containing plain text description of the job
+  -help                           : display this help message
+  -version                        : print the version and exit
+  -noecho                         : don't echo the commands run
 
  MEME Specific Options:
-  -meme-brief       <num>   : reduce size of MEME output files if more than <num> 
-			    : primary sequences
-  -meme-mod [oops|zoops|anr]: sites used in a single sequence
-  -meme-nmotifs     <num>   : maximum number of motifs to find; default: $DEFAULT_MEME_NMOTIFS
-                            : if =0, MEME will not be run
-  -meme-minsites    <num>   : minimum number of sites per motif
-  -meme-maxsites    <num>   : maximum number of sites per motif
-  -meme-p           <np>    : use parallel version with <np> processors
-  -meme-pal                 : look for palindromes only
-  -meme-searchsize  <num>   : the maximum portion of the primary sequences (in characters)
-                            : used for motif search; MEME's running time increases as 
-                            : roughly the square of <num>
-  -meme-nrand               : MEME should not randomize sequence order
+  -meme-nmotifs     <num>         : maximum number of motifs to find; default: $DEFAULT_MEME_NMOTIFS
+                                    if =0, MEME will not be run
+  -meme-searchsize  <num>         : the maximum portion of the primary sequences (in characters)
+                                    used for motif search; MEME's running time increases as 
+                                    roughly the square of <num>
+  -meme-norand                    : MEME should not randomize sequence order
+  -meme-p           <np>          : use parallel version with <np> processors
+  -meme-brief       <num>         : reduce size of MEME output files if more than <num> 
+			            primary sequences
+  -meme-mod [oops|zoops|anr]      : sites used in a single sequence
+  -meme-minsites    <num>         : minimum number of sites per motif
+  -meme-maxsites    <num>         : maximum number of sites per motif
+  -meme-pal                       : look for palindromes only
 
  STREME Specific Options:
-  -streme-pvt        <num>  : stop if hold-out set p-value greater than <num>
-  -streme-nmotifs    <num>  : maximum number of motifs to find; overrides -streme-pvt;
-                            : if =0, STREME will not be run
-  -streme-totallength <num> : truncate sequence set if its total length exceeds <num>
+  -streme-pvt        <num>        : stop if hold-out set p-value greater than <num>
+  -streme-nmotifs    <num>        : maximum number of motifs to find; overrides -streme-pvt;
+                                    if =0, STREME will not be run
+  -streme-align left|center|right : align sequences left/center/right for STREME site positional
+                                    distribution plots; default: $DEFAULT_STREME_ALIGN
+  -streme-totallength <num>       : truncate sequence set if its total length exceeds <num>
 
  CentriMo Specific Options:
-  -centrimo-local           : compute enrichment of all regions (not only central)
-  -centrimo-score   <num>   : set the minimum allowed match score
-  -centrimo-maxreg  <num>   : set the maximum region size to be considered
-  -centrimo-ethresh <num>   : set the E-value threshold for reporting
-  -centrimo-noseq           : don't store sequence IDs in the output
-  -centrimo-flip            : reflect matches on reverse strand around center
+  -centrimo-ethresh <num>         : set the E-value threshold for reporting
+  -centrimo-local                 : compute enrichment of all regions (not only central)
+  -centrimo-score   <num>         : set the minimum allowed match score
+  -centrimo-maxreg  <num>         : set the maximum region size to be considered
+  -centrimo-noseq                 : don't store sequence IDs in the output
+  -centrimo-flip                  : reflect matches on reverse strand around center
 
  SpaMo Specific Options:
-  -spamo-skip               : don't run SpaMo
+  -spamo-skip                     : don't run SpaMo
 
  FIMO Specific Options:
-  -fimo-skip                : don't run FIMO
+  -fimo-skip                      : don't run FIMO
 END_USAGE
 
 use strict;
@@ -267,17 +289,17 @@ sub arguments {
   # Set Option Defaults
   my $options = {OLD_CLUSTERING => 0, ECHO => 1, VERBOSITY => 1, 
     CLOBBER => 1, OUT_DIR => 'memechip_out',
-    DESCRIPTION => undef, SEED => 1, PSP_GEN => 0,
+    DESCRIPTION => undef, SEED => 0, PSP_GEN => 0,
     CCUT => $CMAX, NEG_SEQS => undef, ALPH_NAME => 'DNA', ALPH_FILE => undef, XALPH => 0,
     BFILE => undef, ORDER => $DEFAULT_ORDER, GROUP_WEAK_THRESH => undef,
     GROUP_THRESH => $DEFAULT_GROUP_THRESH, FILTER_THRESH => $DEFAULT_FILTER_THRESH, DNA2RNA => 0, TIME => undef,
     MINW => undef, MAXW => undef, MEME_MOD => 'zoops', 
     MEME_NMOTIFS => $DEFAULT_MEME_NMOTIFS, MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_P => undef, MEME_PALINDROMES => 0, MEME_SEARCHSIZE => undef, MEME_NORAND => undef,
-    STREME_PVT => undef, STREME_NMOTIFS => undef, STREME_TOTALLENGTH => undef,
+    STREME_PVT => undef, STREME_NMOTIFS => undef, STREME_ALIGN => undef, STREME_TOTALLENGTH => undef,
     CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
-    CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => [], VALGRIND => undef};
+    CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => [], PARSE_GENOMIC_COORD => 0, VALGRIND => undef};
   # General Options
   my $help = 0; # FALSE
   my $show_version = 0; # FALSE
@@ -294,63 +316,66 @@ sub arguments {
   open(STDERR, '>&', $tmperr) or die("Can't redirect STDERR to temp file: $!");
   # parse options
   $options_success = GetOptions(
-    'help|?'          => \$help,
-    'version'         => \$show_version,
-    'old-clustering'  => \$options->{OLD_CLUSTERING},
-    'noecho'          => sub {$options->{ECHO} = 0},
-    'o=s'             => sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
-    'oc=s'            => \$options->{OUT_DIR},
-    'desc=s'          => \$options->{DESCRIPTION},
-    'dfile|fdesc=s'    => # slurp the description into a scalar
+    'help|?'          		=> \$help,
+    'version'         		=> \$show_version,
+    'old-clustering'  		=> \$options->{OLD_CLUSTERING},
+    'noecho'          		=> sub {$options->{ECHO} = 0},
+    'o=s'             		=> sub {$options->{CLOBBER} = 0; shift; $options->{OUT_DIR} = shift},
+    'oc=s'            		=> \$options->{OUT_DIR},
+    'desc=s'          		=> \$options->{DESCRIPTION},
+    'dfile|fdesc=s'    		=> # slurp the description into a scalar
     sub {
       my ($param, $file) = @_;
       open(my $fh, '<', $file) or die("Couldn't open description file: $!\n");
       $options->{DESCRIPTION} = do { local( $/ ); <$fh>};
       close($fh);
     },
-    'seed=i'            => \$options->{SEED},
-    'ccut=i'            => \$options->{CCUT},
-    'time=i'            => \$options->{TIME},
-    'db=s'              => \@{$options->{DBS}},
-    'neg=s'             => \$options->{NEG_SEQS},
-    'psp-gen'           => \$options->{PSP_GEN},
-    'bedfile=s'         => \$options->{BEDFILE},
-    'neg-bedfile=s'     => \$options->{NEG_BEDFILE},
-    'dna'               => sub {$options->{ALPH_NAME} = 'DNA'},
-    'rna'               => sub {$options->{ALPH_NAME} = 'RNA'},
-    'protein'           => sub {$options->{ALPH_NAME} = 'PROTEIN'},
-    'alph=s'            => \$options->{ALPH_FILE},
-    'xalph=s'           => sub {$options->{XALPH} = 1; shift; $options->{ALPH_FILE} = shift},
-    'dna2rna'           => \$options->{DNA2RNA},
-    'bfile=s'           => \$options->{BFILE},
-    'order=i'           => \$options->{ORDER},
-    'minw=i'            => \$options->{MINW}, 
-    'maxw=i'            => \$options->{MAXW}, 
-    'group-thresh=f'    => \$options->{GROUP_THRESH},
-    'group-weak=f'      => \$options->{GROUP_WEAK_THRESH},
-    'filter-thresh=f'   => \$options->{FILTER_THRESH},
-    'meme-brief=i'      => \$options->{MEME_BRIEF},
-    'meme-mod=s'        => \$options->{MEME_MOD},
-    'meme-nmotifs=i'    => \$options->{MEME_NMOTIFS}, 
-    'meme-minsites=i'   => \$options->{MEME_MINSITES},
-    'meme-maxsites=i'   => \$options->{MEME_MAXSITES},
-    'meme-pal'          => \$options->{MEME_PALINDROMES},
-    'meme-p=s'          => \$options->{MEME_P},
-    'meme-searchsize=i' => \$options->{MEME_SEARCHSIZE},
-    'meme-norand'       => \$options->{MEME_NORAND},
-    'streme-pvt=f'      => \$options->{STREME_PVT},
-    'streme-nmotifs=i'  => \$options->{STREME_NMOTIFS},
-    'streme-totallength=i'  => \$options->{STREME_TOTALLENGTH},
-    'centrimo-local'    => \$options->{CENTRIMO_LOCAL},
-    'centrimo-score=f'  => \$options->{CENTRIMO_SCORE},
-    'centrimo-maxreg=i' => \$options->{CENTRIMO_MAXREG},
-    'centrimo-ethresh=f'=> \$options->{CENTRIMO_ETHRESH},
-    'centrimo-noseq'    => \$options->{CENTRIMO_NOSEQ},
-    'centrimo-flip'     => \$options->{CENTRIMO_FLIP},
-    'spamo-skip'        => \$options->{SPAMO_SKIP},
-    'fimo-skip'         => \$options->{FIMO_SKIP},
-    'verbosity=i'	=> \$options->{VERBOSITY},
-    'valgrind'		=> \$options->{VALGRIND}
+    'seed=i'            	=> \$options->{SEED},
+    'ccut=i'            	=> \$options->{CCUT},
+    'time=i'            	=> \$options->{TIME},
+    'db=s'              	=> \@{$options->{DBS}},
+    'neg=s'             	=> \$options->{NEG_SEQS},
+    'parse-genomic-coord'	=> \$options->{PARSE_GENOMIC_COORD},
+    'psp-gen'           	=> \$options->{PSP_GEN},
+    # TODO
+    #'bedfile=s'         	=> \$options->{BEDFILE},
+    #'neg-bedfile=s'     	=> \$options->{NEG_BEDFILE},
+    'dna'               	=> sub {$options->{ALPH_NAME} = 'DNA'},
+    'rna'               	=> sub {$options->{ALPH_NAME} = 'RNA'},
+    'protein'           	=> sub {$options->{ALPH_NAME} = 'PROTEIN'},
+    'alph=s'            	=> \$options->{ALPH_FILE},
+    'xalph=s'           	=> sub {$options->{XALPH} = 1; shift; $options->{ALPH_FILE} = shift},
+    'dna2rna'           	=> \$options->{DNA2RNA},
+    'bfile=s'           	=> \$options->{BFILE},
+    'order=i'           	=> \$options->{ORDER},
+    'minw=i'            	=> \$options->{MINW}, 
+    'maxw=i'            	=> \$options->{MAXW}, 
+    'group-thresh=f'    	=> \$options->{GROUP_THRESH},
+    'group-weak=f'      	=> \$options->{GROUP_WEAK_THRESH},
+    'filter-thresh=f'   	=> \$options->{FILTER_THRESH},
+    'meme-brief=i'      	=> \$options->{MEME_BRIEF},
+    'meme-mod=s'        	=> \$options->{MEME_MOD},
+    'meme-nmotifs=i'    	=> \$options->{MEME_NMOTIFS}, 
+    'meme-minsites=i'   	=> \$options->{MEME_MINSITES},
+    'meme-maxsites=i'   	=> \$options->{MEME_MAXSITES},
+    'meme-pal'          	=> \$options->{MEME_PALINDROMES},
+    'meme-p=s'          	=> \$options->{MEME_P},
+    'meme-searchsize=i' 	=> \$options->{MEME_SEARCHSIZE},
+    'meme-norand'       	=> \$options->{MEME_NORAND},
+    'streme-pvt=f'      	=> \$options->{STREME_PVT},
+    'streme-nmotifs=i'  	=> \$options->{STREME_NMOTIFS},
+    'streme-align=s'      	=> \$options->{STREME_ALIGN},
+    'streme-totallength=i'  	=> \$options->{STREME_TOTALLENGTH},
+    'centrimo-local'    	=> \$options->{CENTRIMO_LOCAL},
+    'centrimo-score=f'  	=> \$options->{CENTRIMO_SCORE},
+    'centrimo-maxreg=i' 	=> \$options->{CENTRIMO_MAXREG},
+    'centrimo-ethresh=f'	=> \$options->{CENTRIMO_ETHRESH},
+    'centrimo-noseq'    	=> \$options->{CENTRIMO_NOSEQ},
+    'centrimo-flip'     	=> \$options->{CENTRIMO_FLIP},
+    'spamo-skip'        	=> \$options->{SPAMO_SKIP},
+    'fimo-skip'         	=> \$options->{FIMO_SKIP},
+    'verbosity=i'		=> \$options->{VERBOSITY},
+    'valgrind'			=> \$options->{VALGRIND}
   );
   ($options->{SEQUENCES}) = @ARGV;
   # display version
@@ -468,6 +493,10 @@ sub arguments {
   # check streme motif count
   if (defined($options->{STREME_NMOTIFS}) && $options->{STREME_NMOTIFS} < 0) {
     push(@errors, "Value \"$options->{STREME_NMOTIFS}\" invalid for option streme-nmotifs (must be >= 0)");
+  }
+  # check streme align 
+  if ($options->{STREME_ALIGN} && $options->{STREME_ALIGN} !~ m/^(left|center|right)$/) {
+    push(@errors, "Value \"$options->{STREME_ALIGN}\" invalid for option streme-align (must be left, center or right)");
   }
   # check streme totallength 
   if (defined($options->{STREME_TOTALLENGTH}) && $options->{STREME_TOTALLENGTH} < 0) {
@@ -770,6 +799,7 @@ sub get_sequences {
   }
 
   # Run bed2fasta if primary sequences are provided as a BEDFILE
+  # TODO
   if ($opts->{BEDFILE}) {
     &run_job(
       $opts, $registry, 'bed2fasta', [],
@@ -810,10 +840,12 @@ sub get_sequences {
 
   # cut out the center of the sequences
   if ($opts->{CCUT}) {
+    my @args = (@{$alphabet->{args}}, '-len', $opts->{CCUT});
+    push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
     &run_job($opts, $registry, 'center_seqs', [], 
       {
         PROG => 'fasta-center', BIN => $script_dir, 
-        ARGS => [@{$alphabet->{args}}, '-len', $opts->{CCUT}],
+        ARGS => [@args],
         IN_FILE => $seqs, OUT_FILE => $seqs_centered
       },
       0, [{FILE => $seqs_centered}]);
@@ -858,8 +890,7 @@ sub get_control_sequences {
   # count the number of control sequences
   my ($count, $min_len, $max_len, $avg_len, $total_len);
   &run_job($opts, $registry, 'count_seqs', [],
-           {PROG => 'getsize', BIN => $secondary_bin_dir, ARGS => [$control],
-            OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
+    {PROG => 'getsize', BIN => $secondary_bin_dir, ARGS => [$control], OUT_VAR => \$metrics, OUT_NAME => '$metrics'});
   die("getsize failed me...") unless ($metrics =~ m/^(\d+)\s+(\d+)\s+(\d+)\s+(\S+)\s+(\d+)\s/);
   $count = $1;
   $min_len = $2;
@@ -869,10 +900,12 @@ sub get_control_sequences {
 
   # cut out the center of the control sequences
   if ($opts->{CCUT}) {
+    my @args = (@{$alphabet->{args}}, '-len', $opts->{CCUT});
+    push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
     &run_job($opts, $registry, 'center_control', [], 
       {
         PROG => 'fasta-center', BIN => $script_dir, 
-        ARGS => [@{$alphabet->{args}}, '-len', $opts->{CCUT}],
+        ARGS => [@args],
         IN_FILE => $control, OUT_FILE => $control_centered
       },
       0, [{FILE => $control_centered}]);
@@ -957,7 +990,8 @@ sub meme {
     $seqs->{CENTERED}, '-oc', $meme_dir, 
     '-mod', $opts->{MEME_MOD}, '-nmotifs', $opts->{MEME_NMOTIFS}, 
     '-minw', $opts->{MINW}, '-maxw', $opts->{MAXW},
-    '-bfile', $background->{file}, @{$alphabet->{args}}
+    '-bfile', $background->{file}, @{$alphabet->{args}},
+    '-seed', $opts->{SEED}
   );
   push(@args, '-minsites', $opts->{MEME_MINSITES}) if (defined($opts->{MEME_MINSITES}));
   push(@args, '-maxsites', $opts->{MEME_MAXSITES}) if (defined($opts->{MEME_MAXSITES}));
@@ -1007,7 +1041,7 @@ sub streme {
 
   my @args = (
     '--verbosity', $opts->{VERBOSITY}, '--oc', $streme_dir, @{$alphabet->{args}},
-    '--p', $seqs->{CENTERED});
+    '--seed', $opts->{SEED}, '--p', $seqs->{CENTERED});
 
   # add the control sequences if provided
   push(@args, '--n', $neg_seqs->{CENTERED}) if ($neg_seqs);
@@ -1020,13 +1054,17 @@ sub streme {
   push(@args, '--order', $opts->{ORDER});
   push(@args, '--thresh', $opts->{STREME_PVT}) if defined($opts->{STREME_PVT});
   push(@args, '--nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
+  push(@args, '--align', $opts->{STREME_ALIGN}) if defined($opts->{STREME_ALIGN});
   push(@args, '--totallength', $opts->{STREME_TOTALLENGTH}) if defined($opts->{STREME_TOTALLENGTH});
+  push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
 
   &run_job($opts, $registry, 'streme', ['center_seqs'], {
       PROG => 'streme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($streme_dir, 'streme.html'), NAME => 'STREME HTML'},
         {FILE => catfile($streme_dir, 'streme.txt'), NAME => 'STREME text'},
-        {FILE => catfile($streme_dir, 'streme.xml'), NAME => 'STREME XML'}
+        {FILE => catfile($streme_dir, 'streme.xml'), NAME => 'STREME XML'},
+        {FILE => catfile($streme_dir, 'sequences.tsv'), NAME => 'STREME SEQUENCES'},
+        {FILE => catfile($streme_dir, 'sites.tsv'), NAME => 'STREME SITES'}
       ]);
 
   if (&job_ok($registry, 'streme')) {
@@ -1477,9 +1515,9 @@ sub fimo {
 
     my $job_id = 'fimo'.($nmotifs+1);
     my $fimo_dir = catdir($opts->{OUT_DIR}, 'fimo_out_'.($nmotifs+1));
-    my @args = ('--parse-genomic-coord', '--verbosity', 1, '--oc', $fimo_dir,
-      '--bgfile', $background->{file}, '--motif', $key_motif->{id}, $key_motif->{file},
-      $seqs->{ORIGINAL});
+    my @args = ('--verbosity', 1, '--oc', $fimo_dir, '--bgfile', $background->{file}); 
+    push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
+    push(@args, '--motif', $key_motif->{id}, $key_motif->{file}, $seqs->{ORIGINAL});
 
     &run_job($opts, $registry, $job_id, [], {
         PROG => 'fimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [

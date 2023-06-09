@@ -66,7 +66,7 @@ MemeMenu.blurbs = {
 
   "bed2fasta": "<dfn>BED2FASTA</dfn> <em>extracts genomic regions</em> specified in a BED file you provide from the associated genome<span class=\"sample_output\"> (<a href=\"../doc/examples/bed2fasta_example_output_files/Rxra.fa\">sample output</a> using this <a href=\"../doc/examples/example-datasets/Rxra.bed\">BED file</a> and the <a href='@SITE_URL@/db/sequences'>UCSC hg19 human genome</a>)</span>.",
 
-  "xstreme": "<dfn>XSTREME</dfn> performs <em>comprehensive motif analysis</em> (including motif discovery) on sequences where the motif sites can be <em>anywhere</em> in the sequences<span class=\"sample_output\"> (<a href=\"../doc/examples/xstreme_example_output_files/xstreme.html\">sample output</a> from <a href='@SITE_URL@/doc/examples/example-datasets/Klf1.fna'>sequences</a>)</span>. The input sequences may be of <em>any length</em>, and their lengths may <em>vary</em>.  <footer><br><br>XSTREME will: <ol> <li>Discover novel motifs in the input sequences (with STREME and MEME).</li> <li>Determine which motifs are most enriched (with SEA).</li> <li>Analyze them for similarity to known motifs (with Tomtom).</li> <li>Group significant motifs by similarity.</li> </li><li>Create a GFF file for viewing each motif's predicted sites in a genome browser.</li></ol>It is worth noting that XSTREME is <b>not</b> a motif scanner, but the motifs discovered by it can be used by FIMO or MAST to scan for motif sites.</footer>",
+  "xstreme": "<dfn>XSTREME</dfn> performs <em>comprehensive motif analysis</em> (including motif discovery) on sequences where the motif sites can be <em>anywhere</em> in the sequences<span class=\"sample_output\"> (<a href=\"../doc/examples/xstreme_example_output_files/xstreme.html\">sample output</a> from <a href='@SITE_URL@/doc/examples/example-datasets/Klf1.fna'>sequences</a>)</span>. The input sequences may be of <em>any length</em>, and their lengths may <em>vary</em>.  <footer><br><br>XSTREME will: <ol> <li>Discover novel motifs in the input sequences (with STREME and MEME).</li> <li>Determine which motifs are most enriched (with SEA).</li> <li>Analyze them for similarity to known motifs (with Tomtom).</li> <li>Group significant motifs by similarity.</li> </li><li>Create a GFF file for viewing each motif's predicted sites in a genome browser.</li></ol>It is worth noting that XSTREME is <b>not</b> a motif scanner, but the motifs discovered by it can be used by FIMO, MAST or MCAST to scan for motif sites.</footer>",
 
   "annotated_sequences": "The MEME Suite <dfn>Motif Scanning</dfn> tools output their results as interactive HTML files. </br></br>You can see an example output from each of the motif scanning tools under <dfn>Motif Scanning</dfn> in the <dfn>Sample Outputs</dfn> menu on the left.",
 
@@ -533,7 +533,7 @@ MemeMenu.data = {
         }, {
           "title": "SEA output formats",
           "info": "SEA produces an HTML results file, and a TSV results file.",
-          "url": "doc/ame-output-format.html"
+          "url": "doc/sea-output-format.html"
         }, {
           "title": "SpaMo output formats",
           "info": "SpaMo produces an HTML results file and a TSV results file.",
@@ -555,6 +555,14 @@ MemeMenu.data = {
           "info": "XSTREME produces an HTML results file, a TSV file containing a summary of its results, and a file containing all non-redundant, <i>ab initio</i> motifs discovered by XSTREME in MEME motif format.",
           "url": "doc/xstreme-output-format.html"
         }, {
+          "title": "Dirichlet Mixtures",
+          "info": "Dirichlet mixture priors capture the tendency of certain letters (e.g., protein residues) to align with each other. These priors allow the user to bias the search for motifs by MEME and GLAM2.",
+          "url": "doc/dmix-format.html"
+        }, {
+          "title": "FASTA Coordinates",
+          "info": "FASTA sequence coordinates (e.g., genomic) in FASTA sequence headers.",
+          "url": "doc/fasta-coordinates-format.html"
+        }, {
           "title": "Peptide-Spectrum Match",
           "info": "Peptides identified from tandem mass spectra.",
           "url": "doc/psm-format.html"
@@ -566,10 +574,6 @@ MemeMenu.data = {
           "title": "Position-specific prior (PSP)",
           "info": "Priors (weights) on each position in each input sequence can be specified to MEME by a file in PSP format. These priors allow the user to bias the search for motifs by MEME.",
           "url": "doc/psp-format.html"
-        }, {
-          "title": "Dirichlet Mixtures",
-          "info": "Dirichlet mixture priors capture the tendency of certain letters (e.g., protein residues) to align with each other. These priors allow the user to bias the search for motifs by MEME and GLAM2.",
-          "url": "doc/dmix-format.html"
         }, {
           "title": "Other Supported Formats",
           "info": "See the complete list of formats that are documented in the MEME Suite.",
@@ -663,7 +667,7 @@ MemeMenu.data = {
       ]
     }, {
       "title": "Alternate Servers",
-      "info": "View the current load at and submit jobs to the available MEME Suite servers.",
+      "info": "View the available MEME Suite servers.",
       "server": true,
       "topics": [
         {
@@ -673,21 +677,9 @@ MemeMenu.data = {
           "absolute": true
         },
         {
-          "title": "->View Current Load",
-          "info": "View the current load at the main MEME Suite site.",
-          "url": "@SITE_URL@/opal2/dashboard?command=statistics",
-          "absolute": true
-        },
-        {
           "title": "Alternate Server",
           "info": "Go to the alternate MEME Suite site.",
           "url": "@ALT_URL@",
-          "absolute": true
-        },
-        {
-          "title": "->View Current Load",
-          "info": "View the current load at the alternate MEME Suite site.",
-          "url": "@ALT_URL@/opal2/dashboard?command=statistics",
           "absolute": true
         }
       ]

@@ -380,10 +380,6 @@
       <h4>Other Settings</h4>
       <table id="tbl_settings" class="inputs hide_advanced">
         <tr>
-          <th>Alpha</th>
-          <td id="opt_alpha"></td>
-        </tr>
-        <tr>
           <th>Hard mask</th>
           <td id="opt_hard_mask"></td>
         </tr>
@@ -411,9 +407,13 @@
           <th>Parse Genomic Coordinates</th>
           <td id="opt_parse_genomic_coord"></td>
         </tr>
-        <tr>
-          <th>Synthetic Scores</th>
-          <td id="opt_synth"></td>
+        <tr class="advanced">
+          <th>Seed (for random sequences)</th>
+          <td id="opt_seed"></td>
+        </tr>
+        <tr class="advanced">
+          <th>Alpha (for PSPs)</th>
+          <td id="opt_alpha"></td>
         </tr>
         <tr class="advanced">
           <th>Min Match Score</th>

@@ -26,18 +26,20 @@ fasta-center - Extracts the center of sequences.
 fasta-center [options]
 
  Options:
-  -dna              the sequences use the DNA alphabet
-  -protein          the sequences use the protein alphabet
-  -rna              the sequences use the RNA alphabet
-  -alph <file>      file with the alphabet definition
-  -len <len>        length of sequences to output; default: 100
-  -flank <file>     output flanking sequences to <file>
-  -reject <file>    output rejected sequences to <file>
-  -h                print this help message and exit
+  -dna			the sequences use the DNA alphabet
+  -protein		the sequences use the protein alphabet
+  -rna			the sequences use the RNA alphabet
+  -alph <file>		file with the alphabet definition
+  -len <len>		length of sequences to output; default: 100
+  -flank <file>		output flanking sequences to <file>
+  -reject <file>	output rejected sequences to <file>
+  -parse-genomic-coord	update the FASTA header if it contains 
+			genomic coordinates in UCSC or Galaxy format
+  -h 			print this help message and exit
 
   Reads sequences in FASTA format.  For each sequence, it
   outputs the length <len> portion of the sequence
-  centred on the original sequence. If any sequence is less
+  centered on the original sequence. If any sequence is less
   than <len> long, it is output in its entirety.
   
   Flanking sequences, if output, each have a FASTA name starting
@@ -55,10 +57,11 @@ fasta-center [options]
 =cut
 
 # Set option defaults
-my $help = 0; # FALSE
-my $opt_dna = 0; # FALSE
-my $opt_protein = 0; # FALSE
-my $opt_rna = 0; # FALSE
+my $help = 0;			# FALSE
+my $opt_dna = 0;		# FALSE
+my $opt_protein = 0;		# FALSE
+my $opt_rna = 0;		# FALSE
+my $opt_pgc = 0; 		# FALSE
 my $opt_alph_file = undef;
 my $center_size = 100;
 my $opt_flank_file = undef;
@@ -73,6 +76,7 @@ GetOptions(
   "len=i" => \$center_size,
   "flank=s" => \$opt_flank_file,
   "reject=s" => \$opt_reject_file,
+  "parse-genomic-coord" => \$opt_pgc
 ) or pod2usage(2);
 # test for help message request
 pod2usage(1) if $help;
@@ -151,6 +155,8 @@ close($reject_fh) if defined $reject_fh;
 # process each sequence and output the central part
 sub process_sequence {
   my ($header, $name, $seq) = @_;
+  my $lf_header = "";
+  my $rf_header = "";
   # get the center of the sequence
   my $seq_len = length($seq);
   if ($seq_len <= $center_size) { # sequence is smaller than the central size
@@ -166,11 +172,27 @@ sub process_sequence {
     my $seq_center = substr($seq, $offset, $center_size);
     # check central sequence contains some useful content and is not just ambiguity characters
     unless (defined($alph) && $alph->is_ambig_seq($seq_center)) {
+      # update the sequence header(s) if we are parsing genomic coordinates
+      if ($opt_pgc && ($header =~ /^>(\w+):(\d+)-(\d+)(.*)$/)) {
+        $header = ">$1:" . ($2+$offset) . "-" . ($2+$center_size+1) . $4; 
+        if (defined($flank_fh)) {
+	  $lf_header = ">$1:" . ($2) . "-" . ($2+$offset);
+	  $rf_header = ">$1:" . ($2+$offset+$center_size) . "-" . ($3);
+        }
+      } elsif ($opt_pgc && ($header =~ /^>(\w+_\w+)_(\d+)_(\d+)(_[+-])?(.*)$/)) {
+        $header = ">$1_" . ($2+$offset) . "_" . ($2+$center_size+1) . (defined $4 ? $4 : "") . (defined $5 ? $5 : $5); 
+        if (defined($flank_fh)) {
+	  $lf_header = ">$1_" . ($2) . "_" . ($2+$offset) . (defined $4 ? $4 : "");
+	  $rf_header = ">$1_" . ($2+$offset+$center_size) . "_" . ($3) . (defined $4 ? $4 : "");
+        }
+      }
       print $header, "\n", $seq_center, "\n";
+      # print the flanking regions
       if (defined($flank_fh)) {
-        # print the flanking regions
-        print $flank_fh ">", $name, "-L\n", substr($seq, 0, $offset), "\n";
-        print $flank_fh ">", $name, "-R\n", substr($seq, $offset + $center_size), "\n";
+        $lf_header = ">" . $name . "-L" unless ($lf_header);
+        $rf_header = ">" . $name . "-R" unless ($rf_header);
+        print $flank_fh $lf_header, "\n", substr($seq, 0, $offset), "\n";
+        print $flank_fh $rf_header, "\n", substr($seq, $offset + $center_size), "\n";
       }
     } elsif (defined($reject_fh)) {
       print $reject_fh $header, "\n", $seq, "\n";

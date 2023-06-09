@@ -11,7 +11,7 @@ foreach my $dset ('crp0', 'lipo') {
     # Create various types of spacer models.
     foreach my $spacer ("1", "3", "fim") {
 
-      # FIXME: There is a bug with star topology plus fims.
+      # TODO: There is a bug with star topology plus fims.
       if (($spacer eq "fim") && ($topology eq "star")) {
         next;
       }

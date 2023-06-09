@@ -151,6 +151,7 @@ BfileInput.prototype.check = function(restrict_alphabets) {
     if (restrict_alphabets != null && restrict_alphabets.length > 0) {
       summary = this.file_handler.summary();
       var any_ok = false;
+      var info;
       for (i = 0; i < restrict_alphabets.length; i++) {
         info = BgParserUtil.compare_alphabet(summary.syms, restrict_alphabets[i]);
         any_ok |= (info.bad.length == 0 && info.missing.length == 0);

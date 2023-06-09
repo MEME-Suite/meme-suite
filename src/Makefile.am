@@ -76,7 +76,7 @@ PROGS = \
 UTILITIES = \
   alphtype \
   ama \
-	bed2fasta \
+  bed2fasta \
   ceqlogo \
   clustalw2fasta \
   clustalw2phylip \
@@ -145,6 +145,8 @@ libcommon_la_SOURCES = \
   cisml.c \
   cisml-sax.c \
   clustalw-io.c \
+  data-block.c \
+  data-block-reader.c \
   dp.c \
   dreme-sax.c \
   eps2png.c \
@@ -156,6 +158,7 @@ libcommon_la_SOURCES = \
   gendb.c \
   gtf.c \
   gtf-io.c \
+  gomo_highlight.c \
   hash_table.c \
   heap.c \
   html-data.c \
@@ -174,6 +177,7 @@ libcommon_la_SOURCES = \
   matrix.c \
   mcast-match.c \
   meme-sax.c \
+  merger.c \
   metameme.c \
   mhmm.c \
   mhmms.c \
@@ -200,8 +204,6 @@ libcommon_la_SOURCES = \
   mtwist.c \
   object-list.c \
   order.c \
-  data-block.c \
-  data-block-reader.c \
   parser-message.c \
   prealigned-io.c \
   prior-reader-from-psp.c \
@@ -214,6 +216,7 @@ libcommon_la_SOURCES = \
   ranksum_test.c \
   ranksum_test.h \
   rdb-matrix.c \
+  read_csv.c \
   read-mhmm.c \
   read_sequence.c \
   red-black-tree.c \
@@ -261,7 +264,7 @@ alph_in_LDADD = libcommon.la $(LIBXML2_LIBS)
 alph_in_SOURCES = alph-in.c parser-message.c
 
 # Describe the source files and build options for each executable
-ama_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(OPENMP_CFLAGS)
+ama_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(OPENMP_CFLAGS)
 ama_LDADD = libcommon.la $(LIBXML2_LIBS)
 ama_SOURCES = ama.c
 
@@ -269,15 +272,15 @@ ame_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ame_LDADD = libcommon.la $(LIBXML2_LIBS) -lm 
 ame_SOURCES = ame.c ramen_scan.c fisher_exact.c
 
-beadstring_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
+beadstring_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS)
 beadstring_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
 beadstring_SOURCES = beadstring.c
 
-centrimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+centrimo_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 centrimo_LDADD = libcommon.la $(LIBXML2_LIBS)
 centrimo_SOURCES = centrimo.c fisher_exact.c
 
-tgene_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+tgene_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 tgene_LDADD = libcommon.la $(LIBXML2_LIBS)
 tgene_SOURCES = tgene.c
 
@@ -289,23 +292,23 @@ clustalw_io_CFLAGS = -DMAIN $(AM_CFLAGS)
 clustalw_io_LDADD = libcommon.la
 clustalw_io_SOURCES = clustalw-io.c
 
-clustalw2fasta_CFLAGS = $(AM_CFLAGS)
+clustalw2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
 clustalw2fasta_LDADD = libcommon.la
 clustalw2fasta_SOURCES = clustalw2fasta.c
 
-clustalw2phylip_CFLAGS = $(AM_CFLAGS)
+clustalw2phylip_CFLAGS = -DMAIN $(AM_CFLAGS)
 clustalw2phylip_LDADD = libcommon.la
 clustalw2phylip_SOURCES = clustalw2phylip.c
 
-compute_prior_dist_CFLAGS = $(AM_CFLAGS)
+compute_prior_dist_CFLAGS = -DMAIN $(AM_CFLAGS)
 compute_prior_dist_LDADD = libcommon.la
 compute_prior_dist_SOURCES = compute-prior-dist.c
 
-compute_uniform_priors_CFLAGS = $(AM_CFLAGS)
+compute_uniform_priors_CFLAGS = -DMAIN $(AM_CFLAGS)
 compute_uniform_priors_LDADD = libcommon.la
 compute_uniform_priors_SOURCES = compute-uniform-priors.c
 
-create_priors_CFLAGS = $(AM_CFLAGS)
+create_priors_CFLAGS = -DMAIN $(AM_CFLAGS)
 create_priors_LDADD = libcommon.la -lz
 create_priors_SOURCES = create-priors.c
 
@@ -317,7 +320,7 @@ bed2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
 bed2fasta_LDADD = libcommon.la
 bed2fasta_SOURCES = bed2fasta.c
 
-fasta_holdout_set_CFLAGS = $(AM_CFLAGS)
+fasta_holdout_set_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_holdout_set_LDADD = libcommon.la
 fasta_holdout_set_SOURCES = fasta-holdout-set.c fisher_exact.c
 
@@ -325,7 +328,7 @@ fasta_get_markov_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_get_markov_LDADD = libcommon.la
 fasta_get_markov_SOURCES = fasta-get-markov.c
 
-fasta_shuffle_letters_CFLAGS = $(AM_CFLAGS)
+fasta_shuffle_letters_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_shuffle_letters_LDADD = libcommon.la
 fasta_shuffle_letters_SOURCES = fasta-shuffle-letters.c ushuffle.c
 
@@ -333,7 +336,7 @@ fasta_io_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_io_LDADD = libcommon.la
 fasta_io_SOURCES = fasta-io.c
 
-fimo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+fimo_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 fimo_LDADD = libcommon.la $(LIBXML2_LIBS)
 fimo_SOURCES = fimo.c fimo-output.c
 
@@ -349,11 +352,11 @@ gendb_CFLAGS = -DMAIN $(AM_CFLAGS)
 gendb_LDADD = libcommon.la
 gendb_SOURCES = gendb.c
 
-getsisze_CFLAGS = $(AM_CFLAGS)
+getsisze_CFLAGS = -DMAIN $(AM_CFLAGS)
 getsize_LDADD = libcommon.la
 getsize_SOURCES = getsize.c
 
-glam2_CFLAGS = $(AM_CFLAGS)
+glam2_CFLAGS = -DMAIN $(AM_CFLAGS)
 glam2_LDADD = libcommon.la
 glam2_SOURCES = \
   glam2_alphabet.c \
@@ -370,7 +373,7 @@ glam2_SOURCES = \
   glam2_site_sample.c \
   glam2_util.c 
 
-glam2scan_CFLAGS = $(AM_CFLAGS)
+glam2scan_CFLAGS = -DMAIN $(AM_CFLAGS)
 glam2scan_LDADD = libcommon.la
 glam2scan_SOURCES = \
   glam2_alignment.c \
@@ -387,7 +390,7 @@ glam2scan_SOURCES = \
   glam2_recode3_20comp.c \
   glam2_util.c
 
-glam2format_CFLAGS = $(AM_CFLAGS)
+glam2format_CFLAGS = -DMAIN $(AM_CFLAGS)
 glam2format_LDADD =  libcommon.la
 glam2format_SOURCES = \
   glam2_glam2format.c \
@@ -395,7 +398,7 @@ glam2format_SOURCES = \
   glam2_fasta.c \
   glam2_util.c
 
-glam2mask_CFLAGS = $(AM_CFLAGS)
+glam2mask_CFLAGS = -DMAIN $(AM_CFLAGS)
 glam2mask_LDADD =  libcommon.la
 glam2mask_SOURCES = \
   glam2_glam2mask.c \
@@ -403,52 +406,47 @@ glam2mask_SOURCES = \
   glam2_fasta.c \
   glam2_util.c 
 
-gomo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
+gomo_CFLAGS = -DGOMO_MAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(LIBXSLT_CFLAGS) $(OPENMP_CFLAGS)
 gomo_LDADD = libcommon.la $(LIBXML2_LIBS) $(LIBXSLT_LIBS)
-gomo_SOURCES = \
-  gomo.c \
-  gomo_highlight.c \
-  merger.c \
-  ranksum_test.c \
-  read_csv.c
+gomo_SOURCES = gomo.c
 
 gomo_highlight_CFLAGS = -DMAIN $(AM_CFLAGS)
 gomo_highlight_LDADD = libcommon.la
 gomo_highlight_SOURCES = gomo_highlight.c
 
-import_html_template_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+import_html_template_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 import_html_template_LDADD = libcommon.la $(LIBXML2_LIBS)
 import_html_template_SOURCES = import-html-template.c
 
-index_fasta_file_CFLAGS = $(AM_CFLAGS) 
+index_fasta_file_CFLAGS = -DMAIN $(AM_CFLAGS) 
 index_fasta_file_LDADD = libcommon.la
 index_fasta_file_SOURCES = index-fasta-file.c
 
-mast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+mast_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mast_LDADD = libcommon.la $(LIBXML2_LIBS)
 mast_SOURCES = diagram.c mast.c
 
-mcast_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+mcast_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mcast_LDADD = libcommon.la $(LIBXML2_LIBS)
 mcast_SOURCES = mcast.c
 
-momo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+momo_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 momo_LDADD = libcommon.la $(LIBXML2_LIBS)
 momo_SOURCES = momo.c fisher_exact.c
 
-meme2alph_CFLAGS = $(AM_CFLAGS)
+meme2alph_CFLAGS = -DMAIN $(AM_CFLAGS)
 meme2alph_LDADD = libcommon.la
 meme2alph_SOURCES = meme2alph.c
 
-meme2images_CFLAGS = $(AM_CFLAGS)
+meme2images_CFLAGS = -DMAIN $(AM_CFLAGS)
 meme2images_LDADD = libcommon.la
 meme2images_SOURCES = meme2images.c
 
-meme2meme_CFLAGS = $(AM_CFLAGS)
+meme2meme_CFLAGS = -DMAIN $(AM_CFLAGS)
 meme2meme_LDADD = libcommon.la
 meme2meme_SOURCES = meme2meme.c
 
-meme_get_motif_CFLAGS = $(AM_CFLAGS)
+meme_get_motif_CFLAGS = -DMAIN $(AM_CFLAGS)
 meme_get_motif_LDADD = libcommon.la
 meme_get_motif_SOURCES = meme-get-motif.c
 
@@ -472,15 +470,15 @@ mhmmscan_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mhmmscan_LDADD = libcommon.la
 mhmmscan_SOURCES = mhmmscan.c
 
-motif_shuffle_columns_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+motif_shuffle_columns_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motif_shuffle_columns_LDADD = libcommon.la 
 motif_shuffle_columns_SOURCES = motif-shuffle-columns.c
 
-motiph_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+motiph_CFLAGS = -DMAIN -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 motiph_LDADD = libcommon.la 
 motiph_SOURCES = motiph.c
 
-pmp_bf_CFLAGS = -DMOTIPH $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+pmp_bf_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 pmp_bf_LDADD = libcommon.la 
 pmp_bf_SOURCES = pmp_bf.c
 
@@ -488,15 +486,15 @@ ramen_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 ramen_SOURCES = ramen.c ramen_scan.c
 ramen_LDADD = libcommon.la $(LIBXML2_LIBS) -lm 
 
-shadow_CFLAGS = -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+shadow_CFLAGS = -DMAIN -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
 shadow_SOURCES = shadow.c
 
-streme_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+streme_CFLAGS = -DMAIN -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 streme_LDADD = libcommon.la $(LIBXML2_LIBS)
 streme_SOURCES = streme.c fisher_exact.c 
 
-sea_CFLAGS = -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+sea_CFLAGS = -DMAIN -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 sea_LDADD = libcommon.la $(LIBXML2_LIBS)
 sea_SOURCES = sea.c fisher_exact.c 
 
@@ -508,7 +506,7 @@ dtc_CFLAGS = -DMAIN $(AM_CFLAGS)
 dtc_LDADD = libcommon.la 
 dtc_SOURCES = dtc.c logs.c
 
-spamo_CFLAGS = $(AM_CFLAGS) $(LIBXML2_CFLAGS)
+spamo_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 spamo_LDADD = libcommon.la $(LIBXML2_LIBS)
 spamo_SOURCES = \
   cisml-sax.c \
@@ -549,7 +547,7 @@ xlate_in_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS) $(OPENMP_CFLAGS)
 xlate_in_LDADD = libcommon.la $(LIBXML2_LIBS)
 xlate_in_SOURCES = xlate-in.c parser-message.c
 
-CLEANFILES = dir.h projrel.h \
+CLEANFILES = citation.js.h dir.h projrel.h \
 	dreme dreme-py3 fasta-dinucleotide-shuffle fasta-hamming-enrich \
 	glam2html glam2psfm glam2scan2html meme  \
 	$(OBSOLETE_PROGS) $(USELESS_PROGS) 

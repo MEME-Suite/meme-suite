@@ -24,6 +24,7 @@ my %memechip_ignore = (
   [
     '-oc', 'results/meme-chip1', 
     '-db', 'meme-chip/JASPAR_CORE_2014_vertebrates.meme',
+    '-parse-genomic-coord',
     'meme-chip/Klf1.100.fa', 
     @pargs,
     (@valgrind)
@@ -46,6 +47,18 @@ my %memechip_ignore = (
       reference => make_test_src_path('meme-chip/combined.meme'), 
       type => 'text', 
       ignore => $memechip_ignore{'text'}
+    },
+    {
+      output => 'results/meme-chip1/streme_out/sites.tsv', 
+      reference => make_test_src_path('meme-chip/meme-chip_streme_sites.tsv'), 
+      type => 'text',
+      ignore => $memechip_ignore{'text'}
+    },
+    {
+      output => 'results/meme-chip1/fimo_out_1/fimo.tsv', 
+      reference => make_test_src_path('meme-chip/meme-chip_fimo.tsv'), 
+      type => 'text',
+      ignore => $memechip_ignore{'text'}
     }
   ], 
   'results/meme-chip1', 'scripts'
@@ -56,6 +69,7 @@ if (&is_comprehensive()) {
     'meme-chip', '',
     [
       '-oc', 'results/meme-chip2',
+      '-parse-genomic-coord',
       '-meme-nmotifs', '1', 
       '-xalph', 
       'common/dna_with_covalent.alph',
@@ -68,9 +82,9 @@ if (&is_comprehensive()) {
     ],
     [
       {
-	      output => 'results/meme-chip2/meme-chip.html', 
-	      reference => make_test_src_path('meme-chip/meme-chip_dna_with_covalent.html'), 
-	      type => 'json', 
+	output => 'results/meme-chip2/meme-chip.html', 
+	reference => make_test_src_path('meme-chip/meme-chip_dna_with_covalent.html'), 
+	type => 'json', 
         ignore => $memechip_ignore{'json'}
       },
       {
@@ -84,7 +98,7 @@ if (&is_comprehensive()) {
         reference => make_test_src_path('meme-chip/meme-chip_dna_with_covalent_combined.meme'), 
         type => 'text', 
         ignore => $memechip_ignore{'text'}
-    }
+      }
     ], 
       'results/meme-chip2', 'scripts'
   );

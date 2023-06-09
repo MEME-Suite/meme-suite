@@ -2,7 +2,9 @@
  * MoMo Portal
  ********************************************************************/
 
+#ifdef MAIN
 #define DEFINE_GLOBALS
+#endif
 
 #include <assert.h>
 #include <stdio.h>
@@ -32,9 +34,6 @@ char* program_name = "momo";
 
 /* local variables */
 #define DATA_HASH_SIZE 100003
-
-// default verbosity
-VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 /***********************************************************************
  Initialize options processing
@@ -376,7 +375,7 @@ static MOMO_OPTIONS_T process_momo_command_line(
     }
     else if (c < 0) {
       (void) simple_getopterror(&message);
-      die("Error processing command line options (%s)\n", message);
+      die("Error processing command line options: %s\n", message);
     }
     else if (strcmp(option_name, "eliminate-repeats") == 0) {
       options.eliminate_repeat_width = atoi(option_value);

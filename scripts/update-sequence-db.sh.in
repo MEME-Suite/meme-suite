@@ -8,13 +8,19 @@ for arg in $@ ; do
   fi
 done
 
+# Run fasta-indexer.
+run_fasta_indexer() {
+  if [ "$help" != "true" ]; then
+    echo "\njava -jar @JAVALIBDIR@/fasta-indexer.jar $1"
+    java -jar @JAVALIBDIR@/fasta-indexer.jar $1
+  fi
+}
+
+# Make sure fasta-indexer gets run so partial database has all columns.
+trap "run_fasta_indexer ${@:$#}" SIGINT
+
 # Run updatedb.
 echo java -jar @JAVALIBDIR@/updatedb.jar $@
 java -jar @JAVALIBDIR@/updatedb.jar $@
+#status=$?
 
-# Run fasta-indexer.
-status=$?
-if [ $status == 0 ] && [ "$help" != "true" ]; then
-  echo java -jar @JAVALIBDIR@/fasta-indexer.jar ${@:$#}
-  java -jar @JAVALIBDIR@/fasta-indexer.jar ${@:$#}
-fi

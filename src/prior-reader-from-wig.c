@@ -17,9 +17,9 @@
 #include "wiggle-reader.h"
 
 struct wig_prior_block_reader {
+  double default_prior;			// this must be first to match psp_reader
   WIGGLE_READER_T *raw_reader;
   size_t current_position;
-  double default_prior;
   char *sequence_name;
 };
 

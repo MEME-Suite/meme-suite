@@ -1,3 +1,7 @@
+#ifdef MAIN
+#define DEFINE_GLOBALS
+#endif
+
 #include <assert.h>
 #include <errno.h>
 #include <fnmatch.h>
@@ -36,9 +40,6 @@
 #define DATA_FILENAME "spamo_data.js"
 #define HTML_FILENAME "spamo.html"
 #define TEXT_FILENAME "spamo.tsv"
-
-// default verbosity
-VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 typedef struct SPAMO_OPTIONS {
   // pseudo random number generator seed

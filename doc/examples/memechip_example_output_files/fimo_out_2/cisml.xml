@@ -74,7 +74,7 @@ clusterid CDATA #IMPLIED
 >
 <program-name>fimo</program-name>
 <parameters>
-<command-line>fimo --parse-genomic-coord --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --motif NWGATAAG memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna</command-line>
+<command-line>fimo --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --parse-genomic-coord --motif NWGATAAG memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna</command-line>
 <pattern-file>memechip_example_output_files/meme_out/meme.xml</pattern-file>
 <sequence-file>memechip_example_output_files/Klf1.fna</sequence-file>
 <site-pvalue-cutoff>0.0001</site-pvalue-cutoff>
@@ -1962,11 +1962,11 @@ clusterid CDATA #IMPLIED
 <scanned-sequence accession="chr12" name="chr12">
 </scanned-sequence>
 <scanned-sequence accession="chr12" name="chr12">
-<matched-element start="41693520" stop="41693527" score="12.6316" pvalue="4.79e-05">
+<matched-element start="41693284" stop="41693277" score="12.6316" pvalue="4.79e-05">
 <sequence>GAGATAAG</sequence>
 <mem:qvalue>0.209</mem:qvalue>
 </matched-element>
-<matched-element start="41693284" stop="41693277" score="12.6316" pvalue="4.79e-05">
+<matched-element start="41693520" stop="41693527" score="12.6316" pvalue="4.79e-05">
 <sequence>GAGATAAG</sequence>
 <mem:qvalue>0.209</mem:qvalue>
 </matched-element>
@@ -2652,11 +2652,11 @@ clusterid CDATA #IMPLIED
 <sequence>CAGATAAG</sequence>
 <mem:qvalue>0.209</mem:qvalue>
 </matched-element>
-<matched-element start="62326282" stop="62326289" score="12.6579" pvalue="3.19e-05">
+<matched-element start="62325916" stop="62325909" score="12.6579" pvalue="3.19e-05">
 <sequence>CTGATAAG</sequence>
 <mem:qvalue>0.209</mem:qvalue>
 </matched-element>
-<matched-element start="62325916" stop="62325909" score="12.6579" pvalue="3.19e-05">
+<matched-element start="62326282" stop="62326289" score="12.6579" pvalue="3.19e-05">
 <sequence>CTGATAAG</sequence>
 <mem:qvalue>0.209</mem:qvalue>
 </matched-element>

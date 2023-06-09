@@ -141,7 +141,7 @@ public class ComponentLoci2 extends PageComponent {
         file.deleteOnExit();
         out = new BufferedOutputStream(new FileOutputStream(file));
         //BedParser.parse(in, handler);
-	      // Just copy the input BED file for now; FIXME
+	// Just copy the input BED file for now;  TODO
         int numBytes;
 	      while ((numBytes = in.read(buffer)) != -1) {
           out.write(buffer, 0, numBytes);

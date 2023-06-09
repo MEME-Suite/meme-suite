@@ -6,22 +6,23 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.5.1",
-        "revision": "60542632163a11787c1ac4912d1072afbeb574aa",
-        "release": "Thu Jan 26 11:36:36 2023 -0800",
+        "version": "5.5.3",
+        "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "program": "SEA",
         "cmd": [
           "sea", "--verbosity", "1", "--oc", "results/sea2", "--p",
-          "common/Klf1-200-100.fa", "--n",
-          "common/Klf1-200-100-shuffled.py2.fa", "--motif-pseudo", "0",
-          "--hofract", "0", "--m", "common/Jaspar-subset.meme", "--m",
-          "common/Jaspar-subset2.meme", "--thresh", "10"
+          "common/Klf1-200-100.fa", "--n", "sea/Klf1-200-100-shuffled.fa",
+          "--motif-pseudo", "0", "--hofract", "0", "--m",
+          "common/Jaspar-subset.meme", "--m", "common/Jaspar-subset2.meme",
+          "--thresh", "10"
         ],
         "options": {
           "objfun": "Differential Enrichment",
           "test": "Fisher Exact Test",
           "order": 2,
           "seed": 0,
+          "notrim": false,
           "pseudocount": 0,
           "thresh_type": "evalue",
           "thresh": 10,
@@ -29,7 +30,7 @@
           "is_holdout": false,
           "strands": "both",
           "align": "center",
-          "noseqs": "false"
+          "noseqs": false
         },
         "motif_dbs": [
           {
@@ -116,7 +117,7 @@
         },
         "background": {
           "source": "--control--",
-          "frequencies": [0.2484, 0.2516, 0.2516, 0.2484]
+          "frequencies": [0.2494, 0.2506, 0.2506, 0.2494]
         },
         "sequence_db": {
           "source": "common/Klf1-200-100.fa",
@@ -125,8 +126,8 @@
           "holdout": 0
         },
         "control_db": {
-          "source": "common/Klf1-200-100-shuffled.py2.fa",
-          "count": 169,
+          "source": "sea/Klf1-200-100-shuffled.fa",
+          "count": 184,
           "holdout": 0
         },
         "motifs": [
@@ -151,26 +152,26 @@
               [0.0284, 0.030016, 0.874856, 0.066728], 
               [0.058742, 0.660962, 0.064755, 0.215541]
             ],
-            "pvalue": "8.74e-16",
-            "log_pvalue": -34.6733,
-            "evalue": "1.14e-14",
-            "log_evalue": -32.1084,
-            "qvalue": "1.14e-14",
-            "log_qvalue": -32.1084,
-            "tp": 73,
-            "fp": 10,
-            "enr_ratio": 6.72727,
-            "score_thresh": 7.99487,
-            "total_sites": 73,
+            "pvalue": "1.34e-17",
+            "log_pvalue": -38.8477,
+            "evalue": "1.75e-16",
+            "log_evalue": -36.2828,
+            "qvalue": "1.75e-16",
+            "log_qvalue": -36.2828,
+            "tp": 72,
+            "fp": 9,
+            "enr_ratio": 7.94412,
+            "score_thresh": 8.16103,
+            "total_sites": 72,
             "site_distr": [
               0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 1, 1, 1,
               1, 3, 1, 1, 0, 0, 1, 2, 0, 0, 2, 0, 0, 2, 1, 2, 0, 1, 0, 1, 2,
-              0, 0, 1, 2, 2, 0, 0, 0, 1, 1, 3, 0, 3, 3, 0, 0, 2, 2, 1, 1, 0,
+              0, 0, 1, 2, 2, 0, 0, 0, 1, 1, 3, 0, 2, 3, 0, 0, 2, 2, 1, 1, 0,
               1, 2, 1, 2, 0, 2, 2, 2, 0, 0, 1, 1, 2, 2, 0, 0, 0, 0, 0, 0, 1,
               0, 0, 0, 0, 0, 1, 1
             ],
             "max_sites": 2,
-            "site_hist": [0, 61, 12]
+            "site_hist": [0, 60, 12]
           }, {
             "db": 0,
             "id": "MA0140.1",
@@ -200,16 +201,16 @@
               [0.809378, 0.017329, 0.127761, 0.045532], 
               [0.186054, 0.187075, 0.544558, 0.082313]
             ],
-            "pvalue": "2.64e-9",
-            "log_pvalue": -19.751,
-            "evalue": "3.44e-8",
-            "log_evalue": -17.186,
-            "qvalue": "1.72e-8",
-            "log_qvalue": -17.8792,
+            "pvalue": "5.73e-10",
+            "log_pvalue": -21.2808,
+            "evalue": "7.44e-9",
+            "log_evalue": -18.7159,
+            "qvalue": "3.72e-9",
+            "log_qvalue": -19.409,
             "tp": 35,
             "fp": 2,
-            "enr_ratio": 12,
-            "score_thresh": 8.74206,
+            "enr_ratio": 13.0588,
+            "score_thresh": 8.87058,
             "total_sites": 35,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1,
@@ -234,16 +235,16 @@
               [0, 0, 0, 1], [1, 0, 0, 0], [1, 0, 0, 0], 
               [0.030303, 0.090909, 0.848485, 0.030303]
             ],
-            "pvalue": "1.55e-5",
-            "log_pvalue": -11.0737,
-            "evalue": "2.02e-4",
-            "log_evalue": -8.5087,
-            "qvalue": "6.72e-5",
-            "log_qvalue": -9.60732,
+            "pvalue": "6.31e-6",
+            "log_pvalue": -11.9735,
+            "evalue": "8.20e-5",
+            "log_evalue": -9.40856,
+            "qvalue": "2.73e-5",
+            "log_qvalue": -10.5072,
             "tp": 28,
             "fp": 4,
-            "enr_ratio": 5.8,
-            "score_thresh": 5.99019,
+            "enr_ratio": 6.31176,
+            "score_thresh": 5.9682,
             "total_sites": 28,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1,
@@ -274,60 +275,26 @@
               [0.358, 0.22425, 0.34, 0.07775], 
               [0.37175, 0.20725, 0.27475, 0.14625]
             ],
-            "pvalue": "3.13e-5",
-            "log_pvalue": -10.3731,
-            "evalue": "4.06e-4",
-            "log_evalue": -7.80813,
-            "qvalue": "1.02e-4",
-            "log_qvalue": -9.19442,
-            "tp": 35,
-            "fp": 8,
-            "enr_ratio": 4,
-            "score_thresh": 6.4214,
-            "total_sites": 35,
+            "pvalue": "1.14e-5",
+            "log_pvalue": -11.3843,
+            "evalue": "1.48e-4",
+            "log_evalue": -8.81932,
+            "qvalue": "3.70e-5",
+            "log_qvalue": -10.2056,
+            "tp": 31,
+            "fp": 6,
+            "enr_ratio": 4.97479,
+            "score_thresh": 7.71238,
+            "total_sites": 31,
             "site_distr": [
-              0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0,
-              0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0,
+              0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
               1, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 0, 2, 1, 1, 2, 0, 1, 0, 1, 3, 0,
+              0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 0, 2, 1, 1, 2, 0, 1, 0, 1, 2, 0,
               2, 0, 0, 0, 0, 1
             ],
             "max_sites": 2,
-            "site_hist": [0, 34, 1]
-          }, {
-            "db": 0,
-            "id": "MA0309.1",
-            "alt": "GZF3",
-            "len": 8,
-            "consensus": "YGATAASR",
-            "motif_evalue": 0,
-            "motif_nsites": 100,
-            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0309.1&rm=present&collection=CORE",
-            "pwm": [
-              [0.18, 0.39, 0.02, 0.41], [0, 0, 1, 0], [1, 0, 0, 0], 
-              [0, 0, 0, 1], [1, 0, 0, 0], [0.73, 0.09, 0, 0.18], 
-              [0.039604, 0.376238, 0.584158, 0], [0.39, 0.18, 0.27, 0.16]
-            ],
-            "pvalue": "2.15e-4",
-            "log_pvalue": -8.44408,
-            "evalue": "2.80e-3",
-            "log_evalue": -5.87913,
-            "qvalue": "5.59e-4",
-            "log_qvalue": -7.48857,
-            "tp": 19,
-            "fp": 2,
-            "enr_ratio": 6.66667,
-            "score_thresh": 8.94851,
-            "total_sites": 19,
-            "site_distr": [
-              0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
-              1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-              0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 1, 2, 0, 0, 0, 1,
-              0, 0, 2, 0, 0, 0, 0, 1, 0
-            ],
-            "max_sites": 1,
-            "site_hist": [0, 19]
+            "site_hist": [0, 30, 1]
           }, {
             "db": 0,
             "id": "MA0079.1",
@@ -344,26 +311,60 @@
               [0, 0, 0.75, 0.25], [0.125, 0.125, 0.75, 0], 
               [0.25, 0, 0, 0.75]
             ],
-            "pvalue": "1.04e-3",
-            "log_pvalue": -6.86539,
-            "evalue": "1.36e-2",
-            "log_evalue": -4.30045,
-            "qvalue": "2.26e-3",
-            "log_qvalue": -6.0922,
-            "tp": 41,
-            "fp": 16,
-            "enr_ratio": 2.47059,
-            "score_thresh": 6.23822,
-            "total_sites": 41,
+            "pvalue": "8.83e-5",
+            "log_pvalue": -9.33508,
+            "evalue": "1.15e-3",
+            "log_evalue": -6.77013,
+            "qvalue": "2.15e-4",
+            "log_qvalue": -8.44691,
+            "tp": 27,
+            "fp": 6,
+            "enr_ratio": 4.35294,
+            "score_thresh": 7.28929,
+            "total_sites": 27,
             "site_distr": [
-              0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 2, 1, 0, 1, 0, 1, 1, 1, 1, 0, 0,
-              1, 0, 0, 0, 0, 2, 0, 0, 1, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 2, 2,
+              0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 2,
               0, 0, 1, 0, 1, 0, 0, 0, 1, 2, 0, 0, 0, 2, 0, 0, 2, 0, 0, 1, 1,
-              0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 1, 0
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0
             ],
-            "max_sites": 3,
-            "site_hist": [0, 30, 10, 1]
+            "max_sites": 2,
+            "site_hist": [0, 23, 4]
+          }, {
+            "db": 0,
+            "id": "MA0309.1",
+            "alt": "GZF3",
+            "len": 8,
+            "consensus": "YGATAASR",
+            "motif_evalue": 0,
+            "motif_nsites": 100,
+            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0309.1&rm=present&collection=CORE",
+            "pwm": [
+              [0.18, 0.39, 0.02, 0.41], [0, 0, 1, 0], [1, 0, 0, 0], 
+              [0, 0, 0, 1], [1, 0, 0, 0], [0.73, 0.09, 0, 0.18], 
+              [0.039604, 0.376238, 0.584158, 0], [0.39, 0.18, 0.27, 0.16]
+            ],
+            "pvalue": "9.90e-5",
+            "log_pvalue": -9.2201,
+            "evalue": "1.29e-3",
+            "log_evalue": -6.65515,
+            "qvalue": "2.15e-4",
+            "log_qvalue": -8.44691,
+            "tp": 19,
+            "fp": 2,
+            "enr_ratio": 7.2549,
+            "score_thresh": 9.11765,
+            "total_sites": 19,
+            "site_distr": [
+              0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+              1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
+              0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 2, 0, 1, 2, 0, 0, 0, 1,
+              0, 0, 2, 0, 0, 0, 0, 1, 0
+            ],
+            "max_sites": 1,
+            "site_hist": [0, 19]
           }, {
             "db": 0,
             "id": "MA0270.1",
@@ -378,16 +379,16 @@
               [1, 0, 0, 0], [0, 1, 0, 0], [0, 1, 0, 0], [0, 1, 0, 0], 
               [0.090909, 0.424242, 0.272727, 0.212121]
             ],
-            "pvalue": "4.32e-3",
-            "log_pvalue": -5.4446,
-            "evalue": "5.62e-2",
-            "log_evalue": -2.87965,
-            "qvalue": "8.02e-3",
-            "log_qvalue": -4.82556,
+            "pvalue": "2.12e-3",
+            "log_pvalue": -6.15863,
+            "evalue": "2.75e-2",
+            "log_evalue": -3.59368,
+            "qvalue": "3.93e-3",
+            "log_qvalue": -5.53959,
             "tp": 20,
             "fp": 5,
-            "enr_ratio": 3.5,
-            "score_thresh": 9.56795,
+            "enr_ratio": 3.80882,
+            "score_thresh": 9.6701,
             "total_sites": 20,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -417,22 +418,22 @@
               [0.171429, 0.714286, 0, 0.114286], 
               [0.085714, 0.742857, 0.085714, 0.085714]
             ],
-            "pvalue": "3.10e-2",
-            "log_pvalue": -3.47283,
-            "evalue": "4.03e-1",
-            "log_evalue": -0.907883,
-            "qvalue": "5.04e-2",
-            "log_qvalue": -2.98732,
+            "pvalue": "2.03e-2",
+            "log_pvalue": -3.8969,
+            "evalue": "2.64e-1",
+            "log_evalue": -1.33195,
+            "qvalue": "3.30e-2",
+            "log_qvalue": -3.41139,
             "tp": 12,
             "fp": 3,
-            "enr_ratio": 3.25,
-            "score_thresh": 8.39507,
+            "enr_ratio": 3.53676,
+            "score_thresh": 8.5272,
             "total_sites": 12,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
               0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
               2, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0,
+              0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0,
               0, 0, 0, 0, 0, 0, 0
             ],
             "max_sites": 3,
@@ -453,16 +454,16 @@
               [0, 0, 1, 0], [0, 0, 0.666667, 0.333333], 
               [0.5, 0.033333, 0.333333, 0.133333]
             ],
-            "pvalue": "8.45e-2",
-            "log_pvalue": -2.47046,
-            "evalue": "1.10e0",
-            "log_evalue": 0.0944864,
-            "qvalue": "1.10e-1",
-            "log_qvalue": -2.2081,
+            "pvalue": "6.32e-2",
+            "log_pvalue": -2.76077,
+            "evalue": "8.22e-1",
+            "log_evalue": -0.195819,
+            "qvalue": "8.22e-2",
+            "log_qvalue": -2.4984,
             "tp": 21,
             "fp": 10,
-            "enr_ratio": 2,
-            "score_thresh": 0.943573,
+            "enr_ratio": 2.17647,
+            "score_thresh": 0.856508,
             "total_sites": 21,
             "site_distr": [
               0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1,
@@ -489,16 +490,16 @@
               [0, 0, 1, 0], [0, 0, 0.666667, 0.333333], 
               [0.5, 0.033333, 0.333333, 0.133333]
             ],
-            "pvalue": "8.45e-2",
-            "log_pvalue": -2.47046,
-            "evalue": "1.10e0",
-            "log_evalue": 0.0944864,
-            "qvalue": "1.10e-1",
-            "log_qvalue": -2.2081,
+            "pvalue": "6.32e-2",
+            "log_pvalue": -2.76077,
+            "evalue": "8.22e-1",
+            "log_evalue": -0.195819,
+            "qvalue": "8.22e-2",
+            "log_qvalue": -2.4984,
             "tp": 21,
             "fp": 10,
-            "enr_ratio": 2,
-            "score_thresh": 0.943573,
+            "enr_ratio": 2.17647,
+            "score_thresh": 0.856508,
             "total_sites": 21,
             "site_distr": [
               0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1,
@@ -528,16 +529,16 @@
               [0, 0.068182, 0.454545, 0.477273], 
               [0.090909, 0.090909, 0.045455, 0.772727]
             ],
-            "pvalue": "1.83e-1",
-            "log_pvalue": -1.69636,
-            "evalue": "2.38e0",
-            "log_evalue": 0.86859,
-            "qvalue": "2.17e-1",
-            "log_qvalue": -1.5293,
+            "pvalue": "1.49e-1",
+            "log_pvalue": -1.90606,
+            "evalue": "1.93e0",
+            "log_evalue": 0.658893,
+            "qvalue": "1.76e-1",
+            "log_qvalue": -1.739,
             "tp": 20,
             "fp": 11,
-            "enr_ratio": 1.75,
-            "score_thresh": 0.507237,
+            "enr_ratio": 1.90441,
+            "score_thresh": 0.599246,
             "total_sites": 20,
             "site_distr": [
               1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0,
@@ -569,64 +570,26 @@
               [0.265306, 0.020408, 0.673469, 0.040816], 
               [0.040816, 0.020408, 0.938776, 0]
             ],
-            "pvalue": "2.90e-1",
-            "log_pvalue": -1.23633,
-            "evalue": "3.78e0",
-            "log_evalue": 1.32862,
-            "qvalue": "3.15e-1",
-            "log_qvalue": -1.15628,
-            "tp": 150,
-            "fp": 137,
-            "enr_ratio": 1.0942,
-            "score_thresh": 1.36546,
-            "total_sites": 150,
+            "pvalue": "6.07e-1",
+            "log_pvalue": -0.499781,
+            "evalue": "7.89e0",
+            "log_evalue": 2.06517,
+            "qvalue": "6.57e-1",
+            "log_qvalue": -0.419738,
+            "tp": 148,
+            "fp": 151,
+            "enr_ratio": 1.06676,
+            "score_thresh": 1.57603,
+            "total_sites": 148,
             "site_distr": [
-              1, 1, 4, 2, 4, 2, 1, 2, 3, 0, 3, 1, 3, 4, 2, 0, 0, 1, 0, 2, 2,
-              2, 2, 2, 0, 1, 1, 1, 1, 1, 4, 1, 2, 4, 0, 0, 1, 4, 1, 2, 2, 3,
-              4, 3, 2, 6, 4, 0, 1, 5, 1, 3, 0, 0, 2, 0, 0, 1, 2, 1, 1, 2, 1,
-              1, 2, 1, 2, 2, 1, 0, 1, 3, 3, 1, 1, 3, 1, 4, 2, 1, 0, 1, 1, 0,
-              2, 1, 0, 1, 1, 1, 1
+              1, 1, 4, 2, 4, 2, 0, 2, 4, 0, 3, 1, 3, 3, 2, 0, 0, 1, 0, 2, 2,
+              3, 2, 2, 0, 1, 1, 1, 1, 1, 4, 1, 2, 4, 0, 0, 1, 4, 1, 2, 1, 3,
+              4, 3, 2, 6, 4, 0, 1, 5, 0, 3, 0, 0, 2, 0, 0, 1, 2, 1, 1, 2, 1,
+              1, 2, 2, 2, 2, 1, 0, 1, 2, 3, 1, 1, 2, 2, 3, 2, 1, 0, 0, 1, 0,
+              2, 1, 1, 2, 1, 1, 1
             ],
-            "max_sites": 13,
-            "site_hist": [0, 22, 31, 35, 15, 16, 11, 7, 5, 4, 1, 2, 0, 1]
-          }, {
-            "db": 0,
-            "id": "MA0163.1",
-            "alt": "PLAG1",
-            "len": 14,
-            "consensus": "GGGGCCCAAGGGGG",
-            "motif_evalue": 0,
-            "motif_nsites": 18,
-            "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0163.1&rm=present&collection=CORE",
-            "pwm": [
-              [0, 0, 1, 0], [0.166667, 0, 0.777778, 0.055556], [0, 0, 1, 0], 
-              [0, 0, 0.944444, 0.055556], [0, 0.777778, 0.222222, 0], 
-              [0, 0.833333, 0.055556, 0.111111], 
-              [0.222222, 0.555556, 0.055556, 0.166667], 
-              [0.666667, 0, 0, 0.333333], [0.611111, 0.277778, 0.111111, 0], 
-              [0.111111, 0, 0.777778, 0.111111], [0, 0, 1, 0], [0, 0, 1, 0], 
-              [0, 0, 0.888889, 0.111111], [0.111111, 0, 0.888889, 0]
-            ],
-            "pvalue": "5.00e-1",
-            "log_pvalue": -0.693147,
-            "evalue": "6.50e0",
-            "log_evalue": 1.8718,
-            "qvalue": "5.00e-1",
-            "log_qvalue": -0.693147,
-            "tp": 1,
-            "fp": 0,
-            "enr_ratio": 2,
-            "score_thresh": 13.8231,
-            "total_sites": 1,
-            "site_distr": [
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0
-            ],
-            "max_sites": 1,
-            "site_hist": [0, 1]
+            "max_sites": 12,
+            "site_hist": [0, 26, 34, 35, 12, 15, 9, 6, 6, 2, 1, 1, 1]
           }
         ]
       };
@@ -4142,6 +4105,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `
@@ -6866,7 +6876,7 @@ table.navigation * td
         <h2>Simple Enrichment Analysis</h2>
       </div>
       <p>
-        4For further information on how to interpret these results please access
+        For further information on how to interpret these results please access
         <a href="https://meme-suite.org/meme/doc/sea-output-format.html">https://meme-suite.org/meme/doc/sea-output-format.html</a>.<br>
 	To get a copy of the MEME software please access 
         <a href="https://meme-suite.org">https://meme-suite.org</a>. 
@@ -6890,7 +6900,7 @@ table.navigation * td
       <script>
         make_help_button($("results_help"), "pop_results");
         make_help_button($("sequences_help"), "pop_sequences");
-        sequences_file.style.display = (data.options.noseqs == "false") ? "inline" : "none";
+        sequences_file.style.display = (! data.options.noseqs) ? "inline" : "none";
       </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
@@ -7031,6 +7041,7 @@ table.navigation * td
         <tr><th>Pseudocount</th><td id="opt_pseudo"></td></tr>
         <tr><th>Significance threshold</th><td id="opt_thresh"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
+        <tr><th>Trimming of Control Sequences</th><td id="opt_notrim"></td></tr>
       </table>
     </div>
     <script>
@@ -7051,6 +7062,7 @@ table.navigation * td
 	    "<i>p</i>-value" : (data.options.thresh_type == "qvalue" ?  "q-value" : "<i>E</i>-value")) +
           " of " + data.options.thresh + " or smaller.";
         $("opt_seed").innerHTML = data.options.seed;
+        $("opt_notrim").innerHTML = data.options.notrim ? "Trimming of control sequences was NOT allowed." : "Trimming of control sequences was allowed.";
         $("opt_is_holdout").innerHTML = data.options.is_holdout ? 100*data.options.hofract + "% of the input sequences were randomly assigned to the hold-out set to improve <i>p</i>-value accuracy." : "There were not enough input sequences to create a hold-out set so the <i>p</i>-values will be less accurate.";
       }
     </script>

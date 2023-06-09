@@ -21,6 +21,7 @@ meme-chip_webservice [options] <sequences file> <motif databases>
     -order <bg order>           specifiy the order of the background
     -minw <num>                 minimum motif width
     -maxw <num>                 maximum motif width
+    -parse-genomic-coord        parse genomic coordinates
     -dna2rna                    convert DNA sequences to RNA
     -psp-gen			use the psp-gen program to create a position-specific
                                 prior for use by MEME with its Classic objective function
@@ -37,6 +38,7 @@ meme-chip_webservice [options] <sequences file> <motif databases>
   STREME Specific Options:
     -streme-pvt <num>           stop if hold-out set p-value greater than <num>; default: 0.05
     -streme-nmotifs <num>       maximum number of motifs to find; overrides -streme-pvt
+    -streme-align <align>	how to align sequences for STREME site position diagrams
 
   CentriMo Specific Options:
     -centrimo-local             compute enrichment of all regions (not only central)
@@ -117,21 +119,22 @@ my $memechip_motifs = 'combined.meme';
 
 # option defaults
 my ($alphabet, $alpha, $alphf, $bedfile_pos, $bedfile_neg, $genome_pos, $genome_neg, $upmotif, 
-  $negfile, $bfile, $order, $minw, $maxw, $dna2rna, 
+  $negfile, $bfile, $order, $minw, $maxw, $pgc, $dna2rna, 
   $pspgen, $meme_mod, $meme_nmotifs, $meme_minsites, $meme_maxsites, $meme_pal, $meme_searchsize, 
-  $meme_norand, $streme_pvt, $streme_nmotifs,
+  $meme_norand, $streme_pvt, $streme_nmotifs, $streme_align,
   $centrimo_score, $centrimo_maxreg, $centrimo_ethresh, $centrimo_noseq, $centrimo_local, 
   $help);
 my $sequences;
 my @dbmotifs;
 my @motifs;
-$dna2rna = 0; #FALSE
-$pspgen = 0; #FALSE
+$pgc = 0; 			# FALSE
+$dna2rna = 0; 			# FALSE
+$pspgen = 0; 			# FALSE
 $meme_mod = 'zoops';
-$meme_pal = 0; #FALSE
+$meme_pal = 0; 			# FALSE
 $meme_searchsize = 100000;	# Currently fixed, not an option here.
-$meme_norand = 0; #FALSE
-$centrimo_noseq = 0; # FALSE
+$meme_norand = 0; 		# FALSE
+$centrimo_noseq = 0; 		# FALSE
 $help = 0; #FALSE
 
 # redirect stderr so we can get the error message from GetOpts
@@ -141,34 +144,36 @@ $err_tmp = tempfile('GetOptions_XXXXXXXXXX', DIR => $tempdir, UNLINK => 1);
 open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
-  'alpha=s'         => \$alpha,
-  'alphf=s'         => \$alphf,
-  'bedfile-pos'     => \$bedfile_pos,
-  'genome-pos=s'    => \$genome_pos,
-  'bedfile-neg'     => \$bedfile_neg,
-  'genome-neg=s'    => \$genome_neg,
-  'dna2rna'         => \$dna2rna,
-  'upmotif=s'       => \$upmotif,
-  'neg=s'           => \$negfile,
-  'bfile=s'         => \$bfile,
-  'order=i'         => \$order,
-  'minw=i'          => \$minw,
-  'maxw=i'          => \$maxw,
-  'psp-gen'         => \$pspgen,
-  'meme-mod=s'      => \$meme_mod,
-  'meme-nmotifs=i'  => \$meme_nmotifs,
-  'meme-minsites=i' => \$meme_minsites,
-  'meme-maxsites=i' => \$meme_maxsites,
-  'meme-pal'        => \$meme_pal,
-  'meme-norand'     => \$meme_norand,
-  'streme-pvt=f'    => \$streme_pvt,
-  'streme-nmotifs=i'  => \$streme_nmotifs,
-  'centrimo-score=f'  => \$centrimo_score,
-  'centrimo-maxreg=i' => \$centrimo_maxreg,
-  'centrimo-ethresh=f'=> \$centrimo_ethresh,
-  'centrimo-local'    => \$centrimo_local,
-  'centrimo-noseq'    => \$centrimo_noseq,
-  'help|?'          => \$help
+  'alpha=s'         	=> \$alpha,
+  'alphf=s'         	=> \$alphf,
+  'bedfile-pos'     	=> \$bedfile_pos,
+  'genome-pos=s'    	=> \$genome_pos,
+  'bedfile-neg'     	=> \$bedfile_neg,
+  'genome-neg=s'    	=> \$genome_neg,
+  'parse-genomic-coord'	=> \$pgc,
+  'dna2rna'         	=> \$dna2rna,
+  'upmotif=s'       	=> \$upmotif,
+  'neg=s'           	=> \$negfile,
+  'bfile=s'         	=> \$bfile,
+  'order=i'         	=> \$order,
+  'minw=i'          	=> \$minw,
+  'maxw=i'          	=> \$maxw,
+  'psp-gen'         	=> \$pspgen,
+  'meme-mod=s'      	=> \$meme_mod,
+  'meme-nmotifs=i'  	=> \$meme_nmotifs,
+  'meme-minsites=i' 	=> \$meme_minsites,
+  'meme-maxsites=i' 	=> \$meme_maxsites,
+  'meme-pal'        	=> \$meme_pal,
+  'meme-norand'     	=> \$meme_norand,
+  'streme-pvt=f'    	=> \$streme_pvt,
+  'streme-nmotifs=i'  	=> \$streme_nmotifs,
+  'streme-align=s'  	=> \$streme_align,
+  'centrimo-score=f'  	=> \$centrimo_score,
+  'centrimo-maxreg=i' 	=> \$centrimo_maxreg,
+  'centrimo-ethresh=f'	=> \$centrimo_ethresh,
+  'centrimo-local'    	=> \$centrimo_local,
+  'centrimo-noseq'    	=> \$centrimo_noseq,
+  'help|?'          	=> \$help
 );
 ($sequences, @dbmotifs) = @ARGV;
 # display help
@@ -357,6 +362,7 @@ push(@args, '-bfile', $bfile) if $bfile;
 push(@args, '-order', $order) if $order;
 push(@args, '-minw', $minw) if $minw;
 push(@args, '-maxw', $maxw) if $maxw;
+push(@args, '--parse-genomic-coord') if $pgc;
 push(@args, '-dna2rna') if $dna2rna;
 push(@args, '-psp-gen') if $pspgen;
 foreach my $db (@motifs) {
@@ -371,6 +377,7 @@ push(@args, '-meme-searchsize', $meme_searchsize) if (defined $meme_searchsize);
 push(@args, '-meme-norand') if $meme_norand;
 push(@args, '-streme-pvt', $streme_pvt) if defined($streme_pvt);
 push(@args, '-streme-nmotifs', $streme_nmotifs) if defined($streme_nmotifs);
+push(@args, '-streme-align', $streme_align) if defined($streme_align);
 push(@args, '-streme-totallength', $maxtotallength);
 push(@args, '-centrimo-local') if $centrimo_local;
 push(@args, '-centrimo-score', $centrimo_score) if defined($centrimo_score);

@@ -3,7 +3,7 @@
 # CREATE DATE: 28 July 2009 (the original prior_utils.pl)
 # Description: common routines for creating priors
 #
-# FIXME: some hacks to work in this directory hierarchy
+# TODO: some hacks to work in this directory hierarchy
 # including removing hypergeometric prior
 #
 package PriorUtils;
@@ -180,7 +180,7 @@ sub normalized_classifier_scores {
       # scores are stored in a hash table hashed on sequence name
       # sequence names and data are stored in an array indexed by $NAMEPOS and $SEQPOS
       my $last_i_scores = defined ($lastscores) ? $$lastscores{@$seq_data[$NAMEPOS]} : undef;
-      if ($type && $type eq "D") { # FIXME: only D priors work for protein
+      if ($type && $type eq "D") { # TODO: only D priors work for protein
           score_discrim_w_mer (\@scores, @$seq_data[$SEQPOS], $pos_dictionary, $neg_dictionary, $width,
             $N_pos, $N_neg, $N_pos_normalized, $N_neg_normalized, $min_score, $max_score, $scale,
             $absolute, $triples, $fixed_start, $last_i_scores, \%score_cache);
@@ -188,8 +188,8 @@ sub normalized_classifier_scores {
           &score_w_mer_hypergeometric (\@scores, @$seq_data[$SEQPOS], $pos_dictionary,
             $neg_dictionary, $width,
             $N_pos, $N_neg, $N_pos_normalized, $N_neg_normalized, $min_score, $max_score, $scale,
-            $absolute);  #FIXME: doesn't do triples
-      } else { # FIXME: triples not updated to latest stuff in score_discrim_w_mer
+            $absolute);  #TODO: doesn't do triples
+      } else { # TODO: triples not updated to latest stuff in score_discrim_w_mer
           &score_w_mer (\@scores, @$seq_data[$SEQPOS], $pos_dictionary, $neg_dictionary, $width,
             $N_pos, $N_neg, $N_pos_normalized, $N_neg_normalized, $min_score, $max_score, $scale,
             $absolute, $triples, $fixed_start, $last_i_scores, \%score_cache);
@@ -228,7 +228,7 @@ sub normalized_classifier_scores {
 #          TCM variation: save rescaling until all scores seen and rescale to
 #          form a single distirbution
 #
-#          FIXME: OOPS, TCM not tested
+#          TODO: OOPS, TCM not tested
 #  
 #
 ################################################################################
@@ -463,8 +463,8 @@ sub class_prior_prob {
 
 ################################################################################
 #
-#  count_all_prob FIXME DOCUMENTATION NOT CORRECT
-#  FIXME: doesn't do later features like spaced triples
+#  count_all_prob TODO: DOCUMENTATION NOT CORRECT
+#  TODO: doesn't do later features like spaced triples
 #
 #  for each w_mer found in a given sequence, pass in to count_w_mer
 #  returns sum of all available scores / number of bases visited
@@ -1063,7 +1063,7 @@ sub count_present {
 
 ################################################################################
 #
-#    score_w_mer_hypergeometric  FIXME: omitted from this version
+#    score_w_mer_hypergeometric  TODO: omitted from this version
 #
 #    for each position for the w_mer starting there, look its score up in the
 #    positive and negative dictionaries and calculate the overall score  as
@@ -1071,7 +1071,7 @@ sub count_present {
 #    p = hypergeometric (score_pos, score_pos+score_neg, N_pos, N_pos+N_neg)
 #    This classifies each w-mer as to how strongly it discriminates the
 #    positive sequences.
-#    FIXME: slow so not implemented for later features like spaced triples
+#    TODO: slow so not implemented for later features like spaced triples
 #
 ################################################################################
 
@@ -1254,8 +1254,8 @@ sub score_w_mer {
       $absolute,         # if true, don't weight for number of sequences
       $triples,          # if true score spaced triples rather than w-mers
       $fixed_start,      # if true score spaced triples with start position fixed
-      $last_i_scores,    # FIXME: not used here: needed to speed up triples
-      $score_cache       # FIXME: check if all OK
+      $last_i_scores,    # TODO: not used here: needed to speed up triples
+      $score_cache       # TODO: check if all OK
     ) = @_;
 
   my $Neg_weight = $N_pos/$N_neg;
@@ -1272,7 +1272,7 @@ sub score_w_mer {
     my $w_mer_max_score;
     my $score;
 
-#FIXME: triples do not include all the updates and performance enhancements of
+#TODO: triples do not include all the updates and performance enhancements of
 #score_discrim_w_mer##########################################################
 
     if ($triples) {

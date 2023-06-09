@@ -6,13 +6,13 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.1",
-        "revision": "3d275f62a8ef9cdf5704816f061ff55251222cc9",
-        "release": "Sun Jan 29 10:33:12 2023 -0800",
+        "version": "5.5.3",
+        "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "cmd": [
           "xstreme", "-oc", "xstreme_example_output_files", "--meme-p", "1",
           "--p", "nrmix.nseqs.100.100bp.seed.1.fa", "--m",
-          "JASPAR2018_CORE_non-redundant.meme"
+          "JASPAR2018_CORE_non-redundant.meme", "--parse-genomic-coord"
         ],
         "evt": "0.05",
         "align": "center",
@@ -24,14 +24,14 @@
             "cmd": "getsize nrmix.nseqs.100.100bp.seed.1.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.15328,
+            "time": 0.025935,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 nrmix.nseqs.100.100bp.seed.1.fa xstreme_example_output_files/background",
             "status": 0,
             "oot": false,
-            "time": 0.12422,
+            "time": 0.013994,
             "outputs": [
               {
                 "name": "Background",
@@ -40,10 +40,10 @@
             ]
           }, {
             "name": "streme",
-            "cmd": "streme --verbosity 1 --oc xstreme_example_output_files/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --evalue --thresh 0.05 --p nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "streme --verbosity 1 --oc xstreme_example_output_files/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --evalue --thresh 0.05 --p nrmix.nseqs.100.100bp.seed.1.fa --parse-genomic-coord",
             "status": 0,
             "oot": false,
-            "time": 27.771511,
+            "time": 33.626489,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -54,6 +54,12 @@
               }, {
                 "name": "STREME XML",
                 "file": "streme_out/streme.xml"
+              }, {
+                "name": "STREME SEQUENCES",
+                "file": "streme_out/sequences.tsv"
+              }, {
+                "name": "STREME SITES",
+                "file": "streme_out/sites.tsv"
               }
             ]
           }, {
@@ -61,7 +67,7 @@
             "cmd": "meme -oc xstreme_example_output_files/meme_out -mod zoops -minw 6 -maxw 15 -bfile xstreme_example_output_files/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 1 -nostatus nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 1773.836548,
+            "time": 2144.291196,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -79,7 +85,7 @@
             "cmd": "sea --verbosity 1 --oc xstreme_example_output_files/sea_disc_out --qvalue --thresh 1 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m xstreme_example_output_files/meme_out/meme.xml --m xstreme_example_output_files/streme_out/streme.xml --p nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.712423,
+            "time": 0.689706,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -94,7 +100,7 @@
             "cmd": "sea --verbosity 1 --oc xstreme_example_output_files/sea_out --thresh 0.05 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --motif-pseudo 0.01 --m xstreme_example_output_files/meme_out/meme.xml --m xstreme_example_output_files/streme_out/streme.xml --m JASPAR2018_CORE_non-redundant.meme --p nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 41.636013,
+            "time": 45.076757,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -112,14 +118,14 @@
             "cmd": "sea --verbosity 1 --oc xstreme_example_output_files/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile xstreme_example_output_files/background --seed 0 --motif-pseudo 0.01 --p nrmix.nseqs.100.100bp.seed.1.fa --m xstreme_example_output_files/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 6.210498,
+            "time": 6.739481,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc xstreme_example_output_files/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc xstreme_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 5.291997,
+            "time": 5.512495,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -137,7 +143,7 @@
             "cmd": "tomtom -verbosity 1 -oc xstreme_example_output_files/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc xstreme_example_output_files/meme_out/meme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 8.128869,
+            "time": 8.885095,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -155,7 +161,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 xstreme_example_output_files/combined.meme xstreme_example_output_files/combined.meme 1> xstreme_example_output_files/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 19.638706,
+            "time": 21.451071,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -164,10 +170,10 @@
             ]
           }, {
             "name": "fimo1",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_1 --bgfile xstreme_example_output_files/background --motif 2-GCTGAGTCATN xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_1 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 2-GCTGAGTCATN xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.301163,
+            "time": 0.200736,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -182,10 +188,10 @@
             ]
           }, {
             "name": "fimo2",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_2 --bgfile xstreme_example_output_files/background --motif CCASYAGRKGGCRSY xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_2 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif CCASYAGRKGGCRSY xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.179116,
+            "time": 0.1972,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -200,10 +206,10 @@
             ]
           }, {
             "name": "fimo3",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_3 --bgfile xstreme_example_output_files/background --motif 4-AGATAAGG xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_3 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 5-AGATAAGG xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.184029,
+            "time": 0.200422,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -218,10 +224,10 @@
             ]
           }, {
             "name": "fimo4",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_4 --bgfile xstreme_example_output_files/background --motif SCCCCGCCCCC xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_4 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif SCCCCGCCCCC xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.184416,
+            "time": 0.203462,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -236,10 +242,10 @@
             ]
           }, {
             "name": "fimo5",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_5 --bgfile xstreme_example_output_files/background --motif 3-GCGCATGCGCAC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_5 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 3-GCGCATGCGCAC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.179097,
+            "time": 0.196835,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -254,10 +260,10 @@
             ]
           }, {
             "name": "fimo6",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_6 --bgfile xstreme_example_output_files/background --motif 5-CACTTCCTGKT xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_6 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 4-CACTTCCTGKT xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.181421,
+            "time": 0.196734,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -272,10 +278,10 @@
             ]
           }, {
             "name": "fimo7",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_7 --bgfile xstreme_example_output_files/background --motif GACTACAWYTCCCAG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_7 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif GACTACAWYTCCCAG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.179075,
+            "time": 0.195694,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -290,10 +296,10 @@
             ]
           }, {
             "name": "fimo8",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_8 --bgfile xstreme_example_output_files/background --motif TTTTYTTTTYTTTYW xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_8 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif TTTTYTTTTYTTTYW xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.180633,
+            "time": 0.197673,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -308,10 +314,10 @@
             ]
           }, {
             "name": "fimo9",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_9 --bgfile xstreme_example_output_files/background --motif 8-GGTCACGTGAYGS xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_9 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 8-GGTCACGTGABBS xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.177786,
+            "time": 0.195976,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -326,10 +332,10 @@
             ]
           }, {
             "name": "fimo10",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_10 --bgfile xstreme_example_output_files/background --motif 7-CAAGATGGC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_10 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 7-CAAGATGGC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.180906,
+            "time": 0.198209,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -344,10 +350,10 @@
             ]
           }, {
             "name": "fimo11",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_11 --bgfile xstreme_example_output_files/background --motif TGCACTCCAGCCTGG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_11 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif TGCACTCCAGCCTGG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.179868,
+            "time": 0.212039,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -362,10 +368,10 @@
             ]
           }, {
             "name": "fimo12",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_12 --bgfile xstreme_example_output_files/background --motif RGCTCACTGCAGCCT xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
+            "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_12 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif RGCTCACTGCAGCCT xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.178279,
+            "time": 0.195083,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -489,7 +495,7 @@
             "alt": "STREME-2",
             "consensus": "GCTGAGTCATN",
             "len": 11,
-            "sites": 181,
+            "sites": 188,
             "rank": 1,
             "sea_pvalue": "1.41e-040",
             "sea_evalue": "2.01e-037",
@@ -514,121 +520,121 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "146",
+                "idx": "143",
                 "id": "MA1101.1",
                 "alt": "BACH2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1101.1"
               }, {
                 "db": 0,
-                "idx": "73",
+                "idx": "70",
                 "id": "MA0591.1",
                 "alt": "Bach1::Mafk",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0591.1"
               }, {
                 "db": 0,
-                "idx": "25",
+                "idx": "24",
                 "id": "MA0150.2",
                 "alt": "Nfe2l2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0150.2"
               }, {
                 "db": 0,
-                "idx": "55",
+                "idx": "54",
                 "id": "MA0501.1",
                 "alt": "MAF::NFE2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0501.1"
               }, {
                 "db": 0,
-                "idx": "46",
+                "idx": "45",
                 "id": "MA0476.1",
                 "alt": "FOS",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0476.1"
               }, {
                 "db": 0,
-                "idx": "122",
+                "idx": "120",
                 "id": "MA0841.1",
                 "alt": "NFE2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0841.1"
               }, {
                 "db": 0,
-                "idx": "157",
+                "idx": "155",
                 "id": "MA1134.1",
                 "alt": "FOS::JUNB",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1134.1"
               }, {
                 "db": 0,
-                "idx": "153",
+                "idx": "151",
                 "id": "MA1130.1",
                 "alt": "FOSL2::JUN",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1130.1"
               }, {
                 "db": 0,
-                "idx": "162",
+                "idx": "161",
                 "id": "MA1141.1",
                 "alt": "FOS::JUND",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1141.1"
               }, {
                 "db": 0,
-                "idx": "52",
+                "idx": "51",
                 "id": "MA0491.1",
                 "alt": "JUND",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0491.1"
               }, {
                 "db": 0,
-                "idx": "164",
+                "idx": "163",
                 "id": "MA1144.1",
                 "alt": "FOSL2::JUND",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1144.1"
               }, {
                 "db": 0,
-                "idx": "47",
+                "idx": "46",
                 "id": "MA0477.1",
                 "alt": "FOSL1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0477.1"
               }, {
                 "db": 0,
-                "idx": "160",
+                "idx": "158",
                 "id": "MA1138.1",
                 "alt": "FOSL2::JUNB",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1138.1"
               }, {
                 "db": 0,
-                "idx": "48",
+                "idx": "47",
                 "id": "MA0478.1",
                 "alt": "FOSL2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0478.1"
               }, {
                 "db": 0,
-                "idx": "158",
+                "idx": "156",
                 "id": "MA1135.1",
                 "alt": "FOSB::JUNB",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1135.1"
               }, {
                 "db": 0,
-                "idx": "51",
+                "idx": "50",
                 "id": "MA0490.1",
                 "alt": "JUNB",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0490.1"
               }, {
                 "db": 0,
-                "idx": "19",
+                "idx": "18",
                 "id": "MA0099.3",
                 "alt": "FOS::JUN",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0099.3"
               }, {
                 "db": 0,
-                "idx": "88",
+                "idx": "86",
                 "id": "MA0655.1",
                 "alt": "JDP2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0655.1"
               }, {
                 "db": 0,
-                "idx": "152",
+                "idx": "150",
                 "id": "MA1128.1",
                 "alt": "FOSL1::JUN",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1128.1"
               }, {
                 "db": 0,
-                "idx": "50",
+                "idx": "49",
                 "id": "MA0489.1",
                 "alt": "JUN(var.2)",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0489.1"
@@ -640,61 +646,61 @@
                 "url": "http://jaspar2018.genereg.net/matrix/MA0303.1"
               }, {
                 "db": 0,
-                "idx": "53",
+                "idx": "52",
                 "id": "MA0495.2",
                 "alt": "MAFF",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0495.2"
               }, {
                 "db": 0,
-                "idx": "159",
+                "idx": "157",
                 "id": "MA1137.1",
                 "alt": "FOSL1::JUNB",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1137.1"
               }, {
                 "db": 0,
-                "idx": "54",
+                "idx": "53",
                 "id": "MA0496.2",
                 "alt": "MAFK",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0496.2"
               }, {
                 "db": 0,
-                "idx": "41",
+                "idx": "40",
                 "id": "MA0462.1",
                 "alt": "BATF::JUN",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0462.1"
               }, {
                 "db": 0,
-                "idx": "59",
+                "idx": "58",
                 "id": "MA0530.1",
                 "alt": "cnc::maf-S",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0530.1"
               }, {
                 "db": 0,
-                "idx": "155",
+                "idx": "153",
                 "id": "MA1132.1",
                 "alt": "JUN::JUNB",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1132.1"
               }, {
                 "db": 0,
-                "idx": "163",
+                "idx": "162",
                 "id": "MA1142.1",
                 "alt": "FOSL1::JUND",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1142.1"
               }, {
                 "db": 0,
-                "idx": "27",
+                "idx": "26",
                 "id": "MA0272.1",
                 "alt": "ARG81",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0272.1"
               }, {
                 "db": 0,
-                "idx": "91",
+                "idx": "89",
                 "id": "MA0659.1",
                 "alt": "MAFG",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0659.1"
               }, {
                 "db": 0,
-                "idx": "14",
+                "idx": "13",
                 "id": "MA0089.1",
                 "alt": "MAFG::NFE2L1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0089.1"
@@ -797,7 +803,7 @@
             "alt": "STREME-1",
             "consensus": "CCASYAGRGGGCGCY",
             "len": 15,
-            "sites": 170,
+            "sites": 179,
             "rank": 3,
             "sea_pvalue": "7.39e-037",
             "sea_evalue": "1.05e-033",
@@ -825,25 +831,25 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "23",
+                "idx": "22",
                 "id": "MA0139.1",
                 "alt": "CTCF",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0139.1"
               }, {
                 "db": 0,
-                "idx": "147",
+                "idx": "144",
                 "id": "MA1102.1",
                 "alt": "CTCFL",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1102.1"
               }, {
                 "db": 0,
-                "idx": "60",
+                "idx": "59",
                 "id": "MA0531.1",
                 "alt": "CTCF",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0531.1"
               }, {
                 "db": 0,
-                "idx": "103",
+                "idx": "101",
                 "id": "MA0751.1",
                 "alt": "ZIC4",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0751.1"
@@ -1787,17 +1793,17 @@
           }, {
             "pgm": "streme",
             "db": -2,
-            "id": "4-AGATAAGG",
-            "idx": "3",
-            "alt": "STREME-4",
+            "id": "5-AGATAAGG",
+            "idx": "4",
+            "alt": "STREME-5",
             "consensus": "AGATAAGG",
             "len": 8,
-            "sites": 288,
+            "sites": 383,
             "rank": 22,
             "sea_pvalue": "1.98e-024",
             "sea_evalue": "2.81e-021",
             "sea_qvalue": "9.30e-023",
-            "pgm_evalue": "4.06e-002",
+            "pgm_evalue": "4.99e-002",
             "pgm_evalue_accurate": true,
             "cluster": 3,
             "seed_motif": 3,
@@ -1826,13 +1832,13 @@
                 "url": "http://jaspar2018.genereg.net/matrix/MA0036.3"
               }, {
                 "db": 0,
-                "idx": "49",
+                "idx": "48",
                 "id": "MA0482.1",
                 "alt": "Gata4",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0482.1"
               }, {
                 "db": 0,
-                "idx": "148",
+                "idx": "145",
                 "id": "MA1104.1",
                 "alt": "GATA6",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1104.1"
@@ -1844,37 +1850,37 @@
                 "url": "http://jaspar2018.genereg.net/matrix/MA0037.3"
               }, {
                 "db": 0,
-                "idx": "167",
+                "idx": "166",
                 "id": "MA1188.1",
                 "alt": "At3g11280",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1188.1"
               }, {
                 "db": 0,
-                "idx": "213",
+                "idx": "211",
                 "id": "MA1399.1",
                 "alt": "At5g08520",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1399.1"
               }, {
                 "db": 0,
-                "idx": "166",
+                "idx": "165",
                 "id": "MA1186.1",
                 "alt": "At1g49010",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1186.1"
               }, {
                 "db": 0,
-                "idx": "168",
+                "idx": "167",
                 "id": "MA1192.1",
                 "alt": "At5g58900",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1192.1"
               }, {
                 "db": 0,
-                "idx": "170",
+                "idx": "169",
                 "id": "MA1194.1",
                 "alt": "AT3G10580",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1194.1"
               }, {
                 "db": 0,
-                "idx": "172",
+                "idx": "171",
                 "id": "MA1196.1",
                 "alt": "At5g05790",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1196.1"
@@ -1892,19 +1898,19 @@
                 "url": "http://jaspar2018.genereg.net/matrix/MA0289.1"
               }, {
                 "db": 0,
-                "idx": "112",
+                "idx": "110",
                 "id": "MA0766.1",
                 "alt": "GATA5",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0766.1"
               }, {
                 "db": 0,
-                "idx": "169",
+                "idx": "168",
                 "id": "MA1193.1",
                 "alt": "At2g38090",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1193.1"
               }, {
                 "db": 0,
-                "idx": "171",
+                "idx": "170",
                 "id": "MA1195.1",
                 "alt": "AT5G56840",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1195.1"
@@ -1922,13 +1928,13 @@
                 "url": "http://jaspar2018.genereg.net/matrix/MA0309.1"
               }, {
                 "db": 0,
-                "idx": "215",
+                "idx": "213",
                 "id": "MA1409.1",
                 "alt": "OsRR22",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1409.1"
               }, {
                 "db": 0,
-                "idx": "214",
+                "idx": "212",
                 "id": "MA1400.1",
                 "alt": "At1g19000",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1400.1"
@@ -2396,7 +2402,7 @@
               0, 1, 0, 1, 1, 0, 1, 4, 1, 0, 3, 2, 0, 1, 5, 2, 1, 0, 0, 4, 3,
               4, 2, 0, 1, 4, 4, 8, 5, 3, 3, 3, 4, 6, 2, 3, 4, 10, 4, 6, 2, 3,
               3, 5, 2, 4, 4, 2, 2, 0, 2, 2, 2, 7, 4, 7, 4, 7, 3, 5, 1, 2, 1,
-              5, 1, 2, 5, 1, 0, 5, 0, 6, 3, 0, 2, 0, 1, 0, 2, 1, 1, 3, 1, 3,
+              5, 1, 2, 5, 1, 0, 4, 0, 6, 3, 0, 2, 0, 1, 0, 2, 1, 1, 3, 1, 3,
               1, 1, 0, 2, 1, 4, 2, 0
             ],
             "sea_max_sites": 2,
@@ -2921,7 +2927,7 @@
             "alt": "STREME-3",
             "consensus": "GCGCATGCGCAC",
             "len": 12,
-            "sites": 82,
+            "sites": 85,
             "rank": 41,
             "sea_pvalue": "1.17e-014",
             "sea_evalue": "1.66e-011",
@@ -2947,25 +2953,25 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "56",
+                "idx": "55",
                 "id": "MA0506.1",
                 "alt": "NRF1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0506.1"
               }, {
                 "db": 0,
-                "idx": "67",
+                "idx": "66",
                 "id": "MA0565.1",
                 "alt": "FUS3",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0565.1"
               }, {
                 "db": 0,
-                "idx": "216",
+                "idx": "214",
                 "id": "MA1412.1",
                 "alt": "TSAR2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1412.1"
               }, {
                 "db": 0,
-                "idx": "131",
+                "idx": "128",
                 "id": "MA0963.1",
                 "alt": "BHLH78",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0963.1"
@@ -3590,7 +3596,7 @@
             "alt": "STREME-6",
             "consensus": "CCCCGCCCCCD",
             "len": 11,
-            "sites": 310,
+            "sites": 429,
             "rank": 53,
             "sea_pvalue": "5.76e-013",
             "sea_evalue": "8.20e-010",
@@ -3614,31 +3620,31 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "57",
+                "idx": "56",
                 "id": "MA0516.1",
                 "alt": "SP2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0516.1"
               }, {
                 "db": 0,
-                "idx": "12",
+                "idx": "11",
                 "id": "MA0079.3",
                 "alt": "SP1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0079.3"
               }, {
                 "db": 0,
-                "idx": "99",
+                "idx": "97",
                 "id": "MA0741.1",
                 "alt": "KLF16",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0741.1"
               }, {
                 "db": 0,
-                "idx": "100",
+                "idx": "98",
                 "id": "MA0746.1",
                 "alt": "SP3",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0746.1"
               }, {
                 "db": 0,
-                "idx": "101",
+                "idx": "99",
                 "id": "MA0747.1",
                 "alt": "SP8",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0747.1"
@@ -3650,175 +3656,175 @@
                 "url": "http://jaspar2018.genereg.net/matrix/MA0443.1"
               }, {
                 "db": 0,
-                "idx": "98",
+                "idx": "96",
                 "id": "MA0740.1",
                 "alt": "KLF14",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0740.1"
               }, {
                 "db": 0,
-                "idx": "94",
+                "idx": "92",
                 "id": "MA0685.1",
                 "alt": "SP4",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0685.1"
               }, {
                 "db": 0,
-                "idx": "75",
+                "idx": "72",
                 "id": "MA0599.1",
                 "alt": "KLF5",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0599.1"
               }, {
                 "db": 0,
-                "idx": "174",
+                "idx": "173",
                 "id": "MA1225.1",
                 "alt": "ERF5",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1225.1"
               }, {
                 "db": 0,
-                "idx": "192",
+                "idx": "191",
                 "id": "MA1264.1",
                 "alt": "ESE1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1264.1"
               }, {
                 "db": 0,
-                "idx": "104",
+                "idx": "102",
                 "id": "MA0753.1",
                 "alt": "ZNF740",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0753.1"
               }, {
                 "db": 0,
-                "idx": "176",
+                "idx": "175",
                 "id": "MA1228.1",
                 "alt": "AT4G18450",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1228.1"
               }, {
                 "db": 0,
-                "idx": "137",
+                "idx": "134",
                 "id": "MA1000.2",
                 "alt": "ERF105",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1000.2"
               }, {
                 "db": 0,
-                "idx": "181",
+                "idx": "180",
                 "id": "MA1240.1",
                 "alt": "ERF10",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1240.1"
               }, {
                 "db": 0,
-                "idx": "190",
+                "idx": "189",
                 "id": "MA1257.1",
                 "alt": "ERF9",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1257.1"
               }, {
                 "db": 0,
-                "idx": "179",
+                "idx": "178",
                 "id": "MA1236.1",
                 "alt": "ESE3",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1236.1"
               }, {
                 "db": 0,
-                "idx": "189",
+                "idx": "188",
                 "id": "MA1256.1",
                 "alt": "RAP212",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1256.1"
               }, {
                 "db": 0,
-                "idx": "180",
+                "idx": "179",
                 "id": "MA1239.1",
                 "alt": "ERF104",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1239.1"
               }, {
                 "db": 0,
-                "idx": "191",
+                "idx": "190",
                 "id": "MA1262.1",
                 "alt": "ERF2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1262.1"
               }, {
                 "db": 0,
-                "idx": "182",
+                "idx": "181",
                 "id": "MA1242.1",
                 "alt": "AT3G57600",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1242.1"
               }, {
                 "db": 0,
-                "idx": "177",
+                "idx": "176",
                 "id": "MA1231.1",
                 "alt": "ERF15",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1231.1"
               }, {
                 "db": 0,
-                "idx": "185",
+                "idx": "184",
                 "id": "MA1247.1",
                 "alt": "AT1G28160",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1247.1"
               }, {
                 "db": 0,
-                "idx": "186",
+                "idx": "185",
                 "id": "MA1250.1",
                 "alt": "AT1G75490",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1250.1"
               }, {
                 "db": 0,
-                "idx": "175",
+                "idx": "174",
                 "id": "MA1226.1",
                 "alt": "AT5G18450",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1226.1"
               }, {
                 "db": 0,
-                "idx": "173",
+                "idx": "172",
                 "id": "MA1221.1",
                 "alt": "RAP26",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1221.1"
               }, {
                 "db": 0,
-                "idx": "184",
+                "idx": "183",
                 "id": "MA1246.1",
                 "alt": "LEP",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1246.1"
               }, {
                 "db": 0,
-                "idx": "135",
+                "idx": "132",
                 "id": "MA0975.1",
                 "alt": "CRF2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0975.1"
               }, {
                 "db": 0,
-                "idx": "40",
+                "idx": "39",
                 "id": "MA0450.1",
                 "alt": "hkb",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0450.1"
               }, {
                 "db": 0,
-                "idx": "90",
+                "idx": "88",
                 "id": "MA0657.1",
                 "alt": "KLF13",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0657.1"
               }, {
                 "db": 0,
-                "idx": "188",
+                "idx": "187",
                 "id": "MA1255.1",
                 "alt": "AT1G22810",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1255.1"
               }, {
                 "db": 0,
-                "idx": "183",
+                "idx": "182",
                 "id": "MA1245.1",
                 "alt": "AT2G33710",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1245.1"
               }, {
                 "db": 0,
-                "idx": "97",
+                "idx": "95",
                 "id": "MA0733.1",
                 "alt": "EGR4",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0733.1"
               }, {
                 "db": 0,
-                "idx": "178",
+                "idx": "177",
                 "id": "MA1233.1",
                 "alt": "AT1G71450",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1233.1"
               }, {
                 "db": 0,
-                "idx": "187",
+                "idx": "186",
                 "id": "MA1252.1",
                 "alt": "PUCHI",
                 "url": "http://jaspar2018.genereg.net/matrix/MA1252.1"
@@ -3998,12 +4004,12 @@
           }, {
             "pgm": "streme",
             "db": -2,
-            "id": "5-CACTTCCTGKT",
-            "idx": "4",
-            "alt": "STREME-5",
+            "id": "4-CACTTCCTGKT",
+            "idx": "3",
+            "alt": "STREME-4",
             "consensus": "CACTTCCTGKT",
             "len": 11,
-            "sites": 87,
+            "sites": 96,
             "rank": 58,
             "sea_pvalue": "1.16e-011",
             "sea_evalue": "1.65e-008",
@@ -4028,19 +4034,19 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "102",
+                "idx": "100",
                 "id": "MA0750.2",
                 "alt": "ZBTB7A",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0750.2"
               }, {
                 "db": 0,
-                "idx": "85",
+                "idx": "83",
                 "id": "MA0641.1",
                 "alt": "ELF4",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0641.1"
               }, {
                 "db": 0,
-                "idx": "86",
+                "idx": "84",
                 "id": "MA0645.1",
                 "alt": "ETV6",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0645.1"
@@ -4052,91 +4058,91 @@
                 "url": "http://jaspar2018.genereg.net/matrix/MA0028.2"
               }, {
                 "db": 0,
-                "idx": "22",
+                "idx": "21",
                 "id": "MA0136.2",
                 "alt": "ELF5",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0136.2"
               }, {
                 "db": 0,
-                "idx": "43",
+                "idx": "42",
                 "id": "MA0473.2",
                 "alt": "ELF1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0473.2"
               }, {
                 "db": 0,
-                "idx": "11",
+                "idx": "10",
                 "id": "MA0076.2",
                 "alt": "ELK4",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0076.2"
               }, {
                 "db": 0,
-                "idx": "74",
+                "idx": "71",
                 "id": "MA0598.2",
                 "alt": "EHF",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0598.2"
               }, {
                 "db": 0,
-                "idx": "10",
+                "idx": "9",
                 "id": "MA0062.2",
                 "alt": "Gabpa",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0062.2"
               }, {
                 "db": 0,
-                "idx": "106",
+                "idx": "104",
                 "id": "MA0760.1",
                 "alt": "ERF",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0760.1"
               }, {
                 "db": 0,
-                "idx": "109",
+                "idx": "107",
                 "id": "MA0763.1",
                 "alt": "ETV3",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0763.1"
               }, {
                 "db": 0,
-                "idx": "105",
+                "idx": "103",
                 "id": "MA0759.1",
                 "alt": "ELK3",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0759.1"
               }, {
                 "db": 0,
-                "idx": "84",
+                "idx": "82",
                 "id": "MA0640.1",
                 "alt": "ELF3",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0640.1"
               }, {
                 "db": 0,
-                "idx": "26",
+                "idx": "25",
                 "id": "MA0156.2",
                 "alt": "FEV",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0156.2"
               }, {
                 "db": 0,
-                "idx": "45",
+                "idx": "44",
                 "id": "MA0475.2",
                 "alt": "FLI1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0475.2"
               }, {
                 "db": 0,
-                "idx": "44",
+                "idx": "43",
                 "id": "MA0474.2",
                 "alt": "ERG",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0474.2"
               }, {
                 "db": 0,
-                "idx": "18",
+                "idx": "17",
                 "id": "MA0098.3",
                 "alt": "ETS1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0098.3"
               }, {
                 "db": 0,
-                "idx": "107",
+                "idx": "105",
                 "id": "MA0761.1",
                 "alt": "ETV1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0761.1"
               }, {
                 "db": 0,
-                "idx": "110",
+                "idx": "108",
                 "id": "MA0764.1",
                 "alt": "ETV4",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0764.1"
@@ -4148,19 +4154,19 @@
                 "url": "http://jaspar2018.genereg.net/matrix/MA0026.1"
               }, {
                 "db": 0,
-                "idx": "13",
+                "idx": "12",
                 "id": "MA0080.4",
                 "alt": "SPI1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0080.4"
               }, {
                 "db": 0,
-                "idx": "125",
+                "idx": "123",
                 "id": "MA0916.1",
                 "alt": "Ets21C",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0916.1"
               }, {
                 "db": 0,
-                "idx": "108",
+                "idx": "106",
                 "id": "MA0762.1",
                 "alt": "ETV2",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0762.1"
@@ -4172,13 +4178,13 @@
                 "url": "http://jaspar2018.genereg.net/matrix/MA0305.1"
               }, {
                 "db": 0,
-                "idx": "111",
+                "idx": "109",
                 "id": "MA0765.1",
                 "alt": "ETV5",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0765.1"
               }, {
                 "db": 0,
-                "idx": "95",
+                "idx": "93",
                 "id": "MA0687.1",
                 "alt": "SPIC",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0687.1"
@@ -5130,7 +5136,7 @@
             "sea_total_sites": 258,
             "sea_site_distr": [
               5, 2, 2, 2, 1, 4, 3, 2, 3, 4, 3, 2, 2, 0, 1, 3, 2, 3, 2, 0, 4,
-              4, 1, 2, 2, 6, 1, 4, 3, 5, 2, 5, 3, 1, 3, 2, 2, 4, 4, 2, 3, 3,
+              4, 1, 2, 2, 6, 1, 4, 3, 5, 2, 5, 3, 1, 3, 2, 2, 4, 4, 2, 3, 2,
               4, 5, 5, 3, 3, 5, 3, 4, 4, 3, 3, 4, 1, 3, 2, 6, 6, 5, 1, 6, 4,
               3, 2, 1, 4, 1, 5, 1, 1, 3, 0, 1, 1, 1, 0, 2, 0, 2, 2, 5, 4, 1,
               2, 2, 1, 3, 4, 4, 1, 1, 3, 2
@@ -5370,8 +5376,7 @@
             "pgm_evalue": "3.76e-006",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0488.1",
-            "cluster": 8,
-            "seed_motif": 8,
+            "cluster": 14,
             "pwm": [
               [0.388258, 0.133155, 0.233403, 0.245183], 
               [0.339374, 0.140118, 0.237743, 0.282764], 
@@ -5614,8 +5619,8 @@
             "sea_qvalue": "7.78e-008",
             "pgm_evalue": "8.90e-014",
             "pgm_evalue_accurate": true,
-            "cluster": 9,
-            "seed_motif": 9,
+            "cluster": 8,
+            "seed_motif": 8,
             "pwm": [
               [0.217391, 0.043478, 0.739130, 0.000000], 
               [0.913043, 0.086957, 0.000000, 0.000000], 
@@ -5855,8 +5860,8 @@
             "sea_qvalue": "2.03e-007",
             "pgm_evalue": "2.70e-059",
             "pgm_evalue_accurate": true,
-            "cluster": 10,
-            "seed_motif": 10,
+            "cluster": 9,
+            "seed_motif": 9,
             "pwm": [
               [0.006494, 0.162338, 0.000000, 0.831169], 
               [0.116883, 0.000000, 0.136364, 0.746753], 
@@ -6239,8 +6244,8 @@
             "pgm_evalue": "7.62e-005",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0502.1",
-            "cluster": 11,
-            "seed_motif": 11,
+            "cluster": 10,
+            "seed_motif": 10,
             "pwm": [
               [0.422365, 0.225071, 0.282621, 0.0699432], 
               [0.40114, 0.25057, 0.153561, 0.194729], 
@@ -6639,8 +6644,8 @@
             "pgm_evalue": "1.44e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0117.2",
-            "cluster": 12,
-            "seed_motif": 12,
+            "cluster": 11,
+            "seed_motif": 11,
             "pwm": [
               [0.566649, 0.0797079, 0.149337, 0.204306], 
               [0.578825, 0.055455, 0.0728699, 0.292851], 
@@ -6725,7 +6730,7 @@
             "pgm_evalue": "1.90e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0492.1",
-            "cluster": 8,
+            "cluster": 14,
             "pwm": [
               [0.3404, 0.128631, 0.237757, 0.293212], 
               [0.399512, 0.0959831, 0.259314, 0.24519], 
@@ -6976,8 +6981,8 @@
             "pgm_evalue": "3.34e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0585.1",
-            "cluster": 13,
-            "seed_motif": 13,
+            "cluster": 12,
+            "seed_motif": 12,
             "pwm": [
               [0.323061, 0.169248, 0.230776, 0.276915], 
               [0.184621, 0.0923366, 0.138483, 0.584559], 
@@ -7254,628 +7259,6 @@
             "sea_max_sites": 2,
             "sea_site_hist": [0, 87, 8]
           }, {
-            "pgm": "streme",
-            "db": -2,
-            "id": "8-GGTCACGTGAYGS",
-            "idx": "7",
-            "alt": "STREME-8",
-            "consensus": "GGTCACGTGAYGS",
-            "len": 13,
-            "sites": 74,
-            "rank": 129,
-            "sea_pvalue": "4.85e-007",
-            "sea_evalue": "6.89e-004",
-            "sea_qvalue": "3.86e-006",
-            "pgm_evalue": "1.80e+000",
-            "pgm_evalue_accurate": true,
-            "cluster": 14,
-            "seed_motif": 14,
-            "pwm": [
-              [0.0147126, 0.0575967, 0.798929, 0.128762], 
-              [0.0717373, 0.100365, 0.827441, 0.000456389], 
-              [0.0432249, 0.086109, 0.0290843, 0.841582], 
-              [0.000456389, 0.81318, 0.157395, 0.0289687], 
-              [0.984143, 0.000571977, 0.0148282, 0.000456389], 
-              [0.000456389, 0.927234, 0.000571977, 0.0717373], 
-              [0.000456389, 0.0290843, 0.955747, 0.0147126], 
-              [0.0147126, 0.000571977, 0.000571977, 0.984143], 
-              [0.000456389, 0.171652, 0.81318, 0.0147126], 
-              [0.741788, 0.0290843, 0.171646, 0.0574811], 
-              [0.0147126, 0.5138, 0.200158, 0.271329], 
-              [0.0859989, 0.185908, 0.499538, 0.228555], 
-              [0.128762, 0.499549, 0.257183, 0.114506]
-            ],
-            "tomtom_matches": [
-              {
-                "db": 0,
-                "idx": "58",
-                "id": "MA0526.2",
-                "alt": "USF2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0526.2"
-              }, {
-                "db": 0,
-                "idx": "82",
-                "id": "MA0636.1",
-                "alt": "BHLHE41",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0636.1"
-              }, {
-                "db": 0,
-                "idx": "79",
-                "id": "MA0620.2",
-                "alt": "MITF",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0620.2"
-              }, {
-                "db": 0,
-                "idx": "15",
-                "id": "MA0093.2",
-                "alt": "USF1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0093.2"
-              }, {
-                "db": 0,
-                "idx": "117",
-                "id": "MA0828.1",
-                "alt": "SREBF2(var.2)",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0828.1"
-              }, {
-                "db": 0,
-                "idx": "118",
-                "id": "MA0829.1",
-                "alt": "Srebf1(var.2)",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0829.1"
-              }, {
-                "db": 0,
-                "idx": "36",
-                "id": "MA0409.1",
-                "alt": "TYE7",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0409.1"
-              }, {
-                "db": 0,
-                "idx": "92",
-                "id": "MA0663.1",
-                "alt": "MLX",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0663.1"
-              }, {
-                "db": 0,
-                "idx": "96",
-                "id": "MA0692.1",
-                "alt": "TFEB",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0692.1"
-              }, {
-                "db": 0,
-                "idx": "70",
-                "id": "MA0570.1",
-                "alt": "ABF1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0570.1"
-              }, {
-                "db": 0,
-                "idx": "76",
-                "id": "MA0603.1",
-                "alt": "Arntl",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0603.1"
-              }, {
-                "db": 0,
-                "idx": "42",
-                "id": "MA0464.2",
-                "alt": "BHLHE40",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0464.2"
-              }, {
-                "db": 0,
-                "idx": "93",
-                "id": "MA0664.1",
-                "alt": "MLXIPL",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0664.1"
-              }, {
-                "db": 0,
-                "idx": "149",
-                "id": "MA1108.1",
-                "alt": "MXI1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1108.1"
-              }, {
-                "db": 0,
-                "idx": "71",
-                "id": "MA0580.1",
-                "alt": "DYT1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0580.1"
-              }, {
-                "db": 0,
-                "idx": "209",
-                "id": "MA1360.1",
-                "alt": "bHLH74",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1360.1"
-              }, {
-                "db": 0,
-                "idx": "119",
-                "id": "MA0831.2",
-                "alt": "TFE3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0831.2"
-              }, {
-                "db": 0,
-                "idx": "77",
-                "id": "MA0608.1",
-                "alt": "Creb3l2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0608.1"
-              }, {
-                "db": 0,
-                "idx": "0",
-                "id": "MA0004.1",
-                "alt": "Arnt",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0004.1"
-              }, {
-                "db": 0,
-                "idx": "87",
-                "id": "MA0649.1",
-                "alt": "HEY2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0649.1"
-              }, {
-                "db": 0,
-                "idx": "28",
-                "id": "MA0281.1",
-                "alt": "CBF1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0281.1"
-              }, {
-                "db": 0,
-                "idx": "208",
-                "id": "MA1359.1",
-                "alt": "bHLH31",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1359.1"
-              }, {
-                "db": 0,
-                "idx": "133",
-                "id": "MA0965.1",
-                "alt": "BIM2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0965.1"
-              }, {
-                "db": 0,
-                "idx": "124",
-                "id": "MA0871.1",
-                "alt": "TFEC",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0871.1"
-              }, {
-                "db": 0,
-                "idx": "211",
-                "id": "MA1362.1",
-                "alt": "bHLH77",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1362.1"
-              }, {
-                "db": 0,
-                "idx": "63",
-                "id": "MA0552.1",
-                "alt": "PIF1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0552.1"
-              }, {
-                "db": 0,
-                "idx": "126",
-                "id": "MA0931.1",
-                "alt": "ABI5",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0931.1"
-              }, {
-                "db": 0,
-                "idx": "83",
-                "id": "MA0638.1",
-                "alt": "CREB3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0638.1"
-              }, {
-                "db": 0,
-                "idx": "24",
-                "id": "MA0147.3",
-                "alt": "MYC",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0147.3"
-              }, {
-                "db": 0,
-                "idx": "20",
-                "id": "MA0104.4",
-                "alt": "MYCN",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0104.4"
-              }, {
-                "db": 0,
-                "idx": "134",
-                "id": "MA0966.1",
-                "alt": "BIM3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0966.1"
-              }, {
-                "db": 0,
-                "idx": "201",
-                "id": "MA1344.1",
-                "alt": "bZIP28",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1344.1"
-              }, {
-                "db": 0,
-                "idx": "115",
-                "id": "MA0823.1",
-                "alt": "HEY1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0823.1"
-              }, {
-                "db": 0,
-                "idx": "65",
-                "id": "MA0561.1",
-                "alt": "PIF4",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0561.1"
-              }, {
-                "db": 0,
-                "idx": "197",
-                "id": "MA1338.1",
-                "alt": "AREB3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1338.1"
-              }, {
-                "db": 0,
-                "idx": "203",
-                "id": "MA1346.1",
-                "alt": "TGA10",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1346.1"
-              }, {
-                "db": 0,
-                "idx": "123",
-                "id": "MA0844.1",
-                "alt": "XBP1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0844.1"
-              }, {
-                "db": 0,
-                "idx": "116",
-                "id": "MA0825.1",
-                "alt": "MNT",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0825.1"
-              }, {
-                "db": 0,
-                "idx": "64",
-                "id": "MA0560.1",
-                "alt": "PIF3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0560.1"
-              }, {
-                "db": 0,
-                "idx": "138",
-                "id": "MA1011.1",
-                "alt": "PHYPADRAFT_72483",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1011.1"
-              }, {
-                "db": 0,
-                "idx": "120",
-                "id": "MA0839.1",
-                "alt": "CREB3L1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0839.1"
-              }, {
-                "db": 0,
-                "idx": "78",
-                "id": "MA0617.1",
-                "alt": "Id2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0617.1"
-              }, {
-                "db": 0,
-                "idx": "8",
-                "id": "MA0058.3",
-                "alt": "MAX",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0058.3"
-              }, {
-                "db": 0,
-                "idx": "127",
-                "id": "MA0941.1",
-                "alt": "ABF2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0941.1"
-              }, {
-                "db": 0,
-                "idx": "205",
-                "id": "MA1348.1",
-                "alt": "TGA9",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1348.1"
-              }, {
-                "db": 0,
-                "idx": "140",
-                "id": "MA1025.1",
-                "alt": "HBI1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1025.1"
-              }, {
-                "db": 0,
-                "idx": "136",
-                "id": "MA0988.1",
-                "alt": "PHYPADRAFT_143875",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0988.1"
-              }, {
-                "db": 0,
-                "idx": "194",
-                "id": "MA1335.1",
-                "alt": "TGA4",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1335.1"
-              }, {
-                "db": 0,
-                "idx": "206",
-                "id": "MA1349.1",
-                "alt": "bZIP16",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1349.1"
-              }, {
-                "db": 0,
-                "idx": "204",
-                "id": "MA1347.1",
-                "alt": "bZIP68",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1347.1"
-              }, {
-                "db": 0,
-                "idx": "165",
-                "id": "MA1145.1",
-                "alt": "FOSL2::JUND(var.2)",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1145.1"
-              }, {
-                "db": 0,
-                "idx": "198",
-                "id": "MA1340.1",
-                "alt": "bZIP3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1340.1"
-              }, {
-                "db": 0,
-                "idx": "66",
-                "id": "MA0562.1",
-                "alt": "PIF5",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0562.1"
-              }, {
-                "db": 0,
-                "idx": "145",
-                "id": "MA1074.1",
-                "alt": "UNE10",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1074.1"
-              }, {
-                "db": 0,
-                "idx": "1",
-                "id": "MA0018.3",
-                "alt": "CREB1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0018.3"
-              }, {
-                "db": 0,
-                "idx": "141",
-                "id": "MA1061.1",
-                "alt": "SPT",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1061.1"
-              }, {
-                "db": 0,
-                "idx": "210",
-                "id": "MA1361.1",
-                "alt": "bHLH18",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1361.1"
-              }, {
-                "db": 0,
-                "idx": "81",
-                "id": "MA0626.1",
-                "alt": "Npas2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0626.1"
-              }, {
-                "db": 0,
-                "idx": "80",
-                "id": "MA0622.1",
-                "alt": "Mlxip",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0622.1"
-              }, {
-                "db": 0,
-                "idx": "62",
-                "id": "MA0551.1",
-                "alt": "HY5",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0551.1"
-              }, {
-                "db": 0,
-                "idx": "139",
-                "id": "MA1021.1",
-                "alt": "PHYPADRAFT_48267",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1021.1"
-              }, {
-                "db": 0,
-                "idx": "35",
-                "id": "MA0376.1",
-                "alt": "RTG3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0376.1"
-              }, {
-                "db": 0,
-                "idx": "132",
-                "id": "MA0964.1",
-                "alt": "BIM1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0964.1"
-              }, {
-                "db": 0,
-                "idx": "200",
-                "id": "MA1342.1",
-                "alt": "bZIP50",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1342.1"
-              }, {
-                "db": 0,
-                "idx": "156",
-                "id": "MA1133.1",
-                "alt": "JUN::JUNB(var.2)",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1133.1"
-              }, {
-                "db": 0,
-                "idx": "195",
-                "id": "MA1336.1",
-                "alt": "TGA3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1336.1"
-              }, {
-                "db": 0,
-                "idx": "17",
-                "id": "MA0097.1",
-                "alt": "bZIP911",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0097.1"
-              }, {
-                "db": 0,
-                "idx": "207",
-                "id": "MA1351.1",
-                "alt": "GBF3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1351.1"
-              }, {
-                "db": 0,
-                "idx": "34",
-                "id": "MA0310.1",
-                "alt": "HAC1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0310.1"
-              }, {
-                "db": 0,
-                "idx": "128",
-                "id": "MA0956.1",
-                "alt": "BEE2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0956.1"
-              }, {
-                "db": 0,
-                "idx": "130",
-                "id": "MA0960.1",
-                "alt": "BHLH104",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0960.1"
-              }, {
-                "db": 0,
-                "idx": "114",
-                "id": "MA0821.1",
-                "alt": "HES5",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0821.1"
-              }, {
-                "db": 0,
-                "idx": "39",
-                "id": "MA0449.1",
-                "alt": "h",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0449.1"
-              }, {
-                "db": 0,
-                "idx": "161",
-                "id": "MA1139.1",
-                "alt": "FOSL2::JUNB(var.2)",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1139.1"
-              }, {
-                "db": 0,
-                "idx": "199",
-                "id": "MA1341.1",
-                "alt": "bZIP53",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1341.1"
-              }, {
-                "db": 0,
-                "idx": "193",
-                "id": "MA1334.1",
-                "alt": "GBF6",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1334.1"
-              }, {
-                "db": 0,
-                "idx": "61",
-                "id": "MA0549.1",
-                "alt": "BZR2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0549.1"
-              }, {
-                "db": 0,
-                "idx": "72",
-                "id": "MA0588.1",
-                "alt": "TGA1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0588.1"
-              }, {
-                "db": 0,
-                "idx": "121",
-                "id": "MA0840.1",
-                "alt": "Creb5",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0840.1"
-              }, {
-                "db": 0,
-                "idx": "151",
-                "id": "MA1127.1",
-                "alt": "FOSB::JUN",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1127.1"
-              }, {
-                "db": 0,
-                "idx": "217",
-                "id": "MA1417.1",
-                "alt": "O2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1417.1"
-              }, {
-                "db": 0,
-                "idx": "143",
-                "id": "MA1069.1",
-                "alt": "TGA6",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1069.1"
-              }, {
-                "db": 0,
-                "idx": "150",
-                "id": "MA1126.1",
-                "alt": "FOS::JUN(var.2)",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1126.1"
-              }, {
-                "db": 0,
-                "idx": "142",
-                "id": "MA1068.1",
-                "alt": "TGA2",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1068.1"
-              }, {
-                "db": 0,
-                "idx": "154",
-                "id": "MA1131.1",
-                "alt": "FOSL2::JUN(var.2)",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1131.1"
-              }, {
-                "db": 0,
-                "idx": "89",
-                "id": "MA0656.1",
-                "alt": "JDP2(var.2)",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0656.1"
-              }, {
-                "db": 0,
-                "idx": "196",
-                "id": "MA1337.1",
-                "alt": "bZIP44",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1337.1"
-              }, {
-                "db": 0,
-                "idx": "21",
-                "id": "MA0128.1",
-                "alt": "EmBP-1",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0128.1"
-              }, {
-                "db": 0,
-                "idx": "68",
-                "id": "MA0568.1",
-                "alt": "MYC3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0568.1"
-              }, {
-                "db": 0,
-                "idx": "69",
-                "id": "MA0569.1",
-                "alt": "MYC4",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0569.1"
-              }, {
-                "db": 0,
-                "idx": "9",
-                "id": "MA0059.1",
-                "alt": "MAX::MYC",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0059.1"
-              }, {
-                "db": 0,
-                "idx": "202",
-                "id": "MA1345.1",
-                "alt": "bZIP48",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1345.1"
-              }, {
-                "db": 0,
-                "idx": "129",
-                "id": "MA0957.1",
-                "alt": "BHLH3",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0957.1"
-              }, {
-                "db": 0,
-                "idx": "113",
-                "id": "MA0819.1",
-                "alt": "CLOCK",
-                "url": "http://jaspar2018.genereg.net/matrix/MA0819.1"
-              }, {
-                "db": 0,
-                "idx": "212",
-                "id": "MA1364.1",
-                "alt": "PIF7",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1364.1"
-              }, {
-                "db": 0,
-                "idx": "144",
-                "id": "MA1070.1",
-                "alt": "TGA7",
-                "url": "http://jaspar2018.genereg.net/matrix/MA1070.1"
-              }
-            ],
-            "sea_total_sites": 73,
-            "sea_site_distr": [
-              0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1,
-              1, 2, 1, 0, 0, 0, 2, 2, 2, 0, 1, 1, 1, 1, 2, 2, 2, 0, 1, 0, 2,
-              1, 1, 2, 2, 1, 0, 1, 0, 1, 1, 0, 2, 1, 1, 1, 0, 0, 1, 1, 0, 4,
-              0, 1, 0, 1, 0, 0, 2, 0, 0, 1, 0, 3, 0, 1, 3, 0, 1, 0, 0, 0, 1,
-              1, 1, 1, 0
-            ],
-            "sea_max_sites": 7,
-            "sea_site_hist": [0, 98, 62, 9, 5, 3, 0, 1],
-            "fimo_gff": "fimo_out_9/fimo.gff"
-          }, {
             "pgm": "sea",
             "db": 0,
             "id": "MA1203.1",
@@ -7883,14 +7266,14 @@
             "consensus": "TKCCAAAAATGGMAA",
             "len": 15,
             "sites": 42,
-            "rank": 130,
+            "rank": 129,
             "sea_pvalue": "5.00e-007",
             "sea_evalue": "7.10e-004",
-            "sea_qvalue": "3.95e-006",
+            "sea_qvalue": "3.98e-006",
             "pgm_evalue": "7.10e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1203.1",
-            "cluster": 13,
+            "cluster": 12,
             "pwm": [
               [0.15243, 0.0100545, 0.0653306, 0.772185], 
               [0.157455, 0.0552797, 0.324957, 0.462308], 
@@ -7927,10 +7310,10 @@
             "consensus": "GRTGACGTMAT",
             "len": 11,
             "sites": 74,
-            "rank": 131,
+            "rank": 130,
             "sea_pvalue": "6.10e-007",
             "sea_evalue": "8.67e-004",
-            "sea_qvalue": "4.78e-006",
+            "sea_qvalue": "4.82e-006",
             "pgm_evalue": "8.67e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1131.1",
@@ -7967,10 +7350,10 @@
             "consensus": "GATAA",
             "len": 5,
             "sites": 430,
-            "rank": 132,
+            "rank": 131,
             "sea_pvalue": "6.41e-007",
             "sea_evalue": "9.11e-004",
-            "sea_qvalue": "4.99e-006",
+            "sea_qvalue": "5.03e-006",
             "pgm_evalue": "9.11e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0307.1",
@@ -8001,10 +7384,10 @@
             "consensus": "RTCACGTGAT",
             "len": 10,
             "sites": 195,
-            "rank": 133,
+            "rank": 132,
             "sea_pvalue": "6.47e-007",
             "sea_evalue": "9.19e-004",
-            "sea_qvalue": "5.00e-006",
+            "sea_qvalue": "5.03e-006",
             "pgm_evalue": "9.19e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0664.1",
@@ -8040,14 +7423,14 @@
             "consensus": "DWWNTGCTGAC",
             "len": 11,
             "sites": 205,
-            "rank": 134,
+            "rank": 133,
             "sea_pvalue": "6.75e-007",
             "sea_evalue": "9.60e-004",
-            "sea_qvalue": "5.18e-006",
+            "sea_qvalue": "5.22e-006",
             "pgm_evalue": "9.60e-004",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0842.1",
-            "cluster": 12,
+            "cluster": 11,
             "pwm": [
               [0.389043, 0.133426, 0.212236, 0.265296], 
               [0.439088, 0.105063, 0.151201, 0.304648], 
@@ -8064,7 +7447,7 @@
             "tomtom_matches": [],
             "sea_total_sites": 213,
             "sea_site_distr": [
-              4, 0, 3, 1, 1, 1, 1, 0, 4, 1, 1, 1, 1, 0, 1, 1, 0, 2, 1, 0, 5,
+              4, 0, 3, 1, 1, 1, 1, 0, 4, 0, 1, 1, 1, 0, 1, 1, 0, 2, 1, 0, 5,
               1, 2, 2, 1, 2, 3, 2, 3, 6, 2, 6, 3, 8, 1, 2, 3, 1, 2, 2, 7, 8,
               3, 2, 4, 4, 8, 3, 5, 4, 4, 4, 0, 4, 2, 2, 4, 4, 6, 1, 4, 1, 7,
               1, 1, 2, 0, 3, 2, 1, 2, 3, 1, 5, 1, 4, 2, 1, 1, 2, 0, 0, 1, 2,
@@ -8080,10 +7463,10 @@
             "consensus": "GCCACGTGD",
             "len": 9,
             "sites": 120,
-            "rank": 135,
+            "rank": 134,
             "sea_pvalue": "7.18e-007",
             "sea_evalue": "1.02e-003",
-            "sea_qvalue": "5.47e-006",
+            "sea_qvalue": "5.51e-006",
             "pgm_evalue": "1.02e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0608.1",
@@ -8118,10 +7501,10 @@
             "consensus": "CACGTGAY",
             "len": 8,
             "sites": 83,
-            "rank": 136,
+            "rank": 135,
             "sea_pvalue": "7.57e-007",
             "sea_evalue": "1.08e-003",
-            "sea_qvalue": "5.72e-006",
+            "sea_qvalue": "5.76e-006",
             "pgm_evalue": "1.08e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0831.2",
@@ -8155,14 +7538,14 @@
             "consensus": "MYAAAAAWRGAAA",
             "len": 13,
             "sites": 65,
-            "rank": 137,
+            "rank": 136,
             "sea_pvalue": "8.29e-007",
             "sea_evalue": "1.18e-003",
-            "sea_qvalue": "6.18e-006",
+            "sea_qvalue": "6.23e-006",
             "pgm_evalue": "1.18e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0940.1",
-            "cluster": 10,
+            "cluster": 9,
             "pwm": [
               [0.452527, 0.492601, 0.0197306, 0.0351432], 
               [0.051789, 0.580146, 0.0240456, 0.344019], 
@@ -8197,10 +7580,10 @@
             "consensus": "ACCGGAAGTD",
             "len": 10,
             "sites": 330,
-            "rank": 138,
+            "rank": 137,
             "sea_pvalue": "8.30e-007",
             "sea_evalue": "1.18e-003",
-            "sea_qvalue": "6.18e-006",
+            "sea_qvalue": "6.23e-006",
             "pgm_evalue": "1.18e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0761.1",
@@ -8236,10 +7619,10 @@
             "consensus": "NATGACGTCAYH",
             "len": 12,
             "sites": 32,
-            "rank": 139,
+            "rank": 138,
             "sea_pvalue": "8.77e-007",
             "sea_evalue": "1.25e-003",
-            "sea_qvalue": "6.49e-006",
+            "sea_qvalue": "6.53e-006",
             "pgm_evalue": "1.25e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0840.1",
@@ -8277,14 +7660,14 @@
             "consensus": "VKTWCCAWWWATAGWWMN",
             "len": 18,
             "sites": 63,
-            "rank": 140,
+            "rank": 139,
             "sea_pvalue": "9.48e-007",
             "sea_evalue": "1.35e-003",
-            "sea_qvalue": "6.96e-006",
+            "sea_qvalue": "7.01e-006",
             "pgm_evalue": "1.35e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0001.2",
-            "cluster": 13,
+            "cluster": 12,
             "pwm": [
               [0.231578, 0.30526, 0.357887, 0.105275], 
               [0.168427, 0.0947563, 0.30526, 0.431557], 
@@ -8323,10 +7706,10 @@
             "consensus": "GCACGTGK",
             "len": 8,
             "sites": 94,
-            "rank": 141,
+            "rank": 140,
             "sea_pvalue": "1.17e-006",
             "sea_evalue": "1.67e-003",
-            "sea_qvalue": "8.53e-006",
+            "sea_qvalue": "8.59e-006",
             "pgm_evalue": "1.67e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0962.1",
@@ -8360,10 +7743,10 @@
             "consensus": "GGCACGTGCC",
             "len": 10,
             "sites": 74,
-            "rank": 142,
+            "rank": 141,
             "sea_pvalue": "1.18e-006",
             "sea_evalue": "1.67e-003",
-            "sea_qvalue": "8.53e-006",
+            "sea_qvalue": "8.59e-006",
             "pgm_evalue": "1.67e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0960.1",
@@ -8399,10 +7782,10 @@
             "consensus": "WACCCGGAAGTA",
             "len": 12,
             "sites": 447,
-            "rank": 143,
+            "rank": 142,
             "sea_pvalue": "1.19e-006",
             "sea_evalue": "1.69e-003",
-            "sea_qvalue": "8.55e-006",
+            "sea_qvalue": "8.61e-006",
             "pgm_evalue": "1.69e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0598.2",
@@ -8440,10 +7823,10 @@
             "consensus": "ACCGGAAGTD",
             "len": 10,
             "sites": 337,
-            "rank": 144,
+            "rank": 143,
             "sea_pvalue": "1.35e-006",
             "sea_evalue": "1.92e-003",
-            "sea_qvalue": "9.66e-006",
+            "sea_qvalue": "9.72e-006",
             "pgm_evalue": "1.92e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0759.1",
@@ -8479,10 +7862,10 @@
             "consensus": "TCACGTGS",
             "len": 8,
             "sites": 57,
-            "rank": 145,
+            "rank": 144,
             "sea_pvalue": "1.37e-006",
             "sea_evalue": "1.95e-003",
-            "sea_qvalue": "9.72e-006",
+            "sea_qvalue": "9.79e-006",
             "pgm_evalue": "1.95e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0562.1",
@@ -8516,10 +7899,10 @@
             "consensus": "TGMTGACGTCAYHHHHY",
             "len": 17,
             "sites": 55,
-            "rank": 146,
+            "rank": 145,
             "sea_pvalue": "1.53e-006",
             "sea_evalue": "2.18e-003",
-            "sea_qvalue": "1.08e-005",
+            "sea_qvalue": "1.09e-005",
             "pgm_evalue": "2.18e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1342.1",
@@ -8561,10 +7944,10 @@
             "consensus": "RTGACGTMAY",
             "len": 10,
             "sites": 203,
-            "rank": 147,
+            "rank": 146,
             "sea_pvalue": "1.56e-006",
             "sea_evalue": "2.22e-003",
-            "sea_qvalue": "1.09e-005",
+            "sea_qvalue": "1.10e-005",
             "pgm_evalue": "2.22e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1143.1",
@@ -8600,10 +7983,10 @@
             "consensus": "MSCGGAAGTR",
             "len": 10,
             "sites": 70,
-            "rank": 148,
+            "rank": 147,
             "sea_pvalue": "1.62e-006",
             "sea_evalue": "2.31e-003",
-            "sea_qvalue": "1.13e-005",
+            "sea_qvalue": "1.14e-005",
             "pgm_evalue": "2.31e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0645.1",
@@ -8639,7 +8022,7 @@
             "consensus": "MCGCCCACGCA",
             "len": 11,
             "sites": 502,
-            "rank": 149,
+            "rank": 148,
             "sea_pvalue": "1.94e-006",
             "sea_evalue": "2.75e-003",
             "sea_qvalue": "1.34e-005",
@@ -8663,8 +8046,8 @@
             "tomtom_matches": [],
             "sea_total_sites": 570,
             "sea_site_distr": [
-              9, 9, 9, 7, 4, 7, 5, 5, 6, 6, 4, 8, 4, 3, 1, 10, 7, 4, 8, 3, 7,
-              13, 2, 3, 2, 6, 9, 9, 9, 5, 4, 8, 3, 8, 9, 7, 9, 2, 4, 7, 6, 6,
+              9, 9, 9, 7, 4, 7, 5, 5, 6, 6, 4, 8, 4, 3, 1, 10, 7, 4, 8, 3, 6,
+              13, 2, 3, 2, 6, 9, 9, 9, 5, 4, 8, 3, 7, 9, 7, 9, 2, 4, 7, 6, 6,
               10, 9, 13, 8, 8, 4, 10, 11, 9, 3, 11, 7, 10, 5, 10, 7, 4, 9, 10,
               6, 7, 9, 5, 1, 5, 6, 5, 2, 7, 9, 4, 11, 4, 2, 9, 7, 4, 3, 5, 6,
               6, 4, 3, 5, 4, 4, 5, 7
@@ -8679,14 +8062,14 @@
             "consensus": "RRCCAATCAGM",
             "len": 11,
             "sites": 74,
-            "rank": 150,
+            "rank": 149,
             "sea_pvalue": "2.21e-006",
             "sea_evalue": "3.15e-003",
-            "sea_qvalue": "1.52e-005",
+            "sea_qvalue": "1.53e-005",
             "pgm_evalue": "3.15e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0060.3",
-            "cluster": 11,
+            "cluster": 10,
             "pwm": [
               [0.393161, 0.156891, 0.376166, 0.0737823], 
               [0.398756, 0.0837314, 0.385078, 0.132435], 
@@ -8719,10 +8102,10 @@
             "consensus": "GMTGACGTCAY",
             "len": 11,
             "sites": 50,
-            "rank": 151,
+            "rank": 150,
             "sea_pvalue": "2.97e-006",
             "sea_evalue": "4.23e-003",
-            "sea_qvalue": "2.03e-005",
+            "sea_qvalue": "2.04e-005",
             "pgm_evalue": "4.23e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1348.1",
@@ -8759,10 +8142,10 @@
             "consensus": "DBCCACGTGR",
             "len": 10,
             "sites": 68,
-            "rank": 152,
+            "rank": 151,
             "sea_pvalue": "3.65e-006",
             "sea_evalue": "5.19e-003",
-            "sea_qvalue": "2.47e-005",
+            "sea_qvalue": "2.49e-005",
             "pgm_evalue": "5.19e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0560.1",
@@ -8783,7 +8166,7 @@
             "sea_total_sites": 190,
             "sea_site_distr": [
               3, 0, 0, 0, 0, 1, 1, 3, 3, 0, 3, 0, 4, 3, 0, 2, 2, 4, 2, 2, 0,
-              2, 3, 2, 3, 2, 0, 2, 3, 2, 3, 0, 2, 3, 3, 2, 6, 5, 3, 3, 2, 3,
+              2, 3, 2, 3, 2, 0, 2, 3, 2, 3, 0, 2, 3, 2, 2, 6, 5, 3, 3, 2, 3,
               0, 5, 3, 4, 3, 0, 3, 3, 1, 1, 1, 2, 4, 1, 3, 2, 2, 2, 2, 2, 6,
               3, 3, 3, 0, 4, 1, 2, 0, 2, 1, 1, 3, 3, 0, 3, 1, 2, 2, 0, 2, 0,
               3, 1, 2, 1, 3, 3, 4
@@ -8798,10 +8181,10 @@
             "consensus": "NRTGACGTCA",
             "len": 10,
             "sites": 63,
-            "rank": 153,
+            "rank": 152,
             "sea_pvalue": "3.91e-006",
             "sea_evalue": "5.56e-003",
-            "sea_qvalue": "2.63e-005",
+            "sea_qvalue": "2.65e-005",
             "pgm_evalue": "5.56e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1070.1",
@@ -8837,15 +8220,15 @@
             "consensus": "THAGTTTCRKTTTCY",
             "len": 15,
             "sites": 102,
-            "rank": 154,
+            "rank": 153,
             "sea_pvalue": "4.10e-006",
             "sea_evalue": "5.83e-003",
-            "sea_qvalue": "2.74e-005",
+            "sea_qvalue": "2.76e-005",
             "pgm_evalue": "5.83e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0517.1",
-            "cluster": 15,
-            "seed_motif": 15,
+            "cluster": 13,
+            "seed_motif": 13,
             "pwm": [
               [0.111292, 0.101616, 0.124196, 0.662896], 
               [0.241935, 0.370967, 0.135486, 0.251613], 
@@ -8882,10 +8265,10 @@
             "consensus": "DRTGACGTCATHNDTN",
             "len": 16,
             "sites": 86,
-            "rank": 155,
+            "rank": 154,
             "sea_pvalue": "4.20e-006",
             "sea_evalue": "5.98e-003",
-            "sea_qvalue": "2.79e-005",
+            "sea_qvalue": "2.81e-005",
             "pgm_evalue": "5.98e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1126.1",
@@ -8927,10 +8310,10 @@
             "consensus": "AAAAAGCGGAAGTW",
             "len": 14,
             "sites": 69,
-            "rank": 156,
+            "rank": 155,
             "sea_pvalue": "4.60e-006",
             "sea_evalue": "6.54e-003",
-            "sea_qvalue": "3.03e-005",
+            "sea_qvalue": "3.05e-005",
             "pgm_evalue": "6.54e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0080.4",
@@ -8970,10 +8353,10 @@
             "consensus": "ATGACGTCAT",
             "len": 10,
             "sites": 54,
-            "rank": 157,
+            "rank": 156,
             "sea_pvalue": "5.21e-006",
             "sea_evalue": "7.41e-003",
-            "sea_qvalue": "3.42e-005",
+            "sea_qvalue": "3.44e-005",
             "pgm_evalue": "7.41e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1129.1",
@@ -9009,10 +8392,10 @@
             "consensus": "NGCACGTGCD",
             "len": 10,
             "sites": 67,
-            "rank": 158,
+            "rank": 157,
             "sea_pvalue": "5.44e-006",
             "sea_evalue": "7.73e-003",
-            "sea_qvalue": "3.52e-005",
+            "sea_qvalue": "3.54e-005",
             "pgm_evalue": "7.73e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1411.1",
@@ -9048,10 +8431,10 @@
             "consensus": "RTGACGTCAY",
             "len": 10,
             "sites": 94,
-            "rank": 159,
+            "rank": 158,
             "sea_pvalue": "5.47e-006",
             "sea_evalue": "7.78e-003",
-            "sea_qvalue": "3.52e-005",
+            "sea_qvalue": "3.54e-005",
             "pgm_evalue": "7.78e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1140.1",
@@ -9087,10 +8470,10 @@
             "consensus": "CRCGTKWWHCACGTGKN",
             "len": 17,
             "sites": 94,
-            "rank": 159,
+            "rank": 158,
             "sea_pvalue": "5.47e-006",
             "sea_evalue": "7.78e-003",
-            "sea_qvalue": "3.52e-005",
+            "sea_qvalue": "3.54e-005",
             "pgm_evalue": "7.78e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1361.1",
@@ -9132,10 +8515,10 @@
             "consensus": "AMCCGGATGTR",
             "len": 11,
             "sites": 231,
-            "rank": 160,
+            "rank": 159,
             "sea_pvalue": "5.52e-006",
             "sea_evalue": "7.85e-003",
-            "sea_qvalue": "3.53e-005",
+            "sea_qvalue": "3.55e-005",
             "pgm_evalue": "7.85e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0686.1",
@@ -9172,14 +8555,14 @@
             "consensus": "TTWCCAAAAAWRGWAAAW",
             "len": 18,
             "sites": 62,
-            "rank": 161,
+            "rank": 160,
             "sea_pvalue": "5.90e-006",
             "sea_evalue": "8.40e-003",
-            "sea_qvalue": "3.75e-005",
+            "sea_qvalue": "3.77e-005",
             "pgm_evalue": "8.40e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1204.1",
-            "cluster": 13,
+            "cluster": 12,
             "pwm": [
               [0.269404, 0.0137111, 1.2698e-05, 0.716872], 
               [0.0411043, 1.2698e-05, 0.00914428, 0.949739], 
@@ -9218,10 +8601,10 @@
             "consensus": "ACCGGAAGTR",
             "len": 10,
             "sites": 319,
-            "rank": 162,
+            "rank": 161,
             "sea_pvalue": "6.27e-006",
             "sea_evalue": "8.91e-003",
-            "sea_qvalue": "3.96e-005",
+            "sea_qvalue": "3.98e-005",
             "pgm_evalue": "8.91e-003",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0028.2",
@@ -9257,14 +8640,14 @@
             "consensus": "HWTWCCAWAWWTRGWAAK",
             "len": 18,
             "sites": 74,
-            "rank": 163,
+            "rank": 162,
             "sea_pvalue": "7.27e-006",
             "sea_evalue": "1.03e-002",
-            "sea_qvalue": "4.56e-005",
+            "sea_qvalue": "4.59e-005",
             "pgm_evalue": "1.03e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0584.1",
-            "cluster": 13,
+            "cluster": 12,
             "pwm": [
               [0.2745, 0.294115, 0.137283, 0.294104], 
               [0.2745, 0.117678, 0.196094, 0.411728], 
@@ -9303,10 +8686,10 @@
             "consensus": "NATGACGTCA",
             "len": 10,
             "sites": 44,
-            "rank": 164,
+            "rank": 163,
             "sea_pvalue": "9.11e-006",
             "sea_evalue": "1.30e-002",
-            "sea_qvalue": "5.65e-005",
+            "sea_qvalue": "5.68e-005",
             "pgm_evalue": "1.30e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1069.1",
@@ -9342,10 +8725,10 @@
             "consensus": "DWTGMTGACGTCAYH",
             "len": 15,
             "sites": 44,
-            "rank": 164,
+            "rank": 163,
             "sea_pvalue": "9.11e-006",
             "sea_evalue": "1.30e-002",
-            "sea_qvalue": "5.65e-005",
+            "sea_qvalue": "5.68e-005",
             "pgm_evalue": "1.30e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1346.1",
@@ -9386,14 +8769,14 @@
             "consensus": "WNWWDCCMAAAATRGAAAGWW",
             "len": 21,
             "sites": 64,
-            "rank": 165,
+            "rank": 164,
             "sea_pvalue": "9.55e-006",
             "sea_evalue": "1.36e-002",
-            "sea_qvalue": "5.89e-005",
+            "sea_qvalue": "5.92e-005",
             "pgm_evalue": "1.36e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0558.1",
-            "cluster": 13,
+            "cluster": 12,
             "pwm": [
               [0.439992, 0.160004, 0.16364, 0.236363], 
               [0.327269, 0.22182, 0.229093, 0.221818], 
@@ -9435,10 +8818,10 @@
             "consensus": "AWYCTTATCTTHWY",
             "len": 14,
             "sites": 475,
-            "rank": 166,
+            "rank": 165,
             "sea_pvalue": "1.18e-005",
             "sea_evalue": "1.68e-002",
-            "sea_qvalue": "7.23e-005",
+            "sea_qvalue": "7.27e-005",
             "pgm_evalue": "1.68e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1188.1",
@@ -9478,10 +8861,10 @@
             "consensus": "DATGACGTCATH",
             "len": 12,
             "sites": 80,
-            "rank": 167,
+            "rank": 166,
             "sea_pvalue": "1.24e-005",
             "sea_evalue": "1.77e-002",
-            "sea_qvalue": "7.57e-005",
+            "sea_qvalue": "7.62e-005",
             "pgm_evalue": "1.77e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1139.1",
@@ -9519,10 +8902,10 @@
             "consensus": "ACCGGAAGTR",
             "len": 10,
             "sites": 158,
-            "rank": 168,
+            "rank": 167,
             "sea_pvalue": "1.33e-005",
             "sea_evalue": "1.89e-002",
-            "sea_qvalue": "8.04e-005",
+            "sea_qvalue": "8.08e-005",
             "pgm_evalue": "1.89e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0763.1",
@@ -9558,10 +8941,10 @@
             "consensus": "RRCACGTGTHWAAWDTD",
             "len": 17,
             "sites": 217,
-            "rank": 169,
+            "rank": 168,
             "sea_pvalue": "1.46e-005",
             "sea_evalue": "2.08e-002",
-            "sea_qvalue": "8.80e-005",
+            "sea_qvalue": "8.85e-005",
             "pgm_evalue": "2.08e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA1207.1",
@@ -9603,10 +8986,10 @@
             "consensus": "GCACGTGA",
             "len": 8,
             "sites": 133,
-            "rank": 170,
+            "rank": 169,
             "sea_pvalue": "1.51e-005",
             "sea_evalue": "2.15e-002",
-            "sea_qvalue": "9.07e-005",
+            "sea_qvalue": "9.12e-005",
             "pgm_evalue": "2.15e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0281.1",
@@ -9632,6 +9015,616 @@
             ],
             "sea_max_sites": 3,
             "sea_site_hist": [0, 122, 10, 1]
+          }, {
+            "pgm": "streme",
+            "db": -2,
+            "id": "8-GGTCACGTGABBS",
+            "idx": "7",
+            "alt": "STREME-8",
+            "consensus": "GGTCACGTGABBS",
+            "len": 13,
+            "sites": 62,
+            "rank": 170,
+            "sea_pvalue": "1.76e-005",
+            "sea_evalue": "2.50e-002",
+            "sea_qvalue": "1.05e-004",
+            "pgm_evalue": "2.74e+000",
+            "pgm_evalue_accurate": true,
+            "cluster": 14,
+            "seed_motif": 14,
+            "pwm": [
+              [0.000491415, 0.0466667, 0.798848, 0.153994], 
+              [0.0465422, 0.108068, 0.844899, 0.000491415], 
+              [0.031192, 0.108068, 0.0159661, 0.844774], 
+              [0.000491415, 0.768135, 0.230882, 0.000491415], 
+              [0.998277, 0.000615874, 0.000615874, 0.000491415], 
+              [0.000491415, 0.92165, 0.000615874, 0.0772428], 
+              [0.000491415, 0.000615874, 0.998401, 0.000491415], 
+              [0.000491415, 0.000615874, 0.000615874, 0.998277], 
+              [0.000491415, 0.230882, 0.768135, 0.000491415], 
+              [0.768023, 0.0159661, 0.184819, 0.031192], 
+              [0.0158417, 0.430429, 0.24622, 0.307509], 
+              [0.0925989, 0.230882, 0.430424, 0.246096], 
+              [0.138644, 0.415085, 0.307621, 0.13865]
+            ],
+            "tomtom_matches": [
+              {
+                "db": 0,
+                "idx": "57",
+                "id": "MA0526.2",
+                "alt": "USF2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0526.2"
+              }, {
+                "db": 0,
+                "idx": "14",
+                "id": "MA0093.2",
+                "alt": "USF1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0093.2"
+              }, {
+                "db": 0,
+                "idx": "77",
+                "id": "MA0620.2",
+                "alt": "MITF",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0620.2"
+              }, {
+                "db": 0,
+                "idx": "80",
+                "id": "MA0636.1",
+                "alt": "BHLHE41",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0636.1"
+              }, {
+                "db": 0,
+                "idx": "90",
+                "id": "MA0663.1",
+                "alt": "MLX",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0663.1"
+              }, {
+                "db": 0,
+                "idx": "114",
+                "id": "MA0828.1",
+                "alt": "SREBF2(var.2)",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0828.1"
+              }, {
+                "db": 0,
+                "idx": "115",
+                "id": "MA0829.1",
+                "alt": "Srebf1(var.2)",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0829.1"
+              }, {
+                "db": 0,
+                "idx": "36",
+                "id": "MA0409.1",
+                "alt": "TYE7",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0409.1"
+              }, {
+                "db": 0,
+                "idx": "94",
+                "id": "MA0692.1",
+                "alt": "TFEB",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0692.1"
+              }, {
+                "db": 0,
+                "idx": "91",
+                "id": "MA0664.1",
+                "alt": "MLXIPL",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0664.1"
+              }, {
+                "db": 0,
+                "idx": "67",
+                "id": "MA0570.1",
+                "alt": "ABF1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0570.1"
+              }, {
+                "db": 0,
+                "idx": "147",
+                "id": "MA1108.1",
+                "alt": "MXI1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1108.1"
+              }, {
+                "db": 0,
+                "idx": "41",
+                "id": "MA0464.2",
+                "alt": "BHLHE40",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0464.2"
+              }, {
+                "db": 0,
+                "idx": "73",
+                "id": "MA0603.1",
+                "alt": "Arntl",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0603.1"
+              }, {
+                "db": 0,
+                "idx": "208",
+                "id": "MA1360.1",
+                "alt": "bHLH74",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1360.1"
+              }, {
+                "db": 0,
+                "idx": "74",
+                "id": "MA0608.1",
+                "alt": "Creb3l2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0608.1"
+              }, {
+                "db": 0,
+                "idx": "68",
+                "id": "MA0580.1",
+                "alt": "DYT1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0580.1"
+              }, {
+                "db": 0,
+                "idx": "207",
+                "id": "MA1359.1",
+                "alt": "bHLH31",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1359.1"
+              }, {
+                "db": 0,
+                "idx": "81",
+                "id": "MA0638.1",
+                "alt": "CREB3",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0638.1"
+              }, {
+                "db": 0,
+                "idx": "200",
+                "id": "MA1344.1",
+                "alt": "bZIP28",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1344.1"
+              }, {
+                "db": 0,
+                "idx": "210",
+                "id": "MA1362.1",
+                "alt": "bHLH77",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1362.1"
+              }, {
+                "db": 0,
+                "idx": "27",
+                "id": "MA0281.1",
+                "alt": "CBF1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0281.1"
+              }, {
+                "db": 0,
+                "idx": "202",
+                "id": "MA1346.1",
+                "alt": "TGA10",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1346.1"
+              }, {
+                "db": 0,
+                "idx": "0",
+                "id": "MA0004.1",
+                "alt": "Arnt",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0004.1"
+              }, {
+                "db": 0,
+                "idx": "124",
+                "id": "MA0931.1",
+                "alt": "ABI5",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0931.1"
+              }, {
+                "db": 0,
+                "idx": "116",
+                "id": "MA0831.2",
+                "alt": "TFE3",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0831.2"
+              }, {
+                "db": 0,
+                "idx": "122",
+                "id": "MA0871.1",
+                "alt": "TFEC",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0871.1"
+              }, {
+                "db": 0,
+                "idx": "130",
+                "id": "MA0965.1",
+                "alt": "BIM2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0965.1"
+              }, {
+                "db": 0,
+                "idx": "204",
+                "id": "MA1348.1",
+                "alt": "TGA9",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1348.1"
+              }, {
+                "db": 0,
+                "idx": "62",
+                "id": "MA0552.1",
+                "alt": "PIF1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0552.1"
+              }, {
+                "db": 0,
+                "idx": "23",
+                "id": "MA0147.3",
+                "alt": "MYC",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0147.3"
+              }, {
+                "db": 0,
+                "idx": "203",
+                "id": "MA1347.1",
+                "alt": "bZIP68",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1347.1"
+              }, {
+                "db": 0,
+                "idx": "85",
+                "id": "MA0649.1",
+                "alt": "HEY2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0649.1"
+              }, {
+                "db": 0,
+                "idx": "164",
+                "id": "MA1145.1",
+                "alt": "FOSL2::JUND(var.2)",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1145.1"
+              }, {
+                "db": 0,
+                "idx": "196",
+                "id": "MA1338.1",
+                "alt": "AREB3",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1338.1"
+              }, {
+                "db": 0,
+                "idx": "205",
+                "id": "MA1349.1",
+                "alt": "bZIP16",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1349.1"
+              }, {
+                "db": 0,
+                "idx": "1",
+                "id": "MA0018.3",
+                "alt": "CREB1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0018.3"
+              }, {
+                "db": 0,
+                "idx": "121",
+                "id": "MA0844.1",
+                "alt": "XBP1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0844.1"
+              }, {
+                "db": 0,
+                "idx": "199",
+                "id": "MA1342.1",
+                "alt": "bZIP50",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1342.1"
+              }, {
+                "db": 0,
+                "idx": "19",
+                "id": "MA0104.4",
+                "alt": "MYCN",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0104.4"
+              }, {
+                "db": 0,
+                "idx": "64",
+                "id": "MA0561.1",
+                "alt": "PIF4",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0561.1"
+              }, {
+                "db": 0,
+                "idx": "63",
+                "id": "MA0560.1",
+                "alt": "PIF3",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0560.1"
+              }, {
+                "db": 0,
+                "idx": "118",
+                "id": "MA0839.1",
+                "alt": "CREB3L1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0839.1"
+              }, {
+                "db": 0,
+                "idx": "193",
+                "id": "MA1335.1",
+                "alt": "TGA4",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1335.1"
+              }, {
+                "db": 0,
+                "idx": "131",
+                "id": "MA0966.1",
+                "alt": "BIM3",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0966.1"
+              }, {
+                "db": 0,
+                "idx": "154",
+                "id": "MA1133.1",
+                "alt": "JUN::JUNB(var.2)",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1133.1"
+              }, {
+                "db": 0,
+                "idx": "194",
+                "id": "MA1336.1",
+                "alt": "TGA3",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1336.1"
+              }, {
+                "db": 0,
+                "idx": "125",
+                "id": "MA0941.1",
+                "alt": "ABF2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0941.1"
+              }, {
+                "db": 0,
+                "idx": "113",
+                "id": "MA0825.1",
+                "alt": "MNT",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0825.1"
+              }, {
+                "db": 0,
+                "idx": "206",
+                "id": "MA1351.1",
+                "alt": "GBF3",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1351.1"
+              }, {
+                "db": 0,
+                "idx": "76",
+                "id": "MA0617.1",
+                "alt": "Id2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0617.1"
+              }, {
+                "db": 0,
+                "idx": "112",
+                "id": "MA0823.1",
+                "alt": "HEY1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0823.1"
+              }, {
+                "db": 0,
+                "idx": "137",
+                "id": "MA1025.1",
+                "alt": "HBI1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1025.1"
+              }, {
+                "db": 0,
+                "idx": "8",
+                "id": "MA0058.3",
+                "alt": "MAX",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0058.3"
+              }, {
+                "db": 0,
+                "idx": "119",
+                "id": "MA0840.1",
+                "alt": "Creb5",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0840.1"
+              }, {
+                "db": 0,
+                "idx": "16",
+                "id": "MA0097.1",
+                "alt": "bZIP911",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0097.1"
+              }, {
+                "db": 0,
+                "idx": "197",
+                "id": "MA1340.1",
+                "alt": "bZIP3",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1340.1"
+              }, {
+                "db": 0,
+                "idx": "65",
+                "id": "MA0562.1",
+                "alt": "PIF5",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0562.1"
+              }, {
+                "db": 0,
+                "idx": "135",
+                "id": "MA1011.1",
+                "alt": "PHYPADRAFT_72483",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1011.1"
+              }, {
+                "db": 0,
+                "idx": "159",
+                "id": "MA1139.1",
+                "alt": "FOSL2::JUNB(var.2)",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1139.1"
+              }, {
+                "db": 0,
+                "idx": "87",
+                "id": "MA0656.1",
+                "alt": "JDP2(var.2)",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0656.1"
+              }, {
+                "db": 0,
+                "idx": "138",
+                "id": "MA1061.1",
+                "alt": "SPT",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1061.1"
+              }, {
+                "db": 0,
+                "idx": "117",
+                "id": "MA0834.1",
+                "alt": "ATF7",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0834.1"
+              }, {
+                "db": 0,
+                "idx": "133",
+                "id": "MA0988.1",
+                "alt": "PHYPADRAFT_143875",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0988.1"
+              }, {
+                "db": 0,
+                "idx": "142",
+                "id": "MA1074.1",
+                "alt": "UNE10",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1074.1"
+              }, {
+                "db": 0,
+                "idx": "149",
+                "id": "MA1127.1",
+                "alt": "FOSB::JUN",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1127.1"
+              }, {
+                "db": 0,
+                "idx": "140",
+                "id": "MA1069.1",
+                "alt": "TGA6",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1069.1"
+              }, {
+                "db": 0,
+                "idx": "78",
+                "id": "MA0622.1",
+                "alt": "Mlxip",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0622.1"
+              }, {
+                "db": 0,
+                "idx": "136",
+                "id": "MA1021.1",
+                "alt": "PHYPADRAFT_48267",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1021.1"
+              }, {
+                "db": 0,
+                "idx": "148",
+                "id": "MA1126.1",
+                "alt": "FOS::JUN(var.2)",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1126.1"
+              }, {
+                "db": 0,
+                "idx": "129",
+                "id": "MA0964.1",
+                "alt": "BIM1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0964.1"
+              }, {
+                "db": 0,
+                "idx": "34",
+                "id": "MA0310.1",
+                "alt": "HAC1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0310.1"
+              }, {
+                "db": 0,
+                "idx": "35",
+                "id": "MA0376.1",
+                "alt": "RTG3",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0376.1"
+              }, {
+                "db": 0,
+                "idx": "69",
+                "id": "MA0588.1",
+                "alt": "TGA1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0588.1"
+              }, {
+                "db": 0,
+                "idx": "79",
+                "id": "MA0626.1",
+                "alt": "Npas2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0626.1"
+              }, {
+                "db": 0,
+                "idx": "209",
+                "id": "MA1361.1",
+                "alt": "bHLH18",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1361.1"
+              }, {
+                "db": 0,
+                "idx": "139",
+                "id": "MA1068.1",
+                "alt": "TGA2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1068.1"
+              }, {
+                "db": 0,
+                "idx": "152",
+                "id": "MA1131.1",
+                "alt": "FOSL2::JUN(var.2)",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1131.1"
+              }, {
+                "db": 0,
+                "idx": "126",
+                "id": "MA0956.1",
+                "alt": "BEE2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0956.1"
+              }, {
+                "db": 0,
+                "idx": "198",
+                "id": "MA1341.1",
+                "alt": "bZIP53",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1341.1"
+              }, {
+                "db": 0,
+                "idx": "192",
+                "id": "MA1334.1",
+                "alt": "GBF6",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1334.1"
+              }, {
+                "db": 0,
+                "idx": "61",
+                "id": "MA0551.1",
+                "alt": "HY5",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0551.1"
+              }, {
+                "db": 0,
+                "idx": "60",
+                "id": "MA0549.1",
+                "alt": "BZR2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0549.1"
+              }, {
+                "db": 0,
+                "idx": "127",
+                "id": "MA0960.1",
+                "alt": "BHLH104",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0960.1"
+              }, {
+                "db": 0,
+                "idx": "20",
+                "id": "MA0128.1",
+                "alt": "EmBP-1",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0128.1"
+              }, {
+                "db": 0,
+                "idx": "28",
+                "id": "MA0286.1",
+                "alt": "CST6",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0286.1"
+              }, {
+                "db": 0,
+                "idx": "160",
+                "id": "MA1140.1",
+                "alt": "JUNB(var.2)",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1140.1"
+              }, {
+                "db": 0,
+                "idx": "141",
+                "id": "MA1070.1",
+                "alt": "TGA7",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1070.1"
+              }, {
+                "db": 0,
+                "idx": "195",
+                "id": "MA1337.1",
+                "alt": "bZIP44",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1337.1"
+              }, {
+                "db": 0,
+                "idx": "111",
+                "id": "MA0821.1",
+                "alt": "HES5",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0821.1"
+              }, {
+                "db": 0,
+                "idx": "146",
+                "id": "MA1106.1",
+                "alt": "HIF1A",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1106.1"
+              }, {
+                "db": 0,
+                "idx": "215",
+                "id": "MA1417.1",
+                "alt": "O2",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1417.1"
+              }, {
+                "db": 0,
+                "idx": "75",
+                "id": "MA0609.1",
+                "alt": "Crem",
+                "url": "http://jaspar2018.genereg.net/matrix/MA0609.1"
+              }, {
+                "db": 0,
+                "idx": "201",
+                "id": "MA1345.1",
+                "alt": "bZIP48",
+                "url": "http://jaspar2018.genereg.net/matrix/MA1345.1"
+              }
+            ],
+            "sea_total_sites": 92,
+            "sea_site_distr": [
+              0, 0, 0, 0, 2, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 0, 1,
+              1, 2, 2, 1, 0, 0, 2, 2, 2, 0, 1, 3, 3, 1, 2, 2, 2, 0, 1, 0, 3,
+              1, 1, 1, 4, 1, 0, 1, 0, 1, 1, 0, 2, 1, 1, 2, 1, 0, 1, 1, 0, 4,
+              0, 1, 1, 1, 0, 0, 3, 0, 0, 1, 0, 4, 0, 2, 3, 2, 1, 0, 0, 0, 1,
+              1, 1, 2, 1
+            ],
+            "sea_max_sites": 8,
+            "sea_site_hist": [0, 90, 62, 8, 9, 1, 1, 0, 1],
+            "fimo_gff": "fimo_out_9/fimo.gff"
           }, {
             "pgm": "sea",
             "db": 0,
@@ -9843,15 +9836,15 @@
             "alt": "STREME-7",
             "consensus": "CAAGATGGC",
             "len": 9,
-            "sites": 57,
+            "sites": 64,
             "rank": 176,
-            "sea_pvalue": "2.60e-005",
-            "sea_evalue": "3.70e-002",
-            "sea_qvalue": "1.51e-004",
-            "pgm_evalue": "1.49e+000",
+            "sea_pvalue": "2.47e-005",
+            "sea_evalue": "3.51e-002",
+            "sea_qvalue": "1.43e-004",
+            "pgm_evalue": "1.80e+000",
             "pgm_evalue_accurate": true,
-            "cluster": 16,
-            "seed_motif": 16,
+            "cluster": 15,
+            "seed_motif": 15,
             "pwm": [
               [0.000703427, 0.865748, 0.132845, 0.000703427], 
               [0.953579, 0.000881582, 0.000881582, 0.0446576], 
@@ -9866,13 +9859,13 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "16",
+                "idx": "15",
                 "id": "MA0095.2",
                 "alt": "YY1",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0095.2"
               }, {
                 "db": 0,
-                "idx": "60",
+                "idx": "59",
                 "id": "MA0531.1",
                 "alt": "CTCF",
                 "url": "http://jaspar2018.genereg.net/matrix/MA0531.1"
@@ -9887,7 +9880,7 @@
               0, 2, 1, 1, 1, 0, 0, 0
             ],
             "sea_max_sites": 2,
-            "sea_site_hist": [0, 170, 14],
+            "sea_site_hist": [0, 169, 14],
             "fimo_gff": "fimo_out_10/fimo.gff"
           }, {
             "pgm": "sea",
@@ -9943,8 +9936,8 @@
             "pgm_evalue": "3.96e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0773.1",
-            "cluster": 17,
-            "seed_motif": 17,
+            "cluster": 16,
+            "seed_motif": 16,
             "pwm": [
               [0.365265, 0.0187804, 0.333046, 0.282908], 
               [0.00475937, 0.986233, 4.79151e-07, 0.00900737], 
@@ -9985,7 +9978,7 @@
             "pgm_evalue": "4.17e-002",
             "pgm_evalue_accurate": true,
             "url": "http://jaspar2018.genereg.net/matrix/MA0095.2",
-            "cluster": 16,
+            "cluster": 15,
             "pwm": [
               [0.157021, 0.639101, 0.1117, 0.0921772], 
               [0.972667, 3.87811e-07, 0.0252414, 0.00209231], 
@@ -10025,8 +10018,8 @@
             "sea_qvalue": "",
             "pgm_evalue": "2.10e-005",
             "pgm_evalue_accurate": true,
-            "cluster": 18,
-            "seed_motif": 18,
+            "cluster": 17,
+            "seed_motif": 17,
             "pwm": [
               [0.000000, 0.000000, 0.066667, 0.933333], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
@@ -10070,8 +10063,8 @@
             "sea_qvalue": "",
             "pgm_evalue": "2.80e-002",
             "pgm_evalue_accurate": true,
-            "cluster": 19,
-            "seed_motif": 19,
+            "cluster": 18,
+            "seed_motif": 18,
             "pwm": [
               [0.650000, 0.000000, 0.350000, 0.000000], 
               [0.000000, 0.000000, 1.000000, 0.000000], 
@@ -10326,11 +10319,11 @@
               "rc": true,
               "offset": 6
             }, {
-              "motif": 132,
+              "motif": 131,
               "rc": false,
               "offset": 12
             }, {
-              "motif": 168,
+              "motif": 167,
               "rc": true,
               "offset": 7
             }
@@ -10394,7 +10387,7 @@
               "rc": false,
               "offset": 0
             }, {
-              "motif": 149,
+              "motif": 148,
               "rc": false,
               "offset": 0
             }, {
@@ -10460,7 +10453,11 @@
               "rc": true,
               "offset": 2
             }, {
-              "motif": 138,
+              "motif": 137,
+              "rc": true,
+              "offset": 2
+            }, {
+              "motif": 142,
               "rc": true,
               "offset": 2
             }, {
@@ -10468,27 +10465,23 @@
               "rc": true,
               "offset": 2
             }, {
-              "motif": 144,
+              "motif": 147,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 148,
+              "motif": 155,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 156,
+              "motif": 160,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 161,
+              "motif": 162,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 163,
-              "rc": true,
-              "offset": 2
-            }, {
-              "motif": 170,
+              "motif": 169,
               "rc": true,
               "offset": 2
             }
@@ -10516,16 +10509,6 @@
             }
           ], [
             {
-              "motif": 84,
-              "rc": false,
-              "offset": 1
-            }, {
-              "motif": 116,
-              "rc": false,
-              "offset": 0
-            }
-          ], [
-            {
               "motif": 90,
               "rc": false,
               "offset": 0
@@ -10536,7 +10519,7 @@
               "rc": false,
               "offset": 0
             }, {
-              "motif": 137,
+              "motif": 136,
               "rc": true,
               "offset": 0
             }
@@ -10546,7 +10529,7 @@
               "rc": false,
               "offset": 0
             }, {
-              "motif": 150,
+              "motif": 149,
               "rc": false,
               "offset": 5
             }
@@ -10556,7 +10539,7 @@
               "rc": false,
               "offset": 0
             }, {
-              "motif": 134,
+              "motif": 133,
               "rc": false,
               "offset": 0
             }
@@ -10566,34 +10549,40 @@
               "rc": false,
               "offset": 2
             }, {
-              "motif": 130,
+              "motif": 129,
               "rc": false,
               "offset": 4
             }, {
-              "motif": 140,
+              "motif": 139,
               "rc": true,
               "offset": 2
             }, {
-              "motif": 162,
+              "motif": 161,
               "rc": false,
               "offset": 3
             }, {
-              "motif": 164,
+              "motif": 163,
               "rc": false,
               "offset": 2
             }, {
-              "motif": 167,
+              "motif": 166,
               "rc": true,
               "offset": 0
             }
           ], [
             {
-              "motif": 129,
+              "motif": 153,
+              "rc": false,
+              "offset": 0
+            }
+          ], [
+            {
+              "motif": 172,
               "rc": false,
               "offset": 5
             }, {
               "motif": 45,
-              "rc": true,
+              "rc": false,
               "offset": 6
             }, {
               "motif": 55,
@@ -10639,6 +10628,10 @@
               "motif": 77,
               "rc": false,
               "offset": 5
+            }, {
+              "motif": 84,
+              "rc": false,
+              "offset": 3
             }, {
               "motif": 85,
               "rc": true,
@@ -10708,6 +10701,10 @@
               "rc": false,
               "offset": 6
             }, {
+              "motif": 116,
+              "rc": true,
+              "offset": 5
+            }, {
               "motif": 119,
               "rc": true,
               "offset": 5
@@ -10732,45 +10729,49 @@
               "rc": true,
               "offset": 6
             }, {
-              "motif": 131,
+              "motif": 130,
               "rc": false,
               "offset": 5
             }, {
-              "motif": 133,
+              "motif": 132,
+              "rc": false,
+              "offset": 6
+            }, {
+              "motif": 134,
               "rc": false,
               "offset": 6
             }, {
               "motif": 135,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 136,
               "rc": true,
               "offset": 6
             }, {
-              "motif": 139,
+              "motif": 138,
               "rc": true,
               "offset": 5
             }, {
-              "motif": 141,
+              "motif": 140,
               "rc": false,
               "offset": 7
             }, {
-              "motif": 142,
+              "motif": 141,
               "rc": false,
               "offset": 6
             }, {
-              "motif": 145,
+              "motif": 144,
               "rc": true,
               "offset": 7
             }, {
-              "motif": 146,
+              "motif": 145,
               "rc": false,
               "offset": 4
             }, {
-              "motif": 147,
+              "motif": 146,
               "rc": false,
               "offset": 6
+            }, {
+              "motif": 150,
+              "rc": false,
+              "offset": 5
             }, {
               "motif": 151,
               "rc": false,
@@ -10780,47 +10781,43 @@
               "rc": false,
               "offset": 5
             }, {
-              "motif": 153,
+              "motif": 154,
               "rc": false,
               "offset": 5
             }, {
-              "motif": 155,
+              "motif": 156,
               "rc": false,
-              "offset": 5
+              "offset": 6
             }, {
               "motif": 157,
-              "rc": false,
+              "rc": true,
               "offset": 6
             }, {
               "motif": 158,
-              "rc": true,
+              "rc": false,
               "offset": 6
             }, {
               "motif": 159,
-              "rc": false,
-              "offset": 6
-            }, {
-              "motif": 160,
               "rc": true,
               "offset": 6
+            }, {
+              "motif": 164,
+              "rc": true,
+              "offset": 7
             }, {
               "motif": 165,
               "rc": false,
-              "offset": 5
-            }, {
-              "motif": 166,
-              "rc": false,
               "offset": 2
             }, {
-              "motif": 169,
+              "motif": 168,
               "rc": true,
               "offset": 5
             }, {
-              "motif": 171,
+              "motif": 170,
               "rc": false,
               "offset": 6
             }, {
-              "motif": 172,
+              "motif": 171,
               "rc": true,
               "offset": 7
             }, {
@@ -10843,12 +10840,6 @@
               "motif": 179,
               "rc": false,
               "offset": 6
-            }
-          ], [
-            {
-              "motif": 154,
-              "rc": false,
-              "offset": 0
             }
           ], [
             {
@@ -14542,6 +14533,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `

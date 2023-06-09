@@ -172,15 +172,6 @@ void sort_and_print_scores
    FILE*     outfile);     // Print to this file. 
 
 /*************************************************************************
- * Calculate the score distribution.
- *************************************************************************/
-EVD_SET calc_distr(
-  SCORE_SET score_set,    // Set of scores and lengths.
-  DISTR_T dtype,          // Type of score distribution
-  bool match_evalues // Use match E-values?
-);
-
-/*************************************************************************
  * Calculate the E-values of sequence scores and store them as the keys.
  *************************************************************************/
 void calc_evalues (

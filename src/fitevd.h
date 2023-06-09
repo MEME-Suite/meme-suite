@@ -18,9 +18,18 @@
 #define EPS2 1e-8		/* convergence criterion for first derivative */
 #define MAXH 1000 		/* largest value of H to allow to prevent
 				   problems with EPS2 */
-#define MIN_SCORES 200		// Minimum number of scores for estimation.
+#define MIN_SCORES 200		// Minimum number of scores per group for estimation.
 //#define MAX_WIMP 0.9		// Maximimum allowed probability of a false "hit".
 #define MAX_WIMP 1.0		// Maximimum allowed probability of a false "hit".
+
+// Minimum number of matches required for GC-dependent exponential fit.
+// If fewer matches than this are found, we assume that fitexp()
+// will be unable to accurately estimate the distribution.
+// The value of this was guessed at by assuming that:
+//   1) estimation works well if 10:1 ratio of negative:positive matches
+//   2) rarely will there be more than 1000 true positives
+#define MIN_MATCHES 10000
+
 /* compute the p-value of value of n samples of an extreme value whose
    p-value is known
 */
@@ -49,9 +58,10 @@ typedef struct score {
   double gc;				// GC content around match.
   int nhits;				/* number of hits in match (repeated match) */
   int span;				/* length of match (repeated match) */
-  bool ok_span;			// Span not too long?
+  bool ok_span;				// Span not too long?
   double pv;				/* p-value of score */
   char *id;				/* optional string identifier */
+  int serial_no;			// for sorting
 } SCORE;
 
 /* set of score and length from a similarity search */
@@ -62,7 +72,7 @@ typedef struct score_set {
   SCORE *scores;                        /* array containing X = {(s_i,t_i)} */
   int max_t;                            /* maximum target length (t_i) */
   int q;                                /* length of query */
-  bool negatives_only;		// All negatives?
+  bool negatives_only;			// All negatives?
   int max_gap;				// Maximum gap allowed.
   double total_length;   		// Total size of database.
   double min_e;				// Mininum E-value of scores.
@@ -109,7 +119,7 @@ typedef struct evd_set {
   int non_outliers;			// Total non-outliers among scores.
   int N;				// E = N p.
   DISTR_T dtype;			// Type of Score Distribution
-  bool negatives_only;		// Distribution from synthetiic sequences.
+  bool negatives_only;			// Distribution from synthetic sequences.
   double min_e;				// Minimum Evalue.
   double sum_log_e;			// Sum log(Evalue < 1).
   char msg[300];			// Success/failure message.
@@ -241,6 +251,15 @@ extern int get_n(
   EVD_SET evd_set		// Distribution.
 );
 
+/*************************************************************************
+ * Calculate the score distribution.
+ *************************************************************************/
+EVD_SET calc_distr(
+  SCORE_SET score_set,	// Set of scores and lengths or GC contents.
+  DISTR_T dtype,	// Type of score distribution.
+  bool match_evalues	// Use match E-values?
+);
+
 /**********************************************************************/
 /* 
 	fit_score_distribution
@@ -301,7 +320,7 @@ extern SCORE_SET *set_up_score_set(
   PROB_T p_threshold,           // P-value threshold for motif hits.
   PROB_T dp_threshold,          // Score threshold for DP.
   int    max_gap,               // Maximum gap length to allow in matches.
-  bool negatives_only,     // Negatives only in score set?
+  bool negatives_only,		// Negatives only in score set?
   MHMM_T* the_hmm               // The HMM itself.
 );
 

@@ -6,21 +6,38 @@ EXAMPLE_OUTPUT_FILES = \
   centrimo_example_output_files/site_counts.txt \
   centrimo_example_output_files/centrimo.html \
   centrimo_example_output_files/centrimo.tsv \
+  dreme_example_output_files/m08nc_TTTAAAWW.png \
+  dreme_example_output_files/m16rc_VCGTGT.png \
   dreme_example_output_files/m11nc_CATYTCC.png \
   dreme_example_output_files/m10rc_DTATTT.png \
+  dreme_example_output_files/m06rc_TTTCTSTY.png \
   dreme_example_output_files/m04rc_TTTCYTY.png \
   dreme_example_output_files/m09nc_TTAAAAW.png \
+  dreme_example_output_files/m07rc_RGGCGKG.png \
+  dreme_example_output_files/m08rc_WWTTTAAA.png \
+  dreme_example_output_files/m12rc_BTTCCT.png \
+  dreme_example_output_files/m05nc_CWCCRCCC.png \
+  dreme_example_output_files/m10rc_DGAAATG.png \
+  dreme_example_output_files/m06nc_RASAGAAA.png \
+  dreme_example_output_files/m04nc_TTTMTW.png \
   dreme_example_output_files/m07rc_MCGCCCT.png \
+  dreme_example_output_files/m16nc_ACACGB.png \
   dreme_example_output_files/m05rc_KTTTMT.png \
+  dreme_example_output_files/m12nc_AGGAAV.png \
+  dreme_example_output_files/m11rc_CTSTGT.png \
   dreme_example_output_files/m13rc_RCTGTG.png \
   dreme_example_output_files/m15nc_SACGTGA.png \
+  dreme_example_output_files/m02nc_TTATCW.png \
+  dreme_example_output_files/m13nc_CSTCCCAG.png \
   dreme_example_output_files/m02rc_WGATAAV.png \
   dreme_example_output_files/m07nc_AGGGCGK.png \
   dreme_example_output_files/m09rc_WTTTTAA.png \
+  dreme_example_output_files/m15nc_AGAGRCAG.png \
   dreme_example_output_files/m02nc_BTTATCW.png \
   dreme_example_output_files/m10nc_AAATAH.png \
   dreme_example_output_files/m08rc_RGGMAGG.png \
   dreme_example_output_files/m06nc_CTGTSTS.png \
+  dreme_example_output_files/m09nc_RCAGASA.png \
   dreme_example_output_files/m12rc_GTGKCTG.png \
   dreme_example_output_files/m14nc_CTGGRGA.png \
   dreme_example_output_files/m08nc_CCTKCCY.png \
@@ -28,16 +45,29 @@ EXAMPLE_OUTPUT_FILES = \
   dreme_example_output_files/dreme.html \
   dreme_example_output_files/m13nc_CACAGY.png \
   dreme_example_output_files/m06rc_SASACAG.png \
+  dreme_example_output_files/m10nc_CATTTCH.png \
+  dreme_example_output_files/m11nc_ACASAG.png \
+  dreme_example_output_files/m07nc_CMCGCCY.png \
+  dreme_example_output_files/m14nc_AHATACA.png \
   dreme_example_output_files/m12nc_CAGMCAC.png \
+  dreme_example_output_files/m03nc_ACRCCCW.png \
+  dreme_example_output_files/m15rc_CTGYCTCT.png \
+  dreme_example_output_files/m14rc_TGTATDT.png \
   dreme_example_output_files/m04nc_RARGAAA.png \
+  dreme_example_output_files/m05rc_GGGYGGWG.png \
   dreme_example_output_files/m11rc_GGARATG.png \
+  dreme_example_output_files/m04rc_WAKAAA.png \
   dreme_example_output_files/m01rc_GGGYGKGG.png \
+  dreme_example_output_files/m03rc_WGGGYGT.png \
   dreme_example_output_files/m03rc_TGGGYGK.png \
   dreme_example_output_files/dreme.txt \
+  dreme_example_output_files/m09rc_TSTCTGY.png \
   dreme_example_output_files/m05nc_AKAAAM.png \
   dreme_example_output_files/m14rc_TCYCCAG.png \
+  dreme_example_output_files/m13rc_CTGGGASG.png \
   dreme_example_output_files/m01nc_CCMCRCCC.png \
   dreme_example_output_files/m03nc_MCRCCCA.png \
+  dreme_example_output_files/m02rc_WGATAA.png \
   dreme_example_output_files/m15rc_TCACGTS.png \
   fimo_example_output_files/fimo.tsv \
   fimo_example_output_files/fimo.xml \
@@ -119,31 +149,17 @@ EXAMPLE_OUTPUT_FILES = \
   meme_example_output_files/logo_rc3.png \
   meme_example_output_files/logo2.png \
   memechip_example_output_files/background \
+  memechip_example_output_files/streme_out/sites.tsv \
   memechip_example_output_files/streme_out/streme.xml \
   memechip_example_output_files/streme_out/sequences.tsv \
   memechip_example_output_files/streme_out/streme.txt \
   memechip_example_output_files/streme_out/streme.html \
-  memechip_example_output_files/dreme_out/m01nc_MCRCCCW.png \
-  memechip_example_output_files/dreme_out/m02nc_TTATCW.png \
-  memechip_example_output_files/dreme_out/dreme.xml \
-  memechip_example_output_files/dreme_out/dreme.html \
-  memechip_example_output_files/dreme_out/m01rc_WGGGYGK.png \
-  memechip_example_output_files/dreme_out/dreme.txt \
-  memechip_example_output_files/dreme_out/m02rc_WGATAA.png \
-  memechip_example_output_files/seqs-shuffled \
   memechip_example_output_files/fimo_out_1/fimo.tsv \
   memechip_example_output_files/fimo_out_1/fimo.xml \
   memechip_example_output_files/fimo_out_1/fimo.gff \
   memechip_example_output_files/fimo_out_1/fimo.html \
   memechip_example_output_files/fimo_out_1/cisml.xml \
   memechip_example_output_files/seqs-centered \
-  memechip_example_output_files/fimo_out_6/fimo.tsv \
-  memechip_example_output_files/fimo_out_6/fimo.xml \
-  memechip_example_output_files/fimo_out_6/fimo.gff \
-  memechip_example_output_files/fimo_out_6/fimo.html \
-  memechip_example_output_files/fimo_out_6/cisml.xml \
-  memechip_example_output_files/spamo_out_6/spamo.tsv \
-  memechip_example_output_files/spamo_out_6/spamo.html \
   memechip_example_output_files/spamo_out_1/spamo.tsv \
   memechip_example_output_files/spamo_out_1/spamo.html \
   memechip_example_output_files/streme_tomtom_out/tomtom.html \
@@ -159,31 +175,14 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/centrimo_out/centrimo.tsv \
   memechip_example_output_files/motif_alignment.txt \
   memechip_example_output_files/Klf1.fna \
-  memechip_example_output_files/fimo_out_5/fimo.tsv \
-  memechip_example_output_files/fimo_out_5/fimo.xml \
-  memechip_example_output_files/fimo_out_5/fimo.gff \
-  memechip_example_output_files/fimo_out_5/fimo.html \
-  memechip_example_output_files/fimo_out_5/cisml.xml \
   memechip_example_output_files/fimo_out_2/fimo.tsv \
   memechip_example_output_files/fimo_out_2/fimo.xml \
   memechip_example_output_files/fimo_out_2/fimo.gff \
   memechip_example_output_files/fimo_out_2/fimo.html \
   memechip_example_output_files/fimo_out_2/cisml.xml \
-  memechip_example_output_files/fimo_out_3/fimo.tsv \
-  memechip_example_output_files/fimo_out_3/fimo.xml \
-  memechip_example_output_files/fimo_out_3/fimo.gff \
-  memechip_example_output_files/fimo_out_3/fimo.html \
-  memechip_example_output_files/fimo_out_3/cisml.xml \
-  memechip_example_output_files/fimo_out_4/fimo.tsv \
-  memechip_example_output_files/fimo_out_4/fimo.xml \
-  memechip_example_output_files/fimo_out_4/fimo.gff \
-  memechip_example_output_files/fimo_out_4/fimo.html \
-  memechip_example_output_files/fimo_out_4/cisml.xml \
   memechip_example_output_files/progress_log.txt \
   memechip_example_output_files/spamo_out_2/spamo.tsv \
   memechip_example_output_files/spamo_out_2/spamo.html \
-  memechip_example_output_files/spamo_out_5/spamo.tsv \
-  memechip_example_output_files/spamo_out_5/spamo.html \
   memechip_example_output_files/meme_out/meme.txt \
   memechip_example_output_files/meme_out/logo_rc1.eps \
   memechip_example_output_files/meme_out/logo1.eps \
@@ -199,13 +198,6 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/meme_out/logo_rc2.png \
   memechip_example_output_files/meme_out/logo_rc3.png \
   memechip_example_output_files/meme_out/logo2.png \
-  memechip_example_output_files/dreme_tomtom_out/tomtom.html \
-  memechip_example_output_files/dreme_tomtom_out/tomtom.xml \
-  memechip_example_output_files/dreme_tomtom_out/tomtom.tsv \
-  memechip_example_output_files/spamo_out_4/spamo.tsv \
-  memechip_example_output_files/spamo_out_4/spamo.html \
-  memechip_example_output_files/spamo_out_3/spamo.tsv \
-  memechip_example_output_files/spamo_out_3/spamo.html \
   memechip_example_output_files/summary.tsv \
   momo_example_output_files/momo.txt \
   momo_example_output_files/xxxxxx_T79.9_Pxxxxx.png \
@@ -243,6 +235,7 @@ EXAMPLE_OUTPUT_FILES = \
   sea_example_output_files/sea.html \
   spamo_example_output_files/spamo.tsv \
   spamo_example_output_files/spamo.html \
+  streme_example_output_files/sites.tsv \
   streme_example_output_files/streme.xml \
   streme_example_output_files/sequences.tsv \
   streme_example_output_files/streme.txt \
@@ -269,6 +262,7 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/fimo_out_10/fimo.gff \
   xstreme_example_output_files/fimo_out_10/fimo.html \
   xstreme_example_output_files/fimo_out_10/cisml.xml \
+  xstreme_example_output_files/streme_out/sites.tsv \
   xstreme_example_output_files/streme_out/streme.xml \
   xstreme_example_output_files/streme_out/sequences.tsv \
   xstreme_example_output_files/streme_out/streme.txt \

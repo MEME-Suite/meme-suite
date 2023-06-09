@@ -76,6 +76,36 @@ function get_streme_doc_text(doc_type, extra) {
           <tr> <td>6</td> <td>is_holdout?</td> <td>Whether the sequence was in the holdout set, '1', or not, '0'.</td> </tr>
         </table>
       `);
+    case 'streme-sites-tsv':
+      return(`
+        <p>STREME outputs a tab-separated values (TSV) file ('sites.tsv') containing one line for
+        each primary sequence site whose score passes the motif's match threshold for each motif discovered by STREME.
+        The lines are grouped by motif, and groups are separated by a line
+        starting with the character "#".
+        The first line in the file contains the (tab-separated) names of the fields.
+        The names and meanings of each of the fields are described in the table below.
+        </p>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th>field</th> <th>name</th>       <th>contents</th> </tr>
+          <tr> <td>1</td> <td>motif_ID</td>       <td>` + get_doc_text('streme', 'streme-motif-id') + `</td> </tr>
+          <tr> <td>2</td> <td>motif_ALT_ID</td>   <td>` + get_doc_text('streme', 'streme-motif-alt-id') + `</td> </tr>
+          <tr> <td>3</td> <td>seq_ID</td>         <td>The FASTA ID of the sequence unless you used the
+						      --parse-genomic-coord option, in which case 'seq_ID' is just
+						      the chromosome name.</td> </tr>
+          <tr> <td>4</td> <td>site_Start</td>     <td>The starting position of the site in the input sequence (even if the site is on the
+						      reverse complement strand of the input sequence). 
+						      The first position of in the input sequence is position '1' unless you used the
+						      --parse-genomic-coord option, in which case the first position of the input
+						      sequence is the number following the chromosome name in its FASTA ID.</td> </tr>
+          <tr> <td>5</td> <td>site_End</td>       <td>The ending position of the site in the sequence.</td> </tr>
+          <tr> <td>6</td> <td>site_Strand</td>    <td>The strand (+/-) of the sequence containing the site (or '.' if the alphabet is single-stranded).
+                                                      The value '+' means the input sequence, '-' means its reverse-complement.</td> </tr>
+          <tr> <td>7</td> <td>site_Score</td>     <td>The score of the site is the log of the ratio of the probability of the site
+						      given the motif position-specific frequency matrix over the probability
+						      of the site given the background Markov model.</td></tr>
+          <tr> <td>8</td> <td>site_Sequence</td>  <td>The sequence of the site on the matching strand.</td> </tr>
+        </table>
+      `);
     default:
       return("Error--Unrecognized streme_doc_type: " + doc_type);
   }

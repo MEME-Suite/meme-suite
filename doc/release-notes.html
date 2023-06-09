@@ -26,6 +26,11 @@
             <li></li>
           </ul>
         </li>
+        <li><b>Documentation</b>
+          <ul>
+            <li></li>
+          </ul>
+        </li>
         <li><b>Bug Fixes</b>
           <ul>
 	    <li></li>
@@ -37,20 +42,173 @@
 
     <p>
     <hr>
-      <b>MEME version 5.5.2 (April 2023)</b>
+      <b>MEME version 5.5.3 (Month Year)</b>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li>MCAST:
+              <ul>
+                <li>Removed the -synth switch and changed the way that MCAST estimates
+		the statistical significance of matches. The estimates are now always based on 
+		randomly generated sequences with GC-contents spanning that of the discovered motif
+		clusters and their flanking regions.  This makes MCAST's estimation of the
+		statistical significance of matches much more robust and reliable.
+		This enhancement causes the reported <i>p</i>-values to differ 
+		somewhat from previous versions of the MEME Suite, which estimated
+		significance solely using all the observed matches in the input sequences.</li>
+              </ul>
+            </li>
+            <li>STREME
+              <ul>
+                <li>STREME now creates a single file ('sites.tsv') in TSV format that contains
+                    the positions of the sites of each discovered motif.  These are the same
+                    sites that STREME used to generate the PWM for the corresponding motif.</li>
+                <li>Added -parse-genomic-coord option, which causes STREME 
+		    if possible to show actual genomic coordinates of discovered motif sites
+		    in the new 'sites.tsv' output.</li>
+                <li>Fixed rounding problems so that the lowest scoring sites are correctly
+		    included in the motif PWM and in the TSV lists of sequences and sites.
+		    This will affect the results on some inputs compared with previous
+		    releases.  This also can affect XSTREME and MEME-ChIP results since 
+		    they include STREME results.  It also affects SEA results slightly.</li>
+              </ul>
+            </li>
+            <li>STREME and SEA:
+              <ul>
+                <li>Improved how the control sequences are trimmed in order to allow the more
+		    accurate Fisher Test to be used with more datasets.</li>
+                <li>Improved reliability by only using the Fisher Test if both the hold-out
+		    and non-hold-out sequence sets meet the average length criterion.
+		    (Primary and Control sequence sets must have the same average length;
+		    Control sequences will be trimmed if their average length is greater.)</li>
+	 	<li>Added --notrim switch to suppress trimming of Control sequences if desired.</li>
+              </ul>
+            </li>
+            <li>MEME-ChIP:
+              <ul>
+                <li>Added -parse-genomic-coord option, which causes MEME-ChIP 
+		if possible to show actual genomic coordinates of discovered motif sites
+                in the STREME sites TSV output and FIMO output.</li>
+		<li>Added -streme-align opton to allow the STREME site positional
+		distribution diagrams to align the sequences on their left, center or
+		right ends.</li>
+              </ul>
+            </li>
+            <li>XSTREME:
+              <ul>
+                <li>Added -parse-genomic-coord option, which causes XSTREME
+		if possible to show actual genomic coordinates of discovered motif sites
+                in the STREME sites TSV output and FIMO output.</li>
+              </ul>
+            </li>
+            <li>fasta-center:
+              <ul>
+                <li>Added -parse-genomic-coord option, which causes fasta-center
+		to put the correct genomic coordinates of the centered
+		sequences it outputs in their FASTA headers, if possible.</li>
+              </ul>
+            </li>
+            <li>Web Servers:
+              <ul>
+	      <li>FIMO webserver:
+		<ul>
+		   <li>Added ability to parse genomic coordinates to "Advanced options".</li>
+		   <li>Added ability to upload a background model to "Advanced options".</li>
+		</ul>
+              </li>
+	      <li>MCAST webserver:
+		<ul>
+		   <li>Added ability to parse genomic coordinates to "Advanced options".</li>
+		</ul>
+              </li>
+	      <li>STREME webserver:</li>
+		<ul>
+		   <li>Added ability to parse genomic coordinates to "Advanced options".</li>
+		   <li>Added ability to upload a background model to "Advanced options".</li>
+		   <li>Added ability to turn off trimming of control sequences in "Advanced options".</li>
+		</ul>
+              </li>
+	      <li>MEME-ChIP webserver:</li>
+		<ul>
+	          <li>Added ability to parse genomic coordinates to "Advanced options".</li>
+	          <li>Added ability to specify alignment in STREME site positional distribution diagrams
+	            to "STREME options".</li>
+		</ul>
+              </li>
+	      <li>XSTREME webserver:</li>
+		<ul>
+	          <li>Added ability to parse genomic coordinates to "Advanced options".</li>
+		</ul>
+              </li>
+	      <li>BED2FASTA webserver:</li>
+                <ul>
+		  <li>The "Input the sequences" menu is now empty if there are no 
+		  installed databases (since they are required by BED2FASTA).</li>
+                </ul>
+            </ul>
+          </ul>
+        </li>
+        <li><b>Documentation</b>
+	  <ul>
+	     <li>Documented the support for Galaxy "Fetch sequence" genomic coordinates
+	        in sequence names when using the --parse-genomic-coord switch with FIMO
+	        and STREME.  Added a separate man page describing the FASTA sequence coordinates
+	        formats that the MEME Suite supports.</li>
+	    <li>The documentation for all tools that take motifs as input
+		has been clarified to make it clear that they accept STREME output files
+		(as well as MEME and DREME output files).</li>
+	    <li>Copyright file: Updated dates and email address for commercial license inquiries.</li>
+	  </ul>
+	</li>
+        <li><b>Bug Fixes</b>
+          <ul>
+	    <li>MCAST: 
+              <ul>
+                <li>Fixed bug that caused position-specific priors not to work previously.</li>
+                <li>Fixed bug that caused MCAST to fail with a "NAN" error with certain
+		  types of inputs containing very skewed GC-content (such as CpG islands).</li>  
+              </ul>
+	    <li>MEME-ChIP: 
+              <ul>
+                <li>Option --seed was being ignored.</li>
+              </ul>
+            <li>SEA: Fixed broken link in left side main menu (pointed to AME documentation by mistake.)
+	    <li>T-Gene: Fixed missing descripton of the HTML and TSV output files.</li>
+	    <li>update-sequence-db: Fixed problem with CTRL-C leaving partial databases
+		that could not be used due to fasta-indexer not having been run.  Also
+		creates the sequence table with the "index" column, always now in case
+		fasta-indexer finds to Genomes to index.
+	    <li>Side-bar menu: Removed broken link to "->View Current Load" in 
+		Alternative Servers sub-menu.  This is no longer needed
+		since the addition of the Jobs Running/Waiting field of the
+		menu.</li>
+	    <li>Side-bar menu: Now does not query job status *unless*
+		the SITE_URL and SOURCE_URL are the same (e.g., this is the 
+		production server).</li>
+	    <li>Citation.pm: Removed from the repository.  This file is now
+		built in scripts/ and copied from there to etc/.</li>
+	    <li>Updated manual pages for FIMO, MCAST.</li>
+          </ul>
+	</li>
+      </ul>
+    </p>
+
+    <p>
+    <hr>
+      <b>MEME version 5.5.2 (April 9, 2023)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
             <li>Docker: Added parallel mode to MEME (-p N switch), resulting in
 		N-times speedup for MEME, and speedup of MEME-ChIP and XSTREME.
-                On a typical Mac with the M1 ChIP, MEME 5.5.2 running via the Docker is now 
+                On a typical Mac with the M1 ChIP, MEME 5.5.2 running via 
+		the <a href="https://hub.docker.com/r/memesuite/memesuite">Docker image</a> is now 
 		at least <b>40 times faster</b> than version 5.5.0.
 	    </li>	
 	    <li>MEME: The input files for the MEME example command lines
 		can now be downloaded by clicking on them in the MEME command documentation. 
 		This is useful when MEME has not been installed from source (e.g., was
 		installed using MacPorts or via a Docker image).</li>
-            <li>Added widget showing number of current jobs to left-side menu.</li>
             <li>Side-bar Menu: The menu now shows the number of jobs running and pending
 		on the MEME Suite webserver.  This allows users to see how many jobs
 		will be ahead of their newly-submitted job.</li>
@@ -69,9 +227,9 @@
         <li><b>Deprecated features</b>
           <ul>
 	    <li>Cygwin is no longer officially supported.
-            Windows users should use the Docker image or install 
-            <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Windows Subsystem 
-            for Linux</a>.</li>
+            Windows users should use the <a href="https://hub.docker.com/r/memesuite/memesuite">Docker image</a>
+	    or install 
+            <a href="https://learn.microsoft.com/en-us/windows/wsl/install">Windows Subsystem for Linux</a>.</li>
          </ul>
       </ul>
     </p>
@@ -89,6 +247,8 @@
 			mounted volume.</li>
 		 <li>Documented new sequence database archives available for downloading
 			from meme-software in Docker.Readme.md.in.</li>
+		 <li>Reorganized the MEME-ChIP manual page to be clearer and more
+			similar to that of XSTREME.</li>
 		 <li>Fixed log4j bug in Opal.</li>
                </ul>
              </li>

@@ -34,7 +34,7 @@ then
 fi
 
 # Retreive instance id of Master for cluster
-# FIXME THIS ONLY WORKS IF THE CLUSTER WE JUST CREATED IS OUR ONLY RUNNING CLUSTER
+# TODO: THIS ONLY WORKS IF THE CLUSTER WE JUST CREATED IS OUR ONLY RUNNING CLUSTER
 instance_id=$(aws ec2 describe-instances --filter 'Name=tag:Name,Values=Master' \
                                                   'Name=instance-state-name,Values=running' \
                                          --query 'Reservations[*].Instances[*].[InstanceId]' \

@@ -23,14 +23,13 @@ typedef int VERBOSE_T;
 #define HIGH_VERBOSE 3
 #define HIGHER_VERBOSE 4
 #define DUMP_VERBOSE 5
+DEXTERN(VERBOSE_T, verbosity, NORMAL_VERBOSE);
 
 #define BIG HUGE_VAL
 #define LITTLE -BIG
 #define SMALL_POS 1e-300
 
 #define SHUFFLE(base, n) shuffle(base, n, sizeof *(base))
-
-extern VERBOSE_T verbosity;
 
 /*
  * Support LLVM as a compiler.

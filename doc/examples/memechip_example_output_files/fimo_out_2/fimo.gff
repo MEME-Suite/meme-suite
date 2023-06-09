@@ -159,8 +159,8 @@ chr11	fimo	nucleotide_motif	115368093	115368100	44.9	+	.	Name=NWGATAAG_chr11+;Al
 chr11	fimo	nucleotide_motif	115374936	115374943	40.1	+	.	Name=NWGATAAG_chr11+;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr11;pvalue=9.74e-05;qvalue=0.279;sequence=TTGATAAG;
 chr11	fimo	nucleotide_motif	121295704	121295711	 48	-	.	Name=NWGATAAG_chr11-;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr11;pvalue=1.6e-05;qvalue=0.209;sequence=CAGATAAG;
 chr12	fimo	nucleotide_motif	33905766	33905773	40.9	-	.	Name=NWGATAAG_chr12-;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr12;pvalue=8.06e-05;qvalue=0.252;sequence=TAGATAAG;
-chr12	fimo	nucleotide_motif	41693520	41693527	43.2	+	.	Name=NWGATAAG_chr12+;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr12;pvalue=4.79e-05;qvalue=0.209;sequence=GAGATAAG;
-chr12	fimo	nucleotide_motif	41693277	41693284	43.2	-	.	Name=NWGATAAG_chr12-;Alias=MEME-2;ID=NWGATAAG-MEME-2-2-chr12;pvalue=4.79e-05;qvalue=0.209;sequence=GAGATAAG;
+chr12	fimo	nucleotide_motif	41693277	41693284	43.2	-	.	Name=NWGATAAG_chr12-;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr12;pvalue=4.79e-05;qvalue=0.209;sequence=GAGATAAG;
+chr12	fimo	nucleotide_motif	41693520	41693527	43.2	+	.	Name=NWGATAAG_chr12+;Alias=MEME-2;ID=NWGATAAG-MEME-2-2-chr12;pvalue=4.79e-05;qvalue=0.209;sequence=GAGATAAG;
 chr12	fimo	nucleotide_motif	41846459	41846466	44.9	+	.	Name=NWGATAAG_chr12+;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr12;pvalue=3.19e-05;qvalue=0.209;sequence=CTGATAAG;
 chr12	fimo	nucleotide_motif	82044573	82044580	40.1	-	.	Name=NWGATAAG_chr12-;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr12;pvalue=9.74e-05;qvalue=0.279;sequence=TTGATAAG;
 chr12	fimo	nucleotide_motif	90222860	90222867	43.2	+	.	Name=NWGATAAG_chr12+;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr12;pvalue=4.79e-05;qvalue=0.209;sequence=GAGATAAG;
@@ -214,8 +214,8 @@ chr18	fimo	nucleotide_motif	32702282	32702289	44.9	-	.	Name=NWGATAAG_chr18-;Alia
 chr18	fimo	nucleotide_motif	32716544	32716551	44.9	-	.	Name=NWGATAAG_chr18-;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr18;pvalue=3.19e-05;qvalue=0.209;sequence=CTGATAAG;
 chr18	fimo	nucleotide_motif	61379974	61379981	44.9	-	.	Name=NWGATAAG_chr18-;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr18;pvalue=3.19e-05;qvalue=0.209;sequence=CTGATAAG;
 chr18	fimo	nucleotide_motif	62325950	62325957	 48	-	.	Name=NWGATAAG_chr18-;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr18;pvalue=1.6e-05;qvalue=0.209;sequence=CAGATAAG;
-chr18	fimo	nucleotide_motif	62326282	62326289	44.9	+	.	Name=NWGATAAG_chr18+;Alias=MEME-2;ID=NWGATAAG-MEME-2-2-chr18;pvalue=3.19e-05;qvalue=0.209;sequence=CTGATAAG;
-chr18	fimo	nucleotide_motif	62325909	62325916	44.9	-	.	Name=NWGATAAG_chr18-;Alias=MEME-2;ID=NWGATAAG-MEME-2-3-chr18;pvalue=3.19e-05;qvalue=0.209;sequence=CTGATAAG;
+chr18	fimo	nucleotide_motif	62325909	62325916	44.9	-	.	Name=NWGATAAG_chr18-;Alias=MEME-2;ID=NWGATAAG-MEME-2-2-chr18;pvalue=3.19e-05;qvalue=0.209;sequence=CTGATAAG;
+chr18	fimo	nucleotide_motif	62326282	62326289	44.9	+	.	Name=NWGATAAG_chr18+;Alias=MEME-2;ID=NWGATAAG-MEME-2-3-chr18;pvalue=3.19e-05;qvalue=0.209;sequence=CTGATAAG;
 chr18	fimo	nucleotide_motif	78548257	78548264	 48	+	.	Name=NWGATAAG_chr18+;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr18;pvalue=1.6e-05;qvalue=0.209;sequence=CAGATAAG;
 chr18	fimo	nucleotide_motif	80417135	80417142	43.2	-	.	Name=NWGATAAG_chr18-;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr18;pvalue=4.79e-05;qvalue=0.209;sequence=GAGATAAG;
 chr18	fimo	nucleotide_motif	85054515	85054522	44.9	-	.	Name=NWGATAAG_chr18-;Alias=MEME-2;ID=NWGATAAG-MEME-2-1-chr18;pvalue=3.19e-05;qvalue=0.209;sequence=CTGATAAG;

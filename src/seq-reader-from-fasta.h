@@ -25,6 +25,13 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
 );
 
 /******************************************************************************
+ * This function closes a sequence FASTA reader UDT.
+ *****************************************************************************/
+bool close_seq_reader_from_fasta(
+  DATA_BLOCK_READER_T *reader
+);
+
+/******************************************************************************
  * This function parses a FASTA sequence header and returns the
  * the chromosome name and starting position if the header has the format
  *	"chrXX:start-end", where start and end are positive integers.

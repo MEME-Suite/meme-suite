@@ -179,12 +179,24 @@
 		  The control sequences must be in the same sequence alphabet as the primary sequences.
 		  If the average length of the control sequences is longer than that of
 		  the primary sequences, SEA trims the control sequences so that both
-		  sets have the same average length.
+		  sets have the same average length 
+                  (unless you also specify option <span class="popt">--notrim</span>).
               </td>
               <td>If you do not provide control sequences, SEA creates them by shuffling a copy
                   of each primary sequence, using an <span class="pdat">m</span>-order shuffle
                   (see next option).  Shuffling also preserves the positions of non-core
                   (e.g., ambiguous) characters in each sequence to avoid artifacts.
+              </td>
+            </tr>
+            <tr>
+              <td class="popt">--notrim</td>
+              <td></td>
+              <td>Do not trim the control sequences even if their average length
+		exceeds that of the primary sequences.
+              </td>
+              <td>The control sequences will be trimmed if their average length
+		exceeds that of the primary sequences.  This may enable SEA
+		to use the (more accurate) Fisher test rather than the Binomial test.
               </td>
             </tr>
             <tr>
@@ -226,7 +238,7 @@
               <td>The fraction of the primary and control sequences that SEA will randomly select
 		  for computing the best score threshold for each motif.
 		  SEA uses this threshold when computing the <i>p</i>-value of the
-		  motif in the remaining (non-holdout) sequences.
+		  motif in the remaining (non-hold-out) sequences.
                   <br><b>Note:</b> If the hold-out set would contain fewer than 5 sequences,
                   SEA does not create it, and the motif <i>p</i>-values and <i>E</i>-values 
 		  will be less accurate.

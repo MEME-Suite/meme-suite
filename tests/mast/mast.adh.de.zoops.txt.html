@@ -7,11 +7,11 @@
       // @JSON_VAR data
       var data = {
         "program": "MAST",
-        "version": "5.4.0",
-        "release": "Tue Mar 9 17:38:20 2021 -0800",
+        "version": "5.5.3",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "cmd": [
           "mast", "-oc", "results/mast22", "-nostatus",
-          "/Users/t.bailey/meme_git/meme-xstreme/tests/meme/meme.adh.de.zoops.txt",
+          "/Users/t.bailey/meme_git/meme/tests/meme/meme.adh.de.zoops.txt",
           "common/adh.s"
         ],
         "settings": {
@@ -139,8 +139,8 @@
         },
         "motif_dbs": [
           {
-            "source": "/Users/t.bailey/meme_git/meme-xstreme/tests/meme/meme.adh.de.zoops.txt",
-            "last_mod_date": "Fri Mar  5 17:35:42 2021",
+            "source": "/Users/t.bailey/meme_git/meme/tests/meme/meme.adh.de.zoops.txt",
+            "last_mod_date": "Wed May 31 10:28:22 2023",
             "bg": [
               0.110989, 0.0121993, 0.0501955, 0.055295, 0.0358969, 0.0897915,
               0.0182987, 0.0565948, 0.0517953, 0.0918913, 0.0272978,
@@ -250,7 +250,7 @@
         "sequence_dbs": [
           {
             "source": "common/adh.s",
-            "last_mod_date": "Sun Mar  1 14:58:12 2020",
+            "last_mod_date": "Mon Aug 16 16:20:50 2021",
             "sequence_count": 33,
             "residue_count": 9996
           }
@@ -1492,10 +1492,10 @@
           }
         ],
         "runtime": {
-          "host": "Timothys-Mac-Mini.local",
-          "when": "Sat May 22 12:11:18 2021",
-          "cycles": 10916,
-          "seconds": 0.011
+          "host": "Timothys-iMac.local",
+          "when": "Wed Jun  7 16:10:20 2023",
+          "cycles": 13923,
+          "seconds": 0.014
         }
       };
     </script>
@@ -1508,6 +1508,11 @@
 function $(el) {
   return document.getElementById(el);
 }
+
+/*
+	"new" icon
+*/
+var new_icon_src = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC";
 
 /*
  * See http://stackoverflow.com/a/5450113/66387
@@ -2041,10 +2046,19 @@ function add_cell(row, node, cls, click_action) {
  *
  * Add a header cell to the table row.
  */
-function add_header_cell(row, node, help_topic, cls, colspan) {
+function add_header_cell(row, node, help_topic, cls, colspan, is_new) {
   var th = document.createElement("th");
   if (node) th.appendChild(node);
   if (help_topic && help_topic !== "") th.appendChild(help_button(help_topic));
+  if (is_new && is_new !== "") {
+    var br = document.createElement("span");
+    br.innerHTML = "<br>";
+    th.appendChild(br);
+    var new_icon = document.createElement("img");
+    new_icon.src = new_icon_src;
+    new_icon.alt = "NEW";
+    th.appendChild(new_icon);
+  }
   if (cls && cls !== "") th.className = cls;
   if (typeof colspan == "number" && colspan > 1) th.colSpan = colspan;
   row.appendChild(th);
@@ -2066,7 +2080,7 @@ function add_text_cell(row, text, cls, action) {
  *
  * Add a text header cell to the table row.
  */
-function add_text_header_cell(row, text, help_topic, cls, action, colspan) {
+function add_text_header_cell(row, text, help_topic, cls, action, colspan, is_new) {
   var node = null;
   if (typeof(text) != 'undefined') {
     var nbsp = (help_topic ? "\u00A0" : "");
@@ -2093,7 +2107,7 @@ function add_text_header_cell(row, text, help_topic, cls, action, colspan) {
       node.style.cursor = "pointer";
     }
   }
-  add_header_cell(row, node, help_topic, cls, colspan);
+  add_header_cell(row, node, help_topic, cls, colspan, is_new);
 }
 
 function setup_help() {
@@ -5419,6 +5433,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `
@@ -5449,8 +5510,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'motif-match-p-value':
       return(`
 	The <i>p</i>-value of a motif match is the probability of a single random
-	subsequence of the length of the motif
-	<a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
+	subsequence of the length of the motif <a href="javascript:help_refine('pop_motif_match_score')">scoring</a>
 	at least as well as the observed match.
       `);
     case 'bh-q-value':
@@ -6746,9 +6806,9 @@ function get_citation_text(doc_type, extra) {
     case 'SEA':
       return(extra + `
         <span class="citation">
-          Timothy L. Bailey, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
-          <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
+          Timothy L. Bailey and Charles E. Grant, &quot;SEA: Simple Enrichment Analysis of motifs&quot;,
+          <i>BioRxiv</i>, August 24, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.08.23.457422v1">[full text]</a>
         </span>
       `);
     case 'SpaMo':
@@ -6791,8 +6851,8 @@ function get_citation_text(doc_type, extra) {
       return(extra + `
         <span class="citation">
           Charles E. Grant and Timothy L. Bailey, &quot;XSTREME: comprehensive motif analysis of biological sequence datasets&quot;,
-          <i>BioRxiv</i>, 2021.
-          <a href="FIXME">[full text]</a>
+          <i>BioRxiv</i>, September 3, 2021.
+          <a href="https://www.biorxiv.org/content/10.1101/2021.09.02.458722v1">[full text]</a>
         </span>
       `);
     default:
@@ -7666,28 +7726,40 @@ td.motif_same {
 }
 </style>
   </head>
-  <body data-autobtns>
+  <body>
     <span class="sequence ruler" id="ruler">ACGTN</span>
 
     <!-- HELP POPUPS -->
     <div class="pop_content" id="pop_results_txt">
       <p>MAST results in plain text format.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_results_xml">
       <p>MAST results in XML format.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_id">
-      <script>print_doc_para('pop_motif_id', 'motif-id', 'query');</script>
+      <script>print_doc_para('pop_motif_id', 'shared', 'motif-id', 'query');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_alt">
-      <script>print_doc_para('pop_motif_alt', 'motif-alt-id', 'query');</script>
+      <script>print_doc_para('pop_motif_alt', 'shared', 'motif-alt-id', 'query');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_width">
-      <script>print_doc_para('pop_motif_width', 'motif-width', 'MAST');</script>
+      <script>print_doc_para('pop_motif_width', 'shared', 'motif-width', 'MAST');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_bmatch">
       <p>The sequence that would achieve the best possible match score (and its
         reverse complement for nucleotide motifs).</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_similarity">
       <p>MAST computes the pairwise correlations between each pair of motifs. 
@@ -7702,47 +7774,75 @@ td.motif_same {
         under <b>Advanced options</b> from the MAST web page, 
         or by specifying <code>--remcorr</code>
         when running MAST on your own computer.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sdb_name">
-      <script>print_doc_para('pop_sdb_name', 'sdb-name');</script>
+      <script>print_doc_para('pop_sdb_name', 'shared', 'sdb-name');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sdb_count">
-      <script>print_doc_para('pop_sdb_count', 'sdb-count');</script>
+      <script>print_doc_para('pop_sdb_count', 'shared', 'sdb-count');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sdb_residues">
-      <script>print_doc_para('pop_sdb_residues', 'sdb-letters');</script>
+      <script>print_doc_para('pop_sdb_residues', 'shared', 'sdb-letters');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sdb_lastmod">
-      <script>print_doc_para('pop_sdb_lastmod', 'lastmod', 'sequence');</script>
+      <script>print_doc_para('pop_sdb_lastmod', 'shared', 'lastmod', 'sequence');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_mdb_name">
-      <script>print_doc_para('pop_mdb_name', 'motif-db', 'the (MEME-formatted) motifs used in the search.');</script>
+      <script>print_doc_para('pop_mdb_name', 'shared', 'motif-db', 'the (MEME-formatted) motifs used in the search.');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_mdb_lastmod">
-      <script>print_doc_para('pop_mdb_lastmod', 'lastmod', 'motif');</script>
+      <script>print_doc_para('pop_mdb_lastmod', 'shared', 'lastmod', 'motif');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_name">
-      <script>print_doc_para('pop_alph_name', 'alph-name');</script>
+      <script>print_doc_para('pop_alph_name', 'shared', 'alph-name');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_alph_bg">
-      <script>print_doc_para('pop_alph_bg', 'alph-bg');</script>
+      <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_match_score">
-      <script>print_doc_para('pop_motif_match_score', 'motif-match-score', 'Sequences shorter than one or more of the motifs are skipped.');</script>
+      <script>print_doc_para('pop_motif_match_score', 'shared', 'motif-match-score', 'Sequences shorter than one or more of the motifs are skipped.');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_motif_match_p_value">
-      <script>print_doc_para('pop_motif_match_p_value', 'motif-match-p-value');</script>
+      <script>print_doc_para('pop_motif_match_p_value', 'shared', 'motif-match-p-value');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sequence">
-      <script>print_doc_para('pop_sequence', 'sequence-id', '. This maybe be linked to search a sequence database for the sequence name.');</script>
+      <script>print_doc_para('pop_sequence', 'shared', 'sequence-id', '. This maybe be linked to search a sequence database for the sequence name.');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sequence_description">
-      <script>print_doc_para('pop_sequence_description', 'sequence-desc');</script>
+      <script>print_doc_para('pop_sequence_description', 'shared', 'sequence-desc');</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <div class="pop_content" id="pop_nos">
       <p>This diagram shows the normal spacing of the motifs specified to MAST.</p>
       <p>MAST will calculate larger <i>p</i>-values for sites that diverge from the order and spacing in the diagram.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_evalue">
       <p>The <a href="javascript:help_refine('pop_sequence_evalue')"
@@ -7752,6 +7852,8 @@ td.motif_same {
       provided sequence will be first and the score for the reverse-complement
       will be second.
       </p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_diagram" style="width:500px;">
       <p>The block diagram shows the best non-overlapping tiling of motif matches on the sequence.
@@ -7783,6 +7885,8 @@ td.motif_same {
           to the negative logarithm of the <a href="javascript:help_refine('pop_motif_match_p_value')" >position <i>p</i>-value</a>, 
           truncated at the height for a <i>p</i>-value of 1e-10.</li>
       </ul>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_combined_pvalue">
       <p>The <a href="javascript:help_refine('pop_seq_comb_pvalue')"
@@ -7791,9 +7895,13 @@ td.motif_same {
       there will be two <i>p</i>-values for the sequence separated by a slash (/). 
       The score for the given sequence will be first and the score for the
       reverse-complement will be second.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_frame">
       <p>This indicates the offset used for translation of the DNA.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_annotated_sequence">
       <p>The annotated sequence shows a portion of the sequence with the
@@ -7807,11 +7915,15 @@ td.motif_same {
       occur so you can choose to display only one strand at a time. This is done
       by selecting "Matches on given strand" or "Matches on opposite strand"
       from the drop-down list.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_pvalue">
         <p>The sequence <i>p</i>-value of a score is defined as the probability of a
         random sequence of the same length containing some match with as good or
         better a <a href="javascript:help_refine('pop_motif_match_score')">score</a>.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_comb_pvalue">
         <p>The combined <i>p</i>-value of a sequence measures the strength of the match
@@ -7825,6 +7937,8 @@ td.motif_same {
           <li>forming the product of the <i>p</i>-values,</li>
           <li>taking the <i>p</i>-value of the product.</li>
         </ol>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_sequence_evalue">
       <p>The <i>E</i>-value of a sequence is the expected number of sequences in a
@@ -7832,6 +7946,8 @@ td.motif_same {
       the sequence does and is equal to the <a
         href="javascript:help_refine('pop_seq_comb_pvalue')">combined <i>p</i>-value</a> of
       the sequence times the number of sequences in the database.</p>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
     <!-- TEMPLATES -->
@@ -7909,9 +8025,9 @@ td.motif_same {
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <a class="jump" href="#program">Program Information</a>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="mast.txt">Results in Text Format</a>&nbsp;<span id="results_txt_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_1">
+      <a class="jump" href="mast.txt">Results in Text Format</a>&nbsp;<span id="results_txt_help"></span>
       &nbsp;&nbsp;|&nbsp;&nbsp;
-      <a class="jump" href="mast.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>&nbsp;<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAQCAMAAAAyEe/dAAAACVBMVEX//wAAAAD////s2cV/AAAAdUlEQVQYlXVRBxLAIAhL+P+jC2HZhXcBZEWEldDsZcLIcAhHWWnK8SDcWQhMFUHdAQ1CqQ5+CWPmlHojl+nCJNRtzu4qRc3IUzmTVpXYK0nox0z0PI1stgchdK7lEv7ekhvalw8WW547Gyzedt/2/gLx8WXjXF/1AYFriNAWAAAAAElFTkSuQmCC" alt="NEW" id="new_2">
+      <a class="jump" href="mast.xml">Results in XML Format</a>&nbsp;<span id="results_xml_help"></span>
       <script>
         make_help_button($("results_txt_help"), "pop_results_txt");
         make_help_button($("results_xml_help"), "pop_results_xml");

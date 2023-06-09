@@ -24,8 +24,9 @@ public class Fimo extends SubmitJob<Fimo.Data> {
   private ComponentHeader header;
   private ComponentMotifs motifs;
   private ComponentSequences sequences;
+  private ComponentBfile background;
   private ComponentJobDetails jobDetails;
-  private ComponentAdvancedOptions advBtn;
+  private ComponentAdvancedOptions advancedOptions;
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
 
@@ -37,8 +38,10 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     public MotifDataSource motifs;
     public SequenceInfo sequences;
     public SequencePrior priors;
+    public Background background;
     public double pthresh;
     public boolean norc;
+    public boolean pgc;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -46,8 +49,10 @@ public class Fimo extends SubmitJob<Fimo.Data> {
       out.property("motifs", motifs);
       out.property("sequences", sequences);
       out.property("priors", priors);
+      out.property("background", background);
       out.property("pthresh", pthresh);
       out.property("norc", norc);
+      out.property("pgc", pgc);
       out.endObject();
     }
 
@@ -73,15 +78,6 @@ public class Fimo extends SubmitJob<Fimo.Data> {
   
     @Override
     public String cmd() {
-      //    fimo_webservice [options] <motifs> <db seqs>
-      //
-      //      Options:
-      //        -bedfile          Input sequence is a BED file
-      //        -genome  <genome> Reference genome for BED file
-      //        -upseqs <file>    uploaded sequences
-      //        -pvthresh <pv>    output p-value threshold
-      //        -norc             scan given strand only
-      //        -help             brief help message
       StringBuilder args = new StringBuilder();
       if (sequences instanceof SequenceDataSource) {
         addArgs(args, "-upseqs", ((SequenceDataSource) sequences).getName());
@@ -94,8 +90,18 @@ public class Fimo extends SubmitJob<Fimo.Data> {
         addArgs(args, "-psp", priors.getPriorsName());
         addArgs(args, "-prior-dist", priors.getPriorsDistName());
       }
+      if (background.getSource() == Background.Source.FILE) {
+        addArgs(args, "-bfile", background.getBfile().getName());
+      } else if (background.getSource() == Background.Source.NRDB) {
+        addArgs(args, "-bfile", "--nrdb--"); 		// Use NRDB background
+      } else if (background.getSource() == Background.Source.UNIFORM) {
+        addArgs(args, "-bfile", "--uniform--");		// Use uniform background
+      } else if (background.getSource() == Background.Source.MEME) {
+        addArgs(args, "-bfile", "--motif--");		// Use background in motif file
+      }
       addArgs(args, "-pvthresh", pthresh);
       if (norc) addArgs(args, "-norc");
+      if (pgc) addArgs(args, "-parse-genomic-coord");
       addArgs(args, motifs.getName());
       if (sequences instanceof SequenceDB) {
         addArgs(args, ((SequenceDB) sequences).getSequenceName());
@@ -109,6 +115,9 @@ public class Fimo extends SubmitJob<Fimo.Data> {
       if (motifs != null) list.add(motifs);
       if (sequences != null && sequences instanceof SequenceDataSource) {
         list.add((SequenceDataSource) sequences);
+      }
+      if (background.getSource() == Background.Source.FILE) {
+        list.add(background.getBfile());
       }
       return list;
     }
@@ -127,6 +136,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
               motifs.getFile());
         }
       }
+      if (background.getSource() == Background.Source.FILE) background.getBfile().getFile().delete();
     }
   }
 
@@ -143,8 +153,9 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     header = new ComponentHeader(cache, msp.getVersion(), tmplMain.getSubtemplate("header"));
     motifs = new ComponentMotifs(context, tmplMain.getSubtemplate("motifs"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
+    background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
     jobDetails = new ComponentJobDetails(cache);
-    advBtn = new ComponentAdvancedOptions(cache);
+    advancedOptions = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("advanced_options"));
     submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
@@ -173,13 +184,14 @@ public class Fimo extends SubmitJob<Fimo.Data> {
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), motifs.getHelp(),
-        sequences.getHelp(), jobDetails.getHelp(), advBtn.getHelp(),
+        sequences.getHelp(), jobDetails.getHelp(), advancedOptions.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
     main.set("motifs", motifs.getComponent(request.getParameter("motifs_embed")));
     main.set("sequences", sequences.getComponent());
+    main.set("bfile", background.getComponent());
     main.set("job_details", jobDetails.getComponent());
-    main.set("advanced_options", advBtn.getComponent());
+    main.set("advanced_options", advancedOptions.getComponent());
     main.set("submit_reset", submitReset.getComponent(quotaMinWait));
     main.set("footer", footer.getComponent());
     response.setContentType("text/html; charset=UTF-8");
@@ -193,6 +205,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     FileCoord namer = new FileCoord();
     FileCoord.Name sequencesName = namer.createName("sequences.fa");
     FileCoord.Name motifsName = namer.createName("motifs.meme");
+    FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
     namer.createName("uuid");
     Alph alph = null;
@@ -206,11 +219,12 @@ public class Fimo extends SubmitJob<Fimo.Data> {
     // get the sequences
     data.sequences = sequences.getSequences(alph, sequencesName, request, feedback);
     data.priors = sequences.getPrior(request);
+    data.background = background.getBfile(backgroundName, request, feedback);
     // other options
     data.pthresh = WebUtils.paramNumber(feedback, "output p-value threshold",
-        request, "output_pv", 0.0, 1.0, 1e-4);
+      request, "output_pv", 0.0, 1.0, 1e-4);
     data.norc = WebUtils.paramBool(request, "norc");
+    data.pgc = WebUtils.paramBool(request, "pgc");
     return data;
   }
 }
-

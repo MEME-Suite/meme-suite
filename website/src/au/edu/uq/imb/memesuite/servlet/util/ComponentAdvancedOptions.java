@@ -16,6 +16,7 @@ public class ComponentAdvancedOptions extends PageComponent {
   private String title;
   private String changeFn;
   private String resetFn;
+  private String banner;
 
   public ComponentAdvancedOptions(HTMLTemplateCache cache) throws ServletException {
     tmplAdvBtn = cache.loadAndCache("/WEB-INF/templates/component_adv_btn.tmpl");
@@ -31,6 +32,7 @@ public class ComponentAdvancedOptions extends PageComponent {
     title = getText(info, "title", null);
     changeFn = getText(info, "change_fn", "options_changed");
     resetFn = getText(info, "reset_fn", "options_reset");
+    banner = getText(info, "banner", "");
   }
 
   public HTMLSub getComponent() {
@@ -39,6 +41,8 @@ public class ComponentAdvancedOptions extends PageComponent {
     sub.set("title", title);
     sub.set("change_fn", changeFn);
     sub.set("reset_fn", resetFn);
+    sub.set("reset_fn", resetFn);
+    sub.set("banner", banner);
     return sub;
   }
 

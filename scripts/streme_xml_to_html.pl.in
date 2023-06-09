@@ -136,6 +136,8 @@ sub end_model {
   $wr->num_prop("niter", $info->{model}->{niter});
   $wr->num_prop("patience", $info->{model}->{patience});
   $wr->num_prop("seed", $info->{model}->{seed});
+  # Suppress trimming of control sequences. Added in version 5.5.3.
+  $wr->bool_prop("notrim", $info->{model}->{notrim});
   $wr->bool_prop("useer", $info->{model}->{useer});
   $wr->num_prop("minscore", $info->{model}->{minscore});
   $wr->num_prop("ignore_depth", $info->{model}->{ignore_depth});
@@ -327,6 +329,11 @@ sub handle_seed {
   $info->{model}->{seed} = $seed;
 }
 
+sub handle_notrim{
+  my ($info, $notrim) = @_;
+  $info->{model}->{notrim} = $notrim;
+}
+
 sub handle_useer{
   my ($info, $useer) = @_;
   $info->{model}->{useer} = $useer;
@@ -407,7 +414,7 @@ sub end_motifs {
 }
 
 sub start_motif {
-  my ($info, $id, $alt, $width, $initial_width, $seed, $score_threshold, 
+  my ($info, $id, $alt, $width, $initial_width, $seed, $score_threshold, $npassing,
     $train_pos_count, $train_neg_count, $train_log_pvalue, $train_pvalue, $train_dtc, $train_bernoulli,
     $test_pos_count, $test_neg_count, $test_log_pvalue, $test_pvalue, $test_log_evalue, $test_evalue,
     $test_dtc, $test_bernoulli, $elapsed_time, $total_sites, $site_distr, $max_sites, $site_hist
@@ -423,6 +430,7 @@ sub start_motif {
   $wr->num_prop("initial_width", $initial_width);
   $wr->str_prop("seed", $seed);
   $wr->num_prop("score_threshold", $score_threshold);
+  $wr->num_prop("npassing", $npassing);		# added in 5.5.3
 
   $wr->num_prop("train_pos_count", $train_pos_count);
   $wr->num_prop("train_neg_count", $train_neg_count);
@@ -512,6 +520,7 @@ sub transform_data {
     handle_niter=> \&handle_niter,
     handle_patience => \&handle_patience,
     handle_seed => \&handle_seed,
+    handle_notrim => \&handle_notrim,
     handle_useer => \&handle_useer,
     handle_minscore => \&handle_minscore,
     handle_ignore_depth => \&handle_ignore_depth,

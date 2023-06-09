@@ -10,6 +10,6 @@ db_index	motif_id	motif_alt_id	consensus	E-value	adj_p-value	log_adj_p-value	bin
    1	MA0079.2	SP1	CCCCKCCCCC	1.2e-1	   1.1e-2	          -4.50	         0.0	    127.0	        491	         245	        757	  0.25866	4.6e-5	       245	          48	        160	1.0e0	          -0.00	1.0e0	           0.00	
    1	MA0091.1	TAL1::TCF3	NSAMCATCTGKT	5.1e0	   4.6e-1	          -0.77	         0.0	     41.0	        489	          56	        454	  0.08384	2.5e-3	       244	          12	         95	1.0e0	          -0.00	1.0e0	           0.00	
 
-# CentriMo (Local Motif Enrichment Analysis): Version 5.4.0 compiled on May 20 2021 at 11:57:49
+# CentriMo (Local Motif Enrichment Analysis): Version 5.5.3 compiled on Jun  7 2023 at 14:10:50
 # The format of this file is described at https://meme-suite.org/meme/doc/centrimo-output-format.html.
 # centrimo --verbosity 1 --oc results/centrimo5 --neg common/Klf1-200.fa --motif-pseudo 1 common/Klf1.fa common/Jaspar-subset.meme

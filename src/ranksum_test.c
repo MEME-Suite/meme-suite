@@ -9,6 +9,10 @@
  *
 */
 
+#ifdef MAIN
+#define DEFINE_GLOBALS
+#endif
+
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -601,7 +605,6 @@ void destroy_rsr(RSR_T *dataset){
 #ifdef MAIN
 
 #include "simple-getopt.h"
-VERBOSE_T verbosity = INVALID_VERBOSE;
 #define MAX_LINE 1000
 
 int main
@@ -643,7 +646,7 @@ int main
   int option_index = 0;
   char* option_name = NULL;
   char* option_value = NULL;
-  const char *  message = NULL;
+  const char* message = NULL;
   char line[MAX_LINE];    // Buffer for reading.
   simple_setopt(argc, argv, num_options, options);
   while(1) {
@@ -653,7 +656,7 @@ int main
       break;
     } else if (c < 0) {
       simple_getopterror(&message);
-      die("Error processing command line options (%s)\n", message);
+      die("Error processing command line options: %s\n", message);
     }
 
     if (strcmp(option_name, "p-value") == 0) {

@@ -985,7 +985,6 @@ void mcast_print_results_as_html(
   long max_stored_scores,
   double motif_pthresh,
   double alpha,
-  bool synth,
   uint32_t seed,
   bool genome_coords,
   bool stats_available,
@@ -1055,7 +1054,6 @@ void mcast_print_results_as_html(
   jsonwr_dbl_prop(json, "gap_extend_cost", options->gap_extend);
   jsonwr_bool_prop(json, "hard_mask", options->hard_mask);
   jsonwr_bool_prop(json, "norc", norc);
-  jsonwr_bool_prop(json, "synth", synth);
   jsonwr_bool_prop(json, "genomic_coord", genome_coords);
   jsonwr_bool_prop(json, "stats", stats_available);
   jsonwr_lng_prop(json, "seed", seed);

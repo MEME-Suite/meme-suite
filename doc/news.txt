@@ -1,6 +1,6 @@
 #### MEME SUITE NEWS
 <p><hr></p>
-* [March 19, 2023] Release 5.5.2 MEME Suite
+* [April 9, 2023] Release 5.5.2 MEME Suite
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
@@ -13,7 +13,9 @@
                 can now be downloaded by clicking on them in the MEME command documentation.
                 This is useful when MEME has not been installed from source (e.g., was
                 installed using MacPorts or via a Docker image).</li>
-            <li></li>
+            <li>Side-bar Menu: The menu now shows the number of jobs running and pending
+                on the MEME Suite webserver.  This allows users to see how many jobs
+                will be ahead of their newly-submitted job.</li>
           </ul>
         </li>
         <li><b>Bug Fixes</b>
@@ -24,7 +26,6 @@
             <li>STREME: fixed problem generating HTML when the input has very long sequences.</li>
             <li>README file: updated with SEA, STREME, XSTREME tools.</li>
             <li>Docker: fix check for the number of cores in test_driver.</li>
-            <li></li>
           </ul>
         </li>
         <li><b>Deprecated features</b>

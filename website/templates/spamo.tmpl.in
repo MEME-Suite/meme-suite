@@ -153,12 +153,9 @@
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
 	    <!--{advanced_options/}-->
 	    <div>
-	      <input type="checkbox" class="meme" name="dumpseqs" id="dumpseqs" value="1">
-	      <label for="dumpseqs">Print significant primary-secondary motif matches to a file.</label>
-	      <div class="help" data-topic="pop_dumpseqs"></div>
-
               <!--{bfile}-->
                 <!--{prefix}-->background<!--{/prefix}-->
+                <!--{align}-->top<!--{/align}-->
                 <!--{enable_zero_order/}-->
                 <!--{enable_uniform/}-->
                 <!--{enable_meme/}-->
@@ -166,6 +163,11 @@
                 <!--{selected}-->zero<!--{/selected}-->
                 <!--{register}-->register_component<!--{/register}-->
               <!--{/bfile}-->
+
+              <h3 class="meme">Save matches to a text file?</h3>
+	      <input type="checkbox" class="meme" name="dumpseqs" id="dumpseqs" value="1">
+	      <label for="dumpseqs">Print significant primary-secondary motif matches to a file.</label>
+	      <div class="help" data-topic="pop_dumpseqs"></div>
 	    </div>
 	  </div>
          

@@ -6,9 +6,9 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.5.1",
-        "revision": "3d275f62a8ef9cdf5704816f061ff55251222cc9",
-        "release": "Sun Jan 29 10:33:12 2023 -0800",
+        "version": "5.5.3",
+        "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "program": "SEA",
         "cmd": [
           "sea", "--verbosity", "1", "--oc",
@@ -25,6 +25,7 @@
           "test": "Fisher Exact Test",
           "order": 2,
           "seed": 0,
+          "notrim": false,
           "pseudocount": 0.01,
           "thresh_type": "qvalue",
           "thresh": 1,
@@ -32,7 +33,7 @@
           "is_holdout": true,
           "strands": "both",
           "align": "center",
-          "noseqs": "true"
+          "noseqs": true
         },
         "motif_dbs": [
           {
@@ -307,21 +308,21 @@
             "site_hist": [0, 126, 21, 1, 1]
           }, {
             "db": 1,
-            "id": "4-AGATAAGG",
-            "alt": "STREME-4",
+            "id": "5-AGATAAGG",
+            "alt": "STREME-5",
             "len": 8,
             "consensus": "AGATAAGG",
-            "motif_evalue": 0.00507809,
-            "motif_nsites": 288,
+            "motif_evalue": 0.00623835,
+            "motif_nsites": 289,
             "pwm": [
-              [0.938312, 0.0225346, 0.00903383, 0.0301194], 
+              [0.938312, 0.0225345, 0.0090338, 0.0301193], 
               [0.0970341, 0.0213218, 0.846638, 0.0350054], 
-              [0.995081, 0.00152968, 0.00180499, 0.00158369], 
-              [0.000285456, 0.0057505, 0.0385325, 0.955432], 
-              [0.949747, 0.00130221, 0.0281924, 0.0207591], 
-              [0.949269, 0.0177132, 0.031033, 0.00198548], 
-              [0.137161, 0.0280787, 0.828184, 0.00657699], 
-              [0.113514, 0.177534, 0.673213, 0.0357386]
+              [0.995081, 0.00152965, 0.00180496, 0.00158366], 
+              [0.000285429, 0.00575046, 0.0385325, 0.955432], 
+              [0.949747, 0.00130218, 0.0281923, 0.0207591], 
+              [0.949269, 0.0177132, 0.0310329, 0.00198545], 
+              [0.137161, 0.0280787, 0.828184, 0.00657696], 
+              [0.113514, 0.177534, 0.673213, 0.0357385]
             ],
             "pvalue": "1.98e-24",
             "log_pvalue": -54.5813,
@@ -547,8 +548,8 @@
             "site_hist": [0, 448, 161, 57, 38, 11, 6, 1, 2]
           }, {
             "db": 1,
-            "id": "5-CACTTCCTGKT",
-            "alt": "STREME-5",
+            "id": "4-CACTTCCTGKT",
+            "alt": "STREME-4",
             "len": 11,
             "consensus": "CACTTCCTGKT",
             "motif_evalue": 0.00535772,
@@ -719,86 +720,86 @@
             "site_hist": [0, 35, 6, 2, 3, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1]
           }, {
             "db": 1,
-            "id": "8-GGTCACGTGAYGS",
+            "id": "8-GGTCACGTGABBS",
             "alt": "STREME-8",
             "len": 13,
-            "consensus": "GGTCACGTGAYGS",
-            "motif_evalue": 0.224591,
-            "motif_nsites": 74,
+            "consensus": "GGTCACGTGABBS",
+            "motif_evalue": 0.342623,
+            "motif_nsites": 59,
             "pwm": [
-              [0.0147406, 0.0576265, 0.798859, 0.128775], 
-              [0.0717576, 0.100389, 0.827367, 0.00048631], 
-              [0.043249, 0.0861349, 0.0291179, 0.841498], 
-              [0.00048631, 0.813108, 0.157411, 0.0289948], 
-              [0.98404, 0.000609476, 0.0148638, 0.00048631], 
-              [0.00048631, 0.927146, 0.000609476, 0.0717576], 
-              [0.00048631, 0.0291179, 0.955655, 0.0147406], 
-              [0.0147406, 0.000609476, 0.000609476, 0.98404], 
-              [0.00048631, 0.171666, 0.813108, 0.0147406], 
-              [0.741718, 0.0291179, 0.17166, 0.0575033], 
-              [0.0147406, 0.513768, 0.200169, 0.271322], 
-              [0.0860173, 0.18592, 0.499508, 0.228554], 
-              [0.128775, 0.499519, 0.257186, 0.114521]
+              [0.000528936, 0.0467059, 0.79876, 0.154006], 
+              [0.0465719, 0.108097, 0.844803, 0.000528936], 
+              [0.0312243, 0.108097, 0.0160105, 0.844668], 
+              [0.000528936, 0.768052, 0.23089, 0.000528936], 
+              [0.998145, 0.000662897, 0.000662897, 0.000528936], 
+              [0.000528936, 0.921541, 0.000662897, 0.0772673], 
+              [0.000528936, 0.000662897, 0.998279, 0.000528936], 
+              [0.000528936, 0.000662897, 0.000662897, 0.998145], 
+              [0.000528936, 0.23089, 0.768052, 0.000528936], 
+              [0.76793, 0.0160105, 0.184835, 0.0312243], 
+              [0.0158766, 0.430403, 0.246225, 0.307494], 
+              [0.0926208, 0.23089, 0.430398, 0.246092], 
+              [0.138658, 0.415062, 0.307616, 0.138664]
             ],
-            "pvalue": "4.85e-7",
-            "log_pvalue": -14.5398,
-            "evalue": "8.72e-6",
-            "log_evalue": -11.6494,
-            "qvalue": "5.82e-7",
-            "log_qvalue": -14.3575,
-            "tp": 178,
-            "fp": 99,
-            "enr_ratio": 1.79,
-            "score_thresh": 7.37985,
-            "total_sites": 178,
+            "pvalue": "1.76e-5",
+            "log_pvalue": -10.9468,
+            "evalue": "3.17e-4",
+            "log_evalue": -8.0564,
+            "qvalue": "2.11e-5",
+            "log_qvalue": -10.7644,
+            "tp": 172,
+            "fp": 105,
+            "enr_ratio": 1.63208,
+            "score_thresh": 5.67339,
+            "total_sites": 172,
             "site_distr": [
-              1, 1, 0, 0, 2, 1, 6, 2, 0, 1, 1, 1, 1, 3, 1, 3, 2, 0, 2, 1, 2,
-              2, 3, 5, 2, 1, 0, 5, 3, 2, 0, 2, 3, 4, 1, 3, 2, 4, 0, 3, 1, 6,
-              5, 1, 2, 4, 3, 0, 2, 4, 2, 2, 0, 2, 5, 1, 2, 1, 0, 2, 2, 2, 5,
-              1, 1, 1, 2, 3, 1, 3, 1, 1, 2, 2, 6, 2, 2, 4, 2, 1, 1, 0, 0, 1,
-              1, 4, 2, 2
+              0, 1, 0, 0, 2, 2, 4, 3, 0, 1, 1, 1, 2, 3, 1, 1, 2, 1, 0, 1, 2,
+              2, 3, 5, 2, 0, 1, 3, 4, 2, 0, 1, 3, 4, 2, 3, 2, 3, 0, 3, 0, 3,
+              6, 3, 1, 6, 4, 1, 2, 2, 2, 2, 0, 2, 4, 2, 2, 1, 0, 4, 3, 1, 8,
+              0, 1, 1, 2, 1, 1, 3, 0, 1, 1, 2, 4, 2, 2, 4, 2, 1, 0, 0, 1, 1,
+              1, 4, 2, 3
             ],
-            "max_sites": 7,
-            "site_hist": [0, 98, 62, 9, 5, 3, 0, 1]
+            "max_sites": 8,
+            "site_hist": [0, 90, 62, 8, 9, 1, 1, 0, 1]
           }, {
             "db": 1,
             "id": "7-CAAGATGGC",
             "alt": "STREME-7",
             "len": 9,
             "consensus": "CAAGATGGC",
-            "motif_evalue": 0.186003,
-            "motif_nsites": 57,
+            "motif_evalue": 0.224591,
+            "motif_nsites": 58,
             "pwm": [
-              [0.000742227, 0.865645, 0.13287, 0.000742227], 
-              [0.953451, 0.000930208, 0.000930208, 0.0446887], 
-              [0.997397, 0.000930208, 0.000930208, 0.000742227], 
-              [0.125666, 0.000930208, 0.850694, 0.0227112], 
-              [0.997397, 0.000930208, 0.000930208, 0.000742227], 
-              [0.000742227, 0.0668625, 0.14486, 0.787535], 
-              [0.000742227, 0.000930208, 0.975617, 0.0227112], 
-              [0.0227112, 0.0540142, 0.856601, 0.0666744], 
-              [0.000742227, 0.960709, 0.000930208, 0.0376179]
+              [0.000741558, 0.865647, 0.13287, 0.000741558], 
+              [0.953453, 0.00092937, 0.00092937, 0.0446882], 
+              [0.997399, 0.00092937, 0.00092937, 0.000741558], 
+              [0.125666, 0.00092937, 0.850695, 0.0227106], 
+              [0.997399, 0.00092937, 0.00092937, 0.000741558], 
+              [0.000741558, 0.0668618, 0.14486, 0.787536], 
+              [0.000741558, 0.00092937, 0.975619, 0.0227106], 
+              [0.0227106, 0.0540135, 0.856602, 0.066674], 
+              [0.000741558, 0.960711, 0.00092937, 0.0376174]
             ],
-            "pvalue": "2.60e-5",
-            "log_pvalue": -10.5567,
-            "evalue": "4.68e-4",
-            "log_evalue": -7.66636,
-            "qvalue": "2.93e-5",
-            "log_qvalue": -10.4389,
-            "tp": 184,
-            "fp": 116,
-            "enr_ratio": 1.5812,
-            "score_thresh": 5.73851,
-            "total_sites": 184,
+            "pvalue": "2.47e-5",
+            "log_pvalue": -10.6106,
+            "evalue": "4.44e-4",
+            "log_evalue": -7.72026,
+            "qvalue": "2.77e-5",
+            "log_qvalue": -10.4929,
+            "tp": 183,
+            "fp": 115,
+            "enr_ratio": 1.58621,
+            "score_thresh": 5.73848,
+            "total_sites": 183,
             "site_distr": [
-              2, 4, 1, 1, 2, 2, 3, 0, 2, 1, 3, 2, 1, 3, 1, 6, 1, 1, 1, 1, 1,
+              1, 4, 1, 1, 2, 2, 3, 0, 2, 1, 3, 2, 1, 3, 1, 6, 1, 1, 1, 1, 1,
               4, 4, 1, 1, 4, 4, 2, 2, 4, 2, 3, 1, 1, 3, 2, 3, 2, 2, 2, 3, 3,
               2, 2, 2, 1, 1, 2, 4, 4, 3, 1, 1, 3, 2, 2, 0, 0, 1, 6, 3, 3, 3,
               1, 3, 0, 1, 3, 2, 3, 1, 2, 2, 2, 2, 1, 4, 1, 2, 3, 0, 0, 0, 3,
               0, 1, 1, 1, 2, 2, 1, 2
             ],
             "max_sites": 2,
-            "site_hist": [0, 170, 14]
+            "site_hist": [0, 169, 14]
           }, {
             "db": 0,
             "id": "TGCACTCCAGCCTGG",
@@ -878,7 +879,7 @@
             "tp": 41,
             "fp": 16,
             "enr_ratio": 2.47059,
-            "score_thresh": 0.665175,
+            "score_thresh": 0.665174,
             "total_sites": 41,
             "site_distr": [
               0, 0, 0, 0, 0, 1, 2, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 2,
@@ -4404,6 +4405,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `
@@ -7128,7 +7176,7 @@ table.navigation * td
         <h2>Simple Enrichment Analysis</h2>
       </div>
       <p>
-        4For further information on how to interpret these results please access
+        For further information on how to interpret these results please access
         <a href="https://meme-suite.org/meme/doc/sea-output-format.html">https://meme-suite.org/meme/doc/sea-output-format.html</a>.<br>
 	To get a copy of the MEME software please access 
         <a href="https://meme-suite.org">https://meme-suite.org</a>. 
@@ -7152,7 +7200,7 @@ table.navigation * td
       <script>
         make_help_button($("results_help"), "pop_results");
         make_help_button($("sequences_help"), "pop_sequences");
-        sequences_file.style.display = (data.options.noseqs == "false") ? "inline" : "none";
+        sequences_file.style.display = (! data.options.noseqs) ? "inline" : "none";
       </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->
@@ -7293,6 +7341,7 @@ table.navigation * td
         <tr><th>Pseudocount</th><td id="opt_pseudo"></td></tr>
         <tr><th>Significance threshold</th><td id="opt_thresh"></td></tr>
         <tr><th>Random Number Seed</th><td id="opt_seed"></td></tr>
+        <tr><th>Trimming of Control Sequences</th><td id="opt_notrim"></td></tr>
       </table>
     </div>
     <script>
@@ -7313,6 +7362,7 @@ table.navigation * td
 	    "<i>p</i>-value" : (data.options.thresh_type == "qvalue" ?  "q-value" : "<i>E</i>-value")) +
           " of " + data.options.thresh + " or smaller.";
         $("opt_seed").innerHTML = data.options.seed;
+        $("opt_notrim").innerHTML = data.options.notrim ? "Trimming of control sequences was NOT allowed." : "Trimming of control sequences was allowed.";
         $("opt_is_holdout").innerHTML = data.options.is_holdout ? 100*data.options.hofract + "% of the input sequences were randomly assigned to the hold-out set to improve <i>p</i>-value accuracy." : "There were not enough input sequences to create a hold-out set so the <i>p</i>-values will be less accurate.";
       }
     </script>

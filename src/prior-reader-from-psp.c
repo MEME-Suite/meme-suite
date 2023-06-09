@@ -18,13 +18,14 @@
 #include "prior-reader-from-psp.h"
 
 typedef struct psp_data_block_reader {
+  double default_prior;
   bool at_start_of_line;
   bool parse_genomic_coord;
   char* filename;
-  size_t filename_len; // Includes trailing '\0'
+  size_t filename_len;		// Includes trailing '\0'
   size_t filename_buffer_len;
   char* sequence_header;
-  size_t sequence_header_len; // Includes trailing '\0'
+  size_t sequence_header_len;	// Includes trailing '\0'
   size_t sequence_buffer_len;
   size_t sequence_name_len;
   FILE *psp_file;
@@ -54,8 +55,14 @@ static bool parse_seq_name(PSP_DATA_BLOCK_READER_T *psp_reader);
  * This function creates an instance of a data block reader UDT for reading
  * priors from a MEME PSP file.
  *****************************************************************************/
-DATA_BLOCK_READER_T *new_prior_reader_from_psp(bool parse_genomic_coord, const char *filename) {
+DATA_BLOCK_READER_T *new_prior_reader_from_psp(
+  bool parse_genomic_coord, 
+  const char *filename, 
+  double default_prior
+) {
+
   PSP_DATA_BLOCK_READER_T *psp_reader = mm_malloc(sizeof(PSP_DATA_BLOCK_READER_T) * 1);
+  psp_reader->default_prior = default_prior;		// This must be first to match wig_reader
   psp_reader->at_start_of_line = true;
   psp_reader->parse_genomic_coord = parse_genomic_coord;
   int filename_len = strlen(filename) + 1;

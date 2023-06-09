@@ -26,6 +26,7 @@ xstreme_webservice [options] <local motif database>*
     -maxw <num>                 maximum motif width
     -ctrim <num>		use central region for discovery and enrichment
     -align <align>              how to align sequences for site position diagrams
+    -parse-genomic-coord        parse genomic coordinates
     -sea-noseqs                 SEA will not output matching sequences TSV file
     -upmotif <file>             uploaded motifs
     -help                       brief help message
@@ -112,15 +113,16 @@ my $xstreme_motifs = 'xstreme.txt';
 
 # option defaults
 my ($alphabet, $alpha, $alphf, $bedfile_pos, $bedfile_neg, $genome_pos, $genome_neg, $upmotif, $posfile, $negfile, 
-  $dna2rna, $evt, $bfile, $order, $minw, $maxw, $ctrim, $align,
+  $pgc, $dna2rna, $evt, $bfile, $order, $minw, $maxw, $ctrim, $align,
   $streme_evt, $streme_nmotifs, 
   $meme_evt, $meme_nmotifs, $meme_mod, $meme_p, $meme_searchsize,
   $sea_noseqs, $help);
 my @dbmotifs;
 my @motifs;
+$pgc = 0; 			# FALSE
 $meme_searchsize = 100000;	# Currently fixed, not an option here.
-$sea_noseqs = 0; #FALSE
-$help = 0; #FALSE
+$sea_noseqs = 0; 		# FALSE
+$help = 0; 			# FALSE
 
 # redirect stderr so we can get the error message from GetOpts
 my ($err_old, $err_tmp, $opts_ok, $opts_msg);
@@ -129,30 +131,31 @@ $err_tmp = tempfile('GetOptions_XXXXXXXXXX', DIR => $tempdir, UNLINK => 1);
 open(STDERR, '>&', $err_tmp) or die("Can't redirect STDERR: $!");
 # parse options
 $opts_ok = GetOptions(
-  'alpha=s'         => \$alpha,
-  'alphf=s'         => \$alphf,
-  'bedfile-pos'     => \$bedfile_pos,
-  'genome-pos=s'    => \$genome_pos,
-  'bedfile-neg'     => \$bedfile_neg,
-  'genome-neg=s'    => \$genome_neg,
-  'p=s'             => \$posfile,
-  'n=s'             => \$negfile,
-  'dna2rna'         => \$dna2rna,
-  'upmotif=s'       => \$upmotif,
-  'evt=f'           => \$evt,
-  'bfile=s'         => \$bfile,
-  'order=i'         => \$order,
-  'minw=i'          => \$minw,
-  'maxw=i'          => \$maxw,
-  'ctrim=i'         => \$ctrim,
-  'align=s'         => \$align,
-  'streme-evt=f'    => \$streme_evt,
-  'streme-nmotifs=i'  => \$streme_nmotifs,
-  'meme-evt=f'      => \$meme_evt,
-  'meme-nmotifs=i'  => \$meme_nmotifs,
-  'meme-mod=s'      => \$meme_mod,
-  'sea-noseqs'      => \$sea_noseqs,
-  'help|?'          => \$help
+  'alpha=s'         	=> \$alpha,
+  'alphf=s'         	=> \$alphf,
+  'bedfile-pos'     	=> \$bedfile_pos,
+  'genome-pos=s'    	=> \$genome_pos,
+  'bedfile-neg'     	=> \$bedfile_neg,
+  'genome-neg=s'    	=> \$genome_neg,
+  'p=s'             	=> \$posfile,
+  'n=s'             	=> \$negfile,
+  'dna2rna'         	=> \$dna2rna,
+  'upmotif=s'       	=> \$upmotif,
+  'evt=f'           	=> \$evt,
+  'bfile=s'         	=> \$bfile,
+  'order=i'         	=> \$order,
+  'minw=i'          	=> \$minw,
+  'maxw=i'          	=> \$maxw,
+  'ctrim=i'         	=> \$ctrim,
+  'align=s'         	=> \$align,
+  'parse-genomic-coord'	=> \$pgc,
+  'streme-evt=f'    	=> \$streme_evt,
+  'streme-nmotifs=i'  	=> \$streme_nmotifs,
+  'meme-evt=f'      	=> \$meme_evt,
+  'meme-nmotifs=i'  	=> \$meme_nmotifs,
+  'meme-mod=s'      	=> \$meme_mod,
+  'sea-noseqs'      	=> \$sea_noseqs,
+  'help|?'          	=> \$help
 );
 (@dbmotifs) = @ARGV;
 # display help
@@ -336,6 +339,7 @@ push(@args, '--order', $order) if defined($order);
 push(@args, '--evt', $evt) if defined($evt);
 push(@args, '--minw', $minw) if defined($minw);
 push(@args, '--maxw', $maxw) if defined($maxw);
+push(@args, '--parse-genomic-coord') if ($pgc);
 push(@args, '--ctrim', $ctrim) if defined($ctrim);
 push(@args, '--align', $align) if defined($align);
 push(@args, '--streme-evt', $streme_evt) if defined($streme_evt);

@@ -1,5 +1,5 @@
 # qvalue test is failing on some platforms. Issue with platfrom variation
-# in random number generators? FIXME
+# in random number generators? TODO 
 &test(
   'qvalue1', 
   '',

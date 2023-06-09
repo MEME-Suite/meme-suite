@@ -121,14 +121,14 @@
     </div>
 
     <div class="pop_content" id="pop_background">
-      <p>You can use a background model with SEA in order to normalize
-      for biased distribution of letters and groups of letters in your sequences.
+      <p> The background model normalizes for biased distribution of
+      letters and groups of letters in your sequences.
       A 0-order model adjusts for single letter biases, a 1-order model adjusts for
       dimer biases (e.g., GC content in DNA sequences), etc.</p>
       <p>By default SEA will use a Markov model it creates (see option "What Markov order...:", below).
       Alternatively, you may select "Upload background model" and input
       a file containing a <a href="../doc/bfile-format.html">background model</a>.
-      SEA will use the <i>m</i>-order portion of the background model for log-likelihood 
+      SEA will use the <i>m</i>-order portion of the uploaded background model for log-likelihood 
       scoring of motif sites, where <i>m</i> is the value you specify in the option below.</p>
       <p>The downloadable version of the MEME Suite also contains a program named
       <a href="../doc/fasta-get-markov.html">fasta-get-markov</a> that you can
@@ -139,7 +139,7 @@
 
     <div class="pop_content" id="pop_order">
       <p>If you do not specify a set of control sequences, SEA will 
-	create one by shuffling each primary sequences while preserving
+	create one by shuffling each primary sequence while preserving
 	the frequencies of all words of length <i>order</i>+1 that it contains.
         If you do not provide a background model (see option "What should be used...", above),
         SEA creates a Markov model of the given <i>order</i> from the control sequences
@@ -275,7 +275,7 @@
             <h3 class="meme">What Markov order should be used for shuffling sequences and the background model?</h3>
 	    <span class="enabopt">
 	      <input type="checkbox" value="1" name="order_enable" id="order_enable">
-	      <label for="order">order: </label>
+	      <label for="order">Order: </label>
 	      <input class="meme intonly sz2" type="number" name="order" value="0"
 	        step="1" min="0" max="4" size="2" id="order">
             </span>

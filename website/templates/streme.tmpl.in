@@ -7,15 +7,18 @@
     <link rel="icon" type="image/png" href="../doc/images/memesuite_icon.png">
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
+    <link href="../css/component_bfile.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
-    <script src="../doc/js/utilities.js"></script>
     <script src="../doc/js/motif_logo.js"></script>
+    <script src="../doc/js/utilities.js"></script>
     <script src="../js/site.js"></script>
     <script src="../js/alphabet_parser.js"></script>
     <script src="../js/fasta-debug.js"></script>
     <script src="../js/bedchecker.js"></script>
+    <script src="../js/bg_parser.js"></script>
     <script src="../js/component_sequences.js"></script>
+    <script src="../js/component_bfile.js"></script>
     <script src="../js/streme.js"></script>
     <style>
       span.pad {
@@ -124,14 +127,54 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_background">
+      <p>The background model normalizes for biased distribution of
+      letters and groups of letters in your sequences.
+      A 0-order model adjusts for single letter biases, a 1-order model adjusts for
+      dimer biases (e.g., GC content in DNA sequences), etc.</p>
+      <p>By default STREME will determine the background Markov model from
+      the control sequences (or from the primary sequences if you do not provide
+      control sequences).  The order of the background model depends
+      on the sequence alphabet, but you can also set it manually (see option "What Markov order...", below).
+      Alternately you may select "Upload background model" and input a file containing
+      a <a href="../doc/bfile-format.html">background model</a>.</p>
+      <p>The downloadable version of the MEME Suite contains a program named
+      "fasta-get-markov" that you can use to create background model files in
+      the correct format from FASTA sequence files.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_order">
-      <p>If you do not specify a set of control sequences, STREME will 
-	create one by shuffling each primary sequences while preserving
-	the frequencies of all words of length <i>order</i>+1 that it contains.
-	STREME also creates a Markov model of the given <i>order</i> from the control sequences
-	that you provide, or from the shuffled primary sequences.
-	Check this box and set the value of <i>order</i> if you want to override
-	the default value that STREME uses.</p>
+      <p>
+        Specify the order (<i>m</i>) for the background model and sequence shuffling.
+        By default, XSTREME uses <i>m</i>=2 for DNA and RNA sequences, and <i>m</i>=0 for
+        protein or custom alphabet sequences.
+        Check this box and set the value of <i>m</i> if you want to override
+        the default value of <i>m</i> that XSTREME uses.
+      </p>
+      <p>
+        If you upload a background model (see option above), XSTREME will only
+        use the <i>m</i>-order portion of that model.
+        If you do not upload a background model,
+        XSTREME will create an order-<i>m</i> model
+        from the control sequences that you provide, or from the shuffled primary sequences
+        if you don't provide control sequences.
+      </p>
+      <p>
+        If you do not specify a set of control sequences, XSTREME will
+        create one by shuffling each primary sequence while preserving
+        the frequencies of all words of length <i>k</i> that it contains,
+        where <i>k</i>=<i>m</i>+1.
+      </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_notrim">
+      <p>If this option is checked, STREME will <b>NOT</b> trim the control sequences
+      even if their average length exceeds that of the primary sequences.
+      This will cause STREME to use the (less accurate) Binomial test rather
+      than the Fisher Exact test if the control sequences are longer (on average)
+      than the primary sequences.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -169,6 +212,15 @@
          for sequences upstream of transcription start sites; left
          alignment for many proteins or 3' UTR sequences.
       </p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_pgc">
+      <p>When this option is selected, if the FASTA sequence header of an input
+         sequence contains genomic coordinates in UCSC or Galaxy format the discovered motif sites
+         will be output in genomic coordinates.  If the sequence header does
+         not contain valid coordinates, the sites will be output with
+         the start of the sequences as position 1.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -253,10 +305,13 @@
 
           <!-- Advanced Options -->
           <div style="margin-top:5px; margin-bottom: 5px; width:90%;">
-	    <!--{advanced_options/}-->
-	    <div>
+	    <!--{advanced_options}-->
+              <!--{banner}-->NEW<!--{/banner}-->
+	    <!--{/advanced_options}-->
+            <div>
+
 	      <!-- motif width -->
-	      <h3 class="meme">How wide can motifs be?</h3>
+	      <h3 class="meme top">How wide can motifs be?</h3>
 	      <span class="pad">
 		<label for="minw">&nbsp;&nbsp;Minimum width:</label>
 		<input class="meme intonly sz2" type="number" name="minw" value="8"
@@ -267,8 +322,9 @@
 		step="1" min="3" max="30"  size="2" id="maxw">
 	      <div class="help" data-topic="pop_width"></div>
 	      <!-- /motif width -->
+
 	      <!-- limits -->
-	      <h3 class="meme top">How should the search be limited?</h3>
+	      <h3 class="meme">How should the search be limited?</h3>
 	      <span class="selectopt pad">
 		<input type="radio" name="srch_limit" id="enable_pvt" value="enable_pvt" checked>
 		<label for="pvt"><i>p</i>-value threshold:</label>
@@ -279,16 +335,37 @@
 	      </span>
 	      <div class="help" data-topic="pop_srch_limit"></div>
 	      <!-- /limits -->
+
+              <!--{bfile}-->
+                <!--{prefix}-->background<!--{/prefix}-->
+                <!--{new_icon/}-->
+                <!--{alphabets}-->DNA RNA Protein<!--{/alphabets}-->
+                <!--{enable_control/}-->
+                <!--{enable_upload/}-->
+                <!--{selected}-->control<!--{/selected}-->
+                <!--{register}-->register_component<!--{/register}-->
+              <!--{/bfile}-->
+
 	      <!-- order -->
 	      <h3 class="meme">What Markov order should be used for shuffling sequences and background model creation?</h3>
 	      <span class="enabopt">
-	      <input type="checkbox" value="1" name="order_enable" id="order_enable">
-	      <label for="order">order: </label>
-	      <input class="meme intonly sz2" type="number" name="order" value="0"
-	      step="1" min="0" max="4" size="2" id="order">
+		<input type="checkbox" value="1" name="order_enable" id="order_enable">
+		<label for="order">Order: </label>
+		<input class="meme intonly sz2" type="number" name="order" value="0"
+		step="1" min="0" max="4" size="2" id="order">
 	      </span>
 	      <div class="help" data-topic="pop_order"></div>
 	      <!-- /order -->
+
+              <!-- notrim -->
+	      <h3 class="meme">Should STREME trim the control sequences if needed?</h3>
+	      <input class="meme" type="checkbox" id="notrim" name="notrim" value="1">
+	      <label for="notrim">Do NOT trim the control sequences.</label>
+	      <div class="help" data-topic="pop_notrim"></div>
+	      <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
+              <!-- /notrim -->
+
+              <!-- align -->
 	      <h3 class="meme">How should sequences be aligned for site positional diagrams?</h3>
 	      <label for="align">&nbsp;&nbsp;Align sequences on their:</label>
 	      <input type="radio" name="align" id="align_left" value="left">
@@ -298,6 +375,15 @@
 	      <input type="radio" name="align" id="align_right" value="right">
 	      <label for="right"><b>Right Ends</b></label>
 	      <div class="help" data-topic="pop_align"></div>
+              <!-- /align -->
+
+              <!-- pgc -->
+	      <h3 class="meme">Should STREME parse genomic coordinates?</h3>
+	      <input class="meme" type="checkbox" id="pgc" name="pgc" value="1" checked>
+	      <label for="pgc">Parse genomic coordinates.</label>
+	      <div class="help" data-topic="pop_pgc"></div>
+	      <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
+              <!-- /pgc -->
             </div>
           </div>
 

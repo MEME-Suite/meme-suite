@@ -271,7 +271,7 @@ def estimate_new_hamming_counts_col_let(counts, freqs, nsites, max_dist, col, ol
     """
     Return counts[dist] list estimated if old_comprise were replaced by new_comprise
     in column col.
-FIXME: could add columns on either side of freqs array so we can do "lengthen" and "shift" moves.
+TODO: could add columns on either side of freqs array so we can do "lengthen" and "shift" moves.
     freqs[d][col] is the frequency column of the alignment of nsites[d] sites with
     Hamming distance d (PWM of sites at Hamming distance d).
     old/new_comprise are the sets of the indexes of the comprising core symbols

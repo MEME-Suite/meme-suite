@@ -61,6 +61,7 @@ div.usage h3 {
 .popt {
   white-space: nowrap;
   font-family: monospace;
+  font-variant: normal
 }
 
 span.pdat {
@@ -84,13 +85,33 @@ span.pskp {
   color: #B8B8B8;
 }
 
+span.deprecated {
+  display: inline-block;
+  font-variant: small-caps;
+  padding: 1px;
+  border: 1px solid red;
+  color: #FF0000;
+  font-size: small;
+  vertical-align: middle;
+}
+
+span.recommended {
+  display: inline-block;
+  font-variant: small-caps;
+  padding: 1px;
+  border: 1px solid blue;
+  color: #0000FF;
+  font-size: small;
+  vertical-align: middle;
+}
+
 span.experimental {
   display: inline-block;
   font-variant: small-caps;
   padding: 1px;
   border: 1px solid red;
   color: #FF0000;
-  font-size: xx-small;
+  font-size: small;
   vertical-align: middle;
 }
 
@@ -404,7 +425,7 @@ h2.top {
 h3.meme {
   font-size: 0.9em; 
   font-style: normal;
-  margin: 5px 0 0;
+  margin: 10px 0 0;
   font-family: Arial, serif;
 }
 h3.top {
@@ -693,6 +714,28 @@ div.more_opts.modified > span.modified {
 div.more_opts.expanded > span.modified {
   display: none;
 }
+
+div.more_opts > span.banner{
+  color: black;
+  background-color: yellow;
+  float: right;
+  display: inline;
+}
+div.more_opts.expanded > span.banner{
+  display: none;
+}
+
+div.more_opts > span.spacer{
+  float: right;
+  display: none;
+}
+div.more_opts.modified > span.spacer{
+  display: inline;
+}
+div.more_opts.expanded > span.spacer {
+  display: inline;
+}
+
 div.more_opts > span.reset {
   color: black;
   float: right;
@@ -756,8 +799,4 @@ td.ctr {
 
 div.deprecated {
   opacity: 0.5;
-}
-
-span.deprecated {
-  color: #FF0000;
 }

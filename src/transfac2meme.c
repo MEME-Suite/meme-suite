@@ -144,7 +144,7 @@ static void process_command_line(
       break;
     } else if (c < 0) {
       simple_getopterror(&message);
-      die("Error in command line arguments.\n%s", usage);
+      die("Error in command line arguments: %s\n", message);
     }
 
     // Assign the parsed value to the appropriate variable

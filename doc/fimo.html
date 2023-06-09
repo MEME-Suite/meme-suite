@@ -122,7 +122,7 @@
         
       <h4><span class='popt'>&lt;motif file&gt;</h4>
         <p>The name of a file containing <a href="meme-format.html">MEME formatted motifs</a>.
-        Outputs from MEME and DREME are supported, as well as Minimal MEME
+        Outputs from MEME, STREME and DREME are supported, as well as Minimal MEME
         Format. You can convert many other motif formats to MEME format
         using <a href="overview.html#motif_conversion_utilities">conversion scripts</a>
         available with the MEME Suite.</p>
@@ -158,11 +158,11 @@
           <li><a href=examples/fimo_example_output_files/fimo.html><code>fimo.html</code></a> -
             an HTML file that provides the results in a human-readable format</li>
           <li><a href=examples/fimo_example_output_files/fimo.tsv><code>fimo.tsv</code></a> - 
-	    a TSV (tab-separated values) file that provides the results in a format suitable 
-	    for parsing by scripts and viewing with Excel</li>
+	    a <a href=fimo-output-format.html#tsv_results>TSV (tab-separated values) file</a>
+            that provides the results in a format suitable for parsing by scripts and viewing with Excel</li>
           <li><a href=examples/fimo_example_output_files/fimo.gff><code>fimo.gff</code></a> -
-            a <a href="http://gmod.org/wiki/GFF3">GFF3 format</a> file that provides the results
-	    in a format suitable for display in the UCSC genome browser
+            a <a href=fimo-output-format.html#gff3_results>GFF3 format file</a> 
+	    that provides the results in a format suitable for display in the UCSC genome browser
           <li><a href=examples/fimo_example_output_files/cisml.xml><code>cisml.xml</code></a> -
 	    that provides the results in the <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
             schema</li>
@@ -195,41 +195,27 @@
               <th>Default Behavior</th>
             </tr>
           </thead>
+
           <tbody>
             <tr>
-              <th colspan="4">General Options</th>
+              <th colspan="4">Output</th>
             </tr>
             <tr>
-              <td class="popt">--alpha</td><td><span class="pdat">num</span></td>
-              <td>The alpha parameter for calculating position-specific priors,
-		used in conjunction with the <span class="popt">psp</span> option.
-              <span class="pdat">num</span> represents the fraction of all transcription factor binding 
-              sites that are binding sites for the TF of interest.
-              <span class="pdat">num</span> must be between 0 and 1.</td>
-              <td>An value of 1 is used.</td>
-            </tr>
             <script>
-	      wropt("all-bg", {"ddash": true, "bfile": true});
+              wropt("all-o", {"ddash": true, "dir": "fimo_out"});
+              wropt("all-oc", {"ddash": true, "dir": "fimo_out"});
+              wropt("all-text", {"ddash": true, "tsv": true, "unsorted": true});
             </script>
+	    <td class="popt">--skip-matched-sequence</td><td>&nbsp;</td>
+	    <td>Like the <span class="popt">--text</span> option, this limits output to 
+	    tab-separated values (TSV) sent to standard out, but in addition, turns off output of 
+	    the sequence of motif matches.  This speeds up processing considerably. </td>
+	    <td>The program thresholds on <i>p</i>-values.</td>
+          </tbody>
+
+          <tbody>
             <tr>
-              <td class="popt">--max-stored-scores</td><td><span class="pdat">max</span></td>
-              <td>Set the maximum number of scores that will be stored.
-              Keeping a complete list of scores may exceed available memory.
-              Once the number of stored scores reaches the maximum allowed,
-              the least significant 50% of scores will be dropped.
-              In this case, the list of reported motifs may be incomplete and 
-              the q-value calculation will be approximate.
-              </td>
-              <td>The maximum number of stored matches is 100,000.</td>
-            </tr>
-            <tr>
-              <td class="popt">--max-strand</td><td>&nbsp;</td>
-              <td>If matches on both strands at a given position satisfy the
-              output threshold, only report the match for the strand with the
-              higher score.  If the scores are tied, the matching strand is
-              chosen at random.</td>
-              <td>Both matches are reported.</td>
-            </tr>
+              <th colspan="4">Motifs</th>
             <tr>
               <td class="popt">--motif</td><td><span class="pdat">id</span></td>
               <td>Use only the motif identified by <span class="pdat">id</span>. 
@@ -242,6 +228,46 @@
               after first multiplying by the corresponding background frequency</td>
               <td>A pseudocount of 0.1 is used.</td>
             </tr>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Sequences</th>
+            </tr>
+            <script>
+              wropt("all-pgc", {"ddash": true});
+            </script>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Background Model and Priors</th>
+            </tr>
+            <script>
+	      wropt("all-bg", {"ddash": true, "bfile": true});
+              wropt("all-psp", {"ddash": true});
+              wropt("all-psp_alpha", {"ddash": true});
+              wropt("all-pdist", {"ddash": true});
+            </script>
+          </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Scoring</th>
+            </tr>
+            <tr>
+              <td class="popt">--thresh</td><td><span class="pdat">num</span></td>
+              <td>The output threshold for displaying search results. Only
+              search results with a p-value less than the threshold will be
+              output. The threshold can be set to use q-values rather than
+              p-values via the <span class="pdat">--qv-thresh</span> option.</td>
+              <td>The threshold is a p-value of 1e-4.</td>
+            </tr>
+            <tr>
+              <td class="popt">--qv-thresh</td><td>&nbsp;</td>
+              <td>Directs the program to use <i>q</i>-values for the output threshold.</td>
+              <td>The program thresholds on <i>p</i>-values.</td>
+            </tr>
             <tr>
               <td class="popt">--no-qvalue</td><td></td>
               <td>Do not compute a q-value for each p-value. The q-value
@@ -253,48 +279,37 @@
               <td>Do not score the reverse complement strand.</td>
               <td>Both strands are scored if the alphabet is complementable.</td>
             </tr>
-            <script>
-              wropt("all-o", {"ddash": true, "dir": "fimo_out"});
-              wropt("all-oc", {"ddash": true, "dir": "fimo_out"});
-              wropt("all-pgc", {"ddash": true});
-            </script>
             <tr>
-              <td class="popt">--prior-dist</td><td><span class="pdat">file</span></td>
-              <td>File containing binned distribution of priors.
-              This file can be generated 
-              using the <a href="create-priors.html">create-priors</a> utility.</td>
-              <td></td>
-            </tr>
-            <script>
-              wropt("all-psp", {"ddash": true});
-            </script>
-            <tr>
-              <td class="popt">--qv-thresh</td><td>&nbsp;</td>
-              <td>Directs the program to use <i>q</i>-values for the output threshold.</td>
-              <td>The program thresholds on <i>p</i>-values.</td>
+              <td class="popt">--max-strand</td><td>&nbsp;</td>
+              <td>If matches on both strands at a given position satisfy the
+              output threshold, only report the match for the strand with the
+              higher score.  If the scores are tied, the matching strand is
+              chosen at random.</td>
+              <td>Both matches are reported.</td>
             </tr>
             <tr>
-              <td class="popt">--skip-matched-sequence</td><td>&nbsp;</td>
-              <td>Like the <span class="popt">--text</span> option, this limits output to 
-              tab-separated values (TSV) sent to standard out, but in addition, turns off output of 
-              the sequence of motif matches.  This speeds up processing considerably. </td>
-              <td>The program thresholds on <i>p</i>-values.</td>
+              <td class="popt">--max-stored-scores</td><td><span class="pdat">max</span></td>
+              <td>Set the maximum number of scores that will be stored.
+              Keeping a complete list of scores may exceed available memory.
+              Once the number of stored scores reaches the maximum allowed,
+              the least significant 50% of scores will be dropped.
+              In this case, the list of reported motifs may be incomplete and 
+              the q-value calculation will be approximate.
+              </td>
+              <td>The maximum number of stored matches is 100,000.</td>
             </tr>
-            <script>
-              wropt("all-text", {"ddash": true, "tsv": true, "unsorted": true});
-            </script>
-            <tr>
-              <td class="popt">--thresh</td><td><span class="pdat">num</span></td>
-              <td>The output threshold for displaying search results. Only
-              search results with a p-value less than the threshold will be
-              output. The threshold can be set to use q-values rather than
-              p-values via the <span class="pdat">--qv-thresh</span> option.</td>
-              <td>The threshold is a p-value of 1e-4.</td>
-            </tr>
-            <script>wropt("all-verbosity", {"ddash": true});</script>
-            <script>wropt("all-version", {"ddash": true});</script>
-            <tr>
           </tbody>
+
+          <tbody>
+            <tr>
+              <th colspan="4">Misc</th>
+            </tr>
+            <script>
+              wropt("all-version", {"ddash": true});
+              wropt("all-verbosity", {"ddash": true});
+            </script>
+          </tbody>
+
         </table>
       </div>
     </div>

@@ -11,6 +11,6 @@ TTTCCYDWTTBGGAAATW	MEME-1	Scer	737	754	+	-1.58427	0.000726	0.163	CAACCTTATTTGATA
 TTTCCYDWTTBGGAAATW	MEME-1	Scer	2105	2122	+	-2.21348	0.00085	0.163	TTGCTCTTAATGGAAAAT
 TTTCCYDWTTBGGAAATW	MEME-1	Scer	871	888	+	-2.32584	0.000874	0.163	TTATCATATAGCGTAAGA
 
-# FIMO (Find Individual Motif Occurrences): Version 5.5.1 compiled on Jan 16 2023 at 10:40:14
+# FIMO (Find Individual Motif Occurrences): Version 5.5.3 compiled on Jun  7 2023 at 14:10:51
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --oc results/fimo1 --thresh 0.001 --norc /Users/t.bailey/meme_git/meme/tests/fimo/MCM1.meme.html /Users/t.bailey/meme_git/meme/tests/fimo/spiked.fasta

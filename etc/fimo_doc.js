@@ -50,11 +50,10 @@ function get_fimo_doc_text(doc_type, extra) {
     case 'fimo-results-gff3':
       return(`
         <p>
-          FIMO outputs a GFF3</a> file ('fimo.gff') that contains one line for each
-          significant match to a motif.
+          FIMO outputs a <a href="http://gmod.org/wiki/GFF3">GFF3 file</a> ('fimo.gff')
+	  that contains one line for each significant match to a motif.
         </p>
         <p>
-          The GFF3 format is described <a href="http://gmod.org/wiki/GFF3">here</a>.
           The 'score' reported in the FIMO GFF3 output</a> (in column 6) is<br/>
           &nbsp;&nbsp;&nbsp;&nbsp;<code>min(1000, -10*(log10(pvalue)))</code>, <br/>
           and the 'display name' ('Name=' tag in column 9) is composed of the contents of three

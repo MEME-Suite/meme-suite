@@ -7,6 +7,7 @@
     <link rel="icon" type="image/png" href="images/memesuite_icon.png">
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
     <script src="js/shared-doc.js"></script>
     <script src="js/citation.js"></script>
     <style>
@@ -74,14 +75,17 @@
         </p>
         <ul>
           <li><a href=examples/streme_example_output_files/streme.html><code>streme.html</code></a> -
-	    an HTML file that provides the results in an interactive, human-readable format
+	    an HTML file that provides the results in an interactive, human-readable format</li>
           <li><a href=examples/streme_example_output_files/streme.txt><code>streme.txt</code></a> -
-	    a text file containing the motifs discovered by STREME in <a href="meme-format.html">MEME format</a>
+	    a text file containing the motifs discovered by STREME in <a href="meme-format.html">MEME format</a></li>
           <li><a href=examples/streme_example_output_files/sequences.tsv><code>sequences.tsv</code></a> -
-            a <a href=streme-output-format.html#tsv_sequences>TSV (tab-separated values)</a>
-            file that lists the true- and false-positive sequences identified by STREME for each motif
+            a <a href=streme-output-format.html#tsv_sequences>TSV (tab-separated values)</a></li>
+            file that lists the true- and false-positive sequences identified by STREME for each motif</li>
+          <li><a href=examples/streme_example_output_files/sites.tsv><code>sites.tsv</code></a> -
+            a <a href=streme-output-format.html#tsv_sites>TSV (tab-separated values)</a></li>
+            file that lists the positions and scores of all sites of each discovered motif</li>
           <li><a href=examples/streme_example_output_files/streme.xml><code>streme.xml</code></a> -
-	    an XML file that provides the results in a format designed for machine processing
+	    an XML file that provides the results in a format designed for machine processing</li>
         </ul>
         
         <p>STREME gives each motif it discovers a <b>name</b>, which is a 
@@ -123,7 +127,8 @@
             </script>
             <tr>
               <td class="popt">--text</td><td></td>
-              <td>Output the motifs discovered by STREME in MEME text format only to standard output.</td>
+              <td>Just output the motifs discovered by STREME in MEME text format to standard output.
+		No output directory is created.</td>
               <td>The program behaves as if <code>--oc&nbsp;streme_out</code> had
               been specified.</td>
             </tr>
@@ -176,6 +181,15 @@
 
           <tbody>
             <tr>
+              <th colspan="4">Primary Sequences</th>
+            </tr>
+            <script>
+              wropt("all-pgc", {"ddash": true});
+            </script>
+          </tbody>
+
+          <tbody>
+            <tr>
               <th colspan="4">Control Sequences, Background Model and Hold-out Set</th>
             </tr>
             <tr>
@@ -186,13 +200,24 @@
 		  The control sequences must be in the same sequence alphabet as the primary sequences.
 		  If the average length of the control sequences is longer than that of
 		  the primary sequences, STREME trims the control sequences so that both
-		  sets have the same average length.
+		  sets have the same average length
+                  (unless you also specify option <span class="popt">--notrim</span>).
               </td>
               <td>If you do not provide control sequences, STREME creates them by shuffling a copy
 		  of each primary sequence, using a <span class="pdat">m</span>-order shuffle
 		  (see next option).  Shuffling also preserves the positions of non-core
 		  (e.g., ambiguous) characters in each sequence to avoid artifacts.
               <td>
+            </tr>
+              <td class="popt">--notrim</td>
+              <td></td>
+              <td>Do not trim the control sequences even if their average length
+                exceeds that of the primary sequences.
+              </td>
+              <td>The control sequences will be trimmed if their average length
+                exceeds that of the primary sequences.  This may enable STREME 
+                to use the (more accurate) Fisher test rather than the Binomial test.
+              </td>
             </tr>
             <tr>
               <td class="popt">--order</td>
@@ -228,9 +253,9 @@
             <tr>
               <td class="popt">--kmer</td>
 	      <td><span class="pdat">k</span></td>
-              <td><span class="deprecated">[Deprecated: Use <span class="popt">--order</span> instead]</span>
+              <td><span class="deprecated">Deprecated: Use <span class="popt">--order</span> instead.</span>
                   Preserve the frequencies of words (k-mers) of this size when shuffling primary sequences
-		  to create control sequences. <span class="pdat">k</span> 
+		  to create control sequences. The value of <span class="pdat">k</span> 
 		  must be in the range [1,..,6].  STREME also estimates a background
 		  model of order <span class="pdat">k</span>-1 from the primary
 	          sequences for use in log-likelihood scoring of motif sites.

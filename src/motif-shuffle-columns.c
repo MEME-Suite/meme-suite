@@ -1,3 +1,7 @@
+#ifdef MAIN
+#define DEFINE_GLOBALS
+#endif
+
 #include <getopt.h>
 #include <inttypes.h>
 #include <stdarg.h>
@@ -10,9 +14,6 @@
 #include "matrix.h"
 #include "motif.h"
 #include "motif-in.h"
-
-
-VERBOSE_T verbosity = QUIET_VERBOSE;
 
 typedef struct {
   mt_state prng;

@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.5.1",
-        "release": "Sun Jan 29 10:33:12 2023 -0800",
+        "version": "5.5.3",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "stop_reason": "Stopped because the next motif E-value > 5.00e-02.",
         "cmd": [
           "meme", "-oc", "xstreme_example_output_files/meme_out", "-mod",
@@ -147,7 +147,7 @@
             "re": 15.6,
             "llr": 1662,
             "bt": 11.6444,
-            "time": 223.464037,
+            "time": 286.843578,
             "psm": [
               [-509, -78, -1391, 191], [-92, -1391, -103, 175], 
               [23, -542, -1391, 173], [-119, -142, -67, 149], 
@@ -187,7 +187,7 @@
             "re": 14.7,
             "llr": 2135,
             "bt": 12.0454,
-            "time": 387.811578,
+            "time": 501.024393,
             "psm": [
               [-2, -17, 38, -37], [152, -217, 11, -1436], 
               [-1436, -1436, -1436, 217], [-1436, -1436, 183, -396], 
@@ -219,7 +219,7 @@
             "re": 12.9,
             "llr": 2905,
             "bt": 11.2494,
-            "time": 549.770823,
+            "time": 711.408460,
             "psm": [
               [-178, 3, 86, -61], [-208, 140, -1498, -6], 
               [-1498, 152, -217, -68], [-192, 175, -1498, -616], 
@@ -253,7 +253,7 @@
             "re": 15.0,
             "llr": 2219,
             "bt": 11.366,
-            "time": 709.656601,
+            "time": 916.721878,
             "psm": [
               [-187, 167, -1439, -211], [-1439, 184, -1439, -557], 
               [159, -489, -73, -53], [-1439, 113, 50, -1439], 
@@ -293,7 +293,7 @@
             "re": 14.4,
             "llr": 1069,
             "bt": 12.4946,
-            "time": 863.949685,
+            "time": 1101.978898,
             "psm": [
               [-1339, 182, -389, -1339], [-1339, -1339, -1339, 217], 
               [-1339, -1339, -1339, 217], [217, -1339, -1339, -1339], 
@@ -321,7 +321,7 @@
             "re": 22.7,
             "llr": 363,
             "bt": 14.4989,
-            "time": 1017.086708,
+            "time": 1277.293960,
             "psm": [
               [-3, -267, 141, -1117], [204, -168, -1117, -1117], 
               [-235, 178, -1117, -1117], [-1117, -68, -1117, 190], 
@@ -361,7 +361,7 @@
             "re": 26.3,
             "llr": 273,
             "bt": 14.2297,
-            "time": 1169.388100,
+            "time": 1452.721754,
             "psm": [
               [-1055, -1055, -206, 207], [-1055, -1055, 185, -1055], 
               [-1055, 185, -1055, -1055], [196, -1055, -206, -173], 
@@ -401,7 +401,7 @@
             "re": 14.9,
             "llr": 777,
             "bt": 12.7308,
-            "time": 1322.302161,
+            "time": 1627.405449,
             "psm": [
               [164, -138, -58, -405], [162, -92, -180, -125], 
               [140, -138, -206, 11], [-1287, 111, 26, -173], 
@@ -435,7 +435,7 @@
             "re": 15.3,
             "llr": 1093,
             "bt": 11.9979,
-            "time": 1473.304413,
+            "time": 1800.574414,
             "psm": [
               [-6, -1333, 145, -293], [-1333, 185, -1333, -1333], 
               [-1333, -1333, 185, -1333], [-1333, 164, -103, -1333], 
@@ -469,7 +469,7 @@
             "re": 21.8,
             "llr": 302,
             "bt": 13.3919,
-            "time": 1623.435136,
+            "time": 1973.048346,
             "psm": [
               [155, -1097, 33, -1097], [-1097, -1097, 185, -1097], 
               [-1097, 152, -48, -1097], [-1097, -1097, -1097, 217], 
@@ -5323,6 +5323,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `
@@ -5772,14 +5819,14 @@ function action_show_outpop(e, ordinal) {
     // setup program selection
     tbl_submit = $("programs");
     // when not dna, hide the inputs for programs that require dna motifs
-    toggle_class(tbl_submit, "alphabet_dna", current_alphabet.has_complement());//TODO FIXME alphabet_dna is a bad name for a field when allowing custom alphabets
+    toggle_class(tbl_submit, "alphabet_dna", current_alphabet.has_complement());//TODO alphabet_dna is a bad name for a field when allowing custom alphabets
     // add a click listener for the radio buttons
     inputs = tbl_submit.querySelectorAll("input[type='radio']");
     for (i = 0; i < inputs.length; i++) {
       inputs[i].addEventListener("click", action_outpop_program, false);
     }
     // ensure that a default program option is selected for DNA and Protein
-    default_prog = document.getElementById(current_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO FIXME Tomtom might require a more strict definition of DNA
+    default_prog = document.getElementById(current_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO Tomtom might require a more strict definition of DNA
     default_prog.checked = true;
     action_outpop_program.call(default_prog);
     // disable reverse-complement when not DNA
@@ -7592,7 +7639,7 @@ function action_show_less(e) {
   focus_target.focus();
 }
 
-//FIXME -- can we delete this junk?
+//TODO -- can we delete this junk?
 //function action_show_outpop(e) {
 function fred_action_show_outpop(e) {
   "use strict";
@@ -7642,14 +7689,14 @@ function fred_action_show_outpop(e) {
     // setup program selection
     tbl_submit = $("programs");
     // when not dna, hide the inputs for programs that require dna motifs
-    toggle_class(tbl_submit, "alphabet_dna", current_alphabet.has_complement());//TODO FIXME alphabet_dna is a bad name for a field when allowing custom alphabets
+    toggle_class(tbl_submit, "alphabet_dna", current_alphabet.has_complement());//TODO alphabet_dna is a bad name for a field when allowing custom alphabets
     // add a click listener for the radio buttons
     inputs = tbl_submit.querySelectorAll("input[type='radio']");
     for (i = 0; i < inputs.length; i++) {
       inputs[i].addEventListener("click", action_outpop_program, false);
     }
     // ensure that a default program option is selected for DNA and Protein
-    default_prog = document.getElementById(current_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO FIXME Tomtom might require a more strict definition of DNA
+    default_prog = document.getElementById(current_alphabet.has_complement() ? "submit_tomtom" : "submit_fimo"); //TODO Tomtom might require a more strict definition of DNA
     default_prog.checked = true;
     action_outpop_program.call(default_prog);
     // disable reverse-complement when not DNA

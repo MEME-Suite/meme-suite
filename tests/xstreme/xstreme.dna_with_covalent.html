@@ -6,16 +6,16 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.1",
-        "revision": "60542632163a11787c1ac4912d1072afbeb574aa",
-        "release": "Thu Jan 26 11:36:36 2023 -0800",
+        "version": "5.5.3",
+        "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "cmd": [
           "xstreme", "--p", "common/dna_with_covalent.fa", "--oc",
           "results/xstreme4", "--verbosity", "0", "--m",
           "common/Jaspar-subset.meme", "--m", "common/dna_with_covalent.meme",
           "--meme-nmotifs", "3", "--streme-nmotifs", "2", "--meme-searchsize",
           "10000", "--xalph", "common/dna_with_covalent.alph", "--bfile",
-          "common/dna_with_covalent.bg", "--ctrim", "100", "--meme-p", "6"
+          "common/dna_with_covalent.bg", "--ctrim", "100", "--meme-p", "4"
         ],
         "evt": "0.05",
         "align": "center",
@@ -27,14 +27,14 @@
             "cmd": "getsize common/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.068212,
+            "time": 0.066055,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -alph results/xstreme4/dna_with_covalent.alph -len 100 < common/dna_with_covalent.fa 1> results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.079951,
+            "time": 0.085257,
             "outputs": [
               {
                 "name": "Trimmed Primary Sequences",
@@ -46,7 +46,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme4/streme_out -alph results/xstreme4/dna_with_covalent.alph --minw 6 --maxw 15 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --evalue --nmotifs 2 --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 19.871868,
+            "time": 23.547028,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -57,14 +57,20 @@
               }, {
                 "name": "STREME XML",
                 "file": "streme_out/streme.xml"
+              }, {
+                "name": "STREME SEQUENCES",
+                "file": "streme_out/sequences.tsv"
+              }, {
+                "name": "STREME SITES",
+                "file": "streme_out/sites.tsv"
               }
             ]
           }, {
             "name": "meme",
-            "cmd": "meme -oc results/xstreme4/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme4/dna_with_covalent.bg -markov_order 0 -seed 0 -alph results/xstreme4/dna_with_covalent.alph -revcomp -nmotifs 3 -p 6 -nostatus -searchsize 10000 results/xstreme4/trimmed_primary_seqs",
+            "cmd": "meme -oc results/xstreme4/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme4/dna_with_covalent.bg -markov_order 0 -seed 0 -alph results/xstreme4/dna_with_covalent.alph -revcomp -nmotifs 3 -p 4 -nostatus -searchsize 10000 results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 4.541642,
+            "time": 4.992347,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -82,7 +88,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/sea_disc_out --qvalue --thresh 1 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme4/meme_out/meme.xml --m results/xstreme4/streme_out/streme.xml --xalph results/xstreme4/dna_with_covalent.alph --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.149852,
+            "time": 0.239227,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -97,7 +103,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/sea_out --thresh 0.05 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme4/meme_out/meme.xml --m results/xstreme4/streme_out/streme.xml --m common/Jaspar-subset.meme --m common/dna_with_covalent.meme --xalph results/xstreme4/dna_with_covalent.alph --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.650729,
+            "time": 1.166402,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -115,14 +121,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/distr_out --pvalue --thresh 1 --hofract 0 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --motif-pseudo 0.01 --xalph results/xstreme4/dna_with_covalent.alph --p common/dna_with_covalent.fa --m results/xstreme4/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 2.869609,
+            "time": 4.669647,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme4/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc -xalph results/xstreme4/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.152394,
+            "time": 0.154636,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -140,7 +146,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme4/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc -xalph results/xstreme4/meme_out/meme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.151789,
+            "time": 0.155919,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -158,7 +164,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme4/combined.meme results/xstreme4/combined.meme 1> results/xstreme4/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.112013,
+            "time": 0.10788,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -167,10 +173,10 @@
             ]
           }, {
             "name": "fimo1",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme4/fimo_out_1 --bgfile results/xstreme4/dna_with_covalent.bg --motif 1-Sm1BCMDS results/xstreme4/streme_out/streme.xml common/dna_with_covalent.fa",
+            "cmd": "fimo --verbosity 1 --oc results/xstreme4/fimo_out_1 --bgfile results/xstreme4/dna_with_covalent.bg --motif 1-Sm1BCMDS results/xstreme4/streme_out/streme.xml common/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 1.016398,
+            "time": 0.973371,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -185,10 +191,10 @@
             ]
           }, {
             "name": "fimo2",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme4/fimo_out_2 --bgfile results/xstreme4/dna_with_covalent.bg --motif 2-CTGCWSCT results/xstreme4/streme_out/streme.xml common/dna_with_covalent.fa",
+            "cmd": "fimo --verbosity 1 --oc results/xstreme4/fimo_out_2 --bgfile results/xstreme4/dna_with_covalent.bg --motif 2-GCWGCWGC results/xstreme4/streme_out/streme.xml common/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.999846,
+            "time": 0.94578,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -368,7 +374,7 @@
             "alt": "STREME-1",
             "consensus": "Sm1BCMDS",
             "len": 8,
-            "sites": 1099,
+            "sites": 1193,
             "rank": 1,
             "sea_pvalue": "5.87e-274",
             "sea_evalue": "1.53e-272",
@@ -692,53 +698,53 @@
           }, {
             "pgm": "streme",
             "db": -2,
-            "id": "2-CTGCWSCT",
+            "id": "2-GCWGCWGC",
             "idx": "1",
             "alt": "STREME-2",
-            "consensus": "CTGCWSCT",
+            "consensus": "GCWGCWGC",
             "len": 8,
-            "sites": 1067,
+            "sites": 1322,
             "rank": 5,
-            "sea_pvalue": "2.03e-171",
-            "sea_evalue": "5.27e-170",
-            "sea_qvalue": "1.05e-170",
-            "pgm_evalue": "4.58e-014",
+            "sea_pvalue": "2.95e-155",
+            "sea_evalue": "7.66e-154",
+            "sea_qvalue": "1.53e-154",
+            "pgm_evalue": "5.54e-014",
             "pgm_evalue_accurate": true,
             "cluster": 2,
             "seed_motif": 2,
             "pwm": [
               [
-                0.0034178, 0.937174, 0.0356492, 0.0237498, 2.43554e-13,
-                2.43554e-13, 5.14169e-08, 4.68339e-06, 4.68339e-06,
-                5.14169e-08, 2.43554e-13, 2.43554e-13
+                0.142989, 0.205669, 0.513978, 0.136432, 2.9666e-13,
+                2.9666e-13, 6.26282e-08, 0.000926973, 5.70459e-06,
+                6.26282e-08, 2.9666e-13, 2.9666e-13
               ], [
-                0.280699, 5.9208e-05, 5.9208e-05, 0.717661, 2.43554e-13,
-                2.43554e-13, 5.14169e-08, 4.68339e-06, 0.00151738,
-                5.14169e-08, 2.43554e-13, 2.43554e-13
+                0.0396602, 0.822851, 0.13558, 5.50256e-05, 2.9666e-13,
+                2.9666e-13, 6.26282e-08, 5.70459e-06, 5.70459e-06, 0.0018426,
+                2.9666e-13, 2.9666e-13
               ], [
-                0.00362191, 0.0614142, 0.926886, 0.00806846, 2.43554e-13,
-                2.43554e-13, 5.14169e-08, 4.68339e-06, 4.68339e-06,
-                5.14169e-08, 2.43554e-13, 2.43554e-13
+                0.404013, 7.21181e-05, 7.21181e-05, 0.595831, 2.9666e-13,
+                2.9666e-13, 6.26282e-08, 5.70459e-06, 5.70459e-06,
+                6.26282e-08, 2.9666e-13, 2.9666e-13
               ], [
-                0.0955103, 0.819493, 0.0555325, 0.0294547, 2.43554e-13,
-                2.43554e-13, 5.14169e-08, 4.68339e-06, 4.68339e-06,
-                5.14169e-08, 2.43554e-13, 2.43554e-13
+                5.50256e-05, 0.00533789, 0.979144, 0.0154519, 2.9666e-13,
+                2.9666e-13, 6.26282e-08, 5.70459e-06, 5.70459e-06,
+                6.26282e-08, 2.9666e-13, 2.9666e-13
               ], [
-                0.57006, 5.9208e-05, 5.9208e-05, 0.429812, 2.43554e-13,
-                2.43554e-13, 5.14169e-08, 4.68339e-06, 4.68339e-06,
-                5.14169e-08, 2.43554e-13, 2.43554e-13
+                0.0154519, 0.979144, 0.00533789, 5.50256e-05, 2.9666e-13,
+                2.9666e-13, 6.26282e-08, 5.70459e-06, 5.70459e-06,
+                6.26282e-08, 2.9666e-13, 2.9666e-13
               ], [
-                4.51753e-05, 0.323122, 0.578825, 0.0964862, 2.43554e-13,
-                2.43554e-13, 0.00151275, 4.68339e-06, 4.68339e-06,
-                5.14169e-08, 2.43554e-13, 2.43554e-13
+                0.595831, 7.21181e-05, 7.21181e-05, 0.404013, 2.9666e-13,
+                2.9666e-13, 6.26282e-08, 5.70459e-06, 5.70459e-06,
+                6.26282e-08, 2.9666e-13, 2.9666e-13
               ], [
-                0.0250126, 0.884519, 0.0782018, 0.010744, 2.43554e-13,
-                2.43554e-13, 5.14169e-08, 4.68339e-06, 0.00151738,
-                5.14169e-08, 2.43554e-13, 2.43554e-13
+                5.50256e-05, 0.13558, 0.822851, 0.0396602, 2.9666e-13,
+                2.9666e-13, 0.0018426, 5.70459e-06, 5.70459e-06, 6.26282e-08,
+                2.9666e-13, 2.9666e-13
               ], [
-                0.0780812, 0.20561, 5.9208e-05, 0.71624, 2.43554e-13,
-                2.43554e-13, 5.14169e-08, 4.68339e-06, 4.68339e-06,
-                5.14169e-08, 2.43554e-13, 2.43554e-13
+                0.136432, 0.513978, 0.205669, 0.142989, 2.9666e-13,
+                2.9666e-13, 6.26282e-08, 5.70459e-06, 0.000926973,
+                6.26282e-08, 2.9666e-13, 2.9666e-13
               ]
             ],
             "tomtom_matches": [
@@ -748,47 +754,41 @@
                 "id": "GCAGCA",
                 "alt": "TGCTGC"
               }, {
-                "db": 0,
-                "idx": "0",
-                "id": "MA0140.1",
-                "alt": "Tal1::Gata1",
-                "url": "http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0140.1&rm=present&collection=CORE"
-              }, {
                 "db": 1,
                 "idx": "4",
                 "id": "TGCmGC",
                 "alt": "GC1GCA"
               }
             ],
-            "sea_total_sites": 1595,
+            "sea_total_sites": 1609,
             "sea_site_distr": [
-              1, 1, 3, 4, 1, 2, 5, 2, 3, 2, 2, 7, 3, 1, 1, 2, 4, 3, 5, 1, 6,
-              2, 1, 3, 0, 1, 5, 4, 4, 3, 3, 2, 3, 1, 2, 3, 2, 2, 0, 4, 0, 0,
-              6, 2, 4, 2, 7, 3, 3, 1, 4, 4, 6, 2, 3, 4, 3, 4, 5, 2, 2, 1, 3,
-              5, 2, 4, 3, 5, 4, 7, 0, 2, 1, 4, 2, 3, 0, 3, 0, 0, 2, 4, 2, 3,
-              3, 1, 2, 3, 3, 5, 0, 4, 2, 4, 2, 5, 2, 2, 6, 0, 0, 2, 3, 2, 2,
-              3, 6, 3, 1, 4, 1, 2, 1, 2, 1, 2, 1, 4, 1, 3, 5, 2, 4, 2, 2, 2,
-              5, 4, 4, 7, 3, 0, 1, 3, 7, 2, 5, 5, 0, 0, 8, 2, 4, 0, 3, 0, 2,
-              4, 3, 3, 1, 2, 4, 1, 4, 1, 3, 7, 1, 5, 2, 4, 4, 4, 4, 5, 7, 7,
-              5, 2, 5, 3, 3, 1, 2, 3, 2, 3, 1, 6, 3, 2, 3, 1, 0, 3, 4, 5, 2,
-              5, 4, 4, 1, 2, 2, 1, 4, 6, 2, 4, 3, 3, 4, 5, 3, 2, 2, 4, 4, 5,
-              3, 0, 2, 5, 1, 0, 5, 3, 2, 1, 3, 4, 6, 2, 3, 7, 5, 4, 4, 5, 5,
-              2, 4, 4, 1, 1, 6, 2, 3, 6, 1, 5, 3, 2, 3, 5, 3, 3, 0, 3, 7, 4,
-              5, 1, 1, 1, 3, 7, 2, 1, 1, 6, 2, 4, 5, 6, 5, 3, 5, 6, 3, 3, 1,
-              3, 7, 2, 2, 3, 5, 6, 4, 1, 4, 3, 5, 2, 5, 7, 8, 6, 4, 2, 3, 3,
-              3, 4, 3, 5, 6, 9, 1, 4, 5, 2, 2, 5, 3, 2, 3, 2, 1, 3, 3, 4, 4,
-              2, 2, 4, 6, 3, 3, 2, 3, 5, 3, 6, 9, 6, 1, 5, 3, 7, 1, 1, 2, 5,
-              6, 6, 2, 4, 2, 4, 1, 2, 1, 3, 6, 5, 2, 4, 4, 3, 5, 1, 3, 2, 4,
-              4, 1, 2, 2, 1, 2, 4, 4, 4, 5, 1, 1, 1, 1, 2, 0, 1, 2, 1, 2, 6,
-              6, 2, 2, 2, 5, 2, 3, 1, 5, 3, 3, 0, 3, 6, 0, 1, 3, 1, 5, 1, 3,
-              4, 1, 2, 2, 3, 2, 4, 3, 2, 3, 0, 1, 3, 3, 4, 3, 3, 3, 1, 0, 1,
-              2, 2, 3, 5, 1, 3, 7, 1, 3, 3, 1, 1, 5, 2, 0, 3, 2, 5, 2, 7, 5,
-              4, 3, 2, 1, 0, 2, 2, 1, 1, 2, 2, 2, 2, 1, 1, 2, 0, 2, 2, 3, 0,
-              1, 3, 2, 3, 2, 0, 4, 2, 3, 3, 2, 1, 2, 0, 0, 2, 1, 5, 2, 2, 3,
-              1, 0, 0, 1, 3, 1, 3, 2, 1, 1
+              2, 3, 3, 2, 4, 5, 1, 3, 3, 3, 1, 3, 3, 2, 0, 4, 7, 5, 1, 3, 4,
+              3, 3, 3, 3, 4, 3, 5, 5, 2, 4, 2, 4, 4, 7, 1, 4, 3, 3, 2, 3, 1,
+              2, 4, 2, 5, 2, 5, 6, 0, 6, 4, 5, 3, 3, 5, 3, 4, 3, 3, 6, 2, 3,
+              1, 2, 1, 3, 8, 6, 2, 2, 2, 1, 3, 4, 3, 3, 2, 2, 1, 7, 1, 6, 1,
+              1, 1, 2, 3, 2, 0, 3, 1, 4, 2, 0, 3, 4, 5, 4, 2, 0, 3, 1, 2, 2,
+              3, 3, 4, 0, 3, 0, 2, 1, 4, 1, 5, 3, 1, 0, 3, 2, 3, 2, 2, 4, 3,
+              2, 3, 2, 0, 4, 1, 3, 3, 0, 6, 4, 2, 6, 3, 2, 1, 2, 1, 1, 5, 0,
+              0, 5, 3, 3, 2, 4, 6, 1, 3, 3, 1, 5, 1, 5, 2, 2, 3, 3, 4, 4, 7,
+              7, 3, 3, 4, 4, 3, 5, 4, 4, 4, 1, 1, 7, 2, 1, 4, 1, 2, 2, 6, 6,
+              4, 8, 2, 2, 4, 4, 4, 6, 5, 6, 5, 6, 4, 4, 3, 3, 5, 2, 4, 6, 8,
+              0, 5, 2, 3, 5, 2, 2, 4, 3, 3, 5, 5, 2, 3, 10, 6, 4, 2, 6, 6, 2,
+              7, 5, 2, 4, 4, 2, 4, 5, 2, 5, 2, 6, 6, 10, 1, 7, 2, 4, 6, 5, 3,
+              6, 6, 2, 1, 2, 2, 6, 0, 7, 0, 4, 1, 5, 6, 4, 6, 5, 3, 4, 6, 5,
+              5, 2, 4, 1, 6, 4, 6, 4, 2, 2, 3, 4, 4, 2, 5, 6, 5, 6, 4, 3, 2,
+              4, 5, 5, 3, 5, 5, 2, 4, 7, 2, 2, 2, 7, 5, 3, 4, 5, 5, 6, 2, 3,
+              3, 1, 3, 2, 5, 0, 3, 2, 3, 3, 5, 5, 3, 5, 2, 6, 6, 3, 3, 3, 2,
+              2, 2, 2, 2, 2, 1, 2, 2, 5, 1, 4, 2, 3, 3, 2, 4, 1, 4, 1, 2, 1,
+              4, 4, 1, 1, 3, 0, 3, 1, 2, 1, 5, 1, 1, 3, 2, 5, 4, 0, 0, 3, 1,
+              5, 3, 2, 5, 1, 4, 2, 4, 2, 3, 3, 2, 4, 2, 4, 3, 5, 4, 1, 3, 1,
+              2, 2, 3, 1, 1, 4, 2, 3, 2, 1, 4, 3, 1, 0, 2, 2, 3, 3, 3, 7, 1,
+              3, 1, 1, 3, 4, 2, 0, 7, 3, 2, 1, 0, 1, 2, 0, 4, 1, 5, 4, 2, 3,
+              4, 1, 0, 1, 3, 2, 1, 2, 0, 2, 1, 1, 0, 1, 0, 1, 1, 2, 3, 7, 1,
+              0, 0, 2, 2, 1, 5, 2, 3, 1, 1, 0, 0, 2, 0, 0, 1, 9, 3, 3, 1, 3,
+              1, 3, 3, 0, 5, 2, 2, 3, 3, 2
             ],
-            "sea_max_sites": 15,
-            "sea_site_hist": [0, 401, 327, 186, 112, 73, 37, 16, 12, 3, 3, 0, 1, 0, 1, 1],
+            "sea_max_sites": 10,
+            "sea_site_hist": [0, 467, 359, 180, 69, 28, 12, 3, 0, 1, 1],
             "fimo_gff": "fimo_out_2/fimo.gff"
           }, {
             "pgm": "sea",
@@ -5683,6 +5683,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `

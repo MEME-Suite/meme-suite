@@ -8,7 +8,7 @@
 # Calculate discriminative prior based on Hartemink idea
 # in format for use with MEME
 # options (currently inactive) for other prior formats
-# FIXME: only corrected count of ambigous letters for D_prior calculation
+# TODO: only corrected count of ambigous letters for D_prior calculation
 # -- if activating any of the others check this plus in general check they\
 # -- are up to date with the D_priors approach
 #
@@ -289,14 +289,14 @@ unless ($alph->is_known('-')) {
   @equiv_groups = @groups;
 }
 
-#FIXME -- non-DNA not handled for all types yet
+#TODO -- non-DNA not handled for all types yet
 die("only class and D priors implemented for protein") if (!$alph->is_dna() && ($d_hyper_prior || $hypergeomtric_prior));
 
-# FIXME: to do this properly will blow up the number of options###############
+# TODO : to do this properly will blow up the number of options###############
 # for a word exponentially so easiest if we treat ambigs as if they###########
 # don't count, score them as if they occur once
-# FIXME: ############# NOT IMPLEMENTED YET
-# FIXME: actual matches score 0 for any word or triple containing an ambig
+# TODO : ############# NOT IMPLEMENTED YET
+# TODO : actual matches score 0 for any word or triple containing an ambig
 # if you find one of the keys, check also if the stored value matches
 
 my @pos_sequences;
@@ -338,7 +338,7 @@ my $start = ($triples)?$min_triple:$min_w;
 my $lastscores;    # remember scores for previous w
 
 #foreach (1,2) {
-#    (%pos_dictionary, %neg_dictionary) = ((), ());  # FIXME reset dictionaries before new prior type
+#    (%pos_dictionary, %neg_dictionary) = ((), ());  # TODO reset dictionaries before new prior type
 for (my $width = $start; $width <= $max_w; $width++) {
     # new dictionaries each width for scoring: protein implicitly uses the old
     # values by reusing previous scores
@@ -410,7 +410,7 @@ for (my $width = $start; $width <= $max_w; $width++) {
 #    print STDERR "pos dictionary++++++++++: ".Dumper(\%pos_dictionary);
 #    print STDERR "neg dictionary----------: ".Dumper(\%neg_dictionary);
 }
-#$d_prior = 1; # FIXME -- crude hack to force doing D prior second time
+#$d_prior = 1; # TODO -- crude hack to force doing D prior second time
 #$priortype = "D";
 #}
 
@@ -426,7 +426,7 @@ die "error finding best W" unless defined ($bestscores);
 if ($scale) {
     &scale_scores ($bestscores, $scale_min, $scale_max, $last_min_score, $last_max_score, $verbose);
 }
-# FIXME: model should be a variable; FIXME epsilon should be variable
+# TODO: model should be a variable; TODO epsilon should be variable
 if ($raw) {
     &print_scores($bestscores, $scale_min, $scale_max, $last_min_score,
         $last_max_score, $max_score_w, $scale);

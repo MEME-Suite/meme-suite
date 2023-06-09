@@ -8,6 +8,7 @@
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css" />
     <link href="../css/fasta-debug.css" rel="stylesheet" type="text/css" />
     <link href="../css/component_motifs.css" rel="stylesheet" type="text/css">
+    <link href="../css/component_bfile.css" rel="stylesheet" type="text/css">
     <link href="../css/component_sequences.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/menu-path.js"></script>
     <script src="../doc/js/menu.js"></script>
@@ -20,6 +21,8 @@
     <script src="../js/bedchecker.js"></script>
     <script src="../js/component_motifs.js"></script>
     <script src="../js/component_sequences.js"></script>
+    <script src="../js/bg_parser.js"></script>
+    <script src="../js/component_bfile.js"></script>
     <script src="../js/fimo.js"></script>
   </head>
   <body>
@@ -32,11 +35,43 @@
       in memory.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
     <div class="pop_content" id="pop_norc">
-      <p>When using the RNA sequences you should select this option to ensure
+      <p>When using RNA sequences you should select this option to ensure
       that only the given strand is scanned for motifs.</p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_pgc">
+      <p>When this option is selected, if the FASTA sequence header of an input 
+        sequence contains genomic coordinates in UCSC or Galaxy format the discovered motif sites
+	will be output in genomic coordinates.  If the sequence header does
+	not contain valid coordinates, the sites will be output with
+	the start of the sequences as position 1.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" id="pop_background">
+      <p>
+      The background model normalizes for biased distribution of single letters
+      in the sequences. The default background model depends on the source of
+      the input sequences.</p>
+      <p>If you select a supported sequence database in
+      the "Input the sequences" field, by default FIMO will use a pre-computed background
+      model based on the letter frequencies in that database.  If you input the
+      sequences by typing or by uploading them, by default FIMO will
+      use a model based on an early version of the non-redundant DNA or
+      protein database (NRDB frequencies).</p>
+      <p>You can override the default background here by choosing the 
+      uniform background model, the background model specified by the motifs, 
+      or you may choose "Upload background" and input a file containing
+      a <a href="../doc/bfile-format.html">background model</a>.</p>
+      <p>The downloadable version of the MEME Suite contains a program named
+      "fasta-get-markov" that you can use to create background model files in
+      the correct format from FASTA sequence files.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="content_box">
       <!--{header}-->
       <p>
@@ -69,10 +104,12 @@
           
           <!--{job_details/}-->
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
-            <!--{advanced_options/}-->
+            <!--{advanced_options}-->
+              <!--{banner}-->NEW OPTIONS<!--{/banner}-->
+            <!--{/advanced_options}-->
             <div>
               <!-- output evalue -->
-              <h3 class="meme">How should matches be filtered before output?</h3>
+              <h3 class="meme top">How should matches be filtered before output?</h3>
               <label for="output_pv">Match <i>p</i>-value &lt;</label>
               <select class="meme" name="output_pv" id="output_pv">
                 <option value="1">1</option>
@@ -88,12 +125,34 @@
               </select>
               <div class="help" data-topic="pop_output_pv"></div>
               <!-- /output evalue -->
+
               <!-- norc -->
-              <h3 class="meme top">Scan both strands? (DNA/RNA only)</h3>
-              <input class="meme" type="checkbox" id="norc" name="norc" value="1">
-              <label for="norc">scan given strand only</label>
-              <div class="help" data-topic="pop_norc"></div>
+	      <h3 class="meme">Scan both strands? (DNA/RNA only)</h3>
+	      <input class="meme" type="checkbox" id="norc" name="norc" value="1">
+	      <label for="norc">Scan given strand only.</label>
+	      <div class="help" data-topic="pop_norc"></div>
               <!-- /norc -->
+
+	      <!--{bfile}-->
+		<!--{prefix}-->background<!--{/prefix}-->
+		<!--{new_icon/}-->
+		<!--{alphabets}-->DNA RNA Protein<!--{/alphabets}-->
+		<!--{enable_default/}-->
+		<!--{enable_nrdb/}-->
+		<!--{enable_uniform/}-->
+		<!--{enable_meme/}-->
+		<!--{enable_upload/}-->
+		<!--{selected}-->default<!--{/selected}-->
+		<!--{register}-->register_component<!--{/register}-->
+	      <!--{/bfile}-->
+
+              <!-- pgc -->
+	      <h3 class="meme">Should FIMO parse genomic coordinates?</h3>
+	      <input class="meme" type="checkbox" id="pgc" name="pgc" value="1" checked>
+	      <label for="pgc">Parse genomic coordinates.</label>
+	      <div class="help" data-topic="pop_pgc"></div>
+	      <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
+              <!-- /pgc -->
             </div>
           </div>
           <!--{submit_reset/}-->

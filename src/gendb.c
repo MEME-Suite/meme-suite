@@ -7,6 +7,10 @@
  * DESCRIPTION: Generate sequences using a Markov model.
  **************************************************************************/
 
+#ifdef MAIN
+#define DEFINE_GLOBALS
+#endif
+
 #include <assert.h>
 #include <errno.h>
 #include <getopt.h>
@@ -19,6 +23,7 @@
 // PRNG library
 #include "mtwist.h"
 
+#include "utils.h"
 #include "alphabet.h"
 #include "seq.h"
 #include "string-builder.h"

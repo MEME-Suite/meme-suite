@@ -104,6 +104,15 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_pgc">
+      <p>When this option is selected, if the FASTA sequence header of an input
+        sequence contains genomic coordinates in UCSC or Galaxy format the discovered motif sites
+        will be output in genomic coordinates.  If the sequence header does
+        not contain valid coordinates, the sites will be output with
+        the start of the sequences as position 1.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_motifs">
       <p>XSTREME will determine which of these known motifs are enriched in
       your sequences relative to the control sequences (using SEA).  It will also compare
@@ -409,10 +418,11 @@
 	      <!--{title}-->Universal options<!--{/title}-->
 	      <!--{change_fn}-->general_changed<!--{/change_fn}-->
 	      <!--{reset_fn}-->general_reset<!--{/reset_fn}-->
+	      <!--{banner}-->NEW OPTIONS<!--{/banner}-->
 	    <!--{/universal_opts}-->
 
 	    <div>
-	      <h3 class="meme">How should XSTREME limit its search?</h3>
+	      <h3 class="meme top">How should XSTREME limit its search?</h3>
 	      <label for="evt">&nbsp;<i>E</i>-value &le; </label>
 	      <input class="meme numonly sz4" type="text" name="evt" id="evt" value="0.05" step="any" min="0.2" max="10" size="4">
 	      <div class="help" data-topic="pop_evt"></div>
@@ -441,7 +451,7 @@
 	      <h3 class="meme">What Markov order should XSTREME use for shuffling sequences and the background model?</h3>
 	      <span class="enabopt">
 		<input type="checkbox" value="1" name="order_enable" id="order_enable">
-		<label for="order">order: </label>
+		<label for="order">Order: </label>
 		<input class="meme intonly sz2" type="number" name="order" value="0"
 		  step="1" min="0" max="4" size="2" id="order">
 	      </span>
@@ -452,7 +462,7 @@
 	      <h3 class="meme">Should XSTREME use only the central portion of the (primary) sequences?</h3>
 	      <span class="enabopt">
 		<input type="checkbox" value="1" name="ctrim_enable" id="ctrim_enable">
-		<label for="ctrim">size: </label>
+		<label for="ctrim">Size: </label>
 		<input class="meme intonly sz4" type="number" name="ctrim" value="100"
 		  step="any" min="2" size="4" id="ctrim">
 	      </span>
@@ -461,16 +471,25 @@
 
 	      <!-- align-->
 	      <h3 class="meme">How should sequences be aligned for site positional diagrams?</h3>
-		<label for="align">&nbsp;&nbsp;Align sequences on their:</label>
-		<input type="radio" name="align" id="align_left" value="left">
-		<label for="left"><b>Left Ends</b></label>
-		<input type="radio" name="align" id="align_center" value="center" checked>
-		<label for="left"><b>Centers</b></label>
-		<input type="radio" name="align" id="align_right" value="right">
-		<label for="right"><b>Right Ends</b></label>
-		<div class="help" data-topic="pop_align"></div>
-	      </div>
+	      <label for="align">&nbsp;&nbsp;Align sequences on their:</label>
+	      <input type="radio" name="align" id="align_left" value="left">
+	      <label for="left"><b>Left Ends</b></label>
+	      <input type="radio" name="align" id="align_center" value="center" checked>
+	      <label for="left"><b>Centers</b></label>
+	      <input type="radio" name="align" id="align_right" value="right">
+	      <label for="right"><b>Right Ends</b></label>
+	      <div class="help" data-topic="pop_align"></div>
 	      <!-- /align-->
+
+              <!-- pgc -->
+	      <h3 class="meme">Should STREME and FIMO parse genomic coordinates?</h3>
+	      <input class="meme" type="checkbox" id="pgc" name="pgc" value="1" checked>
+	      <label for="pgc">Parse genomic coordinates.</label>
+	      <div class="help" data-topic="pop_pgc"></div>
+	      <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
+              <!-- /pgc -->
+
+            </div>
 
 	    <!--{streme_opts}-->
 	      <!--{prefix}-->streme_opts<!--{/prefix}-->

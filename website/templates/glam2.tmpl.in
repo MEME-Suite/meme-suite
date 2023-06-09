@@ -160,8 +160,8 @@
             <!--{advanced_options/}-->
           <div>
             <!-- min seqs -->
-            <h3 class="meme">How many sequences are needed in each alignment?</h3>
-            <label for="min_seqs">minimum sequences:</label>
+            <h3 class="meme top">How many sequences are needed in each alignment?</h3>
+            <label for="min_seqs">Minimum Sequences:</label>
             <input class="meme intonly sz2" type="number" id="min_seqs"
             name="min_seqs" value="${min_seqs}" step="1" min="2" size="4">
             <div class="help" data-topic="pop_min_seqs"></div>
@@ -170,20 +170,20 @@
             <h3 class="meme">How many columns should be aligned?</h3>
             <span class="pad1">
             <!-- initial columns -->
-            <label for="initial_cols">initial:</label>
+            <label for="initial_cols">Initial:</label>
             <input class="meme intonly sz2" type="number" id="initial_cols"
             name="initial_cols" value="${initial_cols}" step="1" min="2" max="300" size="3">
             <!-- /initial columns -->
             </span>
             <span class="pad1">
             <!-- minimum columns -->
-            <label for="min_cols">minimum:&nbsp;</label>
+            <label for="min_cols">Minimum:&nbsp;</label>
             <input class="meme intonly sz2" type="number" id="min_cols"
             name="min_cols" value="${min_cols}" step="1" min="2" max="300" size="3">
             <!-- /minimum columns -->
             </span>
             <!-- maximum columns -->
-            <label for="max_cols">maximum:&nbsp;</label>
+            <label for="max_cols">Maximum:&nbsp;</label>
             <input class="meme intonly sz3" type="number" id="max_cols"
             name="max_cols" value="${max_cols}" step="1" min="2" max="300" size="3">
             <!-- /maximum columns -->
@@ -193,14 +193,14 @@
             <h3 class="meme">What should the pseudocounts be?</h3>
             <span class="minw11">
             <!-- delete pseudo-->
-            <label for="pseudo_del">for delete:&nbsp;</label>
+            <label for="pseudo_del">For Delete:&nbsp;</label>
             <input class="meme numonly sz4" type="text" id="pseudo_del"
             name="pseudo_del" value="${pseudo_del}" step="any" min="0" size="4">
             <div class="help" data-topic="pop_pseudo_delete"></div>
             <!-- /delete pseudo-->
             </span>
             <!-- no-delete pseudo -->
-            <label for="pseudo_nodel">for no-delete:&nbsp;</label>
+            <label for="pseudo_nodel">For No-delete:&nbsp;</label>
             <input class="meme numonly sz4" type="text" id="pseudo_nodel"
             name="pseudo_nodel" value="${pseudo_nodel}" step="any" min="0" size="4">
             <div class="help" data-topic="pop_pseudo_nodelete"></div>
@@ -208,14 +208,14 @@
             <br>
             <span class="minw11">
             <!-- insert pseudo -->
-            <label for="pseudo_ins">for insert:&nbsp;</label>
+            <label for="pseudo_ins">For Insert:&nbsp;</label>
             <input class="meme numonly sz4" type="text" id="pseudo_ins"
             name="pseudo_ins" value="${pseudo_ins}" step="any" min="0" size="4">
             <div class="help" data-topic="pop_pseudo_insert"></div>
             <!-- /insert pseudo -->
             </span>
             <!-- no-insert pseudo -->
-            <label for="pseudo_noins">for no-insert:&nbsp;</label>
+            <label for="pseudo_noins">For No-insert:&nbsp;</label>
             <input class="meme numonly sz4" type="text" id="pseudo_noins"
             name="pseudo_noins" value="${pseudo_noins}" step="any" min="0" size="4">
             <div class="help" data-topic="pop_pseudo_noinsert"></div>
@@ -223,34 +223,34 @@
             <!-- /pseudocounts -->
             <!-- replicates -->
             <h3 class="meme">How many alignment replicates?</h3>
-            <label for="replicates">replicates:</label>
+            <label for="replicates">Replicates:</label>
             <input class="meme intonly sz4" type="number" id="replicates" 
             name="replicates" value="${replicates}" step="1" min="0" max="100" size="4">
             <div class="help" data-topic="pop_replicates"></div>
             <!-- /replicates -->
             <!-- min seqs -->
             <h3 class="meme">How many iterations without improvement needed to give up?</h3>
-            <label for="max_iter">iterations:</label>
+            <label for="max_iter">Iterations:</label>
             <input class="meme intonly sz7" type="number" id="max_iter" 
             name="max_iter" value="${max_iter}" step="1" min="1" max="1000000" size="7">
             <div class="help" data-topic="pop_max_iter"></div>
             <!-- /min seqs -->
             <!-- norc -->
-            <h3 class="meme top">Can motif sites be on both strands? (DNA/RNA only)</h3>
+            <h3 class="meme">Can motif sites be on both strands? (DNA/RNA only)</h3>
             <input class="meme" type="checkbox" id="norc" name="norc" value="1" XXXXnorc_checkedXXXX>
-            <label for="norc">search given strand only</label>
+            <label for="norc">Search given strand only.</label>
             <div class="help" data-topic="pop_norc"></div>
             <!-- /norc -->
             <!-- shuffle -->
             <h3 class="meme">Should GLAM2 shuffle the sequences?</h3>
             <input class="meme" type="checkbox" id="shuffle" name="shuffle" value="1">
-            <label for="shuffle">Shuffle the sequences</label>
+            <label for="shuffle">Shuffle the sequences.</label>
             <div class="help" data-topic="pop_shuffle"></div>
             <!-- /shuffle -->
             <!-- embed -->
             <h3 class="meme">Should GLAM2 embed the sequences?</h3>
             <input class="meme" type="checkbox" id="embed" name="embed" value="1" checked>
-            <label for="embed">Embed the sequences</label>
+            <label for="embed">Embed the sequences.</label>
             <div class="help" data-topic="pop_embed"></div>
             <!-- /embed -->
           </div>

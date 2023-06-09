@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.5.0 (Release date: Wed Sep 7 14:18:26 2022 -0700)
+MEME version 5.5.3 (Release date: Wed Apr 12 11:17:02 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -76,7 +76,19 @@ letter-probability matrix: alength= 4 w= 9 nsites= 31 E= 5.6e+000
  0.018730 0.055801 0.924303 0.001165
  0.917899 0.066266 0.001181 0.014654
 
-MOTIF 5-AACAAGGAAARA STREME-5
+MOTIF 5-AAACGCCCW STREME-5
+letter-probability matrix: alength= 4 w= 9 nsites= 24 E= 6.0e+000
+ 0.693041 0.131085 0.174329 0.001546
+ 0.995320 0.001567 0.001567 0.001546
+ 0.779250 0.217636 0.001567 0.001546
+ 0.001546 0.995341 0.001567 0.001546
+ 0.001546 0.001567 0.995341 0.001546
+ 0.001546 0.952182 0.044726 0.001546
+ 0.001546 0.952182 0.001567 0.044704
+ 0.001546 0.995341 0.001567 0.001546
+ 0.477100 0.087905 0.001567 0.433428
+
+MOTIF 6-AACAAGGAAARA STREME-6
 letter-probability matrix: alength= 4 w= 12 nsites= 20 E= 6.0e+000
  0.814477 0.001640 0.182265 0.001618
  0.769321 0.046796 0.182265 0.001618
@@ -91,24 +103,12 @@ letter-probability matrix: alength= 4 w= 12 nsites= 20 E= 6.0e+000
  0.453226 0.001640 0.408047 0.137087
  0.859634 0.091953 0.046796 0.001618
 
-MOTIF 6-AAACGCCCW STREME-6
-letter-probability matrix: alength= 4 w= 9 nsites= 24 E= 6.0e+000
- 0.693041 0.131085 0.174328 0.001546
- 0.995320 0.001567 0.001567 0.001546
- 0.779250 0.217636 0.001567 0.001546
- 0.001546 0.995341 0.001567 0.001546
- 0.001546 0.001567 0.995341 0.001546
- 0.001546 0.952182 0.044726 0.001546
- 0.001546 0.952182 0.001567 0.044704
- 0.001546 0.995341 0.001567 0.001546
- 0.477100 0.087905 0.001567 0.433428
-
 ********************************************************************************
 Stopped because 3 consecutive motifs exceeded the p-value threshold (0.05).
 ********************************************************************************
-COMMAND:	streme --verbosity 1 --oc memechip_example_output_files/streme_out -dna --p memechip_example_output_files/seqs-centered --minw 6 --maxw 15 --order 2
+COMMAND:	streme --verbosity 1 --oc memechip_example_output_files/streme_out -dna --seed 0 --p memechip_example_output_files/seqs-centered --minw 6 --maxw 15 --order 2 --parse-genomic-coord
 ********************************************************************************
-CPU:		Timothys-Mac-Mini.local
+CPU:		Timothys-iMac.local
 ********************************************************************************
-FINALTIME:	6.68 seconds
+FINALTIME:	7.98 seconds
 ********************************************************************************

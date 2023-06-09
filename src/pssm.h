@@ -94,7 +94,6 @@ void compute_motif_score_matrix(
   int* int_sequence,	// Sequence as integer indices into alphabet.
   size_t seq_length,	// Length of sequence.
   double *priors, // Priors for sequence
-  size_t num_priors, // Number of priors
   double alpha, // Alpha parameter for calculating prior log odds
   MHMM_T*    the_hmm,		// The hmm.
   MATRIX_T** motif_score_matrix

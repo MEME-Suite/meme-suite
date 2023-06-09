@@ -65,11 +65,13 @@ foreach my $obj (@objfuns) {
     next if (($obj ne 'de') && ($dset eq 'dna_with_covalent'));	# DE only on dna_with_covalent
     my $reference_root = catfile('streme', 'streme.'.$dset.'.'.$obj);
     my $ext = ($dset =~ /Klf1|dna_with_covalent/) ? '.fa' : '.s';
+    my $notrim = ($counter == 1) ? '-notrim' : '';
     &test('streme'.$counter, '',
       $streme, '',
       [
 	'-p', catfile('common', $dset . $ext), 
 	'-oc', 'results/streme'.$counter,
+	$notrim,
 	@{$obj_params{$obj}},
 	@{$params{$dset}}, 
 	'-verbosity', 1
@@ -96,6 +98,11 @@ foreach my $obj (@objfuns) {
 	{
 	  output => 'results/streme'.$counter.'/sequences.tsv',
 	  reference => make_test_src_path($reference_root.'.sequences.tsv'),
+	  type => 'text', ignore => ['^#']
+	},
+	{
+	  output => 'results/streme'.$counter.'/sites.tsv',
+	  reference => make_test_src_path($reference_root.'.sites.tsv'),
 	  type => 'text', ignore => ['^#']
 	}
       ],

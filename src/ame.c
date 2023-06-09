@@ -890,7 +890,7 @@ void ame_getopt(int argc, char *argv[]) {
   int option_index = 0;
   char* option_name = NULL;
   char* option_value = NULL;
-  const char * message = NULL;
+  const char* message = NULL;
   bool bad_options = false;
   int i;
 

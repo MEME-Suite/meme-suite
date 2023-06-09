@@ -137,7 +137,7 @@ SEQUENCE_DB_T* create_sequence_db(char *file);
  **************************************************************************/
 void destroy_sequence_db(SEQUENCE_DB_T *db);
 
-#ifdef FIXME
+#ifdef TODO
 /**************************************************************************
  * Creates a structure to hold the secondary database information.
  **************************************************************************/

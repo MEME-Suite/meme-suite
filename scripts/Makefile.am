@@ -46,6 +46,7 @@ SEDSPEC = \
   -e 's%@mpi_nprocs@%$(MPI_NPROCS)%'
 
 BUILT_PERL_MOD = \
+  Citation.pm \
   Globals.pm \
   MemeWebUtils.pm \
   MotifUtils.pm \
@@ -53,7 +54,6 @@ BUILT_PERL_MOD = \
 
 NORMAL_PERL_MOD = \
   Alphabet.pm \
-  Citation.pm \
   CheckingSAX.pm \
   DremeSAX.pm \
   ExecUtils.pm \
@@ -246,6 +246,10 @@ StatusPage.pm: StatusPage.pm.in Makefile
 Globals.pm: Globals.pm.in Makefile
 	$(SED) $(SEDSPEC) $< > $@
 
+# Citation.pm is built in etc/ and copied from there.
+Citation.pm: ../etc/citation.js.pm 
+	cp ../etc/citation.js.pm $@
+
 # csh input files
 %: %.csh.in
 	$(SED) $(SEDSPEC) $< > $@; \
@@ -336,7 +340,8 @@ memelibexec_SCRIPTS = $(UTILS) $(MEME_WEBUTILS) $(MEME_SERVICES)
 # Define which files to delete if target is 'make clean'.
 CLEANFILES = \
   *.pyc \
-	__pycache__/* \
+  __pycache__/* \
+  Citation.pm \
   $(BUILT_WEBSERVICE_SERVICES) \
   $(BUILT_PERL_MOD) \
   $(BUILT_PYTHON_LIB) \

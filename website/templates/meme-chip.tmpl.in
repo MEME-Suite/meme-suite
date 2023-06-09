@@ -106,6 +106,15 @@
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
+    <div class="pop_content" id="pop_pgc">
+      <p>When this option is selected, if the FASTA sequence header of an input
+        sequence contains genomic coordinates in UCSC or Galaxy format the discovered motif sites
+        will be output in genomic coordinates.  If the sequence header does
+        not contain valid coordinates, the sites will be output with
+        the start of the sequences as position 1.</p>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
     <div class="pop_content" id="pop_motifs">
       <p>MEME-ChIP will use this set of motifs for motif enrichment analysis
       and will also report if any motifs that it discovers in your sequences
@@ -237,6 +246,17 @@
         <dd>STREME stops if it has found this many motifs.  By default STREME
         does not limit the number of motifs to be found.</dd>
       </dl>
+      <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
+
+    <div class="pop_content" style="display:none" id="pop_streme_align">
+      <p>For the STREME site positional distribution diagrams, align the sequences
+         on their left ends, on their centers, or on their right ends.
+         For visualizing motif distributions, center alignment is
+         ideal for ChIP-seq and similar data; right alignment
+         for sequences upstream of transcription start sites; left
+         alignment for many proteins or 3' UTR sequences.
+      </p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
 
@@ -373,10 +393,13 @@
             <!--{title}-->Universal options<!--{/title}-->
 	    <!--{change_fn}-->general_changed<!--{/change_fn}-->
 	    <!--{reset_fn}-->general_reset<!--{/reset_fn}-->
+            <!--{banner}-->NEW OPTIONS<!--{/banner}-->
 	  <!--{/universal_opts}-->
+
 	  <div>
 	    <!--{bfile}-->
 	      <!--{prefix}-->background<!--{/prefix}-->
+              <!--{align}-->top<!--{/align}-->
 	      <!--{alphabets}-->DNA<!--{/alphabets}-->
 	      <!--{enable_zero_order/}-->
 	      <!--{enable_first_order/}-->
@@ -396,6 +419,15 @@
             <input class="meme intonly sz2" type="number" name="maxw" value="15"
             step="1" min="3" max="30"  size="2" id="maxw">
             <div class="help" data-topic="pop_width"></div>
+
+	    <!-- pgc -->
+	    <h3 class="meme ">Should STREME and FIMO parse genomic coordinates?</h3>
+	    <input class="meme" type="checkbox" id="pgc" name="pgc" value="1" checked>
+	    <label for="pgc">Parse genomic coordinates.</label>
+	    <div class="help" data-topic="pop_pgc"></div>
+	    <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
+	    <!-- /pgc -->
+
 	  </div>
 
           <!--{meme_opts}-->
@@ -453,6 +485,7 @@
             <!--{title}-->STREME options<!--{/title}-->
             <!--{change_fn}-->streme_changed<!--{/change_fn}-->
             <!--{reset_fn}-->streme_reset<!--{/reset_fn}-->
+            <!--{banner}-->NEW OPTIONS<!--{/banner}-->
           <!--{/streme_opts}-->
           <div>
             <h3 class="meme top">How should STREME limit its search?</h3>
@@ -465,6 +498,17 @@
               <input class="meme intonly sz2" type="number" name="streme_nmotifs" id="streme_nmotifs" value="5" step="1" min="0" size="2">
             </span>
             <div class="help" data-topic="pop_streme_limits"></div>
+
+	    <h3 class="meme">How should sequences be aligned for site positional diagrams?</h3>
+	    <label for="align">&nbsp;&nbsp;Align sequences on their:</label>
+	    <input type="radio" name="streme_align" id="streme_align_left" value="left">
+	    <label for="left"><b>Left Ends</b></label>
+	    <input type="radio" name="streme_align" id="streme_align_center" value="center" checked>
+	    <label for="left"><b>Centers</b></label>
+	    <input type="radio" name="streme_align" id="streme_align_right" value="right">
+	    <label for="right"><b>Right Ends</b></label>
+	    <div class="help" data-topic="pop_streme_align"></div>
+            <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
           </div>
 
           <!--{centrimo_opts}-->
@@ -474,7 +518,7 @@
             <!--{reset_fn}-->centrimo_reset<!--{/reset_fn}-->
           <!--{/centrimo_opts}-->
           <div>
-            <h3 class="meme">What is the threshold for a motif match (bits)?</h3>
+            <h3 class="meme top">What is the threshold for a motif match (bits)?</h3>
             <label for="centrimo_score">Score &ge;</label>
             <input class="meme numonly sz3" type="text" id="centrimo_score"
             name="centrimo_score" size="3" value="5" step="any">

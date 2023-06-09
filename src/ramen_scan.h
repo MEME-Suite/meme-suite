@@ -1,5 +1,5 @@
 /**********************************************************************
- * FILE: ama_scan.j
+ * FILE: ramen_scan.h
  * AUTHOR: Fabian Buske / Robert McLeay for refactoring
  * PROJECT: MEME
  * COPYRIGHT: 2007-2008, UQ
@@ -32,8 +32,6 @@
 #include "assert.h"
 
 extern char* motif_name; // Use this motif name in the output.
-
-extern VERBOSE_T verbosity;
 
 #define AVG_ODDS 0
 #define MAX_ODDS 1

@@ -5,6 +5,11 @@
  * PROJECT: TOMTOM
  * DESCRIPTION: Motif-Motif comparison using the score statistic.
  **************************************************************************/
+
+#ifdef MAIN
+#define DEFINE_GLOBALS
+#endif
+
 #include <assert.h>
 #include <ctype.h>
 #include <errno.h>
@@ -1758,7 +1763,6 @@ static ARRAYLST_T *load_motifs(
 /*****************************************************************************
  * Tomtom program
  *****************************************************************************/
-VERBOSE_T verbosity = NORMAL_VERBOSE;
 #ifdef MAIN
 
 /*****************************************************************************

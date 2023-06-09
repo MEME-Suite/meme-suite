@@ -29,12 +29,16 @@ public class ComponentBfile extends PageComponent {
   private String prefix;
   private String fieldName; // for feedback
   private String registerFn;
+  private String align;
+  private boolean showNewIcon;
+  private boolean allowDefaultBackgrounds;
+  private boolean allowNrdbBackgrounds;
+  private boolean allowMemeBackgrounds;
+  private boolean allowUniformBackgrounds;
   private boolean allowControlBackgrounds;
   private boolean allowZeroOrderBackgrounds;
   private boolean allowFirstOrderBackgrounds;
   private boolean allowHighOrderBackgrounds;
-  private boolean allowMemeBackgrounds;
-  private boolean allowUniformBackgrounds;
   private boolean allowUploadBackgrounds;
   private String bg_selected;
 
@@ -44,11 +48,15 @@ public class ComponentBfile extends PageComponent {
     prefix = getText(info, "prefix", "bfile");
     fieldName = getText(info, "description", "background");
     registerFn = getText(info, "register", "nop");
+    align = getText(info, "align", "");
+    showNewIcon = info.containsSubtemplate("new_icon");
+    allowDefaultBackgrounds = info.containsSubtemplate("enable_default");
     allowControlBackgrounds = info.containsSubtemplate("enable_control");
     allowZeroOrderBackgrounds = info.containsSubtemplate("enable_zero_order");
     allowFirstOrderBackgrounds = info.containsSubtemplate("enable_first_order");
     allowHighOrderBackgrounds = info.containsSubtemplate("enable_high_order");
     allowMemeBackgrounds = info.containsSubtemplate("enable_meme");
+    allowNrdbBackgrounds = info.containsSubtemplate("enable_nrdb");
     allowUniformBackgrounds = info.containsSubtemplate("enable_uniform");
     allowUploadBackgrounds = info.containsSubtemplate("enable_upload");
     bg_selected = getText(info, "selected", "");
@@ -69,6 +77,17 @@ public class ComponentBfile extends PageComponent {
     boolean selected = false;
     HTMLSub sub = tmplBgFile.getSubtemplate("component").toSub();
     sub.set("prefix", prefix);
+    sub.set("align", align);
+    if (showNewIcon) {
+      sub.set("icon", "    <img src=\"../doc/images/new_icon.png\" alt=\"new\" class=\"imtip2\">");
+    } else {
+      sub.set("icon", "");
+    }
+    if (allowDefaultBackgrounds) {
+      if (bg_selected.equals("default")) sub.getSub("default_bg").set("select", "selected");
+    } else {
+      sub.empty("default_bg");
+    }
     if (allowControlBackgrounds) {
       if (bg_selected.equals("control")) sub.getSub("control_bg").set("select", "selected");
     } else {
@@ -93,6 +112,11 @@ public class ComponentBfile extends PageComponent {
       if (bg_selected.equals("meme")) sub.getSub("meme_bg").set("select", "selected");
     } else {
       sub.empty("meme_bg");
+    }
+    if (allowNrdbBackgrounds) {
+      if (bg_selected.equals("nrdb")) sub.getSub("nrdb_bg").set("select", "selected");
+    } else {
+      sub.empty("nrdb_bg");
     }
     if (allowUniformBackgrounds) {
       if (bg_selected.equals("uniform")) sub.getSub("uniform_bg").set("select", "selected");
@@ -137,12 +161,16 @@ public class ComponentBfile extends PageComponent {
     if (source.equals("file")) {
       bgsrc = Background.Source.FILE;
       file = paramFile(request, prefix + "_file", name);
+    } else if (source.equals("nrdb")) {
+      bgsrc = Background.Source.NRDB;
     } else if (source.equals("control")) {
-      bgsrc = Background.Source.UNIFORM;
+      bgsrc = Background.Source.CONTROL;
     } else if (source.equals("uniform")) {
       bgsrc = Background.Source.UNIFORM;
     } else if (source.equals("meme")) {
       bgsrc = Background.Source.MEME;
+    } else if (source.equals("default")) {
+      bgsrc = Background.Source.DEFAULT;
     } else {
       try {
         switch (Integer.parseInt(source, 10)) {
@@ -166,7 +194,7 @@ public class ComponentBfile extends PageComponent {
         }
       } catch (NumberFormatException e) {
         throw new ServletException(
-            "Expected source to be 'file', 'control', 'uniform', 'meme', 'nrdb' or a number between 0 and 4", e);
+            "Expected source to be 'default', 'file', 'control', 'uniform', 'meme', 'nrdb' or a number between 0 and 4", e);
       }
     }
     return new Background(bgsrc, file);

@@ -162,7 +162,7 @@ int main
   int option_index = 0;
   char* option_name = NULL;
   char* option_value = NULL;
-  const char *  message = NULL;
+  const char* message = NULL;
   simple_setopt(argc, argv, num_options, options);
   while(1) {
     // Read the next option, and break if we're done.
@@ -171,7 +171,7 @@ int main
       break;
     } else if (c < 0) {
       simple_getopterror(&message);
-      die("Error processing command line options (%s)\n", message);
+      die("Error processing command line options: %s\n", message);
     }
 
     if (strcmp(option_name, "good-score") == 0) {

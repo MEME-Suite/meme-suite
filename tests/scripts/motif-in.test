@@ -161,8 +161,10 @@ foreach my $dist_dir (@dist_dirs) {
     $scripts = 'scripts';
   }
   foreach my $input (@inputs) {
+    #next if ($dist_dir ne $ENV{'MEME_DIST_DIR'}
+    #  && ($input->{dset} eq 'puf3p' || $input->{dset} =~ /extdna/ || $input->{prog} eq 'streme'));
     next if ($dist_dir ne $ENV{'MEME_DIST_DIR'}
-      && ($input->{dset} eq 'puf3p' || $input->{dset} =~ /extdna/ || $input->{prog} eq 'streme'));
+      && ($input->{dset} eq 'puf3p' || $input->{dset} =~ /extdna/ || $input->{prog} eq 'dreme'));
     my $all_ok = 1; # assume success initially
     my $tlog_fh = &get_log_fh();
     # create a clean working directory for the motifs

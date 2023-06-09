@@ -9,6 +9,8 @@ import au.edu.uq.imb.memesuite.util.JsonWr;
 
 import java.io.*;
 import java.util.*;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.activation.DataSource;
 import javax.servlet.*;
@@ -23,10 +25,13 @@ public class Streme extends SubmitJob<Streme.Data> {
   private ComponentSequenceAlphabet alphabet;
   private ComponentSequences sequences;
   private ComponentSequences control;
+  private ComponentBfile background;
   private ComponentJobDetails jobDetails;
   private ComponentAdvancedOptions advancedOptions;
   private ComponentSubmitReset submitReset;
   private ComponentFooter footer;
+
+  private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.web.streme");
   
   protected class Data extends SubmitJob.JobData {
     public String email;
@@ -36,11 +41,14 @@ public class Streme extends SubmitJob<Streme.Data> {
     public SequenceDataSource negSeq;
     public Integer minw;
     public Integer maxw;
+    public Background background;
     public double thresh;
     public Integer nMotifs;
     public Integer order;
+    public boolean notrim;
     public boolean dna2rna;
     public String align;
+    public boolean pgc;
 
     @Override
     public void outputJson(JsonWr out) throws IOException {
@@ -52,9 +60,12 @@ public class Streme extends SubmitJob<Streme.Data> {
       out.property("maxw", maxw);
       if (thresh > 0) out.property("thresh", thresh);
       if (nMotifs != null) out.property("nMotifs", nMotifs);
+      out.property("background", background);
       if (order != null) out.property("order", order);
+      out.property("notrim", notrim);
       out.property("dna2rna", dna2rna);
       out.property("align", align);
+      out.property("pgc", pgc);
       out.endObject();
     }
 
@@ -91,10 +102,14 @@ public class Streme extends SubmitJob<Streme.Data> {
 	  addArgs(args, "-alpha", guess_alph);
         }
       }
+      if (background.getSource() == Background.Source.FILE) {
+        addArgs(args, "-bfile", background.getBfile().getName());
+      }
       addArgs(args, "-minw", minw, "-maxw", maxw);
       if (thresh > 0) addArgs(args, "-thresh", thresh);
       if (nMotifs != null) addArgs(args, "-nmotifs", nMotifs);
       if (order != null) addArgs(args, "-order", order);
+      if (notrim) addArgs(args, "-notrim");
       if (align != null) addArgs(args, "-align", align);
       if (negSeq != null) addArgs(args, "-n", negSeq.getName());
       if (posSeq instanceof LociDataSource) {
@@ -106,6 +121,7 @@ public class Streme extends SubmitJob<Streme.Data> {
         addArgs(args, "-genome-neg", ((LociDataSource)negSeq).getGenomeFileName());
       }
       addArgs(args, posSeq.getName());
+      if (pgc) addArgs(args, "-parse-genomic-coord");
       return args.toString();
     }
   
@@ -115,6 +131,9 @@ public class Streme extends SubmitJob<Streme.Data> {
       if (alphabet != null) sources.add(alphabet);
       if (posSeq != null) sources.add(posSeq);
       if (negSeq != null) sources.add(negSeq);
+      if (background.getSource() == Background.Source.FILE) {
+        sources.add(background.getBfile());
+      }
       return sources;
     }
   
@@ -123,6 +142,7 @@ public class Streme extends SubmitJob<Streme.Data> {
       if (alphabet != null) alphabet.getFile().delete();
       if (posSeq != null) posSeq.getFile().delete();
       if (negSeq != null) negSeq.getFile().delete();
+      if (background.getSource() == Background.Source.FILE) background.getBfile().getFile().delete();
     }
   }
 
@@ -140,8 +160,9 @@ public class Streme extends SubmitJob<Streme.Data> {
     alphabet = new ComponentSequenceAlphabet(context, tmplMain.getSubtemplate("alphabet"));
     sequences = new ComponentSequences(context, tmplMain.getSubtemplate("sequences"));
     control = new ComponentSequences(context, tmplMain.getSubtemplate("control"));
+    background = new ComponentBfile(context, tmplMain.getSubtemplate("bfile"));
     jobDetails = new ComponentJobDetails(cache);
-    advancedOptions = new ComponentAdvancedOptions(cache);
+    advancedOptions = new ComponentAdvancedOptions(cache, tmplMain.getSubtemplate("advanced_options"));
     submitReset = new ComponentSubmitReset(cache, jobTable.getCount(), jobTable.getDuration());
     footer = new ComponentFooter(cache, msp);
   }
@@ -170,12 +191,13 @@ public class Streme extends SubmitJob<Streme.Data> {
   protected void displayForm(HttpServletRequest request, HttpServletResponse response, long quotaMinWait) throws IOException {
     HTMLSub main = this.tmplMain.toSub();
     main.set("help", new HTMLSub[]{header.getHelp(), alphabet.getHelp(), sequences.getHelp(),
-        jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
+        background.getHelp(), jobDetails.getHelp(), advancedOptions.getHelp(), submitReset.getHelp(),
         footer.getHelp()});
     main.set("header", header.getComponent());
     main.set("alphabet", alphabet.getComponent());
     main.set("sequences", sequences.getComponent());
     main.set("control", control.getComponent());
+    main.set("bfile", background.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advancedOptions.getComponent());
     main.set("submit_reset", submitReset.getComponent(quotaMinWait));
@@ -192,6 +214,7 @@ public class Streme extends SubmitJob<Streme.Data> {
     FileCoord.Name alphName = namer.createName("alphabet.alph");
     FileCoord.Name posSeqName = namer.createName("sequences.fa");
     FileCoord.Name negSeqName = namer.createName("control_sequences.fa");
+    FileCoord.Name backgroundName = namer.createName("background");
     namer.createName("description");
     namer.createName("uuid");
     Alph alph = null;
@@ -241,10 +264,16 @@ public class Streme extends SubmitJob<Streme.Data> {
       if (paramBool(request, "order_enable")) {
         data.order = paramInteger(feedback, "Markov order", request, "order", 0, 4, 0);
       }
+      // do not trim control sequences
+      data.notrim = WebUtils.paramBool(request, "notrim");
       // convert DNA to RNA
       data.dna2rna = paramBool(request, "dna2rna");
       // Align
       data.align = paramChoice(request, "align", "left", "center", "right");
+      // parse-genomic-coordinates
+      data.pgc = WebUtils.paramBool(request, "pgc");
+      // background file
+      data.background = background.getBfile(backgroundName, request, feedback);
       error = false;
     } finally {
       if (error) data.cleanUp();

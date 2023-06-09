@@ -21,18 +21,21 @@ XSTREME (Motif Discovery and Enrichment Analysis)
 =cut
 
 my $USAGE = <<"END_USAGE";
-xstreme [options] --p <primary sequences> [--m <motifs>]*
+xstreme [options] [--m <motifs>]* --p <primary sequences>
 
  Options:
-					***INPUT***
-  --p                <path>  : primary sequence file name (required) 
-  --m                <path>  : file of known motifs in MEME format; (optional, may be repeated)
 
-					***OUTPUT***
+                                 ***OUTPUT***
   --o                <dir>   : output to the specified directory, failing if the directory exists
   --oc               <dir>   : output to the specified directory, overwriting if the directory exists
 
-			***CONTROL SEQUENCES AND BACKGROUND MODEL***
+			         ***PRIMARY SEQUENCES ***
+  --p                <path>  : [REQUIRED] name of file containing the primary (positive) sequences
+                               on which XSTREME will perform comprehensive motif analysis
+  --parse-genomic-coord      : if possible show actual genomic coordinates of discovered motif sites
+                               in the STREME sites TSV output and FIMO outputs
+
+                                 ***CONTROL SEQUENCES AND BACKGROUND MODEL***
   --n                <path>  : negative (control) sequence file name;
   			       the control sequences will be input to STREME and SEA, and
 			       used to create a background file for MEME, STREME and SEA.
@@ -48,7 +51,10 @@ xstreme [options] --p <primary sequences> [--m <motifs>]*
 			       background file described under --n
   --seed             <seed>  : Random seed to be passed to MEME, STREME and SEA; default: 0
 
-					***ALPHABET***
+                                 ***INPUT MOTIFS***
+  --m                <path>  : [RECOMMENDED] file of known motifs in MEME format; (may be repeated)
+
+                                 ***ALPHABET***
   --dna                      : set the alphabet to DNA; this is the default
   --rna                      : set the alphabet to RNA; default: DNA
   --protein                  : set the alphabet to PROTEIN; default: DNA
@@ -60,16 +66,16 @@ xstreme [options] --p <primary sequences> [--m <motifs>]*
                                will use the RNA alphabet; known motifs be in the RNA alphabet
                                unless you also specify --xalph with an RNA alphabet file
 
-			***OUTPUT FILTERING AND NUMBER OF MOTIFS***
+                                 ***OUTPUT FILTERING AND NUMBER OF MOTIFS***
   --evt               <evt>  : E-value threshold for including motifs; default: $DEFAULT_EVT
   --time          <minutes>  : maximum time (in seconds) that XSTREME has to run; default: no limit
 
-					***MOTIF WIDTH***
-  --minw             <num>   : minimum motif width; default: $DEFAULT_MINW
-  --maxw             <num>   : maximum motif width; default: $DEFAULT_MAXW
-  --w                <num>   : maximum motif width; overrides --minw and --maxw
+                                 ***MOTIF WIDTH***
+  --minw              <num>  : minimum motif width; default: $DEFAULT_MINW
+  --maxw              <num>  : maximum motif width; default: $DEFAULT_MAXW
+  --w                 <num>  : maximum motif width; overrides --minw and --maxw
 
-					***MISC***
+                                 ***MISC***
   --mea-only                 : just do Motif Enrichment Analysis (MEA) using the known motifs, 
                                no motif discovery; default: do motif discovery, too
   --ctrim             <num>  : centrally trim sequences to this size; default: $DEFAULT_CTRIM (no trim)
@@ -83,7 +89,7 @@ xstreme [options] --p <primary sequences> [--m <motifs>]*
   --version                  : print the version and exit
   --verbosity [0|1|2|3|4|5]  : amount of outout information messages; default: $DEFAULT_VERBOSITY
 
- 				***STREME SPECIFIC OPTIONS*** 
+                                 ***STREME SPECIFIC OPTIONS*** 
   --streme-evt        <evt>  : STREME stops if 3 consecutive motifs have E-value greater than <num>; 
                                default: value specified for --evt (or its default)
   --streme-nmotifs    <num>  : maximum number of motifs to find; overrides --streme-evt;
@@ -91,7 +97,7 @@ xstreme [options] --p <primary sequences> [--m <motifs>]*
   --streme-totallength <num> : Restrict the maximum total length of the sequences used by STREME;
                                default: no limit 
 
- 				***MEME SPECIFIC OPTIONS*** 
+                                 ***MEME SPECIFIC OPTIONS*** 
   --meme-evt         <evt>   : MEME stops if motif E-value is greater than <evt>; 
                                default: value specified for --evt (or its default)
   --meme-nmotifs     <num>   : maximum number of motifs to find; overrides --meme-evt;
@@ -102,11 +108,11 @@ xstreme [options] --p <primary sequences> [--m <motifs>]*
   --meme-mod [oops|zoops|anr]: The number of motif sites MEME will find per sequence; 
                                default: zoops
 
- 				***SEA SPECIFIC OPTIONS*** 
+                                 ***SEA SPECIFIC OPTIONS*** 
   --sea-noseqs               : do not output the matching sequences TSV file (to save space);
                                default: output the matching sequences TSV file
 
- 				***FIMO SPECIFIC OPTIONS*** 
+                                 ***FIMO SPECIFIC OPTIONS*** 
   --fimo-skip                : don't run FIMO (to save time and space)
 
 END_USAGE
@@ -278,7 +284,7 @@ sub arguments {
     MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_P => undef, MEME_SEARCHSIZE => undef,
     STREME_EVT => undef, STREME_NMOTIFS => undef, STREME_TOTALLENGTH => undef,
-    DBS => [], VALGRIND => undef};
+    DBS => [], PARSE_GENOMIC_COORD => 0, VALGRIND => undef};
   # General Options
   my $help = 0; # FALSE
   my $show_version = 0; # FALSE
@@ -307,41 +313,42 @@ sub arguments {
       $options->{DESCRIPTION} = do { local( $/ ); <$fh>};
       close($fh);
     },
-    'seed=i'            => \$options->{SEED},
-    'ctrim=i'           => \$options->{CTRIM},
-    'align=s'           => \$options->{ALIGN},
-    'time=i'            => \$options->{TIME},
-    'm=s'               => \@{$options->{DBS}},
-    'p=s'               => \$options->{POS_SEQS},
-    'n=s'               => \$options->{NEG_SEQS},
-    'dna'               => sub {$options->{ALPH_NAME} = 'DNA'},
-    'rna'               => sub {$options->{ALPH_NAME} = 'RNA'},
-    'protein'           => sub {$options->{ALPH_NAME} = 'PROTEIN'},
-    'alph=s'            => sub {$options->{ALPH_NAME} = 'CUSTOM'; shift; $options->{ALPH_FILE} = shift},
-    'xalph=s'           => sub {$options->{XALPH} = 1; $options->{ALPH_NAME} = 'CUSTOM'; shift; $options->{ALPH_FILE} = shift},
-    'dna2rna'           => \$options->{DNA2RNA},
-    'mea-only'          => \$options->{MEA_ONLY},
-    'bfile=s'           => \$options->{BFILE},
-    'order=i'           => \$options->{ORDER},
-    'minw=i'            => \$options->{MINW}, 
-    'maxw=i'            => \$options->{MAXW}, 
-    'w=i'               => \$options->{W}, 
-    'group-thresh=f'    => \$options->{GROUP_THRESH},
-    'group-weak=f'      => \$options->{GROUP_WEAK_THRESH},
-    'evt=f'             => \$options->{EVT},
-    'streme-evt=f'      => \$options->{STREME_EVT},
-    'streme-nmotifs=i'  => \$options->{STREME_NMOTIFS},
-    'streme-totallength=f'  => \$options->{STREME_TOTALLENGTH},
-    'meme-mod=s'        => \$options->{MEME_MOD},
-    'meme-evt=f'        => \$options->{MEME_EVT}, 
-    'meme-nmotifs=i'    => \$options->{MEME_NMOTIFS}, 
-    'meme-searchsize=i' => \$options->{MEME_SEARCHSIZE},
-    'meme-p=s'          => \$options->{MEME_P},
-    'meme-brief=i'      => \$options->{MEME_BRIEF},
-    'sea-noseqs'        => \$options->{SEA_NOSEQS},
-    'fimo-skip'         => \$options->{FIMO_SKIP},
-    'verbosity=i'       => \$options->{VERBOSITY},
-    'valgrind'		=> \$options->{VALGRIND}
+    'seed=i'            	=> \$options->{SEED},
+    'ctrim=i'           	=> \$options->{CTRIM},
+    'align=s'           	=> \$options->{ALIGN},
+    'time=i'            	=> \$options->{TIME},
+    'm=s'               	=> \@{$options->{DBS}},
+    'p=s'               	=> \$options->{POS_SEQS},
+    'n=s'               	=> \$options->{NEG_SEQS},
+    'parse-genomic-coord'	=> \$options->{PARSE_GENOMIC_COORD},
+    'dna'               	=> sub {$options->{ALPH_NAME} = 'DNA'},
+    'rna'               	=> sub {$options->{ALPH_NAME} = 'RNA'},
+    'protein'           	=> sub {$options->{ALPH_NAME} = 'PROTEIN'},
+    'alph=s'            	=> sub {$options->{ALPH_NAME} = 'CUSTOM'; shift; $options->{ALPH_FILE} = shift},
+    'xalph=s'           	=> sub {$options->{XALPH} = 1; $options->{ALPH_NAME} = 'CUSTOM'; shift; $options->{ALPH_FILE} = shift},
+    'dna2rna'           	=> \$options->{DNA2RNA},
+    'mea-only'          	=> \$options->{MEA_ONLY},
+    'bfile=s'           	=> \$options->{BFILE},
+    'order=i'           	=> \$options->{ORDER},
+    'minw=i'            	=> \$options->{MINW}, 
+    'maxw=i'            	=> \$options->{MAXW}, 
+    'w=i'               	=> \$options->{W}, 
+    'group-thresh=f'    	=> \$options->{GROUP_THRESH},
+    'group-weak=f'      	=> \$options->{GROUP_WEAK_THRESH},
+    'evt=f'             	=> \$options->{EVT},
+    'streme-evt=f'      	=> \$options->{STREME_EVT},
+    'streme-nmotifs=i'  	=> \$options->{STREME_NMOTIFS},
+    'streme-totallength=f'  	=> \$options->{STREME_TOTALLENGTH},
+    'meme-mod=s'        	=> \$options->{MEME_MOD},
+    'meme-evt=f'        	=> \$options->{MEME_EVT}, 
+    'meme-nmotifs=i'    	=> \$options->{MEME_NMOTIFS}, 
+    'meme-searchsize=i' 	=> \$options->{MEME_SEARCHSIZE},
+    'meme-p=s'          	=> \$options->{MEME_P},
+    'meme-brief=i'      	=> \$options->{MEME_BRIEF},
+    'sea-noseqs'        	=> \$options->{SEA_NOSEQS},
+    'fimo-skip'         	=> \$options->{FIMO_SKIP},
+    'verbosity=i'       	=> \$options->{VERBOSITY},
+    'valgrind'			=> \$options->{VALGRIND}
   );
   # display version
   if ($show_version) {
@@ -813,10 +820,13 @@ sub get_sequences {
 
   # Extract the central portions of the primary sequences if requested.
   if ($opts->{CTRIM}) {
+    my @args = (@{$alphabet->{args}}, '-len', $opts->{CTRIM});
+    push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
     &run_job($opts, $registry, 'center_seqs', [],
       {
         PROG => 'fasta-center', BIN => $script_dir,
-        ARGS => [@{$alphabet->{args}}, '-len', $opts->{CTRIM}],
+        #ARGS => [@{$alphabet->{args}}, '-len', $opts->{CTRIM}],
+        ARGS => [@args],
         IN_FILE => $pos_input, OUT_FILE => $pos_centered
       },
       0, [{FILE => $pos_centered, NAME => "Trimmed Primary Sequences"}]);
@@ -942,13 +952,16 @@ sub run_streme {
   push(@args, '--nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
   push(@args, '--p', $seqs->{PRIMARY});
   push(@args, '--n', $seqs->{CONTROL}) if defined($seqs->{CONTROL});
+  push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
 
   my @required = ('bg');
   &run_job($opts, $registry, 'streme', \@required, {
       PROG => 'streme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0, [{FILE => catfile($streme_dir, 'streme.html'), NAME => 'STREME HTML'},
         {FILE => catfile($streme_dir, 'streme.txt'), NAME => 'STREME text'},
-        {FILE => catfile($streme_dir, 'streme.xml'), NAME => 'STREME XML'}
+        {FILE => catfile($streme_dir, 'streme.xml'), NAME => 'STREME XML'},
+        {FILE => catfile($streme_dir, 'sequences.tsv'), NAME => 'STREME SEQUENCES'},
+        {FILE => catfile($streme_dir, 'sites.tsv'), NAME => 'STREME SITES'}
       ]);
 
   if (&job_ok($registry, 'streme')) {
@@ -1563,10 +1576,9 @@ sub run_fimo {
     # Run FIMO on the (full-length) primary sequences.
     my $job_id = 'fimo'.($nmotifs+1);
     my $fimo_dir = catdir($opts->{OUT_DIR}, 'fimo_out_'.($nmotifs+1));
-    my @args = ('--parse-genomic-coord', '--verbosity', $opts->{VERBOSITY}, '--oc', $fimo_dir,
-      '--bgfile', $background->{file}, '--motif', $key_motif->{id}, $key_motif->{file},
-      $opts->{POS_SEQS}
-    );
+    my @args = ('--verbosity', $opts->{VERBOSITY}, '--oc', $fimo_dir, '--bgfile', $background->{file});
+    push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
+    push(@args, '--motif', $key_motif->{id}, $key_motif->{file}, $opts->{POS_SEQS});
 
     &run_job($opts, $registry, $job_id, [], {
         PROG => 'fimo', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout}, 1, [

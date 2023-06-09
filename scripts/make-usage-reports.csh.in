@@ -112,7 +112,7 @@ if ($root != "/dev/null") then
     @LIBEXECDIR@/combine-meme-logs $root
   else 
     echo "Combining logs for all versions on $host..."
-    # FIXME (replace with this line)
+    # TODO (replace with this line)
     #ssh $host "@LIBEXECDIR@/combine-meme-logs $root"
     ssh $host "./combine-meme-logs"
   endif

@@ -1,7 +1,7 @@
 MOTIF_INDEX	MOTIF_SOURCE	MOTIF_ID	ALT_ID	CONSENSUS	WIDTH	SITES	E-VALUE	E-VALUE_SOURCE	MOST_SIMILAR_MOTIF_SOURCE	MOST_SIMILAR_MOTIF	URL
 1	MEME	WGGGTGTGGYYS	MEME-1	WGGGTGTGGYYS	12	312	6.7e-293	MEME	JASPAR2018_CORE_non-redundant.meme	MA0493.1 (Klf1)	http://jaspar2018.genereg.net/matrix/MA0493.1
 2	JASPAR2018_CORE_non-redundant.meme	MA0493.1	Klf1	RRCCACACCCW	11	647	8.4e-078	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0493.1
-3	STREME	1-RCCACACCCWD	STREME-1	RCCACACCCWD	11	262	1.6e-073	STREME	JASPAR2018_CORE_non-redundant.meme	MA0493.1 (Klf1)	http://jaspar2018.genereg.net/matrix/MA0493.1
+3	STREME	1-RCCACACCCWD	STREME-1	RCCACACCCWD	11	279	1.6e-073	STREME	JASPAR2018_CORE_non-redundant.meme	MA0493.1 (Klf1)	http://jaspar2018.genereg.net/matrix/MA0493.1
 4	JASPAR2018_CORE_non-redundant.meme	MA0742.1	Klf12	GRCCACGCCCWHHWH	15	456	5.8e-070	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0742.1
 5	JASPAR2018_CORE_non-redundant.meme	MA0599.1	KLF5	GCCCCDCCCH	10	653	8.5e-043	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0599.1
 6	JASPAR2018_CORE_non-redundant.meme	MA0039.3	KLF4	MCACACCCTNN	11	758	1.1e-042	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0039.3
@@ -11,7 +11,7 @@ MOTIF_INDEX	MOTIF_SOURCE	MOTIF_ID	ALT_ID	CONSENSUS	WIDTH	SITES	E-VALUE	E-VALUE_S
 10	JASPAR2018_CORE_non-redundant.meme	MA0746.1	SP3	VCCACGCCCMC	11	759	8.4e-036	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0746.1
 11	JASPAR2018_CORE_non-redundant.meme	MA0037.3	GATA3	WGATAASR	8	683	5.1e-035	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0037.3
 12	JASPAR2018_CORE_non-redundant.meme	MA0300.1	GAT1	YYGATAAG	8	529	7.4e-035	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0300.1
-13	STREME	2-ACWGATAAS	STREME-2	ACWGATAAS	9	278	3.0e-034	STREME	JASPAR2018_CORE_non-redundant.meme	MA0140.2 (GATA1::TAL1)	http://jaspar2018.genereg.net/matrix/MA0140.2
+13	STREME	2-ACWGATAAS	STREME-2	ACWGATAAS	9	380	3.0e-034	STREME	JASPAR2018_CORE_non-redundant.meme	MA0140.2 (GATA1::TAL1)	http://jaspar2018.genereg.net/matrix/MA0140.2
 14	JASPAR2018_CORE_non-redundant.meme	MA0766.1	GATA5	WGATAASR	8	785	1.5e-033	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0766.1
 15	JASPAR2018_CORE_non-redundant.meme	MA0036.3	GATA2	NBCTTATCTNH	11	700	5.7e-033	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0036.3
 16	JASPAR2018_CORE_non-redundant.meme	MA0140.2	GATA1::TAL1	MTTATCWSNNNNNHVCAG	18	413	1.3e-032	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0140.2
@@ -37,12 +37,12 @@ MOTIF_INDEX	MOTIF_SOURCE	MOTIF_ID	ALT_ID	CONSENSUS	WIDTH	SITES	E-VALUE	E-VALUE_S
 36	JASPAR2018_CORE_non-redundant.meme	MA1186.1	At1g49010	HWWAWYCTTATCYWH	15	545	3.2e-009	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA1186.1
 37	JASPAR2018_CORE_non-redundant.meme	MA0806.1	TBX4	AGGTGTGA	8	761	6.5e-008	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0806.1
 38	JASPAR2018_CORE_non-redundant.meme	MA0685.1	SP4	BWRGCCACGCCCMCTYH	17	169	8.5e-008	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0685.1
-39	STREME	3-CCCCKCCC	STREME-3	CCCCKCCC	8	64	2.0e-007	STREME	JASPAR2018_CORE_non-redundant.meme	MA0079.3 (SP1)	http://jaspar2018.genereg.net/matrix/MA0079.3
+39	STREME	3-CCCCKCCC	STREME-3	CCCCKCCC	8	76	2.0e-007	STREME	JASPAR2018_CORE_non-redundant.meme	MA0079.3 (SP1)	http://jaspar2018.genereg.net/matrix/MA0079.3
 40	JASPAR2018_CORE_non-redundant.meme	MA1196.1	At5g05790	AWYCTTATCYTNWTH	15	465	4.6e-007	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA1196.1
 41	JASPAR2018_CORE_non-redundant.meme	MA0733.1	EGR4	NHMCGCCCACGCAHWT	16	468	6.0e-007	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0733.1
 42	JASPAR2018_CORE_non-redundant.meme	MA0079.3	SP1	GCCCCKCCCCC	11	561	8.1e-006	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0079.3
 43	JASPAR2018_CORE_non-redundant.meme	MA0443.1	btd	RRGGGGCGKR	10	442	1.1e-005	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0443.1
-44	STREME	6-AAACGCCCW	STREME-6	AAACGCCCW	9	24	1.8e-005	STREME	 	 	 
+44	STREME	5-AAACGCCCW	STREME-5	AAACGCCCW	9	24	1.8e-005	STREME	 	 	 
 45	JASPAR2018_CORE_non-redundant.meme	MA0334.1	MET32	MGCCACA	7	795	2.3e-005	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0334.1
 46	JASPAR2018_CORE_non-redundant.meme	MA0014.3	PAX5	RRGCGTGACCNN	12	588	3.0e-005	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0014.3
 47	JASPAR2018_CORE_non-redundant.meme	MA1099.1	Hes1	SVCACGYGHN	10	687	3.8e-003	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA1099.1
@@ -58,6 +58,6 @@ MOTIF_INDEX	MOTIF_SOURCE	MOTIF_ID	ALT_ID	CONSENSUS	WIDTH	SITES	E-VALUE	E-VALUE_S
 57	JASPAR2018_CORE_non-redundant.meme	MA0425.1	YGR067C	VCCCCDCNNNNNNN	14	506	2.8e-002	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0425.1
 58	JASPAR2018_CORE_non-redundant.meme	MA0204.1	Six4	TGAYAC	6	662	4.8e-002	CENTRIMO	 	 	http://jaspar2018.genereg.net/matrix/MA0204.1
 
-# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.5.0 released on Wed Sep 7 14:18:26 2022 -0700
+# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.5.3 released on Wed Apr 12 11:17:02 2023 -0700
 # The format of this file is described at https://meme-suite.org/meme//doc/meme-chip-output-format.html
-# meme-chip -meme-p 6 -oc memechip_example_output_files -db JASPAR2018_CORE_non-redundant.meme Klf1.fna
+# meme-chip -meme-p 1 -oc memechip_example_output_files -db JASPAR2018_CORE_non-redundant.meme --parse-genomic-coord Klf1.fna

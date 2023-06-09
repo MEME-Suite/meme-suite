@@ -16,7 +16,10 @@ public class Background implements JsonWr.JsonValue {
     ORDER_4(4),
     FILE(-1),
     UNIFORM(-2),
-    MEME(-3);
+    MEME(-3),
+    NRDB(-4),
+    CONTROL(-5),
+    DEFAULT(-6);
 
     private int modelOrder;
 

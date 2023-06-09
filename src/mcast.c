@@ -3,12 +3,14 @@
  * AUTHOR: William Stafford Noble, Timothy L. Bailey, Charles Grant
  * CREATE DATE: 5/21/02
  * PROJECT: MEME Suite
- * COPYRIGHT: 1998-2002, WNG, 2001, TLB
+ * COPYRIGHT: 1998-2002, WNG, 2001-2023, TLB
  * DESCRIPTION: Search a database of sequences using a motif-based
  * HMM with star topology.
  **************************************************************************/
 
+#ifdef MAIN
 #define DEFINE_GLOBALS
+#endif
 
 #include <assert.h>
 #include <errno.h>
@@ -45,46 +47,109 @@
 #include "seq-reader-from-fasta.h"
 #include "simple-getopt.h"
 #include "transfac.h"
+#include "macros.h"
 #include "utils.h"
 
 typedef enum { MEME_FORMAT, TRANSFAC_FORMAT } MOTIF_FORMAT_T;
 
-VERBOSE_T verbosity = NORMAL_VERBOSE;
-
 const int IGNORE_QUERY_LENGTH = 1;
 
 typedef struct mcast_options {
-
-  bool allow_clobber; // Allow overwritting of files in output directory.
-  bool hard_mask; // Convert nucleotides in lower case to wildcard.
-  bool parse_genomic_coord; // Parse genomic coord. from seq. headers.
-  bool use_synth; // Generate synthetic sequence if needed to calc. E-values.
-  bool text_only; // Don't generate XML/HTML
-
-  char *bg_filename; // Name of file file containg background freq.
-  char *motif_filename; // Name of file containg motifs.
-  char *output_dirname; // Name of the output directory
-  char *seq_filename; // Name of file containg sequences.
-  char *eg_cost;
-  char *psp_filename; // Path to file containing position specific priors (PSP)
-  char *prior_distribution_filename; // Path to file containing prior distribution
-
-  uint32_t seed; // random number generator seed for synthetic sequences
-
-  int max_gap;
-  int max_stored_scores;
-  int max_total_width;		// limit total width of motifs unless this is -1.
-
-  double alpha;
-  double motif_pthresh;
-  double e_thresh;
-  double p_thresh;
-  double q_thresh;
-  OUTPUT_THRESH_TYPE_T output_thresh_type;
-
-  MOTIF_FORMAT_T motif_format;
-
+  char *motif_filename; 		// Name of file containg motifs.
+  char *seq_filename;			// Name of file contaning sequences.
+  char *output_dirname; 		// Name of the output directory
+  bool allow_clobber;			// Allow overwritting of files in output directory.
+  bool text_only; 			// Don't generate XML/HTML
+  MOTIF_FORMAT_T motif_format;		// MEME or Transfac
+  int max_total_width;			// Limit total width of motifs unless this is -1.
+  bool hard_mask;			// Convert nucleotides in lower case to wildcard.
+  bool parse_genomic_coord;		// Parse genomic coord. from seq. headers.
+  char *bg_filename; 			// Name of file file containg background freq.
+  char *psp_filename; 			// Path to file containing position specific priors (PSP)
+  double alpha;				// Alpha parementer that was used for calculating PSPs.
+  char *prior_distribution_filename; 	// Path to file containing prior distribution.
+  double motif_pthresh;			// Minimum score for a motif to be a "hit".
+  int max_gap;				// Longest distance between two "hits" in a "match".
+  OUTPUT_THRESH_TYPE_T output_thresh_type;	// Choose E-, p- or q-value.
+  double e_thresh;			// Only output matches with this or better.
+  double p_thresh;			// Only output matches with this or better.
+  double q_thresh;			// Only output matches with this or better.
+  int max_stored_scores;		// Max # scores used for distribution estimation.
+  uint32_t seed; 			// random number generator seed for random sequences
 } MCAST_OPTIONS_T;
+
+#define DEFAULT_ALPHA 1.0
+#define DEFAULT_MOTIF_PTHRESH 0.0005
+#define DEFAULT_MAX_GAP 50
+#define DEFAULT_OUTPUT_ETHRESH 10.0
+#define DEFAULT_MAX_STORED_SCORES 100000
+#define DEFAULT_SEED 0
+
+/*****************************************************************************
+ * Print a usage message with an optional reason for failure.
+ *****************************************************************************/
+static void usage(char *format, ...) {
+  va_list argp;
+  char *usage =
+    "Usage: mcast [options] <motifs> <sequence database>\n"
+     "\n"
+     "  --o <output dir>              Name of output directory. Existing files will not be\n"
+     "                                  overwritten; (default: mcast_out).\n"
+     "  --oc <output dir>             Name of output directory. Existing files will be\n"
+     "                                  overwritten.\n"
+     "  --text                        Plain text output only.\n"
+     "  --transfac                    Motif file is in TRANSFAC format; (default: MEME format).\n"
+     "  --max-total-width <value>     Maximum combined width of all motifs; (default: no limit).\n"
+     "  --hardmask                    Nucleotides in lower case will be converted to 'N' \n"
+     "                                   preventing them from being considered in motif matches.\n"
+     "  --parse-genomic-coord         Parse genomic coordinates found in sequence headers.\n"
+     "  --bfile <file>                File containing n-order Markov background model.\n"
+     "  --psp <value>                 File containing position specific priors; (default: none).\n"
+     "  --prior-dist <value>          File containing distribution of position specific priors.\n"
+     "                                  Required if --psp is specified;\n"
+     "                                  (default: none).\n"
+     "  --alpha <value>               The fraction of all TF binding sites that are binding sites\n"
+     "                                  for the TF of interest. Used in the calculation of PSP;\n"
+     "                                  (default: %.1g).\n"
+     "  --motif-pthresh <value>       p-value threshold for motif hits; (default: %g).\n"
+     "  --max-gap <value>             Maximum allowed distance between adjacent hits;\n"
+     "                                  (default: %d).\n"
+     "  --output-ethresh <value>      Print only results with E-values less than <value>;\n"
+     "                                  (default: %g).\n"
+     "  --output-pthresh <value>      Print only results with p-values less than <value>;\n"
+     "                                  (default: E-value threshold is used).\n"
+     "  --output-qthresh <value>      Print only results with q-values less than <value>./\n"
+     "                                  (default: E-value threshold is used).\n"
+     "  --max-stored-scores <value>   Maximum number of matches that will be stored in memory;\n"
+     "                                  (default: %d).\n"
+     "  --seed <value>                MCAST uses this seed int the generation of the random sequences\n"
+     "                                  that it uses to estimate the significance of matches;\n"
+     "                                  (default: %d).\n"
+     "  --version                     Print version and exit.\n"
+     "  --verbosity <value>           Verbosity of error messages, with <value> in the range 0-5;\n"
+     "                                  (default: %d).\n";
+
+  // Parse the command line.
+
+  if (format) {
+    fprintf(stderr, "\n");
+    va_start(argp, format);
+    vfprintf(stderr, format, argp);
+    va_end(argp);
+    fprintf(stderr, "\n");
+  }
+  fprintf(stderr, usage, 
+    DEFAULT_ALPHA, 
+    DEFAULT_MOTIF_PTHRESH, 
+    DEFAULT_MAX_GAP, 
+    DEFAULT_OUTPUT_ETHRESH,
+    DEFAULT_MAX_STORED_SCORES, 
+    DEFAULT_SEED,
+    NORMAL_VERBOSE
+  );
+  fflush(stderr);
+  exit(EXIT_FAILURE);
+} // usage
 
 /***********************************************************************
  * process_command_line
@@ -98,99 +163,56 @@ static void process_command_line(
 ) {
 
   // Set default values for command line arguments
-  options->allow_clobber = true;
-  options->hard_mask = false;
-  options->motif_format = MEME_FORMAT;
-  options->parse_genomic_coord = false;
-  options->text_only = false;
-  options->bg_filename = NULL;
   options->motif_filename = NULL;
-  options->output_dirname = "mcast_out";
   options->seq_filename = NULL;
-  options->psp_filename = NULL;
-  options->prior_distribution_filename = NULL;
-  options->max_gap = 50;
-  options->max_stored_scores = 100000;
+  options->output_dirname = "mcast_out";
+  options->allow_clobber = true;
+  options->text_only = false;
+  options->motif_format = MEME_FORMAT;
   options->max_total_width = -1;
-  options->alpha = 1.0;
-  options->e_thresh = 10.0;
+  options->hard_mask = false;
+  options->parse_genomic_coord = false;
+  options->bg_filename = NULL;
+  options->psp_filename = NULL;
+  options->alpha = DEFAULT_ALPHA;
+  options->prior_distribution_filename = NULL;
+  options->motif_pthresh = DEFAULT_MOTIF_PTHRESH;
+  options->max_gap = DEFAULT_MAX_GAP;
+  options->output_thresh_type = EVALUE;
+  options->e_thresh = DEFAULT_OUTPUT_ETHRESH;
   options->p_thresh = 1.0;
   options->q_thresh = 1.0;
-  options->output_thresh_type = EVALUE;
-  options->motif_pthresh = 0.0005;
-  options->use_synth = false;
-  options->seed = 42;
+  options->max_stored_scores = DEFAULT_MAX_STORED_SCORES;
+  options->seed = DEFAULT_SEED;
 
   int option_index = 0;
 
   cmdoption const mcast_options[] = {
-    {"bfile", REQUIRED_VALUE},
-    {"bgfile", REQUIRED_VALUE},
-    {"max-gap", REQUIRED_VALUE},
-    {"max-stored-scores", REQUIRED_VALUE},
-    {"max-total-width", REQUIRED_VALUE},
-    {"motif-pthresh", REQUIRED_VALUE},
     {"o", REQUIRED_VALUE},
     {"oc", REQUIRED_VALUE},
+    {"text", NO_VALUE},
+    {"transfac", NO_VALUE},
+    {"max-total-width", REQUIRED_VALUE},
+    {"hardmask", NO_VALUE},
+    {"parse-genomic-coord", NO_VALUE},
+    {"bfile", REQUIRED_VALUE},
+    {"bgfile", REQUIRED_VALUE},
+    {"psp", REQUIRED_VALUE},
+    {"alpha", REQUIRED_VALUE},
+    {"prior-dist", REQUIRED_VALUE},
+    {"motif-pthresh", REQUIRED_VALUE},
+    {"max-gap", REQUIRED_VALUE},
     {"output-ethresh", REQUIRED_VALUE},
     {"output-pthresh", REQUIRED_VALUE},
     {"output-qthresh", REQUIRED_VALUE},
-    {"parse-genomic-coord", NO_VALUE},
-    {"psp", REQUIRED_VALUE},
-    {"prior-dist", REQUIRED_VALUE},
-    {"alpha", REQUIRED_VALUE},
-    {"hardmask", NO_VALUE},
-    {"synth", NO_VALUE},
+    {"max-stored-scores", REQUIRED_VALUE},
     {"seed", REQUIRED_VALUE},
-    {"text", NO_VALUE},
-    {"transfac", NO_VALUE},
-    {"verbosity", REQUIRED_VALUE},
-    {"version", NO_VALUE}
+    {"version", NO_VALUE},
+    {"verbosity", REQUIRED_VALUE}
   };
   const int num_options = sizeof(mcast_options) / sizeof(cmdoption);
   simple_setopt(argc, argv, num_options, mcast_options);
 
-  // Define the usage message.
-  const char *usage = 
-    "Usage: mcast [options] <motifs> <sequence database>\n"
-     "\n"
-     "  --alpha <value>               The fraction of all TF binding sites that are binding sites\n"
-     "                                  for the TF of interest. Used in the calculation of PSP.\n"
-     "                                  (default 1.0)\n"
-     "  --bfile <file>                File containing n-order Markov background model\n"
-     "  --hardmask                    Nucleotides in lower case will be converted to 'N' \n"
-     "                                   preventing them from being considered in motif matches\n"
-     "  --max-gap <value>             Maximum allowed distance between adjacent hits;\n"
-     "                                  (default = 50)\n"
-     "  --max-stored-scores <value>   Maximum number of matches that will be stored in memory;\n"
-     "                                  (default=100000)\n"
-     "  --max-total-width <value>     Maximum combined width of all motifs; (default= no limit)\n"
-     "  --motif-pthresh <value>       p-value threshold for motif hits; (default = 0.0005).\n"
-     "  --o <output dir>              Name of output directory. Existing files will not be\n"
-     "                                  overwritten. (default=mcast_out)\n"
-     "  --oc <output dir>             Name of output directory. Existing files will be\n"
-     "                                  overwritten.\n"
-     "  --output-ethresh <value>      Print only results with E-values less than <value>.\n"
-     "                                  (default = 10.0).\n"
-     "  --output-pthresh <value>      Print only results with p-values less than <value>.\n"
-     "                                  (default: not used).\n"
-     "  --output-qthresh <value>      Print only results with q-values less than <value>./\n"
-     "                                  (default: not used).\n"
-     "  --parse-genomic-coord         Parse genomic coord. found in sequence headers\n"
-     "  --psp <value>                 File containing position specific priors; (default none)\n"
-     "  --prior-dist <value>          File containing distribution of position specific priors;\n"
-     "                                  (default none)\n"
-     "  --synth                       Use synthetic scores for distribution\n"
-     "  --seed <value>                Use this seed for the generation of synthetic sequences\n"
-     "                                  which are in turn used to create synthetic scores.\n"
-     "                                  (default: 42)\n"
-     "  --text                        Plain text output only\n"
-     "  --transfac                    Motif file is in TRANSFAC format. (default: MEME format)\n"
-     "  --verbosity <value>           Verbosity of error messagess, with <value> in the range 0-5;\n"
-     "                                  (default = 3).\n"
-     "  --version                     Print version and exit.\n";
-
-  // Parse the command line.
   while (1) { 
     int c = 0;
     char* option_name = NULL;
@@ -203,7 +225,7 @@ static void process_command_line(
       break;
     } else if (c < 0) {
       simple_getopterror(&message);
-      die("Error in command line arguments.\n%s", usage);
+      usage("Error processing command line options: %s\n", message);
     }
 
     // Assign the parsed value to the appropriate variable
@@ -274,10 +296,8 @@ static void process_command_line(
       options->psp_filename = option_value;
     } else if (strcmp(option_name, "prior-dist") == 0) {
       options->prior_distribution_filename = option_value;
-    } else if (strcmp(option_name, "synth") == 0) {
-      options->use_synth = true;
     } else if (strcmp(option_name, "seed") == 0) {
-      if (sscanf(optarg, "%" SCNu32, &(options->seed)) != 1) {
+      if (sscanf(option_value, "%" SCNu32, &(options->seed)) != 1) {
         die("Seed \"%s\" could not be interpreted as an unsigned 32bit integer", option_value);
       }
     } else if (strcmp(option_name, "text") == 0) {
@@ -285,7 +305,7 @@ static void process_command_line(
     } else if (strcmp(option_name, "transfac") == 0) {
       options->motif_format = TRANSFAC_FORMAT;
     } else if (strcmp(option_name, "verbosity") == 0) {
-      verbosity = (VERBOSE_T) atoi(option_value);
+      verbosity = atoi(option_value);
     } else if (strcmp(option_name, "version") == 0) {
       fprintf(stdout, VERSION "\n");
       exit(EXIT_SUCCESS);
@@ -294,17 +314,17 @@ static void process_command_line(
 
   // Read and verify the two required arguments.
   if (option_index + 2 != argc) {
-    fprintf(stderr, "%s", usage);
+    usage("");
     exit(1);
   }
   options->motif_filename = argv[option_index];
   options->seq_filename = argv[option_index+1];
      
   if (options->motif_filename == NULL) {
-    die("No motif file given.\n%s", usage);
+    usage("No motif file given.\n");
   }
   if (options->seq_filename == NULL) {
-    die("No sequence file given.\n%s", usage);
+    usage("No sequence file given.\n%s");
   }
 
   // Check that position specific priors options are consistent
@@ -381,9 +401,7 @@ static void build_scan_options_from_mcast_options(
   scan_options->output_thresh_type = mcast_options->output_thresh_type;
   scan_options->text_only = mcast_options->text_only;
   scan_options->use_pvalues = true;
-  scan_options->use_synth = mcast_options->use_synth;
-
-}
+} // build_scan_options_from_mcast_options
 
 /***********************************************************************
  * motif_num_cmp
@@ -579,7 +597,7 @@ static double purge_match_heap(HEAP *match_heap) {
   double min_pvalue_discarded = 1.0;
   MCAST_MATCH_T *victim = NULL;
   int deletion_count = 0;
-  for (deletion_count = 0; deletion_count  < num_matches_to_delete; ++deletion_count) {
+  for (deletion_count = 0; deletion_count < num_matches_to_delete; ++deletion_count) {
     victim = pop_heap_root(match_heap);
     min_pvalue_discarded = get_mcast_match_pvalue(victim);
     free_mcast_match(victim);
@@ -623,7 +641,7 @@ static double purge_match_heap(HEAP *match_heap) {
  * computed, and will continue to be called until a complete set
  * of EVD has been created.
  *
- * Returns a flag indicating whether or distributions have been computed.
+ * Returns a flag indicating whether EVD distribution has been computed.
  **************************************************************************/
 bool calc_init_distr(
     SCORE_SET* score_set,
@@ -631,22 +649,22 @@ bool calc_init_distr(
     HEAP* mcast_match_heap,
     double dp_threshold
   ) {
-  bool got_evd = false;
+  int i;
+  bool got_init_evd = false;
+
+  // Calculate the initial distribution from the scores in the score_set.
   *evd_set = calc_distr(
-    *score_set, // Set of scores.  
-    D_GCEXP,    // Exponential score distribution
-    true        // Use match E-values.
+    *score_set,			// Set of scores
+    D_EXP,			// Exponential score distribution
+    false			// No effect with D_EXP
   );
+  got_init_evd = (evd_set->n > 0);	// Successful?
 
-  if (evd_set->n > 0) {
-    got_evd = true;
-
-    // Assign provisional p-values to all the matches we've alredy seen
-    // First, convert heap into an array of mcast matches, 
+  // Assign provisional p-values to all the matches in the heap.
+  if (got_init_evd) {
     int num_matches = get_num_nodes(mcast_match_heap);
     MCAST_MATCH_T **mcast_matches = mm_malloc(num_matches * sizeof(MCAST_MATCH_T *));
-    int i = 0;
-    for (i= 0; i < num_matches; ++i) {
+    for (i = 0; i < num_matches; ++i) {
       mcast_matches[i] = pop_heap_root(mcast_match_heap);
       double score = get_mcast_match_score(mcast_matches[i]) - dp_threshold;
       double gc = get_mcast_match_gc(mcast_matches[i]);
@@ -655,15 +673,15 @@ bool calc_init_distr(
       double pvalue = evd_set_pvalue(score, gc, IGNORE_QUERY_LENGTH, *evd_set);
       set_mcast_match_pvalue(mcast_matches[i], pvalue);
     }
-
-    // Put the matches back on the heap
+    // Put the matches back on the heap.
     for (i= 0; i < num_matches; ++i) {
       add_node_heap(mcast_match_heap, mcast_matches[i]);
     }
     myfree(mcast_matches);
   }
-  return got_evd;
-}
+
+  return got_init_evd;
+} // calc_init_distr
 
 /**************************************************************************
  * mcast_read_and_score
@@ -675,22 +693,24 @@ bool calc_init_distr(
  * Returns a double indicating the minimum p-value discarded
  **************************************************************************/
 static double mcast_read_and_score(
-  HEAP *mcast_match_heap, // Store for mcast matches
-  SCORE_SET *score_set, // Set of scores.
-  DATA_BLOCK_READER_T *fasta_reader, // sequence source
-  DATA_BLOCK_READER_T *psp_reader, // priors source
-  MHMM_T*   log_hmm,    // The HMM, with probs converted to logs.
-  MHMMSCAN_OPTIONS_T *options, // MHMMSCAN options
-  double alpha, // Alpha parmeter for calculation of log ratio priors
-  EVD_SET evd_set, // EVD data structure.
-  int *num_seqs // Number of sequences read.
+  HEAP *mcast_match_heap,		// Store for mcast matches
+  SCORE_SET *score_set,			// Set of scores.
+  EVD_SET *initial_evd_set,		// Initial EVD set.
+  DATA_BLOCK_READER_T *fasta_reader,	// sequence source
+  DATA_BLOCK_READER_T *psp_reader,	// priors source
+  bool use_default_prior,		// use the default (median) prior if true
+  MHMM_T* log_hmm,			// The HMM, with probs converted to logs.
+  MHMMSCAN_OPTIONS_T *options,		// MHMMSCAN options
+  double alpha,				// Alpha parmeter for calculation of log ratio priors
+  int *num_seqs,			// Number of sequences read.
+  mt_state *prng  			// pseudo-random number generator
 ) {
-
-  bool got_evd = false; // Have distribution?
-  int num_segments = 0; // Number of sequence segments processed.
-  int num_matches = 0;  // Number of matches found.
-  int start_pos = 0;    // Search from here.
-  double min_pvalue_discarded = 1.0; // Threshold of scores to retain.
+  int num_segments = 0;			// Number of sequence segments processed.
+  int num_matches = 0;			// Number of matches found.
+  int start_pos = 0;			// Search from here.
+  double min_pvalue_discarded = 1.0;	// Threshold of scores to retain.
+  bool got_init_evd = initial_evd_set->n > 0;	// Have initial distribution?
+  int serial_no = 0;			// for sorting scores
 
   // Allocate memory.
   // Note these are GLOBALS decared in mhmmscan.c however 
@@ -703,10 +723,11 @@ static double mcast_read_and_score(
   SEQ_T *sequence = get_next_seq_from_readers(
     fasta_reader,
     psp_reader,
+    use_default_prior,
     options->max_chars
   );
 
-  // Track length of sequence
+  // Track length of sequence.
   if (sequence != NULL) {
     score_set->total_length += get_seq_length(sequence);
   }
@@ -726,8 +747,6 @@ static double mcast_read_and_score(
       );
     }
 
-    // Check that sequence is at least as long as the widest motif.
-
     // Convert the sequence to alphabet-specific indices. 
     prepare_sequence(sequence, log_hmm->alph, options->hard_mask);
 
@@ -744,7 +763,6 @@ static double mcast_read_and_score(
         get_int_sequence(sequence),
         get_seq_length(sequence),
         get_seq_priors(sequence),
-        get_seq_num_priors(sequence),
         alpha,
         log_hmm,
         &motif_score_matrix
@@ -821,7 +839,7 @@ static double mcast_read_and_score(
       char *seq_name = get_seq_name(sequence);
       size_t seq_length = get_seq_length(sequence);
       //
-      // Save the score and sequence length.  Keep track of maximum length
+      // Save the score and sequence length. Keep track of maximum length
       // and smallest score.
       //
       if (viterbi_score > LOG_SMALL) {          /* don't save tiny scores */
@@ -839,7 +857,7 @@ static double mcast_read_and_score(
         }
         else {
           // Now we're sampling
-          score_index = score_set->num_scores_seen * drand_mt();
+          score_index = score_set->num_scores_seen * mts_drand(prng);
           if (score_index < score_set->max_scores_saved) {
             sample_score = true;
           }
@@ -860,6 +878,7 @@ static double mcast_read_and_score(
           if (length > score_set->max_t) {
             score_set->max_t = length;
           }
+          score_set->scores[score_index].serial_no = serial_no++; 
         }
       }
 
@@ -868,11 +887,11 @@ static double mcast_read_and_score(
        * descriptions of low-scoring sequences not to be stored.  The
        * distribution will be recomputed using all scores when all
        * sequences have been read.  */
-      if (score_set->n >= score_set->max_scores_saved && got_evd == false) {
+      if (score_set->n >= score_set->max_scores_saved && got_init_evd == false) {
         fputs("Initial distribution calculation\n", stderr);
-        got_evd = calc_init_distr(
+        got_init_evd = calc_init_distr(
           score_set,
-          &evd_set,
+          initial_evd_set,
           mcast_match_heap,
           options->dp_thresh
         );
@@ -880,9 +899,9 @@ static double mcast_read_and_score(
 
       double pvalue = NAN;
       int gc_bin = -1;
-      if (got_evd == true) {
-        gc_bin = evd_set_bin(gc, evd_set);
-        pvalue = evd_set_pvalue(viterbi_score, gc, 1, evd_set);
+      if (got_init_evd == true) {
+        gc_bin = evd_set_bin(gc, *initial_evd_set);
+        pvalue = evd_set_pvalue(viterbi_score, gc, 1, *initial_evd_set);
       }
 
       if (pvalue < min_pvalue_discarded || isnan(pvalue)) {
@@ -925,8 +944,7 @@ static double mcast_read_and_score(
           }
         }
 
-        // Extract the matched sub-sequence
-        // from the full sequence.
+        // Extract the matched sub-sequence from the full sequence.
         const int preferred_flank_size = 10;
         int match_length = end_match - start_match + 1;
         char* match_seq = mm_malloc((match_length + 1) * sizeof(char));
@@ -966,8 +984,8 @@ static double mcast_read_and_score(
         if (num_nodes == max_nodes) {
           fprintf(
             stderr,
-            "purging matches. score_set->n = %d score_set->max_scores_saved = %d\n",
-            score_set->n, score_set->max_scores_saved
+            "Purging matches. score_set->n = %d score_set->max_scores_saved = %d num_nodes %d max_nodes %d\n",
+            score_set->n, score_set->max_scores_saved, num_nodes, max_nodes
           );
           min_pvalue_discarded = purge_match_heap(mcast_match_heap);
           fprintf(stderr, "Smallest p-value discarded is %0.3g\n", min_pvalue_discarded);
@@ -1013,16 +1031,17 @@ static double mcast_read_and_score(
       );
       score_set->total_length += (get_seq_length(sequence) - OVERLAP_SIZE); 
       if (psp_reader) {
-        read_one_priors_segment_from_reader(
-          psp_reader,
-          options->max_chars, 
-          OVERLAP_SIZE,
-          sequence
-        );
+	read_one_priors_segment_from_reader(
+	  psp_reader,
+	  use_default_prior,			// use the default prior if true
+	  options->max_chars, 
+	  OVERLAP_SIZE,
+	  sequence
+	);
       }
     } else {
       free_seq(sequence);
-      sequence = get_next_seq_from_readers(fasta_reader, psp_reader, options->max_chars);
+      sequence = get_next_seq_from_readers(fasta_reader, psp_reader, use_default_prior, options->max_chars);
       if (sequence != NULL) {
         score_set->total_length += get_seq_length(sequence); 
       }
@@ -1050,22 +1069,21 @@ static double mcast_read_and_score(
   trace_matrix = NULL;
   free_match(complete_match);
   free_match(partial_match);
-  myfree(evd_set.evds);
 
   return min_pvalue_discarded;
 } // mcast_read_and_score
 
 /*************************************************************************
-* Calculate the e,p, and q-values of sequence scores and store them in the
+* Calculate the p-, E- and q-values of sequence scores and store them in the
 * matches.
 *************************************************************************/
 void calc_pq_values (
   int num_matches,   
-  MCAST_MATCH_T **matches, // Sorted array storing retained matches
-  EVD_SET *evd_set,       // EVD parameters.
-  SCORE_SET *score_set, // Score collection
-  double dp_thresh, // Mininum allowed score
-  int n  // Number of sequences or matches.
+  MCAST_MATCH_T **matches,	// Sorted array storing retained matches
+  EVD_SET *evd_set,		// EVD parameters.
+  SCORE_SET *score_set,		// Score collection
+  double dp_thresh,		// Mininum allowed score
+  int n				// Number of sequences or matches.
 )    
 {
   int i;
@@ -1145,47 +1163,6 @@ void calc_pq_values (
   free_array(pvalues);
 
 } // calc_pq_values
-
-/**************************************************************************
- * calculate_statistics
- *
- * This function estimates the distribution for the MCAST scores.
- * and uses that to calculate p-values, q-values, and e-values for the
- * observed scores.
- **************************************************************************/
-static EVD_SET calculate_statistics(
-  MHMMSCAN_OPTIONS_T *options,
-  SCORE_SET *score_set
-) {
-
-  /***********************************************
-   * Calculate the E-values and store them as the keys.
-   ***********************************************/
-   EVD_SET evd_set = calc_distr(
-    *score_set, // Set of scores.
-    D_GCEXP,
-    true // Use match E-values.
-  );
-
-  // Distribution based on synthetic scores?
-  evd_set.negatives_only = score_set->negatives_only; 
-  if (evd_set.n >= 1) {      // Found a valid score distribution.
-    int N;
-    // Get p-value multiplier.
-    if (options->use_synth) {
-      N = evd_set.non_outliers = get_n(*score_set, evd_set);
-    } else {
-      N = evd_set.non_outliers; // Use number of non-outliers.
-    }
-    // p-value multiplier for E-value.
-    evd_set.N = N;      
-    // Record number of real scores in evd_set.
-    evd_set.nscores = score_set->n;  
-
-  }
-
-  return evd_set;
-}
 
 /******************************************************************************
  * get_min_max_pvalue
@@ -1286,7 +1263,6 @@ static void mcast_print_results(
     mcast_options->max_stored_scores,
     mcast_options->motif_pthresh,
     mcast_options->alpha,
-    mcast_options->use_synth,
     mcast_options->seed,
     mcast_options->parse_genomic_coord,
     stats_available,
@@ -1317,35 +1293,35 @@ static void mcast_print_results(
 } // mcast_print_results
 
 /**************************************************************************
-* Generate synthetic sequences and score them if fewer than
-* MIN_MATCHES matches was found.  Don't do this if no matches
-* were found (of course).
+* Generate random sequences and score them.
 *
-* Each sequence is 100000bp long.
-* Continues to generate sequences until enough matches are found
-* so that the standard error of mu1 will be 5% (std err = 100 * 1/sqrt(n))
-* or the maximum database size is reached.
+* Generates sequences until enough matches are found
+* so that the standard error of mu1 will be 3% (std err = 100 * 1/sqrt(n))
+* in each of 100 bins or the maximum database size is reached.
 ***************************************************************************/
 SCORE_SET *mcast_generate_synth_seq(
-  SCORE_SET *score_set, // Set of scores.
+  SCORE_SET *score_set, 		// Set of scores.
+  DATA_BLOCK_READER_T *psp_reader,	// psp_reader for default prior
   MHMM_T *log_hmm,
   EVD_SET evd_set,
   MCAST_OPTIONS_T *mcast_options,
-  MHMMSCAN_OPTIONS_T *scan_options, // MHMMSCAN options
-  mt_state *prng  // pseudo-random number generator
+  MHMMSCAN_OPTIONS_T *scan_options, 	// MHMMSCAN options
+  mt_state *prng  			// pseudo-random number generator
 ) {
 
   DATA_BLOCK_READER_T *synth_fasta_reader;
   SCORE_SET *synth_score_set = NULL;
   int i;
-  int want = 1e3;  // Desired number of matches (for mu1 std err= 3%).
-  double need = MIN_SCORES;  // Minimum number of matches (for mu1 std err= 5%).
-  int found = 0;  // Matches found.
-  double maxbp = 1e7;  // Maximum number of bp to generate.
-  int db_size = 0;  // Number of bp generated. 
-  int len = 1e5;  // Desired sequence length.
-  double min_gc, max_gc;   // Min and Max observed GC-contents.
-  ARRAY_T *background_for_gc;  // 0-order Markov model
+  double want = 1e5;		// Desired number of matches (for mu1 std err= 3%).
+  int seqlen = 1e6;		// Length of each random sequence.
+  double maxbp = 1e9;		// Maximum number of bp to generate.
+  double db_size = 0;		// Number of bp generated. 
+  int found = 0;		// Matches found.
+  double min_gc, max_gc;	// Min and Max observed GC-contents.
+  ARRAY_T *background_for_gc;	// 0-order Markov model
+  EVD_SET synth_init_evd_set;	// Holds initial EVD set.
+  synth_init_evd_set.n = 0;	// Flag as empty.
+  synth_init_evd_set.evds = NULL;// Flag as empty.
 
   // Get the minimum and maximum GC-contents of match regions.
   min_gc = 1;
@@ -1357,7 +1333,7 @@ SCORE_SET *mcast_generate_synth_seq(
   }
 
   if (verbosity >= NORMAL_VERBOSE) {
-    fprintf(stderr, "Generating and scoring synthetic sequences...\n");
+    fprintf(stderr, "Generating and scoring random sequences...\n");
   }
 
   // Local variables. 
@@ -1366,7 +1342,7 @@ SCORE_SET *mcast_generate_synth_seq(
   int idx_A, idx_T, idx_G, idx_C; // indexes of complement pairs
 
   if (alph_size_core(alph) != 4 || alph_size_pairs(alph) != 2) {
-    die("Unable to generate synthetic sequences for %s because it requires an "
+    die("Unable to generate random sequences for %s because it requires an "
         "alphabet with 4 symbols made up of 2 complementary pairs.",
         alph_name(alph));
   }
@@ -1376,23 +1352,47 @@ SCORE_SET *mcast_generate_synth_seq(
   idx_G = alph_complement(alph, idx_C);
   background_for_gc = get_uniform_frequencies(alph, NULL);
 
-  // Create filename for recording synthetic sequences
-  char *synth_seq_filename =
-    make_path_to_file(mcast_options->output_dirname, "synth-seq.fa");
+  // Create filename for recording random sequences
+  char *synth_seq_filename = make_path_to_file(mcast_options->output_dirname, "synth-seq.fa");
   FILE *synth_seq_file = NULL;
 
-  // Loop until enough matches found or we get tired.
-  int round = 1;
-  while (found < want && db_size < maxbp) {  
+  // Create a heap for storing matches.
+  HEAP *synth_match_heap = create_heap(
+    100000, // Max stored scores
+    compare_mcast_matches,
+    copy_mcast_match,
+    free_mcast_match,
+    NULL,
+    print_mcast_match
+  );
 
-    // Create file for recording synthetic sequences
+  // Set up for computing score distribution.
+  synth_score_set = set_up_score_set(
+    scan_options->motif_pthresh, 
+    scan_options->dp_thresh, 
+    scan_options->max_gap, 
+    true, 			// Negative examples only
+    log_hmm
+  );
+  // Set up storage for unscaled score and sequence length for calculating EVD.
+  mm_resize(synth_score_set->scores, mcast_options->max_stored_scores, SCORE);
+  synth_score_set->max_scores_saved = mcast_options->max_stored_scores;
+
+  // Loop until enough matches found or we get tired.
+  // Always try at least 100 values of GC content.
+  int round = 1;
+  double min_rounds = 100;
+  double max_rounds = maxbp/seqlen;
+  while (round <= max_rounds) {
+
+    // Create file for recording random sequences.
     errno = 0;
     synth_seq_file = fopen(synth_seq_filename, "w");
     if (!synth_seq_file) {
-      die("Unable to create file for synthetic sequences: %s", strerror(errno));
+      die("Unable to create file for random sequences: %s", strerror(errno));
     }
 
-    // Generate synthetic sequences
+    // Generate random sequences.
     // Select a GC content randomly and set background_for_gc.
     // Note that we are assuming that there are two complementary pairs
     // in this alphabet (or we should not be in this function!).
@@ -1403,99 +1403,89 @@ SCORE_SET *mcast_generate_synth_seq(
     set_array_item(idx_G, gc/2, background_for_gc);
 
     (void) gendb(
-      synth_seq_file, // output
-      prng, // pseudo random number generator
-      alph, // alphabet
-      background_for_gc, // background with gc content
-      0.0, // no ambiguity symbols
-      1, // create 1 sequence
-      len, // min length
-      len // max length
+      synth_seq_file,		// output
+      prng,			// pseudo random number generator
+      alph,			// alphabet
+      background_for_gc,	// background with gc content
+      0.0,			// no ambiguity symbols
+      1,			// create 1 sequence
+      seqlen,			// min length
+      seqlen			// max length
     );
     fclose(synth_seq_file);
+    db_size += seqlen;		// Size of db so far.
 
-    db_size += len;        // Size of db so far.
-
-    // Read and score synthetic sequences
-    fprintf(
-      stderr, 
-      "Trying %d synthetic %s of length %d.\n",
-      round, 
-      round == 1 ? "sequence" : "sequences",
-      len
-    );
-
+    //
+    // Read and score the random sequence.
+    //
     DATA_BLOCK_READER_T *synth_fasta_reader = new_seq_reader_from_fasta(
-      false, // no genomic coord
+      false, 			// no genomic coord
       alph,
       synth_seq_filename
     );
-
-    HEAP *synth_match_heap = create_heap(
-      10000, // Max stored scores
-      compare_mcast_matches,
-      copy_mcast_match,
-      free_mcast_match,
-      NULL,
-      print_mcast_match
-    );
-
-    // Set up for computing score distribution.
-    if (synth_score_set) {
-      myfree(synth_score_set->scores);
-      myfree(synth_score_set);
-    }
-    synth_score_set = set_up_score_set(
-      scan_options->motif_pthresh, 
-      scan_options->dp_thresh, 
-      scan_options->max_gap, 
-      true, // Negative examples only
-      log_hmm
-    );
-    // Set up storage for unscaled score and sequence length for calculating EVD.
-    mm_resize(synth_score_set->scores, mcast_options->max_stored_scores, SCORE);
-    synth_score_set->max_scores_saved = mcast_options->max_stored_scores;
-
+    unlink(synth_seq_filename);	// Delete the random sequence file.
     double min_pvalue_discarded = mcast_read_and_score(
       synth_match_heap,
       synth_score_set,
+      &synth_init_evd_set,
       synth_fasta_reader,
-      NULL, // No priors
+      psp_reader,
+      true,			// use default prior
       log_hmm,
       scan_options,
       mcast_options->alpha,
-      evd_set,
-      &num_seqs
+      &num_seqs,
+      prng  			// pseudo-random number generator
     );
+    close_seq_reader_from_fasta(synth_fasta_reader);
 
-    found = get_num_nodes(synth_match_heap);
-    free_data_block_reader(synth_fasta_reader);
-    destroy_heap(synth_match_heap);
-    ++round;
-
-    // Quit if we're not getting there.
-    if (found/need < db_size/maxbp) {
+    // Show progress.
+    found = synth_score_set->num_scores_seen;
+    if (verbosity >= NORMAL_VERBOSE) {
       fprintf(
         stderr, 
-        "\nGiving up generating synthetic sequences: match probability too low!\n"
+        "Sequence %d total matches found %d progress %g%% min_progress %g%%.\n", 
+          round, found, 100*found/want, 100*round/max_rounds
+      );
+    }
+
+    // Quit if we have found the number of wanted matches and
+    // have done a minimum number of random sequences.
+    if (round >= min_rounds && found >= want) break;
+
+    // Quit if we're not getting there.
+    if (round >= 10 && found/want < round/max_rounds)
+    {
+      fprintf(
+        stderr, 
+        "\nGiving up generating random sequences: match probability too low!\n"
+        "Try increasing the value of --motif-pthresh.\n\n"
       );
       break;
     }
-  } // Generate synthetic scores.
+
+    ++round;
+  } // Generate random scores.
 
   myfree(synth_seq_filename);
+  destroy_heap(synth_match_heap);
 
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
       stderr, 
-      "Generated synthetic sequence (%d characters) with %d matches.\n",
+      "Generated random sequence (%g characters) with %d matches.\n",
       db_size, 
       found
     );
   }
 
-  return synth_score_set;
-}
+  // Clean initial EVD set if one was created.
+  if (synth_init_evd_set.n > 0) {
+    myfree(synth_init_evd_set.evds);
+  }
+
+  return (found >= want) ? synth_score_set : NULL;
+} // mcast_generate_synth_seq
 
 /******************************************************************************
  * mcast
@@ -1520,20 +1510,19 @@ static void mcast(
 ) {
   time_t start;
   mt_state prng;
-  MHMM_T*   log_hmm;                 // The HMM, with probs converted to logs. 
-  EVD_SET   evd_set;                 // EVD data structure 
-  evd_set.evds = NULL;
-  bool got_evd = false;         // no EVD found yet 
-  SCORE_SET *score_set = NULL;       // Set of scores for computing distribution.
-  SCORE_SET *synth_score_set = NULL; // Synthetic sequence scores.
+  MHMM_T*   log_hmm;			// The HMM, with probs converted to logs. 
+  EVD_SET   evd_set;			// EVD data structure 
+  evd_set.n = 0;			// Flag as empty.
+  evd_set.evds = NULL;			// Flag as empty.
+  SCORE_SET *score_set = NULL;		// Set of scores for computing distribution.
+  SCORE_SET *synth_score_set = NULL;	// Synthetic sequence scores.
+  int num_seqs;				// Number of sequences processed. 
 
   // Set the mhmmscan options from the mcast options
   MHMMSCAN_OPTIONS_T scan_options;
   start = time(NULL);
   build_scan_options_from_mcast_options(argc, argv, mcast_options, alph, &scan_options);
   mts_seed32new(&prng, mcast_options->seed);
-
-  int       num_seqs;    // Number of sequences processed. 
 
   if (!mcast_options->text_only) {
     // Create output directory
@@ -1643,7 +1632,7 @@ static void mcast(
     scan_options.motif_pthresh, 
     scan_options.dp_thresh, 
     scan_options.max_gap, 
-    false, // Positives and negatives
+    false, 			// Positives and negatives
     log_hmm
   );
 
@@ -1651,6 +1640,7 @@ static void mcast(
   mm_resize(score_set->scores, mcast_options->max_stored_scores, SCORE);
   score_set->max_scores_saved = mcast_options->max_stored_scores;
 
+  // Create heap for storing matches we will report.
   HEAP *mcast_match_heap = create_heap(
     mcast_options->max_stored_scores,
     compare_mcast_matches,
@@ -1666,78 +1656,64 @@ static void mcast(
   double min_pvalue_discarded = mcast_read_and_score(
     mcast_match_heap,
     score_set,
+    &evd_set,
     fasta_reader,
     psp_reader,
+    false,			// don't use default prior
     log_hmm,
     &scan_options,
     mcast_options->alpha,
-    evd_set,
-    &num_seqs
+    &num_seqs,
+    &prng  			// pseudo-random number generator
   );
 
   // Convert heap into an array of mcast matches, 
   int num_matches = get_num_nodes(mcast_match_heap);
   MCAST_MATCH_T **mcast_matches = mm_malloc(num_matches * sizeof(MCAST_MATCH_T *));
-  int i = 0;
-  for (i= 0; i < num_matches; ++i) {
+  int i;
+  for (i = 0; i < num_matches; ++i) {
     mcast_matches[i] = pop_heap_root(mcast_match_heap);
   }
   destroy_heap(mcast_match_heap);
 
-  // Try to calculate distribution from observed scores
-  if (score_set->num_scores_seen) {
-    evd_set = calculate_statistics(&scan_options, score_set);
-  }
-
-  if (mcast_options->use_synth == true && evd_set.n <= 0) {  
-    // Didn't find enough matches to compute E-values
-    // Generate and score synthetic sequences.
+  // If there were any matches, compute their p-, E- and q-values.
+  if (num_matches > 0) {
     synth_score_set = mcast_generate_synth_seq(
       score_set,
+      psp_reader,
       log_hmm,
       evd_set,
       mcast_options,
       &scan_options,
       &prng
     );
-    evd_set = calculate_statistics(&scan_options, synth_score_set);
-  } 
-
-  if (synth_score_set) {
-    calc_pq_values(
-      num_matches, 
-      mcast_matches, 
-      &evd_set, 
-      score_set, 
-      scan_options.dp_thresh,
-      evd_set.N 
-    );
-  }
-  else {
-    calc_pq_values(
-      num_matches, 
-      mcast_matches, 
-      &evd_set, 
-      score_set, 
-      scan_options.dp_thresh,
-      evd_set.N 
-    );
-  }
-
-  // If we've discarded any matches, we need to set the pvalue threshold
-  // to the minimum of the maximum pvalue remaining for each GC bin.
-  if (min_pvalue_discarded < 1.0) {
-    double min_max_pvalue = get_min_max_pvalue(evd_set, num_matches, mcast_matches);
-    if (min_max_pvalue < min_pvalue_discarded) {
-      min_pvalue_discarded = min_max_pvalue;
+    if (synth_score_set) {
+      // Get the GC-binned distribution using the random sequence scores.
+      //evd_set = calculate_statistics(&scan_options, synth_score_set);
+      evd_set = calc_distr(
+	*synth_score_set,	// Set of scores
+	D_EXP,			// Exponential score distribution
+	false			// No effect with D_EXP
+      );
+      // p-value multiplier for E-value.
+      evd_set.N = score_set->num_scores_seen;
+      // Get the p-, E- and q-values.
+      calc_pq_values(
+	num_matches, 
+	mcast_matches, 
+	&evd_set, 
+	score_set, 
+	scan_options.dp_thresh,
+	evd_set.N 
+      );
+      if (min_pvalue_discarded < scan_options.p_thresh) {
+	scan_options.p_thresh = min_pvalue_discarded;
+      }
+      if (scan_options.p_thresh < 1.0) {
+	fprintf(stderr, "Smallest p-value discarded: %.3g\n", scan_options.p_thresh);
+      }
     }
-  }
-  if (min_pvalue_discarded < scan_options.p_thresh) {
-    scan_options.p_thresh = min_pvalue_discarded;
-  }
-  if (scan_options.p_thresh < 1.0) {
-    fprintf(stderr, "Smallest p-value discarded: %.3g\n", scan_options.p_thresh);
-  }
+  } // matches found
 
   double end_user_time = myclock();
   double duration = (end_user_time - start_user_time) / 1E6;
@@ -1810,8 +1786,6 @@ int main(int argc, char* argv[]) {
   MCAST_OPTIONS_T options;
   process_command_line(argc, argv, &options);
 
-  srand_mt(100);
-
   // Read the motifs from the file.
   ALPH_T *alph;
   ARRAY_T *background;
@@ -1842,10 +1816,7 @@ int main(int argc, char* argv[]) {
       psp_reader = new_prior_reader_from_wig(options.psp_filename, default_prior);
     }
     else {
-      psp_reader = new_prior_reader_from_psp(
-          options.parse_genomic_coord,
-          options.psp_filename
-        );
+      psp_reader = new_prior_reader_from_psp(options.parse_genomic_coord, options.psp_filename, default_prior);
     }
   }
 

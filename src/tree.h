@@ -92,8 +92,7 @@ RDB_MATRIX_T* get_leaf_distances(TREE_T*  const the_tree);
  * Add a given child to a tree.
  *************************************************************************/
 void add_child
-  (const VERBOSE_T verbosity,
-   TREE_T * const  a_child,
+  (TREE_T * const  a_child,
    TREE_T *        a_tree);
 
 /*************************************************************************
@@ -107,8 +106,7 @@ TREE_T * get_nth_child
  * Remove the nth child of a given tree.
  *************************************************************************/
 void remove_nth_child
-  (const VERBOSE_T verbosity,
-   const bool free_child,    // free child node?
+  (const bool free_child,    // free child node?
    const bool free_children, /* Boolean: Free children as well? */
    const int       n,
    TREE_T *        a_tree);

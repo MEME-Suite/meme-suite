@@ -103,6 +103,7 @@ void *get_data_block_reader_data(DATA_BLOCK_READER_T *reader);
 SEQ_T *get_next_seq_from_readers(
   DATA_BLOCK_READER_T *fasta_reader, 
   DATA_BLOCK_READER_T *prior_reader,
+  bool use_default_prior,
   size_t max_size
 );
 
@@ -139,6 +140,7 @@ void get_prior_from_reader(
  ****************************************************************************/
 void read_one_priors_segment_from_reader(
    DATA_BLOCK_READER_T *prior_reader,
+   bool default_prior,
    size_t max_size,
    size_t buffer_offset,
    SEQ_T *sequence

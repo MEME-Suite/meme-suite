@@ -6822,8 +6822,8 @@ common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:94516729-94517229	8.05	tp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:31055317-31055817	8.04	fp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:121717007-121717507	8.04	fp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:90142354-90142854	8.03	fp	0
-common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:95093657-95094157	8.03	fp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:65431552-65432052	8.03	tp	0
+common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:95093657-95094157	8.03	fp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:90061257-90061757	8.03	fp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:75472955-75473455	8.03	tp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:159626635-159627135	8.01	tp	0
@@ -8391,8 +8391,8 @@ common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:90181498-90181998	3.03	tp	1
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:168679621-168680121	3.02	fp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:164458820-164459320	3.02	tp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:136216223-136216723	3.02	tp	0
-common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:94778175-94778675	3.02	tp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:5778354-5778854	3.02	tp	0
+common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:94778175-94778675	3.02	tp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:66543070-66543570	3.02	fp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:107927042-107927542	3.01	tp	0
 common/Jaspar-subset.meme	MA0091.1	TAL1::TCF3	chr1:13138226-13138726	3.01	tp	0

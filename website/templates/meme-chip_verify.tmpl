@@ -48,6 +48,12 @@ var verify =
       "key": "background"
     },
     {
+      "type": "flag",
+      "name": "Parse Genomic Coordinates",
+      "key": "pgc",
+      "on": "Motif sites will be output in genomic coordinates if possible."
+    },
+    {
       "type": "choice",
       "name": "Discovery Mode",
       "key": "disc_mode",
@@ -108,6 +114,16 @@ var verify =
       "key": "stremeOptM",
       "one": "STREME will search for one motif.",
       "any": "STREME will search for !!VALUE!! motifs."
+    },
+    {
+      "type" : "choice",
+      "name": "STREME Site Positional Distribution Plots",
+      "key": "stremeOptAlign",
+      "options": {
+        "left": "Sequences are aligned on their left ends.",
+        "center": "Sequences are aligned on their centers.",
+        "right": "Sequences are aligned on their right ends.",
+      }
     },
     {
       "type": "number",

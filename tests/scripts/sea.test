@@ -2,7 +2,7 @@ my $verbose = 1;
 my @controls = ('no', 'yes');
 my $primary_only = 'common/Klf1-200-100.combined.fa';
 my $primary = 'common/Klf1-200-100.fa';
-my $control = 'common/Klf1-200-100-shuffled.py2.fa';
+my $control = 'sea/Klf1-200-100-shuffled.fa';
 my @motifs = ('common/Jaspar-subset.meme', 'common/Jaspar-subset2.meme');
 
 my $counter = 1;
@@ -20,11 +20,11 @@ foreach my $cntrl (@controls) {
     push(@args, '--bfile', '--uniform--') if ($counter != 1);
   }
   if ($counter == 1) {
-    push(@args, '--m', "'$motifs[0]'");
-    push(@args, '--thresh', '0.1', '--qvalue');
+    push(@args, '--m', "$motifs[0]");
+    push(@args, '--thresh', '0.1', '--qvalue', '--notrim');
   } else {
     foreach my $motif (@motifs) {
-      push(@args, '--m', "'$motif'");
+      push(@args, '--m', "$motif");
     }
     push(@args, '--thresh', '10');
   }

@@ -1,6 +1,6 @@
-<STREME version="5.5.1" release="Thu Jan 26 11:36:36 2023 -0800">
+<STREME version="5.5.3" release="Wed Apr 12 11:17:02 2023 -0700">
   <model>
-    <command_line>streme -p common/lipocalin.s -oc results/streme6 -objfun de -order 1 -nmotifs 2 -protein -maxw 20 -hofract 0.2 -verbosity 1</command_line>
+    <command_line>streme -p common/lipocalin.s -oc results/streme6 -objfun de -order 1 -nmotifs 2 -protein -maxw 20 -hofract 0.2 -verbosity 1 </command_line>
     <train_positives count="5" positions="903" maxlen="189" file="common/lipocalin.s"/>
     <train_negatives count="5" positions="903" from="shuffled"/>
     <test_positives count="0" positions="0"/>
@@ -69,6 +69,7 @@
     <niter>20</niter>
     <patience>3</patience>
     <seed>0</seed>
+    <notrim>no</notrim>
     <useer>no</useer>
     <minscore>0</minscore>
     <ignore_depth>5</ignore_depth>
@@ -79,10 +80,10 @@
     <experimental>no</experimental>
     <totallength>0</totallength>
     <align>center</align>
-    <host>Timothys-Mac-Mini.local</host>
+    <host>Timothys-iMac.local</host>
   </model>
   <motifs>
-    <motif id="1-AGTWYALAK" alt="STREME-1" width="9" initial_width="5" seed="AGTWYSLAM" score_threshold="1.05653" train_pos_count="3" train_neg_count="0" train_log_pvalue="-1.07918" train_pvalue="8.3e-002" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_log_evalue="0.30103" test_evalue="2.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="n/a" elapsed_time="0.0" total_sites="3" site_distr=" 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" max_sites="1" site_hist=" 0 3">
+    <motif id="1-AGTWYALAK" alt="STREME-1" width="9" initial_width="5" seed="AGTWYSLAM" score_threshold="1.05653" npassing="3" train_pos_count="3" train_neg_count="0" train_log_pvalue="-1.07918" train_pvalue="8.3e-002" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_log_evalue="0.30103" test_evalue="2.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="n/a" elapsed_time="0.0" total_sites="3" site_distr=" 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 2 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" max_sites="1" site_hist=" 0 3">
       <pos A="0.93756" C="0.00193905" D="0.0046182" E="0.00521364" F="0.00290656" G="0.00387406" H="0.00171568" I="0.00320394" K="0.00580908" L="0.00588309" M="0.00119425" N="0.00357601" P="0.00216175" Q="0.00193905" R="0.00208774" S="0.00394807" T="0.00320394" V="0.00469288" W="0.00112024" Y="0.00335263"/>
       <pos A="0.00484157" C="0.00193905" D="0.0046182" E="0.00521364" F="0.00290656" G="0.936593" H="0.00171568" I="0.00320394" K="0.00580908" L="0.00588309" M="0.00119425" N="0.00357601" P="0.00216175" Q="0.00193905" R="0.00208774" S="0.00394807" T="0.00320394" V="0.00469288" W="0.00112024" Y="0.00335263"/>
       <pos A="0.00484157" C="0.00193905" D="0.0046182" E="0.00521364" F="0.00290656" G="0.00387406" H="0.00171568" I="0.00320394" K="0.00580908" L="0.00588309" M="0.00119425" N="0.00357601" P="0.00216175" Q="0.00193905" R="0.00208774" S="0.00394807" T="0.935923" V="0.00469288" W="0.00112024" Y="0.00335263"/>
@@ -93,7 +94,7 @@
       <pos A="0.93756" C="0.00193905" D="0.0046182" E="0.00521364" F="0.00290656" G="0.00387406" H="0.00171568" I="0.00320394" K="0.00580908" L="0.00588309" M="0.00119425" N="0.00357601" P="0.00216175" Q="0.00193905" R="0.00208774" S="0.00394807" T="0.00320394" V="0.00469288" W="0.00112024" Y="0.00335263"/>
       <pos A="0.00484157" C="0.00193905" D="0.0046182" E="0.00521364" F="0.00290656" G="0.00387406" H="0.00171568" I="0.00320394" K="0.472168" L="0.00588309" M="0.467554" N="0.00357601" P="0.00216175" Q="0.00193905" R="0.00208774" S="0.00394807" T="0.00320394" V="0.00469288" W="0.00112024" Y="0.00335263"/>
     </motif>
-    <motif id="2-YPEGDLEIL" alt="STREME-2" width="9" initial_width="4" seed="TPEGDLEIL" score_threshold="1.01389" train_pos_count="3" train_neg_count="0" train_log_pvalue="-1.07918" train_pvalue="8.3e-002" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_log_evalue="0.30103" test_evalue="2.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="n/a" elapsed_time="0.1" total_sites="3" site_distr=" 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" max_sites="2" site_hist=" 0 2 1">
+    <motif id="2-YPEGDLEIL" alt="STREME-2" width="9" initial_width="4" seed="TPEGDLEIL" score_threshold="1.01389" npassing="3" train_pos_count="3" train_neg_count="0" train_log_pvalue="-1.07918" train_pvalue="8.3e-002" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="0" test_neg_count="0" test_log_pvalue="0" test_pvalue="1.0e+000" test_log_evalue="0.30103" test_evalue="2.0e+000" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="n/a" elapsed_time="0.1" total_sites="3" site_distr=" 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0" max_sites="2" site_hist=" 0 2 1">
       <pos A="0.00484157" C="0.00193905" D="0.0046182" E="0.00521364" F="0.00290656" G="0.00387406" H="0.00171568" I="0.00320394" K="0.00580908" L="0.00588309" M="0.00119425" N="0.00357601" P="0.00216175" Q="0.00193905" R="0.00208774" S="0.00394807" T="0.469563" V="0.00469288" W="0.00112024" Y="0.469712"/>
       <pos A="0.00484157" C="0.00193905" D="0.0046182" E="0.00521364" F="0.00290656" G="0.00387406" H="0.00171568" I="0.00320394" K="0.00580908" L="0.00588309" M="0.467554" N="0.00357601" P="0.468521" Q="0.00193905" R="0.00208774" S="0.00394807" T="0.00320394" V="0.00469288" W="0.00112024" Y="0.00335263"/>
       <pos A="0.00484157" C="0.00193905" D="0.0046182" E="0.937932" F="0.00290656" G="0.00387406" H="0.00171568" I="0.00320394" K="0.00580908" L="0.00588309" M="0.00119425" N="0.00357601" P="0.00216175" Q="0.00193905" R="0.00208774" S="0.00394807" T="0.00320394" V="0.00469288" W="0.00112024" Y="0.00335263"/>

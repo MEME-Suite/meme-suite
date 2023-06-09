@@ -6,14 +6,14 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.1",
-        "revision": "60542632163a11787c1ac4912d1072afbeb574aa",
-        "release": "Thu Jan 26 11:36:36 2023 -0800",
+        "version": "5.5.3",
+        "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
+        "release": "Wed Apr 12 11:17:02 2023 -0700",
         "cmd": [
           "xstreme", "--p", "common/crp0.s", "--oc", "results/xstreme1",
           "--verbosity", "0", "--m",
           "meme-chip/JASPAR_CORE_2014_vertebrates.meme", "--minw", "16",
-          "--maxw", "20", "--meme-p", "6"
+          "--maxw", "20", "--meme-p", "4"
         ],
         "evt": "0.05",
         "align": "center",
@@ -25,14 +25,14 @@
             "cmd": "getsize common/crp0.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.010437,
+            "time": 0.015501,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/crp0.s results/xstreme1/background",
             "status": 0,
             "oot": false,
-            "time": 0.009781,
+            "time": 0.014517,
             "outputs": [
               {
                 "name": "Background",
@@ -44,7 +44,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme1/streme_out -dna --minw 16 --maxw 20 --order 2 --bfile results/xstreme1/background --seed 0 --align center --evalue --thresh 0.05 --p common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.640924,
+            "time": 0.700974,
             "messages_file": "streme_msgs.txt",
             "outputs": [
               {
@@ -56,14 +56,20 @@
               }, {
                 "name": "STREME XML",
                 "file": "streme_out/streme.xml"
+              }, {
+                "name": "STREME SEQUENCES",
+                "file": "streme_out/sequences.tsv"
+              }, {
+                "name": "STREME SITES",
+                "file": "streme_out/sites.tsv"
               }
             ]
           }, {
             "name": "meme",
-            "cmd": "meme -oc results/xstreme1/meme_out -mod zoops -minw 16 -maxw 20 -bfile results/xstreme1/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 6 -nostatus common/crp0.s",
+            "cmd": "meme -oc results/xstreme1/meme_out -mod zoops -minw 16 -maxw 20 -bfile results/xstreme1/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 4 -nostatus common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.720191,
+            "time": 0.767801,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -81,7 +87,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme1/sea_disc_out --qvalue --thresh 1 --order 2 --bfile results/xstreme1/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme1/meme_out/meme.xml --m results/xstreme1/streme_out/streme.xml --p common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.037764,
+            "time": 0.048567,
             "messages_file": "sea_disc_msgs.txt",
             "outputs": [
               {
@@ -97,7 +103,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme1/sea_out --thresh 0.05 --order 2 --bfile results/xstreme1/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme1/meme_out/meme.xml --m results/xstreme1/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.154897,
+            "time": 0.223113,
             "messages_file": "sea_msgs.txt",
             "outputs": [
               {
@@ -116,14 +122,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme1/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme1/background --seed 0 --motif-pseudo 0.01 --p common/crp0.s --m results/xstreme1/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.025908,
+            "time": 0.03485,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme1/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme1/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.467496,
+            "time": 1.869724,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -141,7 +147,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme1/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme1/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.389713,
+            "time": 0.44986,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -159,7 +165,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme1/combined.meme results/xstreme1/combined.meme 1> results/xstreme1/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.095741,
+            "time": 0.127107,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -168,10 +174,10 @@
             ]
           }, {
             "name": "fimo1",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme1/fimo_out_1 --bgfile results/xstreme1/background --motif TGTGAYBYNKTTCACA results/xstreme1/meme_out/meme.xml common/crp0.s",
+            "cmd": "fimo --verbosity 1 --oc results/xstreme1/fimo_out_1 --bgfile results/xstreme1/background --motif TGTGAYBYNKTTCACA results/xstreme1/meme_out/meme.xml common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.029919,
+            "time": 0.033617,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -186,10 +192,10 @@
             ]
           }, {
             "name": "fimo2",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme1/fimo_out_2 --bgfile results/xstreme1/background --motif 4-AWTCCSVAWADYTAAKT results/xstreme1/streme_out/streme.xml common/crp0.s",
+            "cmd": "fimo --verbosity 1 --oc results/xstreme1/fimo_out_2 --bgfile results/xstreme1/background --motif 3-TWTRAAAWAASCATWKMATA results/xstreme1/streme_out/streme.xml common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.026526,
+            "time": 0.031113,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -204,10 +210,10 @@
             ]
           }, {
             "name": "fimo3",
-            "cmd": "fimo --parse-genomic-coord --verbosity 1 --oc results/xstreme1/fimo_out_3 --bgfile results/xstreme1/background --motif 3-AAATTCCTTACATDAC results/xstreme1/streme_out/streme.xml common/crp0.s",
+            "cmd": "fimo --verbosity 1 --oc results/xstreme1/fimo_out_3 --bgfile results/xstreme1/background --motif 4-CWWKKTGDWMTTTWMDG results/xstreme1/streme_out/streme.xml common/crp0.s",
             "status": 0,
             "oot": false,
-            "time": 0.025778,
+            "time": 0.032677,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -422,7 +428,7 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "2",
+                "idx": "1",
                 "id": "MA0067.1",
                 "alt": "Pax2",
                 "url": "http://jaspar2014.genereg.net?ID=MA0067.1&rm=present&collection=CORE"
@@ -476,13 +482,13 @@
             "tomtom_matches": [
               {
                 "db": 0,
-                "idx": "3",
+                "idx": "2",
                 "id": "MA0068.1",
                 "alt": "Pax4",
                 "url": "http://jaspar2014.genereg.net?ID=MA0068.1&rm=present&collection=CORE"
               }, {
                 "db": 0,
-                "idx": "5",
+                "idx": "3",
                 "id": "MA0112.2",
                 "alt": "ESR1",
                 "url": "http://jaspar2014.genereg.net?ID=MA0112.2&rm=present&collection=CORE"
@@ -501,143 +507,108 @@
           }, {
             "pgm": "streme",
             "db": -2,
-            "id": "4-AWTCCSVAWADYTAAKT",
-            "idx": "3",
-            "alt": "STREME-4",
-            "consensus": "AWTCCSVAWADYTAAKT",
-            "len": 17,
-            "sites": 5,
+            "id": "3-TWTRAAAWAASCATWKMATA",
+            "idx": "2",
+            "alt": "STREME-3",
+            "consensus": "TWTRAAAWAASCATWKMATA",
+            "len": 20,
+            "sites": 4,
             "rank": 4,
-            "sea_pvalue": "9.53e-003",
+            "sea_pvalue": "2.27e-002",
             "sea_evalue": "",
             "sea_qvalue": "",
-            "pgm_evalue": "2.27e-002",
+            "pgm_evalue": "5.19e-002",
             "pgm_evalue_accurate": false,
             "cluster": 2,
             "seed_motif": 2,
             "pwm": [
-              [0.975778, 0.00681615, 0.00681615, 0.0105898], 
-              [0.493184, 0.00681615, 0.00681615, 0.493184], 
-              [0.0105898, 0.00681615, 0.248113, 0.734481], 
-              [0.251887, 0.730707, 0.00681615, 0.0105898], 
-              [0.251887, 0.730707, 0.00681615, 0.0105898], 
-              [0.0105898, 0.48941, 0.48941, 0.0105898], 
-              [0.251887, 0.248113, 0.48941, 0.0105898], 
-              [0.975778, 0.00681615, 0.00681615, 0.0105898], 
-              [0.493184, 0.00681615, 0.00681615, 0.493184], 
-              [0.734481, 0.00681615, 0.00681615, 0.251887], 
-              [0.251887, 0.00681615, 0.248113, 0.493184], 
-              [0.0105898, 0.48941, 0.00681615, 0.493184], 
-              [0.0105898, 0.00681615, 0.00681615, 0.975778], 
-              [0.975778, 0.00681615, 0.00681615, 0.0105898], 
-              [0.734481, 0.248113, 0.00681615, 0.0105898], 
-              [0.0105898, 0.00681615, 0.48941, 0.493184], 
-              [0.0105898, 0.248113, 0.00681615, 0.734481]
-            ],
-            "tomtom_matches": [
-              {
-                "db": 0,
-                "idx": "6",
-                "id": "MA0132.1",
-                "alt": "Pdx1",
-                "url": "http://jaspar2014.genereg.net?ID=MA0132.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "4",
-                "id": "MA0075.1",
-                "alt": "Prrx2",
-                "url": "http://jaspar2014.genereg.net?ID=MA0075.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "7",
-                "id": "MA0135.1",
-                "alt": "Lhx3",
-                "url": "http://jaspar2014.genereg.net?ID=MA0135.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "1",
-                "id": "MA0063.1",
-                "alt": "Nkx2-5",
-                "url": "http://jaspar2014.genereg.net?ID=MA0063.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "3",
-                "id": "MA0068.1",
-                "alt": "Pax4",
-                "url": "http://jaspar2014.genereg.net?ID=MA0068.1&rm=present&collection=CORE"
-              }
-            ],
-            "sea_total_sites": 6,
-            "sea_site_distr": [
-              0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0,
-              0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0
-            ],
-            "sea_max_sites": 3,
-            "sea_site_hist": [0, 5, 0, 1],
-            "fimo_gff": "fimo_out_2/fimo.gff"
-          }, {
-            "pgm": "streme",
-            "db": -2,
-            "id": "3-AAATTCCTTACATDAC",
-            "idx": "2",
-            "alt": "STREME-3",
-            "consensus": "AAATTCCTTACATDAC",
-            "len": 16,
-            "sites": 5,
-            "rank": 5,
-            "sea_pvalue": "2.27e-002",
-            "sea_evalue": "",
-            "sea_qvalue": "",
-            "pgm_evalue": "2.27e-002",
-            "pgm_evalue_accurate": false,
-            "cluster": 3,
-            "seed_motif": 3,
-            "pwm": [
-              [0.734481, 0.248113, 0.00681615, 0.0105898], 
-              [0.975778, 0.00681615, 0.00681615, 0.0105898], 
-              [0.975778, 0.00681615, 0.00681615, 0.0105898], 
-              [0.251887, 0.00681615, 0.00681615, 0.734481], 
-              [0.0105898, 0.00681615, 0.00681615, 0.975778], 
-              [0.0105898, 0.730707, 0.00681615, 0.251887], 
-              [0.251887, 0.730707, 0.00681615, 0.0105898], 
-              [0.0105898, 0.00681615, 0.248113, 0.734481], 
-              [0.251887, 0.00681615, 0.00681615, 0.734481], 
-              [0.975778, 0.00681615, 0.00681615, 0.0105898], 
-              [0.251887, 0.730707, 0.00681615, 0.0105898], 
-              [0.734481, 0.00681615, 0.248113, 0.0105898], 
-              [0.251887, 0.00681615, 0.00681615, 0.734481], 
-              [0.493184, 0.00681615, 0.248113, 0.251887], 
-              [0.975778, 0.00681615, 0.00681615, 0.0105898], 
-              [0.0105898, 0.730707, 0.00681615, 0.251887]
+              [0.020467, 0.0131737, 0.0131737, 0.953186], 
+              [0.486826, 0.0131737, 0.0131737, 0.486826], 
+              [0.020467, 0.0131737, 0.0131737, 0.953186], 
+              [0.486826, 0.0131737, 0.479533, 0.020467], 
+              [0.953186, 0.0131737, 0.0131737, 0.020467], 
+              [0.953186, 0.0131737, 0.0131737, 0.020467], 
+              [0.953186, 0.0131737, 0.0131737, 0.020467], 
+              [0.486826, 0.0131737, 0.0131737, 0.486826], 
+              [0.953186, 0.0131737, 0.0131737, 0.020467], 
+              [0.953186, 0.0131737, 0.0131737, 0.020467], 
+              [0.020467, 0.479533, 0.479533, 0.020467], 
+              [0.020467, 0.945892, 0.0131737, 0.020467], 
+              [0.953186, 0.0131737, 0.0131737, 0.020467], 
+              [0.020467, 0.0131737, 0.0131737, 0.953186], 
+              [0.486826, 0.0131737, 0.0131737, 0.486826], 
+              [0.020467, 0.0131737, 0.479533, 0.486826], 
+              [0.486826, 0.479533, 0.0131737, 0.020467], 
+              [0.953186, 0.0131737, 0.0131737, 0.020467], 
+              [0.020467, 0.0131737, 0.0131737, 0.953186], 
+              [0.953186, 0.0131737, 0.0131737, 0.020467]
             ],
             "tomtom_matches": [
               {
                 "db": 0,
                 "idx": "0",
-                "id": "MA0025.1",
-                "alt": "NFIL3",
-                "url": "http://jaspar2014.genereg.net?ID=MA0025.1&rm=present&collection=CORE"
-              }, {
-                "db": 0,
-                "idx": "8",
-                "id": "MA0136.1",
-                "alt": "ELF5",
-                "url": "http://jaspar2014.genereg.net?ID=MA0136.1&rm=present&collection=CORE"
+                "id": "MA0041.1",
+                "alt": "Foxd3",
+                "url": "http://jaspar2014.genereg.net?ID=MA0041.1&rm=present&collection=CORE"
               }
             ],
             "sea_total_sites": 5,
             "sea_site_distr": [
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-              1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
-              0, 0, 0, 0, 0, 0
+              0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+              0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+              0, 0
             ],
-            "sea_max_sites": 2,
-            "sea_site_hist": [0, 4, 1],
+            "sea_max_sites": 1,
+            "sea_site_hist": [0, 5],
+            "fimo_gff": "fimo_out_2/fimo.gff"
+          }, {
+            "pgm": "streme",
+            "db": -2,
+            "id": "4-CWWKKTGDWMTTTWMDG",
+            "alt": "STREME-4",
+            "consensus": "CWWKKTGDWMTTTWMDG",
+            "len": 17,
+            "sites": 3,
+            "rank": 5,
+            "sea_pvalue": "1.14e-001",
+            "sea_evalue": "",
+            "sea_qvalue": "",
+            "pgm_evalue": "1.14e-001",
+            "pgm_evalue_accurate": false,
+            "cluster": 3,
+            "seed_motif": 3,
+            "pwm": [
+              [0.0139577, 0.963101, 0.00898395, 0.0139577], 
+              [0.331997, 0.00898395, 0.00898395, 0.650035], 
+              [0.331997, 0.00898395, 0.00898395, 0.650035], 
+              [0.0139577, 0.00898395, 0.327023, 0.650035], 
+              [0.0139577, 0.00898395, 0.645062, 0.331997], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.0139577, 0.00898395, 0.963101, 0.0139577], 
+              [0.331997, 0.00898395, 0.327023, 0.331997], 
+              [0.650035, 0.00898395, 0.00898395, 0.331997], 
+              [0.650035, 0.327023, 0.00898395, 0.0139577], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.0139577, 0.00898395, 0.00898395, 0.968074], 
+              [0.331997, 0.00898395, 0.00898395, 0.650035], 
+              [0.650035, 0.327023, 0.00898395, 0.0139577], 
+              [0.331997, 0.00898395, 0.327023, 0.331997], 
+              [0.0139577, 0.00898395, 0.963101, 0.0139577]
+            ],
+            "tomtom_matches": [],
+            "sea_total_sites": 3,
+            "sea_site_distr": [
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+              0, 0, 0, 0, 0
+            ],
+            "sea_max_sites": 1,
+            "sea_site_hist": [0, 3],
             "fimo_gff": "fimo_out_3/fimo.gff"
           }, {
             "pgm": "streme",
@@ -647,7 +618,7 @@
             "consensus": "VTTRTWTRWAVCRVATC",
             "len": 17,
             "sites": 3,
-            "rank": 6,
+            "rank": 5,
             "sea_pvalue": "1.14e-001",
             "sea_evalue": "",
             "sea_qvalue": "",
@@ -4381,6 +4352,53 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates':
+      return(`
+	For sequence coordinates embedded in FASTA sequence headers to be parsed 
+        correctly by MEME Suite programs, the sequence ID in the FASTA header should have one of the two
+	following formats:
+
+	<h4>UCSC Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>sequence name</span>:<span class='pdat'
+	  >starting position</span>-<span class='pdat'>ending position</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">chr1:156887119-156887619</span>
+
+	<h4>Galaxy Format</h4>
+	<div style='margin: 5px 0'>
+	  &gt;<span class='pdat'>assembly name</span>_<span class='pdat'
+	  >sequence name</span>_<span class='pdat'
+	  >starting position</span>_<span class='pdat'
+	  >ending position</span>_<span class='pdat'
+	  >strand</span>
+	</div>
+	where
+	<ul style='margin-top: 0; margin-bottom: 5px'>
+	  <li><span class='pdat'>assembly name</span> is the name of the genomic assembly,</li>
+	  <li><span class='pdat'>sequence name</span> is the name of the genomic sequence,</li>
+	  <li><span class='pdat'>starting position</span> is the genomic position of the first base and</li>
+	  <li><span class='pdat'>ending position</span> is the genomic position of the final base.</li>
+	</ul>
+        <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
+
+	<p>	
+	For both formats, the following rules apply:
+        <ul>
+	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
+	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
+	  <li>The <span class='pdat'>strand</span> is ignored.</li>
+	  <li>When no valid genomic coordinates are found in a FASTA sequence header, the starting
+	  position of the sequence is taken to be position 1.</li>
+        </ul>
+        </p>
+      `);
     case 'motif-db':
       return(`
 	The name of ` + extra2 + ` a file of motifs ("motif database file") that contains ` + extra + `

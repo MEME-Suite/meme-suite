@@ -32,8 +32,14 @@
     <!--{/help}-->
     <!--{component}-->
             <div class="bfile_input" id="${prefix}">
-              <h3 class="meme">What should be used as the background model?</h3>
+              <h3 class="meme ${align}">What should be used as the background model?</h3>
               <select class="bfile_source meme" name="${prefix}_source">
+                <!--{default_bg}-->
+                <option value="default" XXXXselectXXXX>Default background</option>
+                <!--{/default_bg}-->
+                <!--{nrdb_bg}-->
+                <option value="nrdb" XXXXselectXXXX>NRDB frequencies</option>
+                <!--{/nrdb_bg}-->
                 <!--{uniform_bg}-->
                 <option value="uniform" XXXXselectXXXX>Uniform model</option>
                 <!--{/uniform_bg}-->
@@ -65,6 +71,7 @@
                 <div class="popup"></div>
               </span>
               <div class="help" data-topic="pop_${prefix}"></div>
+	      ${icon}
               <script>
                 (function() {
                   "use strict";

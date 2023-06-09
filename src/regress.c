@@ -9,7 +9,8 @@
 	Least squares regression on points (x,y) to give
 		y = mx + b
 
-	Returns the root mean squared error of the fit.
+	Returns the root mean squared error of the fit or
+	-1 if there are fewer than 2 input points.
 */
 double regress(
   int n,			/* number of points */
@@ -22,6 +23,8 @@ double regress(
   int i;
   double sx=0, sy=0, sxx=0, sxy=0;
   double mse=0;
+
+  if (n < 2) return(-1);
 
   for (i=0; i<n; i++) {
     sx += x[i];
@@ -54,7 +57,8 @@ double regress(
 	Weighted least squares regression on points (x,y,w) to give
 		y = mx + b
 
-	Returns the weighted root mean squared error of the fit.
+	Returns the weighted root mean squared error of the fit or
+	-1 if there are fewer than 2 input points.
 */
 double w_regress(
   int n,			/* number of points */
@@ -68,6 +72,8 @@ double w_regress(
   int i;
   double s=0, sx=0, sy=0, sxx=0, sxy=0;
   double mse=0;
+
+  if (n < 2) return(-1);
 
   for (i=0; i<n; i++) {
     double ww = w[i];

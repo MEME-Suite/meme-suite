@@ -23,11 +23,12 @@ typedef struct seq SEQ_T;
 /****************************************************************************
  * Allocate one sequence object.
  ****************************************************************************/
-SEQ_T* allocate_seq
-  (char* name,
-   char* description,
-   unsigned int offset,
-   char* sequence);
+SEQ_T* allocate_seq(
+  char* name,
+  char* description,
+  unsigned int offset,
+  char* sequence
+);
 
 /****************************************************************************
  * Get and set various fields.
@@ -148,10 +149,10 @@ void remove_flanking_xs
  * In the integer form, each character in the sequence is replaced by
  * the index of that character in the alphabet. 
  **************************************************************************/
-void prepare_sequence (
-    SEQ_T* sequence, 
-    ALPH_T* alph,
-    bool hard_mask
+void prepare_sequence(
+  SEQ_T* sequence, 
+  ALPH_T* alph,
+  bool hard_mask
 );
 
 /***************************************************************************

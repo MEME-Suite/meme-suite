@@ -27,7 +27,7 @@ td.right {text-align: right; padding-right: 1cm;}
 <center><big><b>FIMO - Motif search tool</b></big></center>
 <hr>
 <p>
-FIMO version 5.5.1, (Release date: Sun Jan 29 10:33:12 2023 -0800)
+FIMO version 5.5.3, (Release date: Wed Apr 12 11:17:02 2023 -0700)
 </p>
 <p>
 For further information on how to interpret these results please access <a href="https://meme-suite.org/meme/doc/fimo-output-format.html">https://meme-suite.org/meme/doc/fimo-output-format.html</a>.<br>
@@ -77,14 +77,14 @@ Charles E. Grant, Timothy L. Bailey, and William Stafford Noble,
         <td style="text-align:left;padding-left: 1em;">GCGCATGCGCAC</td>
        </tr>
       <tr>
-        <td style="text-align:right;">4-AGATAAGG</td>
-        <td style="text-align:right;padding-left: 1em;">8</td>
-        <td style="text-align:left;padding-left: 1em;">AGATAAGG</td>
-       </tr>
-      <tr>
-        <td style="text-align:right;">5-CACTTCCTGKT</td>
+        <td style="text-align:right;">4-CACTTCCTGKT</td>
         <td style="text-align:right;padding-left: 1em;">11</td>
         <td style="text-align:left;padding-left: 1em;">CACTTCCTGTT</td>
+       </tr>
+      <tr>
+        <td style="text-align:right;">5-AGATAAGG</td>
+        <td style="text-align:right;padding-left: 1em;">8</td>
+        <td style="text-align:left;padding-left: 1em;">AGATAAGG</td>
        </tr>
       <tr>
         <td style="text-align:right;">6-CCCCGCCCCCD</td>
@@ -97,7 +97,7 @@ Charles E. Grant, Timothy L. Bailey, and William Stafford Noble,
         <td style="text-align:left;padding-left: 1em;">CAAGATGGC</td>
        </tr>
       <tr>
-        <td style="text-align:right;">8-GGTCACGTGAYGS</td>
+        <td style="text-align:right;">8-GGTCACGTGABBS</td>
         <td style="text-align:right;padding-left: 1em;">13</td>
         <td style="text-align:left;padding-left: 1em;">GGTCACGTGACGC</td>
        </tr>
@@ -4063,7 +4063,7 @@ false discovery rate if the occurrence is accepted as significant.
 Command line:
 </p>
 <pre>
-fimo --parse-genomic-coord --verbosity 1 --oc xstreme_example_output_files/fimo_out_1 --bgfile xstreme_example_output_files/background --motif 2-GCTGAGTCATN xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa
+fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_1 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 2-GCTGAGTCATN xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa
 </pre>
 <p>
 Settings:

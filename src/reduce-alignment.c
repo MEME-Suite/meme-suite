@@ -6,6 +6,11 @@
  * COPYRIGHT: 2008, UW
  * DESCRIPTION: Extract specified range of columns from an alignment.
  *************************************************************************/
+
+#ifdef MAIN
+#define DEFINE_GLOBALS
+#endif
+
 #include "alignment.h"
 #include "clustalw-io.h"
 #include <stdio.h>
@@ -14,8 +19,6 @@
  * MAIN
  *****************************************************************************/
 #ifdef MAIN
-
-VERBOSE_T verbosity = NORMAL_VERBOSE;
 
 int main
   (int    argc,

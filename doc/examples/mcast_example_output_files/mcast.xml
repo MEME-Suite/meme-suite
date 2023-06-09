@@ -1,24 +1,16 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.4.0" release="Tue Mar 9 17:38:20 2021 -0800">
-<command-line>mcast -oc mcast_example_output_files -parse-genomic-coord Klf1.dreme Klf1.fna</command-line>
+<mcast version="5.5.3" release="Wed Apr 12 11:17:02 2023 -0700">
+<command-line>mcast -oc mcast_example_output_files -parse-genomic-coord Klf1.streme Klf1.fna</command-line>
 <sequence-data num-sequences="904" num-residues="452000" />
 <alphabet>nucleotide</alphabet>
-<motif name="CCMCRCCC" width="8" best-possible-match="CCACACCC" best-possible-rc-match="GGGTGTGG"/>
-<motif name="BTTATCW" width="7" best-possible-match="CTTATCT" best-possible-rc-match="AGATAAG"/>
-<motif name="MCRCCCA" width="7" best-possible-match="CCACCCA" best-possible-rc-match="TGGGTGG"/>
-<motif name="RARGAAA" width="7" best-possible-match="AAAGAAA" best-possible-rc-match="TTTCTTT"/>
-<motif name="AKAAAM" width="6" best-possible-match="AGAAAA" best-possible-rc-match="TTTTCT"/>
-<motif name="CTGTSTS" width="7" best-possible-match="CTGTCTG" best-possible-rc-match="CAGACAG"/>
-<motif name="AGGGCGK" width="7" best-possible-match="AGGGCGG" best-possible-rc-match="CCGCCCT"/>
-<motif name="CCTKCCY" width="7" best-possible-match="CCTTCCT" best-possible-rc-match="AGGAAGG"/>
-<motif name="TTAAAAW" width="7" best-possible-match="TTAAAAA" best-possible-rc-match="TTTTTAA"/>
-<motif name="AAATAH" width="6" best-possible-match="AAATAT" best-possible-rc-match="ATATTT"/>
-<motif name="CATYTCC" width="7" best-possible-match="CATTTCC" best-possible-rc-match="GGAAATG"/>
-<motif name="CAGMCAC" width="7" best-possible-match="CAGCCAC" best-possible-rc-match="GTGGCTG"/>
-<motif name="CACAGY" width="6" best-possible-match="CACAGC" best-possible-rc-match="GCTGTG"/>
-<motif name="CTGGRGA" width="7" best-possible-match="CTGGGGA" best-possible-rc-match="TCCCCAG"/>
-<motif name="SACGTGA" width="7" best-possible-match="CACGTGA" best-possible-rc-match="TCACGTG"/>
+<motif name="1-RGCCACACCCWNNBY" width="15" best-possible-match="AGCCACACCCAGACC" best-possible-rc-match="GGTCTGGGTGTGGCT"/>
+<motif name="2-CTCCACCCAK" width="10" best-possible-match="CTCCACCCAT" best-possible-rc-match="ATGGGTGGAG"/>
+<motif name="3-RGAGATAAGRVD" width="12" best-possible-match="GGAGATAAGGAT" best-possible-rc-match="ATCCTTATCTCC"/>
+<motif name="4-CCCKCCCTYC" width="10" best-possible-match="CCCTCCCTCC" best-possible-rc-match="GGAGGGAGGG"/>
+<motif name="5-AAAATRAAANMCA" width="13" best-possible-match="AAAATGAAATACA" best-possible-rc-match="TGTATTTCATTTT"/>
+<motif name="6-CCCCACCCC" width="9" best-possible-match="CCCCACCCC" best-possible-rc-match="GGGGTGGGG"/>
+<motif name="7-AAAACAAACCTAG" width="13" best-possible-match="AAAACAAACCTAG" best-possible-rc-match="CTAGGTTTGTTTT"/>
 <background source="non-redundant database">
 <value letter="A">0.275</value>
 <value letter="C">0.225</value>
@@ -27,25 +19,25 @@
 </background>
 <cisml-file>cisml.xml</cisml-file>
 <mcast-parameters>
-<min-match-score>3.267</min-match-score>
+<min-match-score>3.020</min-match-score>
 <e-thresh>10.000</e-thresh>
 <p-thresh>1.000</p-thresh>
 <q-thresh>1.000</q-thresh>
 <max-gap>50</max-gap>
 <max-total-width>-1</max-total-width>
 <cost-factor>1</cost-factor>
-<gap-open-cost>0.0653</gap-open-cost>
-<gap-extend-cost>0.0653</gap-extend-cost>
+<gap-open-cost>0.0604</gap-open-cost>
+<gap-extend-cost>0.0604</gap-extend-cost>
 </mcast-parameters>
 <e-value-parameters>
 <distribution>exponential</distribution>
 <status>Distribution estimated successfully.</status>
-<mu1>2.54</mu1>
-<mu2>16</mu2>
-<sigma2>1.81</sigma2>
-<c>0.997</c>
-<num-scores-used>1009</num-scores-used>
-<num-matches>1009</num-matches>
+<mu1>7.4</mu1>
+<mu2>51.1</mu2>
+<sigma2>3.45</sigma2>
+<c>1</c>
+<num-scores-used>1000</num-scores-used>
+<num-matches>1088</num-matches>
 <db-length>452000</db-length>
 </e-value-parameters>
 </mcast>

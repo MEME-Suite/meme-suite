@@ -247,9 +247,9 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"mcast"}) {
     print "Creating MCAST example\n";
     create_example(
-      ["mcast", "-oc", "mcast_example_output_files", "-parse-genomic-coord", "Klf1.dreme", "Klf1.fna"],
+      ["mcast", "-oc", "mcast_example_output_files", "-parse-genomic-coord", "Klf1.streme", "Klf1.fna"],
       "mcast_example_output_files",
-      ["example-datasets/Klf1.dreme",
+      ["example-datasets/Klf1.streme",
        "example-datasets/Klf1.fna"],
       [\&test_html, "mcast.html", \&test_exists, "mcast.tsv",
         \&test_exists, "mcast.xml", \&test_exists, "cisml.xml"]);
@@ -269,7 +269,7 @@ sub create_examples {
     print "Creating MEME-ChIP example\n";
     create_example(
       ["meme-chip", "-meme-p", $np, "-oc", "memechip_example_output_files",
-        "-db", "JASPAR2018_CORE_non-redundant.meme", "Klf1.fna"],
+        "-db", "JASPAR2018_CORE_non-redundant.meme", "--parse-genomic-coord", "Klf1.fna"],
       "memechip_example_output_files",
       [ "example-datasets/JASPAR2018_CORE_non-redundant.meme",
         "example-datasets/Klf1.fna"],
@@ -336,7 +336,8 @@ sub create_examples {
   if ($negate_list xor $listed_examples->{"streme"}) {
     print "Creating STREME example\n";
     create_example(
-      ["streme", "--oc", "streme_example_output_files", "--p", "Klf1.fna"],
+      ["streme", "--oc", "streme_example_output_files", "--p", "Klf1.fna",
+       '--parse-genomic-coord'],
       "streme_example_output_files",
       ["example-datasets/Klf1.fna"],
       [\&test_html, "streme.html", \&test_exists, "streme.txt",
@@ -359,7 +360,7 @@ sub create_examples {
     print "Creating XSTREME example\n";
     create_example(
       ["xstreme", "-oc", "xstreme_example_output_files", "--meme-p", $np, "--p", "nrmix.nseqs.100.100bp.seed.1.fa",
-       "--m", "JASPAR2018_CORE_non-redundant.meme"],
+       "--m", "JASPAR2018_CORE_non-redundant.meme", '--parse-genomic-coord'],
       "xstreme_example_output_files",
       ["example-datasets/nrmix.nseqs.100.100bp.seed.1.fa",
        "example-datasets/JASPAR2018_CORE_non-redundant.meme"],

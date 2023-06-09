@@ -44,6 +44,7 @@ enum parser_state {
   PS_IN_NITER,
   PS_IN_PATIENCE,
   PS_IN_SEED,
+  PS_IN_NOTRIM,
   PS_IN_USEER,
   PS_IN_MINSCORE,
   PS_IN_IGNORE_DEPTH,
@@ -96,6 +97,7 @@ static char const * const state_names[] = {
   "IN_NITER",
   "IN_PATIENCE",
   "IN_SEED",
+  "IN_NOTRIM",
   "IN_USEER",
   "IN_MINSCORE",
   "IN_IGNORE_DEPTH",
@@ -353,7 +355,7 @@ static void st_end_ele_streme(PS_T *ps) {
  *          test_negatives, [sequence_db,] alphabet, strands, [background,] 
  *          sequence_db, background_frequencies, 
  *          stop, objfun, test, minw, maxw, kmer, hofract, neval, nref,
- *          niter, patience, seed, useer, minscore, ignore_depth, 
+ *          niter, patience, seed, notrim, useer, minscore, ignore_depth, 
  *	    nsubsets, min_pal_ratio, max_pal_ed, cand, experimental, 
  *          totallength, [align], host, description?
  ****************************************************************************/
@@ -373,6 +375,7 @@ static void start_ele_model(PS_T *ps, const xmlChar **attrs) {
   streme_push_es(ps, PS_IN_IGNORE_DEPTH, ES_ONCE);
   streme_push_es(ps, PS_IN_MINSCORE, ES_ONCE);
   streme_push_es(ps, PS_IN_USEER, ES_ONCE);
+  streme_push_es(ps, PS_IN_NOTRIM, ES_ZERO_OR_ONE);	// new in 5.5.3
   streme_push_es(ps, PS_IN_SEED, ES_ONCE);
   streme_push_es(ps, PS_IN_PATIENCE, ES_ONCE);
   streme_push_es(ps, PS_IN_NITER, ES_ONCE);
@@ -936,6 +939,25 @@ static void st_end_ele_seed(PS_T *ps) {
 }
 
 /*****************************************************************************
+ * STREME > model > /notrim 		New in 5.5.3
+ ****************************************************************************/
+static void st_end_ele_notrim(PS_T *ps) {
+  bool notrim = false;
+
+  if (strcmp("no", ps->characters.buffer) == 0) {
+    notrim = false;
+  } else if (strcmp("yes", ps->characters.buffer) == 0) {
+    notrim = true;
+  } else {
+    error(ps, "Bad value \"%s\" for notrim.\n", ps->characters.buffer);
+  }
+
+  if (ps->callbacks->handle_notrim && ps->state != PS_ERROR) {
+    ps->callbacks->handle_notrim(ps->user_data, notrim);
+  }
+}
+
+/*****************************************************************************
  * STREME > model > /useer
  ****************************************************************************/
 static void st_end_ele_useer(PS_T *ps) {
@@ -1378,6 +1400,7 @@ void handle_streme_start_ele(void *ctx, const xmlChar *name, const xmlChar **att
         CHECK_START_ELE(niter, PS_IN_NITER, ALL_BUT_SPACE);
         CHECK_START_ELE(patience, PS_IN_PATIENCE, ALL_BUT_SPACE);
         CHECK_START_ELE(seed, PS_IN_SEED, ALL_BUT_SPACE);
+        CHECK_START_ELE(notrim, PS_IN_NOTRIM, ALL_BUT_SPACE); // new in 5.5.3
         CHECK_START_ELE(useer, PS_IN_USEER, ALL_BUT_SPACE);
         CHECK_START_ELE(minscore, PS_IN_MINSCORE, ALL_BUT_SPACE);
         CHECK_START_ELE(ignore_depth, PS_IN_IGNORE_DEPTH, ALL_BUT_SPACE);
@@ -1487,6 +1510,7 @@ void handle_streme_end_ele(void *ctx, const xmlChar *name) {
       DO_END_ELE(niter, st_end_ele_niter, PS_IN_NITER, PS_IN_MODEL);
       DO_END_ELE(patience, st_end_ele_patience, PS_IN_PATIENCE, PS_IN_MODEL);
       DO_END_ELE(seed, st_end_ele_seed, PS_IN_SEED, PS_IN_MODEL);
+      DO_END_ELE(notrim, st_end_ele_notrim, PS_IN_NOTRIM, PS_IN_MODEL);		// new in 5.5.3
       DO_END_ELE(useer, st_end_ele_useer, PS_IN_USEER, PS_IN_MODEL);
       DO_END_ELE(minscore, st_end_ele_minscore, PS_IN_MINSCORE, PS_IN_MODEL);
       DO_END_ELE(ignore_depth, st_end_ele_ignore_depth, PS_IN_IGNORE_DEPTH, PS_IN_MODEL);

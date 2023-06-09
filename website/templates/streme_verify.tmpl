@@ -51,10 +51,21 @@ var verify =
       "any": "Searching for !!VALUE!! motifs."
     },
     {
+      "type": "background",
+      "name": "Background",
+      "key": "background"
+    },
+    {
       "type": "count",
       "name": "Markov order",
       "key": "order",
       "any": "Using order = !!VALUE!! for shuffling sequences and background model."
+    },
+    {
+      "type": "flag",
+      "name": "Do not trim control sequences",
+      "key": "notrim",
+      "on": "Control sequences will not be trimmed even if they are longer than primary sequences.",
     },
     {
       "type" : "choice",
@@ -65,6 +76,12 @@ var verify =
         "center": "Sequences are aligned on their centers.",
         "right": "Sequences are aligned on their right ends.",
       }
+    },
+    {
+      "type": "flag",
+      "name": "Parse Genomic Coordinates",
+      "key": "pgc",
+      "on": "Motif sites will be output in genomic coordinates if possible."
     }
   ]
 }<!--{/message}-->;
