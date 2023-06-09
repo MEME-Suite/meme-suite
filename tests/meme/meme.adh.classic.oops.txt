@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.3 (Release date: Wed Apr 12 11:17:02 2023 -0700)
+MEME version 5.5.3 (Release date: Fri Jun 9 08:12:01 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -312,7 +312,7 @@ GKV[AV][LI][VI]TG[AG][AGS]SG[IL]GKA[TIL]AKX[LF]
 
 
 
-Time  1.04 secs.
+Time  0.91 secs.
 
 ********************************************************************************
 
@@ -563,7 +563,7 @@ X[GP]XPGX[SA]AYSASK[AF][AG][VL]XG[LF][TS][ER]SL[AR]X[ED]LAP
 
 
 
-Time  1.93 secs.
+Time  1.81 secs.
 
 ********************************************************************************
 

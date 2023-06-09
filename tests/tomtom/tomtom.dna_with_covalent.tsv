@@ -24,6 +24,6 @@ TGCm1C	GCAm7C	0	0.142123	2.98459	0.733054	6	TGCm1C	GCAm1C	+
 TGCm1C	MA0079.1	4	0.235061	4.93628	0.733054	6	TGCm1C	ACCCCGCCCC	-
 TGCm1C	Tm1m1m1m1m1m1m1m1m1m1m1m1	0	0.405914	8.52419	0.999989	6	TGCm1C	Tm1m1m1m1m1m1m1m1m1m1m1m1	+
 
-# Tomtom (Motif Comparison Tool): Version 5.5.3 compiled on Jun  7 2023 at 14:11:04
+# Tomtom (Motif Comparison Tool): Version 5.5.3 compiled on Jun  9 2023 at 08:16:05
 # The format of this file is described at https://meme-suite.org/meme/doc/tomtom-output-format.html.
 # tomtom -oc results/tomtom1 -verbosity 1 -evalue -thresh 10 -m TGCm1C -mi 3 -xalph -bfile common/dna_with_covalent.bg -dist allr common/dna_with_covalent.meme common/dna_with_covalent.meme common/Jaspar-subset.meme

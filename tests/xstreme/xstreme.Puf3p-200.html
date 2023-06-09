@@ -8,7 +8,7 @@
       var data = {
         "version": "5.5.3",
         "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
-        "release": "Wed Apr 12 11:17:02 2023 -0700",
+        "release": "Fri Jun 9 08:12:01 2023 -0700",
         "cmd": [
           "xstreme", "--p", "common/Puf3p-200.s", "--oc", "results/xstreme3",
           "--verbosity", "0", "--rna", "--evt", "0.5", "--meme-evt", "0.05",
@@ -24,14 +24,14 @@
             "cmd": "getsize common/Puf3p-200.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.016633,
+            "time": 0.016413,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -rna -m 2 -pseudo 1 common/Puf3p-200.s results/xstreme3/background",
             "status": 0,
             "oot": false,
-            "time": 0.013715,
+            "time": 0.034292,
             "outputs": [
               {
                 "name": "Background",
@@ -43,7 +43,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme3/streme_out -rna --minw 6 --maxw 15 --order 2 --bfile results/xstreme3/background --seed 0 --align center --evalue --thresh 0.2 --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 1.784316,
+            "time": 2.263357,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -67,7 +67,7 @@
             "cmd": "meme -oc results/xstreme3/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme3/background -markov_order 2 -seed 0 -rna -evt 0.05 -p 4 -nostatus common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 5.030395,
+            "time": 6.679392,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -85,7 +85,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/sea_out --qvalue --thresh 1 --order 2 --bfile results/xstreme3/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme3/meme_out/meme.xml --m results/xstreme3/streme_out/streme.xml --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.082295,
+            "time": 0.081172,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -100,14 +100,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme3/background --seed 0 --motif-pseudo 0.01 --p common/Puf3p-200.s --m results/xstreme3/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.045606,
+            "time": 0.048925,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme3/combined.meme results/xstreme3/combined.meme 1> results/xstreme3/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.035656,
+            "time": 0.035833,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -119,7 +119,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_1 --bgfile results/xstreme3/background --motif UHWWCHUGUAAAUA results/xstreme3/meme_out/meme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.057888,
+            "time": 0.08282,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -137,7 +137,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_2 --bgfile results/xstreme3/background --motif 2-UUAAUAAAAWWAAW results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.035387,
+            "time": 0.048477,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -155,7 +155,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_3 --bgfile results/xstreme3/background --motif 3-UUUUUCUCU results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.038374,
+            "time": 0.048458,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -173,7 +173,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_4 --bgfile results/xstreme3/background --motif 4-GAUGACA results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.035679,
+            "time": 0.04832,
             "outputs": [
               {
                 "name": "FIMO GFF",

@@ -79,6 +79,6 @@ GACTACAWYTCCCAG	MEME-6	1	229650376	229650390	-	0.77551	9.38e-05	0.44	GACTACATGGC
 GACTACAWYTCCCAG	MEME-6	12	107528413	107528427	-	0.663265	9.66e-05	0.445	GACCACCACTCCAAC
 GACTACAWYTCCCAG	MEME-6	8	26148687	26148701	-	0.653061	9.72e-05	0.445	CCCTCCGTGTCCCGG
 
-# FIMO (Find Individual Motif Occurrences): Version 5.5.3 compiled on Jun  7 2023 at 14:10:51
+# FIMO (Find Individual Motif Occurrences): Version 5.5.3 compiled on Jun  9 2023 at 08:15:52
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_7 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif GACTACAWYTCCCAG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa

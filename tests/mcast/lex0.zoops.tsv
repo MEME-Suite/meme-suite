@@ -14,6 +14,6 @@ cluster-9	uvra	60	79	11.8537	nan	nan	nan	TACTGTATATTCATTCAGGT
 cluster-10	uvrb	71	90	14.989	nan	nan	nan	AACTGTTTTTTTATCCAGTA
 cluster-7	sula	85	104	12.9253	nan	nan	nan	TACTGTACATCCATACAGTA
 
-# MCAST (Motif Cluster Alignment and Search Tool): Version 5.5.3 compiled on Jun  7 2023 at 14:10:13
+# MCAST (Motif Cluster Alignment and Search Tool): Version 5.5.3 compiled on Jun  9 2023 at 08:15:14
 # The format of this file is described at https://meme-suite.org/meme/doc/mcast-output-format.html.
 # mcast --oc results/mcast1 --verbosity 1 --max-gap 60 --seed 3 /Users/t.bailey/meme_git/meme/tests/meme/meme.lex0.zoops.txt common/lex0.s

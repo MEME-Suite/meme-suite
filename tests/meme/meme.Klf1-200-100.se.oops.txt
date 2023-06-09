@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.3 (Release date: Wed Apr 12 11:17:02 2023 -0700)
+MEME version 5.5.3 (Release date: Fri Jun 9 08:12:01 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -133,7 +133,7 @@ T[CG]TG[TC]CT[GC][TC][TC][CA][CT]
 
 
 
-Time  0.69 secs.
+Time  0.70 secs.
 
 ********************************************************************************
 
@@ -212,7 +212,7 @@ CC[AT][GC]C[TC][CT][CT][TC][CT][CT][TAC]
 
 
 
-Time  1.12 secs.
+Time  1.10 secs.
 
 ********************************************************************************
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.5.3" release="Wed Apr 12 11:17:02 2023 -0700">
+<mcast version="5.5.3" release="Fri Jun 9 08:12:01 2023 -0700">
 <command-line>mcast --oc results/mcast4 --verbosity 1 --motif-pthresh 0.01 --psp /Users/t.bailey/meme_git/meme/tests/fimo/GCN4_YPD.psp --prior-dist /Users/t.bailey/meme_git/meme/tests/fimo/prior.dist.txt /Users/t.bailey/meme_git/meme/tests/fimo/GCN4.meme.txt /Users/t.bailey/meme_git/meme/tests/fimo/GCN4_YPD.fasta</command-line>
 <sequence-data num-sequences="58" num-residues="32765" />
 <alphabet>nucleotide</alphabet>

@@ -96,6 +96,6 @@ motif_id	motif_alt_id	sequence_name	start	stop	strand	score	p-value	q-value	matc
 1-RGCCACACCC	STREME-1	chr13	57679201	57679210	+	10.1122	9.3e-05	0.0335	AGTCACGCCC
 2-CTTATCTBCTC	STREME-2	chr4	109112607	109112617	-	10.5315	9.83e-05	0.0957	GTTATCTCTCC
 
-# FIMO (Find Individual Motif Occurrences): Version 5.5.3 compiled on Jun  7 2023 at 14:10:51
+# FIMO (Find Individual Motif Occurrences): Version 5.5.3 compiled on Jun  9 2023 at 08:15:52
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --oc results/fimo4 --parse-genomic-coord /Users/t.bailey/meme_git/meme/tests/streme/streme.Klf1-200-100.de.xml /Users/t.bailey/meme_git/meme/tests/fimo/Klf1-200-100.fa

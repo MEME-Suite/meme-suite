@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.5.3" release="Wed Apr 12 11:17:02 2023 -0700">
+<mast version="5.5.3" release="Fri Jun 9 08:12:01 2023 -0700">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>mast_example_output_files</arg><arg>-dl</arg><arg>http://www.uniprot.org/uniprot/?query=SEQUENCEID&amp;sort=score</arg><arg>adh.meme</arg><arg>adh.faa</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
@@ -618,5 +618,5 @@ SLAANTDGGAYAYRMSKAALNMAVRSMSTDLRPEGFVTVLLHPGWVQTDMGGPDATLPAPDSVRGMLRVIDGLNP
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.local" when="Wed Jun  7 16:42:49 2023" cycles="35016" seconds="0.035"/>
+	<runtime host="Timothys-iMac.local" when="Fri Jun  9 08:26:13 2023" cycles="48835" seconds="0.049"/>
 </mast>

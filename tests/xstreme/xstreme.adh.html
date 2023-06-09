@@ -8,7 +8,7 @@
       var data = {
         "version": "5.5.3",
         "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
-        "release": "Wed Apr 12 11:17:02 2023 -0700",
+        "release": "Fri Jun 9 08:12:01 2023 -0700",
         "cmd": [
           "xstreme", "--p", "common/adh.s", "--oc", "results/xstreme2",
           "--verbosity", "0", "--protein", "--meme-p", "4"
@@ -23,14 +23,14 @@
             "cmd": "getsize common/adh.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.014509,
+            "time": 0.016205,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -protein -m 0 -pseudo 1 common/adh.s results/xstreme2/background",
             "status": 0,
             "oot": false,
-            "time": 0.013662,
+            "time": 0.038171,
             "outputs": [
               {
                 "name": "Background",
@@ -42,7 +42,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme2/streme_out -protein --minw 6 --maxw 15 --order 0 --bfile results/xstreme2/background --seed 0 --align center --evalue --thresh 0.05 --p common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 2.170921,
+            "time": 2.467838,
             "messages_file": "streme_msgs.txt",
             "outputs": [
               {
@@ -67,7 +67,7 @@
             "cmd": "meme -oc results/xstreme2/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme2/background -markov_order 0 -seed 0 -protein -evt 0.05 -p 4 -nostatus common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 5.803266,
+            "time": 8.019586,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -85,7 +85,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme2/sea_out --qvalue --thresh 1 --order 0 --bfile results/xstreme2/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme2/meme_out/meme.xml --m results/xstreme2/streme_out/streme.xml --p common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 0.104494,
+            "time": 0.118003,
             "messages_file": "sea_disc_msgs.txt",
             "outputs": [
               {
@@ -101,14 +101,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme2/distr_out --pvalue --thresh 1 --hofract 0 --order 0 --bfile results/xstreme2/background --seed 0 --motif-pseudo 0.01 --p common/adh.s --m results/xstreme2/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.076709,
+            "time": 0.096421,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme2/combined.meme results/xstreme2/combined.meme 1> results/xstreme2/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.154107,
+            "time": 0.163834,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -120,7 +120,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme2/fimo_out_1 --bgfile results/xstreme2/background --motif KVALVTGAASGIGKA results/xstreme2/meme_out/meme.xml common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 0.068285,
+            "time": 0.074429,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -138,7 +138,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme2/fimo_out_2 --bgfile results/xstreme2/background --motif YSASKAAVRGLTRSL results/xstreme2/meme_out/meme.xml common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 0.065827,
+            "time": 0.098066,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -156,7 +156,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme2/fimo_out_3 --bgfile results/xstreme2/background --motif EDFDRVIDVNLTGVF results/xstreme2/meme_out/meme.xml common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 0.068262,
+            "time": 0.073646,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -174,7 +174,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme2/fimo_out_4 --bgfile results/xstreme2/background --motif LGRLDVLVNNAGI results/xstreme2/meme_out/meme.xml common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 0.065269,
+            "time": 0.09032,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -192,7 +192,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme2/fimo_out_5 --bgfile results/xstreme2/background --motif RRKSGRIVNVSSVAG results/xstreme2/meme_out/meme.xml common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 0.070112,
+            "time": 0.082007,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -210,7 +210,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme2/fimo_out_6 --bgfile results/xstreme2/background --motif TGIRVNSVAPG results/xstreme2/meme_out/meme.xml common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 0.065666,
+            "time": 0.098872,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -228,7 +228,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme2/fimo_out_7 --bgfile results/xstreme2/background --motif AKALAEAGAKVVVAD results/xstreme2/meme_out/meme.xml common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 0.067495,
+            "time": 0.09843,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -246,7 +246,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme2/fimo_out_8 --bgfile results/xstreme2/background --motif FLASDLASYITGQTI results/xstreme2/meme_out/meme.xml common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 0.067284,
+            "time": 0.098204,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -264,7 +264,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme2/fimo_out_9 --bgfile results/xstreme2/background --motif IPJRRIGEPEEVAN results/xstreme2/meme_out/meme.xml common/adh.s",
             "status": 0,
             "oot": false,
-            "time": 0.066173,
+            "time": 0.098309,
             "outputs": [
               {
                 "name": "FIMO GFF",

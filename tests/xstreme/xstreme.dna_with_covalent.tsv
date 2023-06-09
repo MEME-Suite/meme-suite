@@ -19,6 +19,6 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 17	1	8	common/dna_with_covalent.meme	CCTTCC	GGAAGG	CCTTCC	6	127	2.52e-005	6.55e-004	1	common/dna_with_covalent.meme	CCTTCC	 
 18	1	9	common/Jaspar-subset.meme	MA0270.1	AFT2	SACACCCB	8	36	2.95e-005	7.66e-004	1	common/Jaspar-subset.meme	MA0270.1	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0270.1&rm=present&collection=CORE
 
-# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.3 released on Wed Apr 12 11:17:02 2023 -0700
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.3 released on Fri Jun 9 08:12:01 2023 -0700
 # The format of this file is described at https://meme-suite.org/meme/doc/xstreme-output-format.html
 # xstreme --p common/dna_with_covalent.fa --oc results/xstreme4 --verbosity 0 --m common/Jaspar-subset.meme --m common/dna_with_covalent.meme --meme-nmotifs 3 --streme-nmotifs 2 --meme-searchsize 10000 --xalph common/dna_with_covalent.alph --bfile common/dna_with_covalent.bg --ctrim 100 --meme-p 4

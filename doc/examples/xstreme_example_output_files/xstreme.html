@@ -8,7 +8,7 @@
       var data = {
         "version": "5.5.3",
         "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
-        "release": "Wed Apr 12 11:17:02 2023 -0700",
+        "release": "Fri Jun 9 08:12:01 2023 -0700",
         "cmd": [
           "xstreme", "-oc", "xstreme_example_output_files", "--meme-p", "1",
           "--p", "nrmix.nseqs.100.100bp.seed.1.fa", "--m",
@@ -24,14 +24,14 @@
             "cmd": "getsize nrmix.nseqs.100.100bp.seed.1.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.025935,
+            "time": 0.024483,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 nrmix.nseqs.100.100bp.seed.1.fa xstreme_example_output_files/background",
             "status": 0,
             "oot": false,
-            "time": 0.013994,
+            "time": 0.01374,
             "outputs": [
               {
                 "name": "Background",
@@ -43,7 +43,7 @@
             "cmd": "streme --verbosity 1 --oc xstreme_example_output_files/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --evalue --thresh 0.05 --p nrmix.nseqs.100.100bp.seed.1.fa --parse-genomic-coord",
             "status": 0,
             "oot": false,
-            "time": 33.626489,
+            "time": 31.394318,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -67,7 +67,7 @@
             "cmd": "meme -oc xstreme_example_output_files/meme_out -mod zoops -minw 6 -maxw 15 -bfile xstreme_example_output_files/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 1 -nostatus nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 2144.291196,
+            "time": 1988.084843,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -85,7 +85,7 @@
             "cmd": "sea --verbosity 1 --oc xstreme_example_output_files/sea_disc_out --qvalue --thresh 1 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m xstreme_example_output_files/meme_out/meme.xml --m xstreme_example_output_files/streme_out/streme.xml --p nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.689706,
+            "time": 0.650012,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -100,7 +100,7 @@
             "cmd": "sea --verbosity 1 --oc xstreme_example_output_files/sea_out --thresh 0.05 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --motif-pseudo 0.01 --m xstreme_example_output_files/meme_out/meme.xml --m xstreme_example_output_files/streme_out/streme.xml --m JASPAR2018_CORE_non-redundant.meme --p nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 45.076757,
+            "time": 43.965428,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -118,14 +118,14 @@
             "cmd": "sea --verbosity 1 --oc xstreme_example_output_files/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile xstreme_example_output_files/background --seed 0 --motif-pseudo 0.01 --p nrmix.nseqs.100.100bp.seed.1.fa --m xstreme_example_output_files/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 6.739481,
+            "time": 6.565697,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc xstreme_example_output_files/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc xstreme_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 5.512495,
+            "time": 5.36347,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -143,7 +143,7 @@
             "cmd": "tomtom -verbosity 1 -oc xstreme_example_output_files/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc xstreme_example_output_files/meme_out/meme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 8.885095,
+            "time": 8.688817,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -161,7 +161,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 xstreme_example_output_files/combined.meme xstreme_example_output_files/combined.meme 1> xstreme_example_output_files/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 21.451071,
+            "time": 21.04887,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -173,7 +173,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_1 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 2-GCTGAGTCATN xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.200736,
+            "time": 0.196634,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -191,7 +191,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_2 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif CCASYAGRKGGCRSY xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.1972,
+            "time": 0.193479,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -209,7 +209,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_3 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 5-AGATAAGG xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.200422,
+            "time": 0.198465,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -227,7 +227,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_4 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif SCCCCGCCCCC xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.203462,
+            "time": 0.202135,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -245,7 +245,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_5 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 3-GCGCATGCGCAC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.196835,
+            "time": 0.201417,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -263,7 +263,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_6 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 4-CACTTCCTGKT xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.196734,
+            "time": 0.19699,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -281,7 +281,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_7 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif GACTACAWYTCCCAG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.195694,
+            "time": 0.192388,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -299,7 +299,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_8 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif TTTTYTTTTYTTTYW xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.197673,
+            "time": 0.195493,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -317,7 +317,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_9 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 8-GGTCACGTGABBS xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.195976,
+            "time": 0.19178,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -335,7 +335,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_10 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 7-CAAGATGGC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.198209,
+            "time": 0.19554,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -353,7 +353,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_11 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif TGCACTCCAGCCTGG xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.212039,
+            "time": 0.192145,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -371,7 +371,7 @@
             "cmd": "fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_12 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif RGCTCACTGCAGCCT xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa",
             "status": 0,
             "oot": false,
-            "time": 0.195083,
+            "time": 0.192825,
             "outputs": [
               {
                 "name": "FIMO GFF",

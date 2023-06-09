@@ -38,6 +38,6 @@ cluster-45	iYKL016C	261	349	7.81802	0.09118	6.6562	0.18489	CCGCTCATTAGTCACGTGGTC
 cluster-31	iYGL184C	266	286	7.13852	0.1354	9.8839	0.26205	GATGCGATGAGTCTTCCAAGG
 cluster-22	iYER068W	240	260	6.826	0.13641	9.9578	0.26205	GCAAGAATGACTAATTCATAG
 
-# MCAST (Motif Cluster Alignment and Search Tool): Version 5.5.3 compiled on Jun  7 2023 at 14:10:13
+# MCAST (Motif Cluster Alignment and Search Tool): Version 5.5.3 compiled on Jun  9 2023 at 08:15:14
 # The format of this file is described at https://meme-suite.org/meme/doc/mcast-output-format.html.
 # mcast --oc results/mcast5 --verbosity 1 --motif-pthresh 0.01 --psp /Users/t.bailey/meme_git/meme/tests/fimo/GCN4_YPD.wig --prior-dist /Users/t.bailey/meme_git/meme/tests/fimo/prior.dist.txt /Users/t.bailey/meme_git/meme/tests/fimo/GCN4.meme.txt /Users/t.bailey/meme_git/meme/tests/fimo/GCN4_YPD.fasta

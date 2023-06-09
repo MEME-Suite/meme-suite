@@ -1,4 +1,4 @@
-<dreme version="5.5.3" release="Wed Apr 12 11:17:02 2023 -0700">
+<dreme version="5.5.3" release="Fri Jun 9 08:12:01 2023 -0700">
   <model>
     <command_line>dreme -oc dreme_example_output_files -png -p Klf1.fna</command_line>
     <positives name="Klf1" count="904" file="Klf1.fna" last_mod_date="Mon Aug 16 16:20:49 PDT 2021" />
@@ -27,7 +27,7 @@
     <add_pv_thresh>0.01</add_pv_thresh>
     <seed>1</seed>
     <host>Timothys-iMac.local</host>
-    <when>Fri Jun 09 07:44:50 PDT 2023</when>
+    <when>Fri Jun 09 08:18:41 PDT 2023</when>
   </model>
   <motifs>
     <motif id="m01" alt="DREME-1" seq="CCMCRCCC" length="8" nsites="454" p="350" n="40" pvalue="4.9e-078" evalue="2.1e-073" unerased_evalue="2.1e-073">
@@ -228,5 +228,5 @@
       <match seq="ACACGC" p="47" n="26" pvalue="8.2e-003" evalue="3.3e+002"/>
     </motif>
   </motifs>
-  <run_time cpu="381.40" real="393.57" stop="evalue"/>
+  <run_time cpu="416.15" real="433.08" stop="evalue"/>
 </dreme>
