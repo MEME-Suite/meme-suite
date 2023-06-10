@@ -502,7 +502,7 @@ static int gc_compare(
   const SCORE *s1 = (const SCORE *) v1;
   const SCORE *s2 = (const SCORE *) v2;
   double diff = s2->gc - s1->gc;
-  if (diff == 0) diff = (double) (s1->serial_no - s2->serial_no);
+  if (diff == 0) diff = s1->serial_no - s2->serial_no;
   return ((diff > 0) ? -1 : ( (diff < 0) ? 1 : 0) );
 } /* gc_compare */
 
@@ -790,8 +790,7 @@ static EVD_SET fitexp(
   score_set.scores = NULL;
   for (i=valid_n=0; i<n; i++, scores++) {
     // Span is too long if no room for extending match on each end.
-    if ( (scores->t - scores->span) < 2*score_set.max_gap) 
-      continue;        // Sequence too short; skip.
+    if ((scores->t - scores->span) < 2*score_set.max_gap) continue;	// Sequence too short; skip.
     if (valid_n % BLKSIZ == 0) {  /* make space in scores */
       mm_resize(score_set.scores, valid_n + BLKSIZ, SCORE);
     }
@@ -2162,7 +2161,6 @@ int main(int argc, char **argv)
     maxiter2,   /* maximum iterations for N-R */
     EPS1,       /* error tolerance for ML */
     EPS2,       /* error tolerance for N-R */
-    //maxscores,
     size,       /* size of length ranges */
     min_scores, // minimum number of scores per group
     lspan       /* minimum length ratio/group */

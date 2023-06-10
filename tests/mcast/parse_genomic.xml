@@ -26,9 +26,9 @@
 <e-value-parameters>
 <distribution>exponential</distribution>
 <status>Distribution estimated successfully.</status>
-<mu1>1.76</mu1>
+<mu1>1.77</mu1>
 <mu2>12.2</mu2>
-<sigma2>0.0764</sigma2>
+<sigma2>2.03</sigma2>
 <c>1</c>
 <num-scores-used>1000</num-scores-used>
 <num-matches>74</num-matches>

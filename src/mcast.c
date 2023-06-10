@@ -583,6 +583,7 @@ static void build_hmm_from_motifs(
 static double purge_match_heap(HEAP *match_heap) {
 
   // How many matches do we need to delete?
+fprintf(stderr, "Size of heap: %d\n", get_num_nodes(match_heap));
   int num_matches_to_delete = get_num_nodes(match_heap) / 2;
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
@@ -693,6 +694,7 @@ bool calc_init_distr(
  * Returns a double indicating the minimum p-value discarded
  **************************************************************************/
 static double mcast_read_and_score(
+  double *serial_no,			// for sorting scores
   HEAP *mcast_match_heap,		// Store for mcast matches
   SCORE_SET *score_set,			// Set of scores.
   EVD_SET *initial_evd_set,		// Initial EVD set.
@@ -710,7 +712,6 @@ static double mcast_read_and_score(
   int start_pos = 0;			// Search from here.
   double min_pvalue_discarded = 1.0;	// Threshold of scores to retain.
   bool got_init_evd = initial_evd_set->n > 0;	// Have initial distribution?
-  int serial_no = 0;			// for sorting scores
 
   // Allocate memory.
   // Note these are GLOBALS decared in mhmmscan.c however 
@@ -822,8 +823,6 @@ static double mcast_read_and_score(
       // If this match starts at the beginning, then it's part of a
       // longer match from the previous matrix.  Skip it.  
       if (get_start_match(partial_match) == start_pos) {
-        // fprintf(stderr, "Skipping match at position %d.\n", start_pos);
-
         // Change the starting position so that next call to find_next_match
         // will start to right of last match.
         start_pos = get_end_match(partial_match) + 1;
@@ -863,6 +862,7 @@ static double mcast_read_and_score(
           }
         }
 
+        // Compute GC-content around match.
         const int GC_WIN_SIZE = 500;        // Size of GC window left and right of match.
         int start = MAX(0, get_start_match(partial_match)-GC_WIN_SIZE);
         int end = MIN(get_seq_length(sequence)-1, get_end_match(partial_match)+GC_WIN_SIZE);
@@ -878,7 +878,7 @@ static double mcast_read_and_score(
           if (length > score_set->max_t) {
             score_set->max_t = length;
           }
-          score_set->scores[score_index].serial_no = serial_no++; 
+          score_set->scores[score_index].serial_no = (*serial_no)++; 
         }
       }
 
@@ -887,7 +887,7 @@ static double mcast_read_and_score(
        * descriptions of low-scoring sequences not to be stored.  The
        * distribution will be recomputed using all scores when all
        * sequences have been read.  */
-      if (score_set->n >= score_set->max_scores_saved && got_init_evd == false) {
+      if (mcast_match_heap && score_set->n >= score_set->max_scores_saved && got_init_evd == false) {
         fputs("Initial distribution calculation\n", stderr);
         got_init_evd = calc_init_distr(
           score_set,
@@ -904,7 +904,8 @@ static double mcast_read_and_score(
         pvalue = evd_set_pvalue(viterbi_score, gc, 1, *initial_evd_set);
       }
 
-      if (pvalue < min_pvalue_discarded || isnan(pvalue)) {
+      // Save match.
+      if (mcast_match_heap && (pvalue < min_pvalue_discarded || isnan(pvalue))) {
         char* raw_seq = get_raw_sequence(sequence);
         long seq_offset =  get_seq_offset(sequence);
         MCAST_MATCH_T *mcast_match = allocate_mcast_match();
@@ -1000,8 +1001,8 @@ static double mcast_read_and_score(
           get_num_nodes(mcast_match_heap),
           options->progress_every
         );
-      }
-    }
+      } // save match
+    } // find all matches
 
     // Does the input file contain more of this sequence?
     if (!is_complete_seq) {
@@ -1056,7 +1057,7 @@ static double mcast_read_and_score(
       *num_seqs, 
       num_segments, 
       num_matches,
-      get_num_nodes(mcast_match_heap),
+      mcast_match_heap ? get_num_nodes(mcast_match_heap) : 0,
       options->progress_every
     );
   }
@@ -1293,13 +1294,13 @@ static void mcast_print_results(
 } // mcast_print_results
 
 /**************************************************************************
-* Generate random sequences and score them.
+* Generate random sequences and score them and compute the distribution.
 *
 * Generates sequences until enough matches are found
 * so that the standard error of mu1 will be 3% (std err = 100 * 1/sqrt(n))
 * in each of 100 bins or the maximum database size is reached.
 ***************************************************************************/
-SCORE_SET *mcast_generate_synth_seq(
+EVD_SET mcast_generate_synth_seq(
   SCORE_SET *score_set, 		// Set of scores.
   DATA_BLOCK_READER_T *psp_reader,	// psp_reader for default prior
   MHMM_T *log_hmm,
@@ -1319,9 +1320,9 @@ SCORE_SET *mcast_generate_synth_seq(
   int found = 0;		// Matches found.
   double min_gc, max_gc;	// Min and Max observed GC-contents.
   ARRAY_T *background_for_gc;	// 0-order Markov model
-  EVD_SET synth_init_evd_set;	// Holds initial EVD set.
-  synth_init_evd_set.n = 0;	// Flag as empty.
-  synth_init_evd_set.evds = NULL;// Flag as empty.
+  EVD_SET synth_evd_set;	// EVD set.
+  synth_evd_set.n = 0;		// Flag as empty.
+  synth_evd_set.evds = NULL;	// Flag as empty.
 
   // Get the minimum and maximum GC-contents of match regions.
   min_gc = 1;
@@ -1356,16 +1357,6 @@ SCORE_SET *mcast_generate_synth_seq(
   char *synth_seq_filename = make_path_to_file(mcast_options->output_dirname, "synth-seq.fa");
   FILE *synth_seq_file = NULL;
 
-  // Create a heap for storing matches.
-  HEAP *synth_match_heap = create_heap(
-    100000, // Max stored scores
-    compare_mcast_matches,
-    copy_mcast_match,
-    free_mcast_match,
-    NULL,
-    print_mcast_match
-  );
-
   // Set up for computing score distribution.
   synth_score_set = set_up_score_set(
     scan_options->motif_pthresh, 
@@ -1383,6 +1374,7 @@ SCORE_SET *mcast_generate_synth_seq(
   int round = 1;
   double min_rounds = 100;
   double max_rounds = maxbp/seqlen;
+  double serial_no = 0;
   while (round <= max_rounds) {
 
     // Create file for recording random sequences.
@@ -1425,9 +1417,10 @@ SCORE_SET *mcast_generate_synth_seq(
     );
     unlink(synth_seq_filename);	// Delete the random sequence file.
     double min_pvalue_discarded = mcast_read_and_score(
-      synth_match_heap,
+      &serial_no,
+      NULL,			// no heap needed for matches
       synth_score_set,
-      &synth_init_evd_set,
+      &synth_evd_set,
       synth_fasta_reader,
       psp_reader,
       true,			// use default prior
@@ -1467,9 +1460,6 @@ SCORE_SET *mcast_generate_synth_seq(
     ++round;
   } // Generate random scores.
 
-  myfree(synth_seq_filename);
-  destroy_heap(synth_match_heap);
-
   if (verbosity >= NORMAL_VERBOSE) {
     fprintf(
       stderr, 
@@ -1479,12 +1469,19 @@ SCORE_SET *mcast_generate_synth_seq(
     );
   }
 
-  // Clean initial EVD set if one was created.
-  if (synth_init_evd_set.n > 0) {
-    myfree(synth_init_evd_set.evds);
-  }
+  // Get the GC-binned distribution using the random sequence scores.
+  synth_evd_set = calc_distr(
+    *synth_score_set,		// Set of scores
+    D_EXP,			// Exponential score distribution
+    false			// No effect with D_EXP
+  );
 
-  return (found >= want) ? synth_score_set : NULL;
+  // Free stuff.
+  myfree(synth_seq_filename);
+  myfree(synth_score_set->scores);
+  myfree(synth_score_set);
+
+  return synth_evd_set;
 } // mcast_generate_synth_seq
 
 /******************************************************************************
@@ -1515,7 +1512,6 @@ static void mcast(
   evd_set.n = 0;			// Flag as empty.
   evd_set.evds = NULL;			// Flag as empty.
   SCORE_SET *score_set = NULL;		// Set of scores for computing distribution.
-  SCORE_SET *synth_score_set = NULL;	// Synthetic sequence scores.
   int num_seqs;				// Number of sequences processed. 
 
   // Set the mhmmscan options from the mcast options
@@ -1653,7 +1649,9 @@ static void mcast(
   //
   // Read and score the real sequences using the MCAST algorithm.
   //
+  double serial_no = 0;
   double min_pvalue_discarded = mcast_read_and_score(
+    &serial_no,
     mcast_match_heap,
     score_set,
     &evd_set,
@@ -1678,7 +1676,7 @@ static void mcast(
 
   // If there were any matches, compute their p-, E- and q-values.
   if (num_matches > 0) {
-    synth_score_set = mcast_generate_synth_seq(
+    evd_set = mcast_generate_synth_seq(
       score_set,
       psp_reader,
       log_hmm,
@@ -1687,14 +1685,7 @@ static void mcast(
       &scan_options,
       &prng
     );
-    if (synth_score_set) {
-      // Get the GC-binned distribution using the random sequence scores.
-      //evd_set = calculate_statistics(&scan_options, synth_score_set);
-      evd_set = calc_distr(
-	*synth_score_set,	// Set of scores
-	D_EXP,			// Exponential score distribution
-	false			// No effect with D_EXP
-      );
+    if (evd_set.n > 0) {
       // p-value multiplier for E-value.
       evd_set.N = score_set->num_scores_seen;
       // Get the p-, E- and q-values.
@@ -1765,10 +1756,6 @@ static void mcast(
   myfree(mcast_matches);
   myfree(score_set->scores);
   myfree(score_set);
-  if (synth_score_set) {
-    myfree(synth_score_set->scores);
-    myfree(synth_score_set);
-  }
   myfree(evd_set.evds);
   free_mhmm(log_hmm);
   cleanup_mhmmscan_options(&scan_options);

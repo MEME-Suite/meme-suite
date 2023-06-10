@@ -61,7 +61,7 @@ typedef struct score {
   bool ok_span;				// Span not too long?
   double pv;				/* p-value of score */
   char *id;				/* optional string identifier */
-  int serial_no;			// for sorting
+  double serial_no;			// for sorting
 } SCORE;
 
 /* set of score and length from a similarity search */
