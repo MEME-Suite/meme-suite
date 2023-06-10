@@ -839,38 +839,6 @@ clusterid CDATA #IMPLIED
 </multi-pattern-scan>
 <multi-pattern-scan score="7.57041" pvalue="0.045604">
 <pattern accession="M07938_2.00" name="M07938_2.00">
-<scanned-sequence accession="chr1:376833-377393" name="chr1:376833-377393">
-<matched-element start="446" stop="432" pvalue="0.00048701">
-<sequence>CGCGGCGCTCAGCAC</sequence>
-</matched-element>
-</scanned-sequence>
-</pattern>
-<pattern accession="M08096_2.00" name="M08096_2.00">
-<scanned-sequence accession="chr1:376833-377393" name="chr1:376833-377393">
-<matched-element start="460" stop="450" pvalue="9.4721e-05">
-<sequence>CGAGGAGGGAG</sequence>
-</matched-element>
-</scanned-sequence>
-</pattern>
-<pattern accession="M07938_2.00" name="M07938_2.00">
-<scanned-sequence accession="chr1:376833-377393" name="chr1:376833-377393">
-<matched-element start="462" stop="476" pvalue="0.00012005">
-<sequence>CGCGCACGCGCGGTC</sequence>
-</matched-element>
-</scanned-sequence>
-</pattern>
-<pattern accession="M07938_2.00" name="M07938_2.00">
-<scanned-sequence accession="chr1:376833-377393" name="chr1:376833-377393">
-<matched-element start="481" stop="495" pvalue="0.00071318">
-<sequence>CGGCGAGGAGCCGGT</sequence>
-</matched-element>
-</scanned-sequence>
-</pattern>
-<mem:match cluster-id="cluster-7" seq-name="chr1:376833-377393" start="432" stop="495" evalue="0.63846" qvalue="0.10641">CGCGGCGCTCAGCACGGACGAGGAGGGAGCCGCGCACGCGCGGTCGGCTCGGCGAGGAGCCGGT
-</mem:match>
-</multi-pattern-scan>
-<multi-pattern-scan score="7.57041" pvalue="0.045604">
-<pattern accession="M07938_2.00" name="M07938_2.00">
 <scanned-sequence accession="chr1:605069-605965" name="chr1:605069-605965">
 <matched-element start="402" stop="388" pvalue="0.00048701">
 <sequence>CGCGGCGCTCAGCAC</sequence>
@@ -899,6 +867,38 @@ clusterid CDATA #IMPLIED
 </scanned-sequence>
 </pattern>
 <mem:match cluster-id="cluster-9" seq-name="chr1:605069-605965" start="388" stop="451" evalue="0.63846" qvalue="0.10641">CGCGGCGCTCAGCACGGACGAGGAGGGAGCCGCGCACGCGCGGTCGGCTCGGCGAGGAGCCGGT
+</mem:match>
+</multi-pattern-scan>
+<multi-pattern-scan score="7.57041" pvalue="0.045604">
+<pattern accession="M07938_2.00" name="M07938_2.00">
+<scanned-sequence accession="chr1:376833-377393" name="chr1:376833-377393">
+<matched-element start="446" stop="432" pvalue="0.00048701">
+<sequence>CGCGGCGCTCAGCAC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="M08096_2.00" name="M08096_2.00">
+<scanned-sequence accession="chr1:376833-377393" name="chr1:376833-377393">
+<matched-element start="460" stop="450" pvalue="9.4721e-05">
+<sequence>CGAGGAGGGAG</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="M07938_2.00" name="M07938_2.00">
+<scanned-sequence accession="chr1:376833-377393" name="chr1:376833-377393">
+<matched-element start="462" stop="476" pvalue="0.00012005">
+<sequence>CGCGCACGCGCGGTC</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<pattern accession="M07938_2.00" name="M07938_2.00">
+<scanned-sequence accession="chr1:376833-377393" name="chr1:376833-377393">
+<matched-element start="481" stop="495" pvalue="0.00071318">
+<sequence>CGGCGAGGAGCCGGT</sequence>
+</matched-element>
+</scanned-sequence>
+</pattern>
+<mem:match cluster-id="cluster-7" seq-name="chr1:376833-377393" start="432" stop="495" evalue="0.63846" qvalue="0.10641">CGCGGCGCTCAGCACGGACGAGGAGGGAGCCGCGCACGCGCGGTCGGCTCGGCGAGGAGCCGGT
 </mem:match>
 </multi-pattern-scan>
 <multi-pattern-scan score="5.25737" pvalue="0.24146">

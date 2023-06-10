@@ -227,7 +227,9 @@ if (&is_comprehensive()) {
 	  ignore => [
 	    'data:(version|revision|release|cmd|runtime)',
 	    'data:motif_dbs@1:file',
-	    'data:sequence_dbs@1:file'
+	    'data:sequence_dbs@1:file',
+	    'data:sequence_dbs@1:psp_file',
+	    'data:sequence_dbs@1:dist_file'
 	  ]
 	}
       ],

@@ -170,6 +170,18 @@ int compare_mcast_match_pvalues(const void *param1, const void *param2) {
   else if (match1->pvalue < match2->pvalue) {
     return -1;
   }
+  else if (match1->score < match2->score) {
+    return 1;
+  }
+  else if (match1->score > match2->score) {
+    return -1;
+  }
+  else if (match1->gc < match2->gc) {
+    return 1;
+  }
+  else if (match1->gc > match2->gc) {
+    return -1;
+  } 
   else {
     return 0;
   }
