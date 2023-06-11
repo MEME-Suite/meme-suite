@@ -20,6 +20,8 @@ DATAFILES = \
 	GCN4_YPD-genomic.psp \
 	GCN4_YPD.fasta \
 	GCN4_YPD.psp \
+	GCN4_YPD.wig \
+	Klf1-200-100.fa \
 	MCM1.meme.html \
 	Makefile \
 	Makefile.am \
@@ -30,6 +32,7 @@ DATAFILES = \
 	fimo-priors.tsv \
 	fimo.tsv \
 	fimo.xml \
+	fimo5.tsv \
 	prior.dist.txt \
 	spiked.fasta
 EXTRA_DIST = $(DATAFILES)

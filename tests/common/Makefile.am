@@ -45,6 +45,8 @@ DATAFILES = \
 	lipo.meme.html \
 	lipo.meme.old.html \
 	lipo-test.fasta \
+	mcast_motifs.meme \
+	mcast_seqs.fa \
 	MCM1.fasta \
 	mini-drosoph.s \
 	non-uniform.bg \

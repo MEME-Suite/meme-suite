@@ -12,5 +12,7 @@ DATAFILES = \
 	meme-chip_dna_with_covalent.html \
 	meme-chip_dna_with_covalent_combined.meme \
 	meme-chip_dna_with_covalent_summary.tsv \
+	meme-chip_fimo.tsv \
+	meme-chip_streme_sites.tsv \
 	summary.tsv
 EXTRA_DIST = $(DATAFILES)
