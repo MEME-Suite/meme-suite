@@ -17,7 +17,7 @@ var is_index_html = 0;
 // same as the SOURCE_URL.
 async function get_job_queue_status() {
 
-  if ("@SITE_URL@" == "@SOURCE_URL@") {
+  if ("@SITE_URL@" == "@SOURCE_URL@/meme") {
     const response = await fetch("@SOURCE_URL@/meme-software/job-queue.json");
     if (!response.ok) {
       const message = `Unable to read job queue status: ${response.status}`;
