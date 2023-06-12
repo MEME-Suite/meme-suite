@@ -1,6 +1,6 @@
 #### MEME SUITE NEWS
 <p><hr></p>
-* [June, 2023] Release 5.5.3 MEME Suite
+* [June 15, 2023] Release 5.5.3 MEME Suite
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
