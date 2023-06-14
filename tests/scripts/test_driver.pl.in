@@ -22,10 +22,8 @@ eval {
   $cores = $cpu->count;
 };
 # Docker?
-if ($cores == 1) {
-  eval {
-    $cores = `nproc` + 0;
-  }
+if (-e "/.dockerenv") {
+  $cores = `nproc` + 0;
 }
 #print "CORES $cores\n";
 

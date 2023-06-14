@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.5.3" release="Fri Jun 9 08:12:01 2023 -0700">
+<MEME version="5.5.3" release="Sat Jun 10 16:19:38 2023 -0700">
 <training_set primary_sequences="common/psp_test.s" primary_count="17" primary_positions="11915" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -219,7 +219,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/psp_test.s -oc results/meme50 -psp common/psp_test.psp -minsites 5 -dna -revcomp -minw 7 -maxw 12 -nostatus -searchsize 0 -mpi </command_line>
+<command_line>meme -p 4 common/psp_test.s -oc results/meme50 -psp common/psp_test.psp -minsites 5 -dna -revcomp -minw 7 -maxw 12 -nostatus -searchsize 0 </command_line>
 <host>Timothys-iMac.local</host>
 <type>zoops</type>
 <nmotifs>1</nmotifs>
@@ -263,7 +263,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GCTTATGTAA" alt="MEME-1" width="10" sites="16" ic="13.8" re="13.2" llr="146" p_value="1.3e-045" e_value="2.8e+006" bayes_threshold="10.035" elapsed_time="1.355425">
+<motif id="motif_1" name="GCTTATGTAA" alt="MEME-1" width="10" sites="16" ic="13.8" re="13.2" llr="146" p_value="1.3e-045" e_value="2.8e+006" bayes_threshold="10.035" elapsed_time="0.931482">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

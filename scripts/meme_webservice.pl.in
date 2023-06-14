@@ -30,7 +30,7 @@ meme_webservice [options] <sequences>
     -norevcomp                Restrict sites to only given strand.
     -pal                      Only find palindromes.
     -shuffle                  Shuffle the input sequences to destroy any
-                               existing patterns.
+                                existing patterns.
     -help                     Show this brief help message.
 
 =cut
@@ -49,6 +49,26 @@ use Globals;
 my $bin_dir = '@BINDIR@';
 my $dbdir = '@MEMEDB@';
 my $libexec_dir = '@LIBEXECDIR@';
+my $mpi_nprocs = @mpi_nprocs@;
+# Use all available cores for MEME unless configured with --with-mpi-nprocs=n.
+if ($mpi_nprocs == 0) {
+  # Docker?
+  if (-e "/.dockerenv") {
+    $mpi_nprocs = `nproc` + 0;
+  } else {
+    # macOS or Linux?
+    eval {
+      require Sys::Info;
+      my $info = Sys::Info->new;
+      my $cpu = $info->device(CPU => ());
+      $mpi_nprocs = $cpu->count;
+    };
+  }
+} 
+if ($mpi_nprocs == 0) {
+  $mpi_nprocs = 1;		# default
+}
+#print "CORES $mpi_nprocs\n";
 # required parameters
 my $in_seqs;
 # option defaults
@@ -212,6 +232,7 @@ if ($alphabet->has_complement()) {
 push(@meme_args, '-bfile', $bfile) if (defined($bfile));
 push(@meme_args, '-markov_order', $markov_order) if (defined($markov_order));
 push(@meme_args, '-psp', 'priors.psp') if (defined($negfile) && $objfun eq "classic");
+push(@meme_args, '-p', $mpi_nprocs) if ($mpi_nprocs > 1);
 $status->run(PROG => 'meme', BIN => $bin_dir, ARGS => \@meme_args, TIMEOUT => 0);
 # Run MAST
 my @mast_args = ('meme.xml', $sequences, '-oc', '.', '-nostatus');

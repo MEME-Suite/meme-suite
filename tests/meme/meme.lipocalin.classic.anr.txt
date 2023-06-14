@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.3 (Release date: Fri Jun 9 08:12:01 2023 -0700)
+MEME version 5.5.3 (Release date: Sat Jun 10 16:19:38 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -41,7 +41,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/lipocalin.s -oc results/meme18 -mod anr -protein -nmotifs 2 -objfun classic -minw 8 -nostatus -mpi 
+command: meme -p 4 common/lipocalin.s -oc results/meme18 -mod anr -protein -nmotifs 2 -objfun classic -minw 8 -nostatus 
 
 model:  mod=           anr    nmotifs=         2    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -222,7 +222,7 @@ letter-probability matrix: alength= 20 w= 28 nsites= 3 E= 1.5e-004
 
 
 
-Time  0.41 secs.
+Time  0.42 secs.
 
 ********************************************************************************
 
@@ -406,7 +406,7 @@ V[FP][NW]VL[AS]TD[NY]KNY[AI]I[GN]Y[NY]C[DK]Y[DH][EP]DKK[AG]H[QS][DI][FH][AV]W[IV
 
 
 
-Time  0.70 secs.
+Time  0.72 secs.
 
 ********************************************************************************
 

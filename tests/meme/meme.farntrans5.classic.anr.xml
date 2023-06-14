@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.5.3" release="Fri Jun 9 08:12:01 2023 -0700">
+<MEME version="5.5.3" release="Sat Jun 10 16:19:38 2023 -0700">
 <training_set primary_sequences="common/farntrans5.s" primary_count="5" primary_positions="1900" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="Protein" like="protein">
 <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -232,7 +232,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/farntrans5.s -oc results/meme15 -mod anr -protein -nmotifs 2 -objfun classic -minw 8 -nostatus -mpi </command_line>
+<command_line>meme -p 4 common/farntrans5.s -oc results/meme15 -mod anr -protein -nmotifs 2 -objfun classic -minw 8 -nostatus </command_line>
 <host>Timothys-iMac.local</host>
 <type>anr</type>
 <nmotifs>2</nmotifs>
@@ -292,7 +292,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GGFGGRPGKEVDLCYTYCALAALAJLGSLD" alt="MEME-1" width="30" sites="24" ic="57.4" re="51.4" llr="854" p_value="2.4e-148" e_value="2.2e-094" bayes_threshold="6.12445" elapsed_time="0.656005">
+<motif id="motif_1" name="GGFGGRPGKEVDLCYTYCALAALAJLGSLD" alt="MEME-1" width="30" sites="24" ic="57.4" re="51.4" llr="854" p_value="2.4e-148" e_value="2.2e-094" bayes_threshold="6.12445" elapsed_time="0.585022">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -2491,7 +2491,7 @@ GGFGGRPGK[EL][VAP][DH]LC[YH][TS][FY][CW][ACG][LV][AS][AS]L[AS][LI]LGSLD
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="JNKEKLLEYILSCQ" alt="MEME-2" width="14" sites="21" ic="28.1" re="26.3" llr="383" p_value="1.1e-069" e_value="6.1e-021" bayes_threshold="7.42721" elapsed_time="1.063367">
+<motif id="motif_2" name="JNKEKLLEYILSCQ" alt="MEME-2" width="14" sites="21" ic="28.1" re="26.3" llr="383" p_value="1.1e-069" e_value="6.1e-021" bayes_threshold="7.42721" elapsed_time="0.932471">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

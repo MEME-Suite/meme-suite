@@ -59,6 +59,12 @@
                 in the STREME sites TSV output and FIMO output.</li>
               </ul>
             </li>
+            <li>MEME:
+              <ul>
+                <li>Fixed command line that is printed in the results files when MEME is run with
+                the -p <np> option.</li>
+              </ul>
+            </li>
             <li>fasta-center:
               <ul>
                 <li>Added -parse-genomic-coord option, which causes fasta-center
@@ -68,6 +74,11 @@
             </li>
             <li>Web Servers:
               <ul>
+              <li>MEME webserver:
+                <ul>
+                  <li>Runs in parallel mode with maximum available cores
+                  unless configured with --with-mpi-nprocs=n where n>0.</li>
+                </ul>
               <li>FIMO webserver:
                 <ul>
                    <li>Added ability to parse genomic coordinates to "Advanced options".</li>
@@ -91,11 +102,15 @@
                   <li>Added ability to parse genomic coordinates to "Advanced options".</li>
                   <li>Added ability to specify alignment in STREME site positional distribution diagrams
                     to "STREME options".</li>
+                  <li>Runs MEME in parallel mode with maximum available cores
+                    unless configured with --with-mpi-nprocs=n where n>0.</li>
                 </ul>
               </li>
               <li>XSTREME webserver:</li>
                 <ul>
                   <li>Added ability to parse genomic coordinates to "Advanced options".</li>
+                  <li>Runs MEME in parallel mode with maximum available cores
+                    unless configured with --with-mpi-nprocs=n where n>0.</li>
                 </ul>
               </li>
               <li>BED2FASTA webserver:</li>

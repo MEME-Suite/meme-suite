@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "version": "5.5.3",
-        "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
-        "release": "Fri Jun 9 08:12:01 2023 -0700",
+        "revision": "3194a1d08a2407c3fd5a1e349a0533389910bf33",
+        "release": "Sat Jun 10 16:19:38 2023 -0700",
         "cmd": [
           "xstreme", "--p", "common/nrmix.100bp.fa", "--oc",
           "results/xstreme5", "--verbosity", "0", "--m",
@@ -25,14 +25,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.026766,
+            "time": 0.031415,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme5/background",
             "status": 0,
             "oot": false,
-            "time": 0.015816,
+            "time": 0.013119,
             "outputs": [
               {
                 "name": "Background",
@@ -44,7 +44,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/sea_out --thresh 0.05 --order 2 --bfile results/xstreme5/background --seed 0 --align center --motif-pseudo 0.01 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 1.731867,
+            "time": 1.698924,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -62,14 +62,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme5/background --seed 0 --motif-pseudo 0.01 --p common/nrmix.100bp.fa --m results/xstreme5/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.108945,
+            "time": 0.10766,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme5/combined.meme results/xstreme5/combined.meme 1> results/xstreme5/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.11075,
+            "time": 0.091404,
             "outputs": [
               {
                 "name": "Motif Alignment",

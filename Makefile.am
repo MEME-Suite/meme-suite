@@ -121,7 +121,7 @@ Dockerfile.ma_local: etc/Dockerfile.in
 	docker buildx create --use 
 	docker buildx build --push --platform linux/amd64,linux/arm64 -t tlbailey/memesuite:$(VERSION)_ma_local --build-arg CACHEBUST="`date`" -f $@ .
 
-# Create development multiple architecture Docker image in tlbailey/memesuite repository.
+# Create development multiple architecture Docker image in tlbailey/memesuite repository using remote tar file.
 # Tag is $(VERSION)_ma_devel.
 # Don't delete meme-src or opal-src and include extra perl modules for testing.
 Dockerfile.ma_devel: etc/Dockerfile.in
@@ -130,11 +130,11 @@ Dockerfile.ma_devel: etc/Dockerfile.in
 	docker buildx create --use 
 	docker buildx build --push --platform linux/amd64,linux/arm64 -t tlbailey/memesuite:$(VERSION)_ma_devel --build-arg CACHEBUST="`date`" -f $@ .
 
-# Create final multiple architecture Docker image and push to tlbailey/memesuite repository.
+# Create final multiple architecture Docker image in the tlbailey/memesuite repository using remote tar file.
 # Tag is $(VERSION).
 # After testing, push it to the hub in memesuite/memesuite and tag it as "latest".
-# docker buildx imagetools create --tag memesuite/memesuite:5.5.2 tlbailey/memesuite:5.5.2
-# docker buildx imagetools create --tag memesuite/memesuite:latest memesuite/memesuite:5.5.2
+# docker buildx imagetools create --tag memesuite/memesuite:5.5.3 tlbailey/memesuite:5.5.3
+# docker buildx imagetools create --tag memesuite/memesuite:latest memesuite/memesuite:5.5.3
 Dockerfile: etc/Dockerfile.in
 	scripts/simplepp < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@

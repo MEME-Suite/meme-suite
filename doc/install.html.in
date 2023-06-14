@@ -1119,6 +1119,11 @@
         <td>Path of found mpicc</td>
       </tr>
       <tr>
+        <td><span class="popt">--with-mpi-nprocs=</span>&#8203;<span class="pdat">nprocs</span></td>
+        <td>Set the number of parallel processors for MEME running on a web server.</td>
+        <td>MEME will run on all available processors.</td>
+      </tr>
+      <tr>
         <td><span class="popt">--with-perl=</span>&#8203;<span class="pdat">path to perl binary</span></td>
         <td>Set location of Perl interpreter.</td>
         <td>As found in PATH</td>
