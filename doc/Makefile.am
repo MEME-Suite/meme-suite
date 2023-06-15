@@ -72,6 +72,7 @@ NORMAL_FILES = \
   dust.html \
   elm2meme.html \
   fasta-center.html \
+	fasta-coordinates-format.html \
   fasta-dinucleotide-shuffle.html \
   fasta-fetch.html \
   fasta-format.html \
