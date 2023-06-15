@@ -794,9 +794,9 @@ MY_ARG_WITH(
 # set the number of parallel processors available for mpi.
 MY_ARG_WITH(
     mpi-nprocs,
-    [Set the number of parallel processors available for MPI jobs.],
-    [1],
-    [1])
+    [Set the number of parallel processors for MEME running on a web server. If not specified, MEME will be run on all available processors.],
+    [0],
+    [0])
 
 AM_CONDITIONAL(METAMEME_EXTERNAL, test ["$CONVERT" != "" -a "$DOT" != ""])
 CFLAGS="$CFLAGS $DEBUG_FLAGS $OPT_FLAGS"

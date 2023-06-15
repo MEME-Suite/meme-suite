@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.5.3" release="Fri Jun 9 08:12:01 2023 -0700">
+<MEME version="5.5.3" release="Sat Jun 10 16:19:38 2023 -0700">
 <training_set primary_sequences="common/INO_up800.s" primary_count="7" primary_positions="5600" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -209,7 +209,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme common/INO_up800.s -oc results/meme11 -mod zoops -dna -revcomp -bfile common/yeast.nc.6.freq -nmotifs 2 -objfun classic -minw 8 -nostatus -mpi </command_line>
+<command_line>meme -p 4 common/INO_up800.s -oc results/meme11 -mod zoops -dna -revcomp -bfile common/yeast.nc.6.freq -nmotifs 2 -objfun classic -minw 8 -nostatus </command_line>
 <host>Timothys-iMac.local</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -253,7 +253,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="GSKGCATGTGAAA" alt="MEME-1" width="13" sites="7" ic="19.7" re="20.7" llr="101" p_value="7.7e-024" e_value="1.9e-001" bayes_threshold="9.62022" elapsed_time="0.844495">
+<motif id="motif_1" name="GSKGCATGTGAAA" alt="MEME-1" width="13" sites="7" ic="19.7" re="20.7" llr="101" p_value="7.7e-024" e_value="1.9e-001" bayes_threshold="9.62022" elapsed_time="0.786414">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -557,7 +557,7 @@ G[CG][GT][GC]CATGTGAA[AG]
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="TTGACWCYTGCYCWG" alt="MEME-2" width="15" sites="7" ic="19.0" re="20.3" llr="99" p_value="2.3e-021" e_value="5.4e+001" bayes_threshold="9.61655" elapsed_time="1.499796">
+<motif id="motif_2" name="TTGACWCYTGCYCWG" alt="MEME-2" width="15" sites="7" ic="19.0" re="20.3" llr="99" p_value="2.3e-021" e_value="5.4e+001" bayes_threshold="9.61655" elapsed_time="1.443546">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

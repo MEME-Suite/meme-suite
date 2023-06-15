@@ -85,6 +85,11 @@ int exec_parallel(
 ) {
   int i;
 
+  // See if we already have processed -p <np> argument.
+  if (strcmp(argv[argc-1], "-mpi") == 0) {
+    return(0);
+  }
+
   // Get the real path to the current executable.
   char *resolved_path = get_exe_path(argv[0]);
   // don't use printf here!
@@ -97,17 +102,16 @@ int exec_parallel(
   char *np = NULL;
   int iargs = 0;
   for (i=0; i<argc; i++) {
-    // Scan for -p and remove from args, and save np. 
+    // Scan for -p and save np. 
     // If more than one -p given, last one counts.
     if (strcmp(argv[i], "-p") == 0) {
-      if (++i == argc) die("Illegal use of `-p <np>': missing number of processors\n");
-      np = argv[i];                     // set number of processes
-    } else {
-      args[iargs++] = argv[i];          // add arguments (other than -p <np>) to MPI run args
+      if (i == argc-1) die("Illegal use of `-p <np>': missing number of processors\n");
+      np = argv[i+1];			// set number of processes
     }
+    args[iargs++] = argv[i];		// add arguments to MPI run args
   }
   //fputs("np is: ", stderr); fputs(np, stderr); fputs("\n", stderr); 
- 
+
   if (np != NULL) {
     // Check -p <np>
     int i_np;
@@ -136,10 +140,10 @@ int exec_parallel(
       args = (char **) realloc(args, (new_iargs+1+1) * sizeof(char *));
       // add the -mpi argument to the end of the commands arguments
       args[iargs++] = "-mpi";
-      for (i=iargs-1; i >= 0; i--) args[n+i] = args[i]; // shift n places to the right
-      args[n] = resolved_path;                          // put real path to parallel program here
-      for (i=0; i < n; i++) args[i] = mpi_args[i];      // put in mpi_cmd arguments
-      args[iargs+n] = NULL;                           // required by execvp
+      for (i=iargs-1; i >= 0; i--) args[n+i] = args[i];	// shift n places to the right
+      args[n] = resolved_path;				// put real path to parallel program here
+      for (i=0; i < n; i++) args[i] = mpi_args[i];	// put in mpi_cmd arguments
+      args[iargs+n] = NULL;				// required by execvp
       //for(i=0;i<new_iargs;i++){fputs(args[i], stderr); fputs("\n", stderr);}
     }
 

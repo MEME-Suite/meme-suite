@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.3 (Release date: Fri Jun 9 08:12:01 2023 -0700)
+MEME version 5.5.3 (Release date: Sat Jun 10 16:19:38 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -55,7 +55,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/adh.s -oc results/meme4 -mod oops -protein -nmotifs 2 -objfun classic -minw 8 -nostatus -mpi 
+command: meme -p 4 common/adh.s -oc results/meme4 -mod oops -protein -nmotifs 2 -objfun classic -minw 8 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -312,7 +312,7 @@ GKV[AV][LI][VI]TG[AG][AGS]SG[IL]GKA[TIL]AKX[LF]
 
 
 
-Time  0.91 secs.
+Time  0.73 secs.
 
 ********************************************************************************
 
@@ -563,7 +563,7 @@ X[GP]XPGX[SA]AYSASK[AF][AG][VL]XG[LF][TS][ER]SL[AR]X[ED]LAP
 
 
 
-Time  1.81 secs.
+Time  1.42 secs.
 
 ********************************************************************************
 

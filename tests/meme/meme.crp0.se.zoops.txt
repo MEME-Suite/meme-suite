@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.3 (Release date: Fri Jun 9 08:12:01 2023 -0700)
+MEME version 5.5.3 (Release date: Sat Jun 10 16:19:38 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -47,7 +47,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -minsites 3 -maxsites 17 common/crp0.s -oc results/meme29 -mod zoops -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus -mpi 
+command: meme -p 4 -minsites 3 -maxsites 17 common/crp0.s -oc results/meme29 -mod zoops -dna -revcomp -nmotifs 2 -objfun se -w 12 -hsfrac 0.6 -shuf 2 -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 objective function:           em=       Selective mHG
@@ -195,7 +195,7 @@ T[GT][TG][AG][CAT]GG[AT]A[TA]T[GT]
 
 
 
-Time  0.40 secs.
+Time  0.57 secs.
 
 ********************************************************************************
 
@@ -317,7 +317,7 @@ A[TG][GT][CT]G[TG][AG]A[GT][GT][AG][GT]
 
 
 
-Time  0.61 secs.
+Time  0.82 secs.
 
 ********************************************************************************
 

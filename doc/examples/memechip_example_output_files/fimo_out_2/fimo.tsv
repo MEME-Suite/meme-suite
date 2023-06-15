@@ -229,6 +229,6 @@ NWGATAAG	MEME-2	chr4	128533140	128533147	+	11.8684	9.74e-05	0.279	TTGATAAG
 NWGATAAG	MEME-2	chr5	137731157	137731164	+	11.8684	9.74e-05	0.279	TTGATAAG
 NWGATAAG	MEME-2	chr2	152650723	152650730	+	11.8684	9.74e-05	0.279	TTGATAAG
 
-# FIMO (Find Individual Motif Occurrences): Version 5.5.3 compiled on Jun  9 2023 at 08:15:52
+# FIMO (Find Individual Motif Occurrences): Version 5.5.3 compiled on Jun 13 2023 at 11:28:05
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html.
 # fimo --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --parse-genomic-coord --motif NWGATAAG memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna

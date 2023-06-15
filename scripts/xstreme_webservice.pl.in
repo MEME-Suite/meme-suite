@@ -87,7 +87,26 @@ my $tempdir = '@TMP_DIR@';
 $tempdir = tmpdir() if ($tempdir eq '' || $tempdir =~ m/^\@TMP[_]DIR\@$/);
 my $dbdir = '@MEMEDB@';
 my $workdir = getcwd;
-my $mpi_nprocs = '@mpi_nprocs@';
+my $mpi_nprocs = @mpi_nprocs@;
+# Use all available cores for MEME unless configured with --with-mpi-nprocs=n.
+if ($mpi_nprocs == 0) {
+  # Docker?
+  if (-e "/.dockerenv") {
+    $mpi_nprocs = `nproc` + 0;
+  } else {
+    # macOS or Linux?
+    eval {
+      require Sys::Info;
+      my $info = Sys::Info->new;
+      my $cpu = $info->device(CPU => ());
+      $mpi_nprocs = $cpu->count;
+    };
+  }
+}
+if ($mpi_nprocs == 0) {
+  $mpi_nprocs = 1;              # default
+}
+#print "CORES $mpi_nprocs\n";
 
 # variables for the service invocation log
 my $log_args = stringify_args(@ARGV);

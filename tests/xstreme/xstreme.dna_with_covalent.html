@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "version": "5.5.3",
-        "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
-        "release": "Fri Jun 9 08:12:01 2023 -0700",
+        "revision": "3194a1d08a2407c3fd5a1e349a0533389910bf33",
+        "release": "Sat Jun 10 16:19:38 2023 -0700",
         "cmd": [
           "xstreme", "--p", "common/dna_with_covalent.fa", "--oc",
           "results/xstreme4", "--verbosity", "0", "--m",
@@ -27,14 +27,14 @@
             "cmd": "getsize common/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.073205,
+            "time": 0.084668,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -alph results/xstreme4/dna_with_covalent.alph -len 100 < common/dna_with_covalent.fa 1> results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.103212,
+            "time": 0.102778,
             "outputs": [
               {
                 "name": "Trimmed Primary Sequences",
@@ -46,7 +46,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme4/streme_out -alph results/xstreme4/dna_with_covalent.alph --minw 6 --maxw 15 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --evalue --nmotifs 2 --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 30.949174,
+            "time": 24.631549,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -70,7 +70,7 @@
             "cmd": "meme -oc results/xstreme4/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme4/dna_with_covalent.bg -markov_order 0 -seed 0 -alph results/xstreme4/dna_with_covalent.alph -revcomp -nmotifs 3 -p 4 -nostatus -searchsize 10000 results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 6.741081,
+            "time": 5.756214,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -88,7 +88,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/sea_disc_out --qvalue --thresh 1 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme4/meme_out/meme.xml --m results/xstreme4/streme_out/streme.xml --xalph results/xstreme4/dna_with_covalent.alph --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.168986,
+            "time": 0.153437,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -103,7 +103,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/sea_out --thresh 0.05 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme4/meme_out/meme.xml --m results/xstreme4/streme_out/streme.xml --m common/Jaspar-subset.meme --m common/dna_with_covalent.meme --xalph results/xstreme4/dna_with_covalent.alph --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.763577,
+            "time": 0.699487,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -121,14 +121,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/distr_out --pvalue --thresh 1 --hofract 0 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --motif-pseudo 0.01 --xalph results/xstreme4/dna_with_covalent.alph --p common/dna_with_covalent.fa --m results/xstreme4/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 2.961377,
+            "time": 2.68226,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme4/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc -xalph results/xstreme4/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.18157,
+            "time": 0.189543,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -146,7 +146,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme4/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc -xalph results/xstreme4/meme_out/meme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.212247,
+            "time": 0.178834,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -164,7 +164,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme4/combined.meme results/xstreme4/combined.meme 1> results/xstreme4/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.115993,
+            "time": 0.1268,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -176,7 +176,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme4/fimo_out_1 --bgfile results/xstreme4/dna_with_covalent.bg --motif 1-Sm1BCMDS results/xstreme4/streme_out/streme.xml common/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 1.092142,
+            "time": 1.094632,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -194,7 +194,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme4/fimo_out_2 --bgfile results/xstreme4/dna_with_covalent.bg --motif 2-GCWGCWGC results/xstreme4/streme_out/streme.xml common/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 1.127994,
+            "time": 0.964821,
             "outputs": [
               {
                 "name": "FIMO GFF",

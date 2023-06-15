@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.5.3" release="Fri Jun 9 08:12:01 2023 -0700">
+<MEME version="5.5.3" release="Sat Jun 10 16:19:38 2023 -0700">
 <training_set primary_sequences="common/Klf1-200-100.fa" primary_count="169" primary_positions="16900" control_sequences="--none--" control_count="0" control_positions="0">
 <alphabet name="DNA" like="dna">
 <letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -202,7 +202,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme -csites 30 common/Klf1-200-100.fa -oc results/meme8 -mod zoops -dna -revcomp -brief 0 -nmotifs 2 -objfun classic -minw 8 -nostatus -mpi </command_line>
+<command_line>meme -p 4 -csites 30 common/Klf1-200-100.fa -oc results/meme8 -mod zoops -dna -revcomp -brief 0 -nmotifs 2 -objfun classic -minw 8 -nostatus </command_line>
 <host>Timothys-iMac.local</host>
 <type>zoops</type>
 <nmotifs>2</nmotifs>
@@ -246,7 +246,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WCVCCSTGSACYTTGTTT" alt="MEME-1" width="18" sites="8" ic="18.4" re="18.4" llr="102" p_value="1.4e-039" e_value="2.4e+000" bayes_threshold="9.7075" elapsed_time="1.146478">
+<motif id="motif_1" name="WCVCCSTGSACYTTGTTT" alt="MEME-1" width="18" sites="8" ic="18.4" re="18.4" llr="102" p_value="1.4e-039" e_value="2.4e+000" bayes_threshold="9.7075" elapsed_time="1.161307">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -477,7 +477,7 @@
 <contributing_sites>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="CCAACCACCTYYCCC" alt="MEME-2" width="15" sites="4" ic="23.9" re="23.9" llr="66" p_value="8.8e-013" e_value="1.9e+004" bayes_threshold="11.6162" elapsed_time="2.002115">
+<motif id="motif_2" name="CCAACCACCTYYCCC" alt="MEME-2" width="15" sites="4" ic="23.9" re="23.9" llr="66" p_value="8.8e-013" e_value="1.9e+004" bayes_threshold="11.6162" elapsed_time="2.026181">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

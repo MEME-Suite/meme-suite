@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.3 (Release date: Fri Jun 9 08:12:01 2023 -0700)
+MEME version 5.5.3 (Release date: Sat Jun 10 16:19:38 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -42,7 +42,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/INO_up800.s -oc results/meme10 -mod oops -dna -revcomp -bfile common/yeast.nc.6.freq -nmotifs 2 -objfun classic -minw 8 -nostatus -mpi 
+command: meme -p 4 common/INO_up800.s -oc results/meme10 -mod oops -dna -revcomp -bfile common/yeast.nc.6.freq -nmotifs 2 -objfun classic -minw 8 -nostatus 
 
 model:  mod=          oops    nmotifs=         2    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -184,7 +184,7 @@ G[CG][GT][GC]CATGTGAA[AG]
 
 
 
-Time  0.65 secs.
+Time  0.64 secs.
 
 ********************************************************************************
 
@@ -312,7 +312,7 @@ TT[GC]AC[AT][CA][CT]TGC[TC]C[TA]G
 
 
 
-Time  1.21 secs.
+Time  1.16 secs.
 
 ********************************************************************************
 

@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.3 (Release date: Fri Jun 9 08:12:01 2023 -0700)
+MEME version 5.5.3 (Release date: Sat Jun 10 16:19:38 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -37,7 +37,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme common/Klf1-200.fa -oc results/meme38 -mod zoops -dna -revcomp -brief 0 -nmotifs 2 -objfun cd -maxw 30 -searchsize 40000 -norand -nostatus -mpi 
+command: meme -p 4 common/Klf1-200.fa -oc results/meme38 -mod zoops -dna -revcomp -brief 0 -nmotifs 2 -objfun cd -maxw 30 -searchsize 40000 -norand -nostatus 
 
 model:  mod=         zoops    nmotifs=         2    evt=           inf
 objective function:           em=       Central Enrichment: p-value of mean distance
@@ -143,7 +143,7 @@ letter-probability matrix: alength= 4 w= 17 nsites= 148 E= 5.1e-004
 
 
 
-Time  6.71 secs.
+Time  5.73 secs.
 
 ********************************************************************************
 
@@ -220,7 +220,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 40 E= 3.4e-001
 
 
 
-Time 13.10 secs.
+Time 10.89 secs.
 
 ********************************************************************************
 

@@ -106,6 +106,8 @@ RUN mkdir openmpi-src && \
   make install && \
   cd ..	&& \
   rm -r /openmpi-src
+# Set variable to prevent "Read -1, expected [some number], error = 1" messages from MPI.
+ENV OMPI_MCA_btl_vader_single_copy_mechanism none
 #
 # Install the MEME Suite.
 # Prevent using cache from here on.
