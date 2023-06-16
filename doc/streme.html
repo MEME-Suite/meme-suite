@@ -475,6 +475,7 @@
 	    </p>
 	  </li>
 	  <li><b>Seed Word Evaluation.</b>
+            <p>
 	      For each word of length 3 to the maximum motif width in the primary sequences, 
 	      STREME uses the tree to efficiently count the numbers of <em>exact</em> matches 
               to the word in the primary and control sequences, 
@@ -490,13 +491,16 @@
 	      the seed word from the centers of the sequences.)
 	    </p>
 	  </li> 
-	  <li><b>Motif Refinement.</b>For each word of length 3 to the maximum motif width in the primary sequences,
+	  <li><b>Motif Refinement.</b>
+            <p>
+              For each word of length 3 to the maximum motif width in the primary sequences,
               STREME uses the tree to efficiently count the numbers of <em>exact</em> matches
               to the word in the primary and control sequences,
               and computes its enrichment <i>p</i>-value using the chosen objective function.
               For each of the <code>neval</code> (default=25) most signficant words of each width,
               STREME then uses the tree to count the number of <em>approximate</em> matches
               to it, and computes its enrichment <i>p</i>-value.
+	    </p>
 	    <p>
 	      STREME converts each of the <code>nref</code> (default=4) most significant 
 	      seed words into a motif, and iteratively refines each motif, selecting the motif that
