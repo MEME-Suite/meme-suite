@@ -145,7 +145,12 @@ foreach my $dist_dir (@dist_dirs) {
   my $save_meme_bin_dir = $ENV{'MEME_BIN_DIR'};
   my $save_meme_libexec_dir = $ENV{'MEME_LIBEXEC_DIR'};
   my $bin, $scripts;
-  if ($dist_dir ne $ENV{'MEME_DIST_DIR'}) { 
+  if ($dist_dir eq "/opt/meme/bin") { 
+    # Running inside a Docker Container.
+    $bin = '';
+    $parallel = '';
+    $scripts = '';
+  } elsif ($dist_dir ne $ENV{'MEME_DIST_DIR'}) { 
     $bin = '';
     $parallel = '';
     $scripts = '';

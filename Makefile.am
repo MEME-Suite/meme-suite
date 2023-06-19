@@ -99,8 +99,15 @@ Portfile: etc/Portfile.in $(DIST_ARCHIVES)
 
 # Create development single architecture Docker image in local repository using tar file in current directory.
 # Tag is $(VERSION)_local.
-Dockerfile.local: etc/Dockerfile.in
+Dockerfile.local_devel: etc/Dockerfile.in
 	scripts/simplepp -DDEVEL -DLOCAL < etc/Dockerfile.in | \
+	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
+	docker build -t tlbailey/memesuite:$(VERSION)_local_devel --build-arg CACHEBUST="`date`" --progress plain -f $@ .
+
+# Create a final single architecture Docker image in local repository using tar file in current directory.
+# Tag is $(VERSION)_local.
+Dockerfile.local: etc/Dockerfile.in
+	scripts/simplepp -DLOCAL < etc/Dockerfile.in | \
 	  sed -e 's%@ARCHIVE_VERSION@%$(VERSION)%g' > $@
 	docker build -t tlbailey/memesuite:$(VERSION)_local --build-arg CACHEBUST="`date`" --progress plain -f $@ .
 

@@ -14,13 +14,27 @@
 
 AUTOMAKE_OPTIONS = no-dependencies
 
-all: $(BUILT_TEST_FILES) test_driver
+all: $(BUILT_TEST_FILES) test_driver docker_test_driver docker_test
 
 test_driver: test_driver.pl.in
 	$(SED) -e 's%@WHICHPERL@%$(PERL)%' \
 	       -e 's%@MYDISTDIR@%$(abs_top_srcdir)%' \
-	       -e 's%@BUILDDIR@%$(abs_top_builddir)%' \
-	       -e 's%@TESTDIR@%$(abs_top_builddir)%' $< > $@
+	       -e 's%@BUILDDIR@%$(abs_top_builddir)%' $< > $@
+	chmod +x $@
+
+docker_test_driver: docker_test_driver.pl.in
+	$(SED) -e 's%@DOCKER_PERL@%/usr/bin/perl%' \
+	       -e 's%@DOCKER_BIN@%/opt/meme/bin%' \
+	       -e 's%@DOCKER_LIBEXEC@%/opt/meme/libexec/meme-@VERSION@%' \
+	       -e 's%@version@%$(VERSION)%' \
+	       -e 's%@DOCKER_DISTDIR@%/home/meme/meme%' \
+	       -e 's%@BUILDDIR@%$(abs_top_builddir)%' $< > $@
+	chmod +x $@
+
+docker_test: docker_test.sh.in
+	$(SED) -e 's%@DOCKER_SHELL@%/usr/bin/sh%' \
+	       -e 's%@DOCKER_BIN@%/opt/meme/bin%g' \
+	       -e 's%@DOCKER_LIBEXEC@%/opt/meme/libexec/meme-@VERSION@%' $< > $@
 	chmod +x $@
 
 if HAVE_PYTHON_3
@@ -59,6 +73,6 @@ TEST_LOG_DRIVER = $(PERL) -I $(abs_top_srcdir)/scripts $(top_builddir)/tests/scr
 
 TESTS = $(TEST_FILES) $(BUILT_TEST_FILES)
 EXTRA_DIST = $(TEST_FILES) $(OBSOLETE_TEST_FILES) \
-  test_driver.pl.in fasta-dinucleotide-shuffle.test.in
+  docker_test_driver.pl.in docker_test.sh.in test_driver.pl.in fasta-dinucleotide-shuffle.test.in
 
-CLEANFILES = test_driver $(BUILT_TEST_FILES) 
+CLEANFILES = test_driver docker_test_driver docker_test $(BUILT_TEST_FILES) 
