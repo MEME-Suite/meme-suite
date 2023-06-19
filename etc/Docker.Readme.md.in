@@ -11,20 +11,31 @@ This Docker image allows you to easily download, install and run a local copy of
 The following instructions assume you have installed Docker Desktop on your 
 local computer and it is running.
 
+## Obtaining the most recent Docker image for the MEME Suite
+
+Type the following command on your computer:
+
+``docker pull memesuite/memesuite:latest``
+
+This will download the latest Docker image for MEME Suite to your computer.
+(You can also download <b>previous</b> versions of the MEME Suite by
+appending the appropriate tag after `memesuite/memesuite`, e.g.,
+`memesuite/memesuite:5.5.2`.)
+
 ******
 ## Using the MEME Suite command line tools via Docker
 
 Type the following command on your computer:
 
-``docker run -v `pwd`:/home/meme -d memesuite/memesuite``
+``docker run -v `pwd`:/home/meme -d memesuite/memesuite:latest``
 
-This will download the latest Docker image for MEME Suite
-to your computer (if necessary) and start a container running.
+This will start a Docker container using the latest Docker image for MEME Suite
+running on your computer.
 Whatever directory (and all its subdirectories) that you run
 this command in will be accessible to the container.
-(You can also download and run <b>previous</b> versions of the MEME Suite and run Docker
+(You can also run <b>previous</b> versions of the MEME Suite by
 appending the appropriate tag after `memesuite/memesuite`, e.g.,
-`memesuite/memesuite:5.5.0`.)
+`memesuite/memesuite:5.5.2`.)
 
 To run MEME Suite commands, you can open a terminal in the container.
 First, go to Docker Desktop and select the running container by clicking on its name.
@@ -63,7 +74,7 @@ greatly reduce their running times as well.
 
 To run your own MEME Suite web server on your computer, enter the following command in a terminal:
 
-``docker run -v `pwd`:/home/meme -d -p 8080:8080 memesuite/memesuite``
+``docker run -v `pwd`:/home/meme -d -p 8080:8080 memesuite/memesuite:latest``
 
 This will run the latest MEME Suite Docker image in a Docker container on your computer.
 Allow two or three minutes for the web server to be completely initialized.
