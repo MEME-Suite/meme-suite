@@ -33,7 +33,7 @@ $usage = <<USAGE;		# usage message
 	Move the log files to the current directory, appending
 	them to files named <pgm>-log.<year>.<month>.
 	Run plot-usage to create usage figures.
-	Create usage report combining all figures in file usage-report.ps
+	Create usage report combining all figures in file usage-report.pdf
 	and copy it to report directory.
 
         Uses cp and rm if host is omitted otherwise uses scp and ssh.
@@ -219,6 +219,7 @@ sub make_report {
 \textwidth 7in
 \usepackage{graphicx}
 \newcommand{\widtha}{3in}          % rectangular figure
+\pdfsuppresswarningpagegroup=1
 
 \begin{document}
 
@@ -230,10 +231,10 @@ EOF
     $types = $rest[$i+$npgms];
 
     # set up the types of figures available
-    $runs = ($types =~ /r/) ? "\\includegraphics[width=\\widtha]{plot-usage_runs_$pgm.ps}" : "";
-    $users = ($types =~ /u/) ? "\\includegraphics[width=\\widtha]{plot-usage_users_$pgm.ps}" : "";
-    $max = ($types =~ /m/) ? "\\includegraphics[width=\\widtha]{plot-usage_max_$pgm.ps}" : "";
-    $cpu = ($types =~ /c/) ? "\\includegraphics[width=\\widtha]{plot-usage_cpu_$pgm.ps}" : "";
+    $runs = ($types =~ /r/) ? "\\includegraphics[width=\\widtha]{plot-usage_runs_$pgm.pdf}" : "";
+    $users = ($types =~ /u/) ? "\\includegraphics[width=\\widtha]{plot-usage_users_$pgm.pdf}" : "";
+    $max = ($types =~ /m/) ? "\\includegraphics[width=\\widtha]{plot-usage_max_$pgm.pdf}" : "";
+    $cpu = ($types =~ /c/) ? "\\includegraphics[width=\\widtha]{plot-usage_cpu_$pgm.pdf}" : "";
 
     $text .= << 'EOF';
 \begin{figure}
@@ -286,10 +287,10 @@ EOF
   print REP $text;
   close(REP);
 
-  print "@LIBEXECDIR@/texit $report ; cp $report.ps $rep_dir\n";
-  system("@LIBEXECDIR@/texit $report; cp $report.ps $rep_dir");
-  system("ps2pdf $report.ps; cp $report.pdf $rep_dir");
-  system("cp plot-usage*.ps $rep_dir");
+  print "@LIBEXECDIR@/texit $report ; cp $report.pdf $rep_dir\n";
+  system("@LIBEXECDIR@/texit $report; cp $report.pdf $rep_dir");
+  system("cp $report.pdf $rep_dir");
+  system("cp plot-usage*.pdf $rep_dir");
 } # make_report
  
 ################################################################################
@@ -301,7 +302,7 @@ EOF
 sub cleanup {
   local($status, $msg) = @_;
   
-  #$status = system("/bin/rm plot-usage.*.ps");
+  #$status = system("/bin/rm plot-usage.*.pdf");
   if ($status && "$msg") {print STDERR "$msg: $status\n";}
   exit($status);
 }

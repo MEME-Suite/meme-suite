@@ -165,6 +165,8 @@ UTILS = \
   plotgen \
   sd \
   $(BUILT_UTILS)
+# Add next line to test log harvesting on production server
+#$(WEBSITE_WEBUTILS) 
 
 OBSOLETE_UTILS = \
   fasta-enriched-center \
