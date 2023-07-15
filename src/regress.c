@@ -122,10 +122,11 @@ double pearson_correlation(
   double *log_pv, 		// log of Fisher transform p-value; 
 				// if NULL, just compute correlation
   bool two_tailed,		// p-value is for two-tailed test; 1-tailed otherwise
-  bool *valid_list		// true if point i is valid; ignore point i otherwise; or NULL
+  bool *valid_list 		// true if point i is valid; ignore point i otherwise; or NULL
 )
 {
   int i;
+  double x_i, y_i;
   double sx=0, sy=0, sxy=0, sxx=0, syy=0; 
   double r=0;		// correlation
   double z=0;		// Fisher transform of r
@@ -133,11 +134,13 @@ double pearson_correlation(
   int n_valid = 0;
   for (i=0; i<n; i++) {
     if (valid_list && !valid_list[i]) continue;
-    sx += x[i];
-    sy += y[i];
-    sxy += x[i]*y[i];
-    sxx += x[i]*x[i];
-    syy += y[i]*y[i];
+    x_i = x[i];
+    y_i = y[i];
+    sx += x_i;
+    sy += y_i;
+    sxy += x_i*y_i;
+    sxx += x_i*x_i;
+    syy += y_i*y_i;
     n_valid++;
   }
 
@@ -167,17 +170,24 @@ double pearson_correlation(
   // Pearson sample correlation coefficient
   double denom = (n_valid*sxx - sx*sx) * (n_valid*syy - sy*sy);
   r = denom == 0 ? 0 : (n_valid*sxy - sx*sy) / sqrt(denom);
+  // Correct for roundoff and ensure that -1 <= r <= +1.
+  RND(r, 5, r);
+  if (r > 1) r = 1;
+  if (r < -1) r = -1;
 
   if (log_pv) {
     // Estimate the significance.
     if (n_valid < 3) {
-      *log_pv = 0;		// Can't estimate on fewer than 3 points.
+      // Can't estimate on fewer than 3 points.
+      *log_pv = 0;
     } else if (r < 1) {
       z = 0.5*sqrt(n_valid-3)*log((1+r)/(1-r));
       if (two_tailed) {
-	*log_pv = log_erfc(fabs(z)/sqrt(2));	// Two-tails of normal.
+        // Two-tails of normal.
+	*log_pv = log_erfc(fabs(z)/sqrt(2));
       } else {
-	*log_pv = log(0.5) + log_erfc(z/sqrt(2));	// Right tail of normal.
+        // Right tail of normal.
+	*log_pv = log(0.5) + log_erfc(z/sqrt(2));	
       }
     } else {
       *log_pv = -DBL_MAX;		// p-value is 0

@@ -172,12 +172,14 @@
             <tr>
               <td class="popt">--tissues</td>
               <td><span class="pdat">tissues</span></td>
-              <td>A comma-separated list (no spaces) of tissue names that are the
+              <td>A comma-separated list (no spaces) of three (or more) tissue names that are the
 		sources of the histone and expression data. These names are
 		must also be the names of the subfolders where the
 		histone and expression data files are to be found by T-Gene.
 		See below under options <span class='popt'>--histone-root</span> and
 		<span class='popt'>--expression-root</span> for more information.
+                <b>Note: </b>Because the Pearson correlation coefficient is always 1, 0 or -1
+		for a pair of points, it does not make sense to use fewer than three tissues.
 	      </td>
               <td>
 		None.
@@ -245,8 +247,8 @@
 		<table border=1>
 		<tr><th rowspan=2>RNA<br>Source</th><th colspan=9>GTF field</th></tr>
 		<tr><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th></tr>
-		<tr><th>Cage</th><td>chr1</td><td>Gencode TSS</td><td>11869</td><td>11869</td><td>0</td><td>+</td><td>.</td><td>gene_id</td><td>"ENSG00000223972.3"; trlist "ENST00000456328.2,"; trbiotlist "processed_transcript,"; confidence "not_low"; gene_biotype "pseudogene"; rpm1 "0"; rpm2 "0";</td></tr>
-		<tr><th>LongPap</th><td>chrX</td><td>EpiRoad gene</td><td>99883667</td><td>99894988</td><td>0</td><td>-</td><td>.</td><td>gene_id</td><td>"ENSG00000000003.9"; transcript_id "ENSG00000000003.9";  RPKM "43.985";</td></tr>
+		<tr><th>Cage</th><td>chr1</td><td>Gencode</td><td>TSS</td><td>11869</td><td>11869</td><td>0</td><td>+</td><td>.</td><td>gene_id "ENSG00000223972.3"; trlist "ENST00000456328.2,"; trbiotlist "processed_transcript,"; confidence "not_low"; gene_biotype "pseudogene"; rpm1 "0"; rpm2 "0";</td></tr>
+		<tr><th>LongPap</th><td>chrX</td><td>EpiRoad</td><td>gene</td><td>99883667</td><td>99894988</td><td>0</td><td>-</td><td>.</td><td>gene_id "ENSG00000000003.9"; transcript_id "ENSG00000000003.9";  RPKM "43.985";</td></tr>
 		</table>
 	      </td>
               <td>None.</td>

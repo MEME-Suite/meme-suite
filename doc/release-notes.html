@@ -33,12 +33,64 @@
         </li>
         <li><b>Bug Fixes</b>
           <ul>
-	          <li></li>
+	    <li></li>
           </ul>
 	</li>
       </ul>
     </p>
 -->
+    <p>
+    <hr>
+      <b>MEME version 5.5.4 (Month Year)</b>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li>Usage Statistics: added new choice to "Authors & Citing" menu
+		that provides information about past usage of the main
+		MEME Suite production server.</li>
+          </ul>
+        </li>
+        <li><b>Documentation</b>
+          <ul>
+            <li>T-GENE:
+            <li>Changed how the Correlation <i>p</i>-value is computed.  The null
+	      scores (correlations) are now generated using a different method of randomizing
+	      the input data.  Previously, the order of the tissues for just the expression was 
+              permuted when computing a null correlation for a link.  
+              This caused problems with excessively low <i>p</i>-values being reported
+              if some of the tissues had very similar expression values for many (or all) genes.
+              Now, a null correlation for a link is computed by replacing the links expression
+	      values with the expression values for a different link.  This change generally results in
+	      a small change in the Correlation <i>p</i>-values, except when one or more tissues
+	      have very similar expression values for many (or all) genes.</li>
+            <li>Added the ability to sort the results on the <i>q</i>-values of links.</li>
+            <li>Fixed table describing GTF fields under --rna-source option.</li>
+            <li>Added check that the tissue list contains at least three tissues. There is nothing
+		to be gained using only two tissues because all of the expression-histone correlations
+		will, by definition, be equal to +1 or -1.</li>
+          </ul>
+        </li>
+        <li><b>Bug Fixes</b>
+          <ul>
+	     <li>T-GENE: 
+               <ul>
+                 <li>Fixed computation of correlation coefficient. Previously was sometimes 
+		   giving correlations above +1 or below -1 due to rounding errors. This was
+		   resulting in anomolously low correlation p-values. All correlations
+		   are now rounded to 6 significant digits. Note: This also affects AME results very slightly
+		   when using the Pearson method.</li>
+                 <li>Fixed computation of correlation p-value when many correlations have the same magnitude. 
+		   Was giving very low p-values when many correlations have the same magnitude.</li>
+		 <li>Fixed the documentation bubble for the correlation in the HTML output.</li>
+		 <li>Added check so that the permutations used for computing the Correlation p-value 
+		   are all non-identity permutations.</li>
+                 <li>Renamed "Number of Permutations" to "Maximum Number of Permutations" in HTML output.</li>
+               <ul>
+	     <li></li>
+          </ul>
+	</li>
+      </ul>
+    </p>
 
     <p>
     <hr>

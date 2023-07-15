@@ -77,7 +77,6 @@ function get_tgene_doc_text(doc_type, extra) {
 	The Pearson correlation between the expression of the 
 	TSS and the level of the histone modification at the RE_Locus
 	(or 0 if you did not provide a panel of tissues).
-	The correlation is measured after log-transforming both
 	The correlation is computed after log-transforming both
 	variables: <tt>x_new = log(x+1)</tt>.
       `);

@@ -26,6 +26,7 @@ config.log
 config.status
 configure
 Dockerfile
+Dockerfile.*
 m4
 stamp-h1
 fasta-indexer.jar
@@ -254,6 +255,8 @@ tests/scripts/*.log
 tests/scripts/*.trs
 tests/scripts/fasta-dinucleotide-shuffle.test
 tests/scripts/test_driver
+tests/scripts/docker_test
+tests/scripts/docker_test_driver
 libtool
 website/src/au/edu/uq/imb/memesuite/*/*.class
 website/src/au/edu/uq/imb/memesuite/*/*/*.class

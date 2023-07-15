@@ -695,6 +695,11 @@ MemeMenu.data = {
           "title": "Citing the MEME Suite",
           "info": "How to cite the MEME Suite or individual tools from the MEME Suite.",
           "url": "doc/cite.html"
+        }, {
+          "title": "MEME Suite Usage Statistics",
+          "info": "Data on past usage of the MEME Suite via the production server at @SOURCE_URL@.",
+          "url": "@SOURCE_URL@/meme-software/usage-reports",
+          "absolute": true
         }
       ]
     }

@@ -6,9 +6,9 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.5.3",
-        "revision": "a76944f60ce3aab11c476ed61225bf05b715ca30",
-        "release": "Fri Jun 9 08:12:01 2023 -0700",
+        "version": "5.5.4",
+        "revision": "be1989929ecae212f5524b93c506a8bd084bec30",
+        "release": "Fri Jun 16 12:19:08 2023 -0700",
         "program": "T-Gene",
         "cmd": [
           "tgene", "-oc", "results/tgene4", "-max-link-distances", "500000",
@@ -6303,7 +6303,6 @@ function get_tgene_doc_text(doc_type, extra) {
 	The Pearson correlation between the expression of the 
 	TSS and the level of the histone modification at the RE_Locus
 	(or 0 if you did not provide a panel of tissues).
-	The correlation is measured after log-transforming both
 	The correlation is computed after log-transforming both
 	variables: <tt>x_new = log(x+1)</tt>.
       `);
@@ -6691,6 +6690,7 @@ var have_tissue_panel = (data.options["tissues"] != "");
 var sort_table = {
   "regulatory_link": [
     {"name": "Closest TSS (CT)", "fn": sort_closest_tss, "priority": 1},
+    {"name": "q-value", "fn": sort_qvalue, "show": have_tissue_panel},
     {"name": "CnD p-value", "fn": sort_cnd_pvalue, "show": have_tissue_panel},
     {"name": "Correlation p-value", "fn": sort_corr_pvalue, "show": have_tissue_panel},
     {"name": "Distance p-value", "fn": sort_dist_pvalue},
@@ -7003,6 +7003,14 @@ function sort_correlation_incr(link1, link2) {
   if (diff != 0) return diff;
   return sort_cnd_pvalue(link1, link2);
 } // sort_correlation_incr
+
+// Sort by increasing qvalue, then CnD pvalue
+function sort_qvalue(link1, link2) {
+  var diff;
+  diff = link1['qvalue'] - link2['qvalue'];
+  if (diff != 0) return diff;
+  return sort_cnd_pvalue(link1, link2);
+} // sort_cnd_pvalue
 
 // Sort by increasing CnD pvalue, then correlation pvalue
 function sort_cnd_pvalue(link1, link2) {
@@ -8875,7 +8883,7 @@ table.navigation * td
 	  <td id="opt_seed"></td>
 	</tr>
 	<tr class="tissue_panel">
-	  <th>Number of Permutations</th>
+	  <th>Maximum Number of Permutations</th>
 	  <td id="opt_n_perms"></td>
 	</tr>
 	<tr class="tissue_panel">

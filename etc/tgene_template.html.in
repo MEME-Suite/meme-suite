@@ -613,7 +613,7 @@
 	  <td id="opt_seed"></td>
 	</tr>
 	<tr class="tissue_panel">
-	  <th>Number of Permutations</th>
+	  <th>Maximum Number of Permutations</th>
 	  <td id="opt_n_perms"></td>
 	</tr>
 	<tr class="tissue_panel">
