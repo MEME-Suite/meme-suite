@@ -20,6 +20,7 @@ char *fimo_html_string  =
 "<td bgcolor=\"#DDDDFF\"><a href=\"#debugging_information\"><b>Debugging Information</b></a></td>\n"
 "<td bgcolor=\"#FFDD00\"><a href=\"fimo.tsv\"\"><b>Results in TSV Format</b></a></td>\n"
 "<td bgcolor=\"#FFDDFF\"><a href=\"fimo.gff\"\"><b>Results in GFF3 Format</b></a></td>\n"
+"<td bgcolor=\"#00FFFF\"><a href=\"best_site.narrowPeak\"\"><b>Best Site per Sequence</b></a></td>\n"
 "</tr>\n"
 "</table>\n"
 "<br/>\n"

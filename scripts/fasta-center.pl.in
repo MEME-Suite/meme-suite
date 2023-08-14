@@ -33,7 +33,7 @@ fasta-center [options]
   -len <len>		length of sequences to output; default: 100
   -flank <file>		output flanking sequences to <file>
   -reject <file>	output rejected sequences to <file>
-  -parse-genomic-coord	update the FASTA header if it contains 
+  -no-pgc		do not update the FASTA header if it contains 
 			genomic coordinates in UCSC or Galaxy format
   -h 			print this help message and exit
 
@@ -61,7 +61,7 @@ my $help = 0;			# FALSE
 my $opt_dna = 0;		# FALSE
 my $opt_protein = 0;		# FALSE
 my $opt_rna = 0;		# FALSE
-my $opt_pgc = 0; 		# FALSE
+my $opt_pgc = 1; 		# TRUE
 my $opt_alph_file = undef;
 my $center_size = 100;
 my $opt_flank_file = undef;
@@ -76,7 +76,7 @@ GetOptions(
   "len=i" => \$center_size,
   "flank=s" => \$opt_flank_file,
   "reject=s" => \$opt_reject_file,
-  "parse-genomic-coord" => \$opt_pgc
+  "no-pgc" => sub {$opt_pgc = 0},
 ) or pod2usage(2);
 # test for help message request
 pod2usage(1) if $help;

@@ -151,7 +151,7 @@ public class Memechip extends SubmitJob<Memechip.Data> {
       if (negSeq != null) addArgs(args, "-neg", negSeq.getName());
       addArgs(args, "-minw", minw);
       addArgs(args, "-maxw", maxw);
-      if (pgc) addArgs(args, "-parse-genomic-coord");
+      if (! pgc) addArgs(args, "-no-pgc");
       // MEME specific arguments
       addArgs(args, "-meme-mod", memeOptMode);
       addArgs(args, "-meme-nmotifs", memeOptNMotifs);

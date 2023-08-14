@@ -16,7 +16,7 @@ fimo_webservice [options] <motifs> <db seqs>
     -prior-dist <db>		database containing priors
     -pvthresh <pv>		output p-value threshold
     -norc 			scan given strand only
-    -parse-genomic-coord	parse genomic coordinates
+    -no-pgc			do not parse genomic coordinates
     -help             		brief help message
 
 =cut
@@ -46,7 +46,7 @@ my $psp;
 my $pdist;
 my $pvthresh;
 my $norc = 0;		# FALSE
-my $pgc = 0;		# FALSE
+my $pgc = 1;		# TRUE
 #status page
 my $status = new StatusPage('FIMO', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -64,7 +64,7 @@ my $opts_ok = do {
   'prior-dist=s' 	=> opt_db(\$pdist, $fasta_db_dir, 'db'),
   'pvthresh=f' 		=> opt_number(\$pvthresh, '>', 0, '<=', 1),
   'norc' 		=> \$norc,
-  'parse-genomic-coord' => \$pgc
+  'no-pgc'		=> sub {$pgc = 0}
   );
 };
 # add additional error messages for missing sequences and motifs
@@ -89,6 +89,7 @@ $status->add_file('xml', 'fimo.xml', 'FIMO XML output');
 $status->add_file('cisml', 'cisml.xml', 'FIMO CISML output');
 $status->add_file('gff', 'fimo.gff', 'FIMO GFF output');
 $status->add_file('text', 'fimo.txt', 'FIMO text output');
+$status->add_file('narrowPeak', 'best_site.narrowPeak', 'Best Site per Sequence');
 $status->add_file('motif', $motifs, 'Input Motifs');
 if (defined $bedfile) {
   $status->add_file('bed', $sequences, 'Uploaded BED file');
@@ -174,7 +175,7 @@ push(@fimo_args, '--psp', $psp) if (defined($psp));
 push(@fimo_args, '--prior-dist', $pdist) if (defined($pdist));
 push(@fimo_args, '--thresh', $pvthresh) if (defined($pvthresh));
 push(@fimo_args, '--norc') if ($norc);
-push(@fimo_args, '--parse-genomic-coord') if ($pgc);
+push(@fimo_args, '--no-pgc') unless ($pgc);
 push(@fimo_args, $motifs, $sequences);
 $status->run(PROG => 'fimo', BIN => $bin_dir, ARGS => \@fimo_args);
 # done

@@ -29,7 +29,7 @@ Dockerfile
 Dockerfile.*
 m4
 stamp-h1
-fasta-indexer.jar
+index-sequence-db.jar
 Portfile
 updatedb.jar
 website.mk
@@ -124,7 +124,6 @@ scripts/fasta-dinucleotide-shuffle.py
 scripts/fasta-fetch
 scripts/fasta-hamming-enrich
 scripts/fasta-hamming-enrich.py
-scripts/fasta-indexer
 scripts/fasta-make-index
 scripts/fasta-most
 scripts/fasta-re-match
@@ -139,6 +138,7 @@ scripts/glam2scan_webservice
 scripts/gomo_webservice
 scripts/hart2meme-bkg
 scripts/hartemink2psp
+scripts/index-sequence-db.jar
 scripts/iupac2meme
 scripts/jaspar2meme
 scripts/lrun
@@ -223,7 +223,7 @@ src/glam2scan2html
 src/gomo
 src/gomo_highlight
 src/import-html-template
-src/index-fasta-file
+src/fasta-file-indexer
 src/llr
 src/mast
 src/mcast

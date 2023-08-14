@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.5.3 (Release date: Sat Jun 10 16:19:38 2023 -0700)
+MEME version 5.5.4 (Release date: Fri Jun 16 12:19:08 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -133,9 +133,9 @@ letter-probability matrix: alength= 4 w= 13 nsites= 34 E= 7.0e+000
 ********************************************************************************
 Stopped because 3 consecutive motifs exceeded the p-value threshold (0.05).
 ********************************************************************************
-COMMAND:	streme --oc streme_example_output_files --p Klf1.fna --parse-genomic-coord
+COMMAND:	streme --oc streme_example_output_files --p Klf1.fna
 ********************************************************************************
 CPU:		Timothys-iMac.local
 ********************************************************************************
-FINALTIME:	68.02 seconds
+FINALTIME:	39.24 seconds
 ********************************************************************************

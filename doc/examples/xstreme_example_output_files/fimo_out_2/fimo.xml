@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<fimo version="5.5.3" release="Sat Jun 10 16:19:38 2023 -0700">
+<fimo version="5.5.4" release="Fri Jun 16 12:19:08 2023 -0700">
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation=  xmlns:fimo="http://noble.gs.washington.edu/schema/fimo"
 >
-<command-line>fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_2 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif CCASYAGRKGGCRSY xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa</command-line>
+<command-line>fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_2 --bgfile xstreme_example_output_files/background --motif CCASYAGRKGGCRSY xstreme_example_output_files/meme_out/meme.xml nrmix.nseqs.100.100bp.seed.1.fa</command-line>
 <settings>
 <setting name="output directory">xstreme_example_output_files/fimo_out_2</setting>
 <setting name="MEME file name">xstreme_example_output_files/meme_out/meme.xml</setting>

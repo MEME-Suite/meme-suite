@@ -21,7 +21,7 @@ meme-chip_webservice [options] <sequences file> <motif databases>
     -order <bg order>           specifiy the order of the background
     -minw <num>                 minimum motif width
     -maxw <num>                 maximum motif width
-    -parse-genomic-coord        parse genomic coordinates
+    -no-pgc                     suppress parsing of genomic coordinates in FASTA sequence headers
     -dna2rna                    convert DNA sequences to RNA
     -psp-gen			use the psp-gen program to create a position-specific
                                 prior for use by MEME with its Classic objective function
@@ -147,7 +147,7 @@ my ($alphabet, $alpha, $alphf, $bedfile_pos, $bedfile_neg, $genome_pos, $genome_
 my $sequences;
 my @dbmotifs;
 my @motifs;
-$pgc = 0; 			# FALSE
+$pgc = 1; 			# TRUE
 $dna2rna = 0; 			# FALSE
 $pspgen = 0; 			# FALSE
 $meme_mod = 'zoops';
@@ -170,7 +170,7 @@ $opts_ok = GetOptions(
   'genome-pos=s'    	=> \$genome_pos,
   'bedfile-neg'     	=> \$bedfile_neg,
   'genome-neg=s'    	=> \$genome_neg,
-  'parse-genomic-coord'	=> \$pgc,
+  'no-pgc'              => sub {$pgc = 0},
   'dna2rna'         	=> \$dna2rna,
   'upmotif=s'       	=> \$upmotif,
   'neg=s'           	=> \$negfile,
@@ -382,7 +382,7 @@ push(@args, '-bfile', $bfile) if $bfile;
 push(@args, '-order', $order) if $order;
 push(@args, '-minw', $minw) if $minw;
 push(@args, '-maxw', $maxw) if $maxw;
-push(@args, '--parse-genomic-coord') if $pgc;
+push(@args, '-no-pgc') unless $pgc;
 push(@args, '-dna2rna') if $dna2rna;
 push(@args, '-psp-gen') if $pspgen;
 foreach my $db (@motifs) {

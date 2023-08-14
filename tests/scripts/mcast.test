@@ -4,6 +4,7 @@
   [
     '--oc', 'results/mcast1',
     '--verbosity', '1',
+    '--no-pgc',
     '--max-gap', '60',
     '--seed', '3',
     make_test_src_path('meme/meme.lex0.zoops.txt'), 
@@ -61,7 +62,6 @@
     '--oc', 'results/mcast2', 
     '--verbosity', '1',
     '--motif-pthresh', '0.01',
-    '--parse-genomic-coord', 
     '--output-pthresh', '0.5',
     make_test_src_path('fimo/GCN4.meme.txt'), 
     make_test_src_path('fimo/GCN4_YPD-genomic.fasta')
@@ -117,6 +117,7 @@ if (&is_comprehensive()) {
     [
       '--oc', 'results/mcast3',
       '--verbosity', '1',
+      '--no-pgc',
       '--motif-pthresh', '1e-3',
       '--max-gap', '60',
       '--hardmask',
@@ -182,6 +183,7 @@ if (&is_comprehensive()) {
       [
 	'--oc', "results/$test",
 	'--verbosity', '1',
+        '--no-pgc',
 	'--motif-pthresh', '0.01',
 	'--psp', make_test_src_path("fimo/GCN4_YPD.$ext"),
 	'--prior-dist', make_test_src_path('fimo/prior.dist.txt'),

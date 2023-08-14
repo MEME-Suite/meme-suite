@@ -36,6 +36,16 @@ void print_fimo_xml_file(
 void print_fimo_text_file(FILE *fimo_file, CISML_T *cisml, FIMO_OPTIONS_T options);
 
 /**********************************************************************
+ * This function prints the best site for each motif 
+ * in each sequence as a narrowPeak file.
+ *********************************************************************/
+void print_fimo_best_site_file(
+  FILE *best_site_file,
+  CISML_T *cisml,
+  FIMO_OPTIONS_T options
+);
+
+/**********************************************************************
  * This function saves FIMO results as a tab-delimited text file
  *********************************************************************/
 void print_fimo_gff_file(FILE *fimo_file, CISML_T *cisml, FIMO_OPTIONS_T options);

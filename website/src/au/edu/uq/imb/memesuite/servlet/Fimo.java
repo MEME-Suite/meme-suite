@@ -101,7 +101,7 @@ public class Fimo extends SubmitJob<Fimo.Data> {
       }
       addArgs(args, "-pvthresh", pthresh);
       if (norc) addArgs(args, "-norc");
-      if (pgc) addArgs(args, "-parse-genomic-coord");
+      if (! pgc) addArgs(args, "-no-pgc");
       addArgs(args, motifs.getName());
       if (sequences instanceof SequenceDB) {
         addArgs(args, ((SequenceDB) sequences).getSequenceName());

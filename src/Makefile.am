@@ -95,7 +95,7 @@ UTILITIES = \
   glam2mask \
   gomo_highlight \
   import-html-template \
-  index-fasta-file \
+  fasta-file-indexer \
   llr \
   meme2alph \
   meme2images \
@@ -418,9 +418,9 @@ import_html_template_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 import_html_template_LDADD = libcommon.la $(LIBXML2_LIBS)
 import_html_template_SOURCES = import-html-template.c
 
-index_fasta_file_CFLAGS = -DMAIN $(AM_CFLAGS) 
-index_fasta_file_LDADD = libcommon.la
-index_fasta_file_SOURCES = index-fasta-file.c
+fasta_file_indexer_CFLAGS = -DMAIN $(AM_CFLAGS) 
+fasta_file_indexer_LDADD = libcommon.la
+fasta_file_indexer_SOURCES = fasta-file-indexer.c
 
 mast_CFLAGS = -DMAIN $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 mast_LDADD = libcommon.la $(LIBXML2_LIBS)

@@ -9,14 +9,19 @@
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
     <style>
-    h4.db_table_name {
-      font-size: larger;
-      text-decoration: underline;
-      margin-top: 20px;
-    }
-    table.db_schema td {
-      padding-right: 20px;
-    }
+      div.example {
+        margin: 0;
+	text-indent: 50px;
+	font-family: monospace;
+      }
+      h4.db_table_name {
+	font-size: larger;
+	text-decoration: underline;
+	margin-top: 20px;
+      }
+      table.db_schema td {
+	padding-right: 20px;
+      }
     </style>
   </head>
   <body>
@@ -33,51 +38,77 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Download sequence databases.</p>
-      <p>Creates a SQLite database called <code>fasta_db.sqlite</code> and
-      downloads sequences from multiple sources while storing information
-      about the sequences in the database.</p>
-      <p>The program will start in status display mode where it will give
-      regular updates on what it is doing. You can switch it
-      to command mode by pressing Enter. In command mode you can type the two
-      basic commands "help" which will show the available commands and "status"
-      which will switch it back to status mode. While sequences are downloading
-      you may use the command "exit" to stop any further downloading.</p>
+      <p>This program has three uses:
+	<ul>
+          <li>Create a MEME Suite sequence database.</li>
+          <li>List the missing FASTA sequence files from a database category.</li>
+          <li>Download all (or some) FASTA sequences files from the online repository 
+	    of the database category (e.g, Ensembl).</li>
+        </li>
+      <p><b>Note: </b>You must select one of the supported categories using an
+	option from the second group of options, below.</li>
+
+      <p>This command creates a SQLite database called <code>fasta_db.sqlite</code> and
+        downloads FASTA sequence files from multiple sources while storing information
+        about the sequences in the SQLite database.
+        The program will start in status display mode where it will give
+	regular updates on what it is doing. You can switch it
+	to command mode by pressing Enter. In command mode you can type the two
+	basic commands "help" which will show the available commands and "status"
+	which will switch it back to status mode. While sequences are downloading
+	you may use the command "exit" to stop any further downloading.</p>
     </div>
 
     <h3>Input</h3>
     <div class="indent">
       <h4><span class='popt'>&lt;sequence database directory&gt;</h4>
       <div class="indent">
-        <p>The folder to store downloaded database files. The MEME Suite expects
+        <p>The directory to contain your MEME Suite sequence database. The MEME Suite expects
         to find sequence databases in a folder called <code>fasta_databases</code>
         either inside in the folder <code><span class="pdat">MEME Install Folder</span>/db</code> or in
         the folder specified to the configure script
-        <code>--with-db <span class="pdat">DB Install Folder</span></code> . Depending on how
+        <code>--with-db <span class="pdat">DB Install Folder</span></code>. Depending on how
         you configured the MEME Suite you should either specify 
         <code><span class="pdat">MEME Install Folder</span>/db/fasta_databases</code> or
-        <code><span class="pdat">DB Install Folder</span>/fasta_databases</code> .</p>
+        <code><span class="pdat">DB Install Folder</span>/fasta_databases</code>.</p>
       </div>
     </div>
 
     <h3>Output</h3>
     <div class="indent">
-      <p>You must specify one or more types of database to update.
-      See the section "Select Databases to Update", below.
+      <p>You must specify one or more categories of database to update.
+	See the section "Select Category of Databases to Update or List", below.
       </p>
-      <p>The program creates a folder called <code>downloads</code> and a folder
-      called <code>logs</code>. It also creates a SQLite database called
-      <code>fasta_db.sqlite</code>. Every sequence database that is downloaded
-      is initially put in the folder <code>downloads</code> until it has been
-      completely downloaded. When the sequence has been downloaded it will be
-      decompressed or merged from multiple sources as required and put into
-      a sequence file with either a <code>.faa</code> or <code>.fna</code>
-      extension for protein or DNA sequences. Once the sequence has been 
-      expanded it will be processed by <code>fasta-get-markov</code> to
-      calculate a 1st order background model in a file with the extension
-      <code>.bfile</code>. Additionally <code>fasta-get-markov</code> will
-      calculate the number of sequences, the shortest, longest and average size
-      and all this information will be stored in the SQLite database.</p>
+
+      By default, the program will list all the FASTA sequence files missing from
+      your chosen database category that are available for download.  You can use this
+      information to create a regular expression describing the files you want to download.
+      For example, the command
+      <div class="example">update-sequence-db --ensemblvertebrates --db_regexp "Human.*DNA" fasta_databases</div>
+      will download the human genome FASTA file from Ensembl to a directory named <code>fasta_databases</code>
+      on your computer.  On the other hand, the command
+      <div class="example">update-sequence-db --ensemblvertebrates --db_regexp "Human" fasta_databases</div>
+      will download both the human genome and the human proteome FASTA files.  Finally, the command
+      <div class="example">update-sequence-db --ensemblvertebrates --db_all fasta_databases</div>
+      will download all missing genome and proteome FASTA files for all vertebrates in the current release of
+      <a href="https://useast.ensembl.org/info/about/species.html">Ensembl</a>.
+
+      <p>The first time it is called, the program creates a folder called <code>downloads</code> and a folder
+	called <code>logs</code>. It also creates a SQLite database called
+	<code>fasta_db.sqlite</code>. Every FASTA sequence file that is downloaded
+	is initially put in the folder <code>downloads</code> until it has been
+	completely downloaded. When the FASTA sequence file has been downloaded it will be
+	decompressed or merged from multiple sources as required and put into
+	a sequence file with either a .<code>faa</code> or .<code>fna</code>
+	extension for protein or DNA sequences, respectively. Once the sequence has been 
+	expanded it will be processed by <code>fasta-get-markov</code> to
+	calculate a first-order background model in a file with the extension
+	.<code>bfile</code>. For each genomes file, an index file ending in .<code>fai</code>
+        for use by <a href="bed2fasta.html">bed2fasta</a>
+	will be automatically created using the <a href="fasta-file-indexer.html">fasta-file-indexer</a> utility. 
+        Additionally, <a href="fasta-get-markov.html">fasta-get-markov</a> will be called to
+	calculate the number of sequences, the shortest, longest and average size,
+	and all this information will be stored in the SQLite database.</p>
     </div>
 
     <h3>Configuration</h3>
@@ -85,12 +116,12 @@
       <p>Configuration files that tweak the behaviors of the sequence database
       downloaders will be automatically generated in the <code>conf/</code>
       subdirectory within the specified <b>sequence database directory</b>.</p>
-      <p>Additionally the miscellaneous source downloader will check the
-      <code>conf/</code> subdirectory for any files ending with the extension
-      <code>.csv</code> which it reads to determine sequence sources. The MEME
+      <p>Additionally the miscellaneous source downloader (<code>--misc</code>)
+      will check the <code>conf/</code> subdirectory for any files ending with the extension
+      <code>.csv</code>, which it reads to determine sequence sources. The MEME
       Suite includes two files <code>db_general.csv</code> and
       <code>db_other_genomes.csv</code> in the distribution's <code>etc</code>
-      folder which may be moved into the <code>conf</code> folder, though
+      folder which you can move into the <code>conf</code> folder, though
       this is not done automatically during install.</p>
     </div>
 
@@ -107,15 +138,34 @@
         </thead>
         <tbody>
           <tr>
-            <th colspan="4">Help</th>
+            <th colspan="4">General Options</th>
           </tr>
-	  <script>
- 	    wropt("all-help", {"ddash": true});
-	  </script>
+          <tr>
+            <td class="popt">--db_all</td><td></td>
+            <td>Download all available FASTA files from the chosen category.</td>
+            <td>List missing FASTA files from the chosen category.</td>
+          </tr>
+          <tr>
+            <td class="popt">--db_regexp</td><td></td>
+            <td>Download only FASTA files from the chosen category matching the given 
+                JAVA regular expression.
+            <td>List missing FASTA files from the chosen category.</td>
+          </tr>
+          <tr>
+            <td class="popt">--db_rel</td><td></td>
+            <td>Download FASTA files or list missing FASTA files from this specific release of the 
+                chosen category.
+            <td>Use most recent release of the chosen category.</td>
+          </tr>
+          <tr>
+            <td class="popt">--list_rel</td><td></td>
+            <td>List available database release numbers of the chosen category and exit.</td>
+            <td>Download FASTA files or list missing FASTA files from the chosen category.</td>
+          </tr>
         </tbody>
         <tbody>
           <tr>
-            <th colspan="4">Select Databases to Update</th>
+            <th colspan="4">Select Category of Databases to Update or List</th>
           </tr>
           <tr>
             <td class="popt">--ensemblbacteria</td><td></td>
@@ -153,8 +203,13 @@
             <td>Do not update this type of database.</td>
           </tr>
           <tr>
-            <td class="popt">--epd</td><td></td>
-            <td>Update the Eukaryotic Promoter Database.</td>
+            <td class="popt">--genbankbacteria</td><td></td>
+            <td>Update bacteria genomes and proteins from GenBank.</td>
+            <td>Do not update this type of database.</td>
+          </tr>
+          <tr>
+            <td class="popt">--genbankfungi</td><td></td>
+            <td>Update fungi genomes and proteins from GenBank.</td>
             <td>Do not update this type of database.</td>
           </tr>
           <tr>
@@ -164,16 +219,6 @@
                 There are two example <code>.csv</code> files in the MEME Suite <code>etc/</code>
                 directory.
             </td>
-            <td>Do not update this type of database.</td>
-          </tr>
-          <tr>
-            <td class="popt">--genbankbacteria</td><td></td>
-            <td>Update bacteria genomes and proteins from GenBank.</td>
-            <td>Do not update this type of database.</td>
-          </tr>
-          <tr>
-            <td class="popt">--genbankfungi</td><td></td>
-            <td>Update fungi genomes and proteins from GenBank.</td>
             <td>Do not update this type of database.</td>
           </tr>
           <tr>
@@ -244,7 +289,7 @@
         </tbody>
         <tbody>
           <tr>
-            <th colspan="4">File Cleanup</th>
+            <th colspan="4">File Cleanup Options</th>
           </tr>
           <tr>
             <td class="popt">--obsolete</td><td><span class="pdat">file pattern</span></td>
@@ -275,21 +320,21 @@
         </tbody>
         <tbody>
           <tr>
-            <th colspan="4">Backwards compatibility</th>
+            <th colspan="4">Backwards Compatibility Options</th>
           </tr>
           <tr>
             <td class="popt">--csv<span class="poptional">:<span class="pdat">directory</span></span></td><td></td>
-            <td>Create a csv file and index file that lists all the databases to
+            <td>Create a CSV file and index file that lists all the databases to
               enable backwards compatibility with older releases. The directory
-              to create the csv and index file can be specified if desired but
-              if it is not specified then the csv and index file will be placed
+              to create the CSV and index file can be specified if desired but
+              if it is not specified then the CSV and index file will be placed
               in the sequence database directory.</td>
-            <td>Don't create a csv or index file.</td>
+            <td>Don't create a CSV or index file.</td>
           </tr>
         </tbody>
         <tbody>
           <tr>
-            <th colspan="4">Miscellaneous</th>
+            <th colspan="4">Miscellaneous Options</th>
           </tr>
           <tr>
             <td class="popt">--bin</td><td><span class="pdat">directory</span></td>
@@ -304,18 +349,21 @@
               sequence database directory.</td>
           </tr>
           <tr>
-            <td class="popt">--v</td><td><span class="pdat">log level</span></td>
-            <td>Specify the logging level [1-8].</td>
-            <td>A default logging level of 3 is used which outputs errors,
-              warnings and summary information.</td>
-          </tr>
-          <tr>
             <td class="popt">--priors</td><td><span class="pdat">tsv file</span></td>
             <td>Specify a tab separated values file listing all the priors that
               should be listed in the database. The updater will exit after
               changing the priors. Note that pre-existing priors will be removed!</td>
             <td>Run as normal.</td>
           </tr>
+          <tr>
+            <td class="popt">--v</td><td><span class="pdat">log level</span></td>
+            <td>Specify the logging level [1-8].</td>
+            <td>A default logging level of 3 is used which outputs errors,
+              warnings and summary information.</td>
+          </tr>
+	  <script>
+ 	    wropt("all-help", {"ddash": true});
+	  </script>
         </tbody>
       </table>
     </div>

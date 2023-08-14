@@ -7,12 +7,12 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.5.3",
-        "release": "Fri Jun 9 08:12:01 2023 -0700",
+        "version": "5.5.4",
+        "release": "Fri Jun 16 12:19:08 2023 -0700",
         "cmd": [
           "streme", "-p", "common/Klf1-200-100.fa", "-oc", "results/streme3",
           "-objfun", "de", "-order", "1", "-nmotifs", "2", "-dna", "-neval",
-          "20", "-useer", "-hofract", "0.2", "-verbosity", "1"
+          "20", "-useer", "-hofract", "0.2", "-no-pgc", "-verbosity", "1"
         ],
         "options": {
           "strands": "both",
@@ -167,7 +167,7 @@
             "test_evalue": "5.6e-005",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 0.6,
+            "elapsed_time": 0.5,
             "total_sites": 41,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 1,
@@ -216,7 +216,7 @@
             "test_evalue": "4.9e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 1.0,
+            "elapsed_time": 0.9,
             "total_sites": 26,
             "site_distr": [
               0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1,
@@ -248,7 +248,7 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-iMac.local",
-          "cpu": 1.03
+          "cpu": 0.88
         }
       };
     </script>
@@ -4962,6 +4962,17 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates-brief':
+      return(`
+        The sequence IDs in the FASTA header lines are used as the source of sequence names. 
+        The sequence ID is the string following the initial '>' up to the first white space character. 
+        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), then the coordinates are removed from the sequence ID to create
+	the sequence name, and the starting coordinate given in the sequence ID will be used as the 
+        coordinate of the first position of the sequence. 
+        Otherwise, the coordinate of the first position of the sequence is taken as 1 and the entire
+	sequence ID is used as the sequence name.
+      `);
     case 'fasta-coordinates':
       return(`
 	For sequence coordinates embedded in FASTA sequence headers to be parsed 
@@ -5105,6 +5116,14 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'alph-bg':
       return(`
 	The frequency of the alphabet symbol as defined by the background model.
+      `);
+    case 'match-start':
+      return(`
+	The start position of the ` + extra + `.
+      `);
+    case 'match-stop':
+      return(`
+	The end position of the ` + extra + `.
       `);
     case 'match-start-seq':
       return(`

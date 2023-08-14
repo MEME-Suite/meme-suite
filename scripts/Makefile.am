@@ -200,7 +200,7 @@ BUILT_WEBSERVICE_SERVICES = \
 WEBSITE_BUILT_WEBUTILS = \
   create-png-plots \
   cron-usage \
-  fasta-indexer \
+  index-sequence-db \
   lrun \
   make-usage-reports \
   texit \

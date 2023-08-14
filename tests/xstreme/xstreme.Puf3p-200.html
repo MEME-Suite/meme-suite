@@ -6,9 +6,9 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.3",
-        "revision": "3194a1d08a2407c3fd5a1e349a0533389910bf33",
-        "release": "Sat Jun 10 16:19:38 2023 -0700",
+        "version": "5.5.4",
+        "revision": "be1989929ecae212f5524b93c506a8bd084bec30",
+        "release": "Fri Jun 16 12:19:08 2023 -0700",
         "cmd": [
           "xstreme", "--p", "common/Puf3p-200.s", "--oc", "results/xstreme3",
           "--verbosity", "0", "--rna", "--evt", "0.5", "--meme-evt", "0.05",
@@ -24,14 +24,14 @@
             "cmd": "getsize common/Puf3p-200.s 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.015862,
+            "time": 0.014662,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -rna -m 2 -pseudo 1 common/Puf3p-200.s results/xstreme3/background",
             "status": 0,
             "oot": false,
-            "time": 0.014129,
+            "time": 0.012088,
             "outputs": [
               {
                 "name": "Background",
@@ -43,7 +43,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme3/streme_out -rna --minw 6 --maxw 15 --order 2 --bfile results/xstreme3/background --seed 0 --align center --evalue --thresh 0.2 --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 1.828901,
+            "time": 1.767478,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -67,7 +67,7 @@
             "cmd": "meme -oc results/xstreme3/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme3/background -markov_order 2 -seed 0 -rna -evt 0.05 -p 4 -nostatus common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 5.24338,
+            "time": 5.47857,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -85,7 +85,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/sea_out --qvalue --thresh 1 --order 2 --bfile results/xstreme3/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme3/meme_out/meme.xml --m results/xstreme3/streme_out/streme.xml --p common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.248803,
+            "time": 0.073151,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -100,14 +100,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme3/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme3/background --seed 0 --motif-pseudo 0.01 --p common/Puf3p-200.s --m results/xstreme3/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.067646,
+            "time": 0.037827,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme3/combined.meme results/xstreme3/combined.meme 1> results/xstreme3/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.037269,
+            "time": 0.032136,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -119,7 +119,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_1 --bgfile results/xstreme3/background --motif UHWWCHUGUAAAUA results/xstreme3/meme_out/meme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.078602,
+            "time": 0.056645,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -137,7 +137,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_2 --bgfile results/xstreme3/background --motif 2-UUAAUAAAAWWAAW results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.048571,
+            "time": 0.035931,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -155,7 +155,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_3 --bgfile results/xstreme3/background --motif 3-UUUUUCUCU results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.049175,
+            "time": 0.03558,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -173,7 +173,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme3/fimo_out_4 --bgfile results/xstreme3/background --motif 4-GAUGACA results/xstreme3/streme_out/streme.xml common/Puf3p-200.s",
             "status": 0,
             "oot": false,
-            "time": 0.048752,
+            "time": 0.037017,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -4179,6 +4179,17 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates-brief':
+      return(`
+        The sequence IDs in the FASTA header lines are used as the source of sequence names. 
+        The sequence ID is the string following the initial '>' up to the first white space character. 
+        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), then the coordinates are removed from the sequence ID to create
+	the sequence name, and the starting coordinate given in the sequence ID will be used as the 
+        coordinate of the first position of the sequence. 
+        Otherwise, the coordinate of the first position of the sequence is taken as 1 and the entire
+	sequence ID is used as the sequence name.
+      `);
     case 'fasta-coordinates':
       return(`
 	For sequence coordinates embedded in FASTA sequence headers to be parsed 
@@ -4322,6 +4333,14 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'alph-bg':
       return(`
 	The frequency of the alphabet symbol as defined by the background model.
+      `);
+    case 'match-start':
+      return(`
+	The start position of the ` + extra + `.
+      `);
+    case 'match-stop':
+      return(`
+	The end position of the ` + extra + `.
       `);
     case 'match-start-seq':
       return(`

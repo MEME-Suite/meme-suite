@@ -13,6 +13,6 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 12	0	2	STREME	3-TWACAGAAAM	STREME-3	TWACAGAAAM	10	28	5.25e-002	3.79e+000	1	STREME	3-TWACAGAAAM	 
 13	1	4	STREME	4-RMTCTGCTRGC	STREME-4	RMTCTGCTRGC	11	22	2.35e-001	5.00e+000	1	STREME	4-RMTCTGCTRGC	 
 
-# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.3 released on Sat Jun 10 16:19:38 2023 -0700
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.4 released on Fri Jun 16 12:19:08 2023 -0700
 # The format of this file is described at https://meme-suite.org/meme/doc/xstreme-output-format.html
-# xstreme --p common/Klf1-200-100.fa --oc results/xstreme6 --verbosity 0 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --dna --evt 0.2 --n common/Klf1-200-100-shuffled.py2.fa --meme-p 4
+# xstreme --p common/Klf1-200-100.fa --oc results/xstreme6 --verbosity 0 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --dna --evt 0.2 --n common/Klf1-200-100-shuffled.py2.fa --no-pgc --meme-p 4

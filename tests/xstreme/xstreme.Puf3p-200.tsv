@@ -5,6 +5,6 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 4	1	3	STREME	3-UUUUUCUCU	STREME-3	UUUUUCUCU	9	29	2.02e-004	2.79e+000	1	STREME	3-UUUUUCUCU	 
 5	1	4	STREME	4-GAUGACA	STREME-4	GAUGACA	7	51	8.56e-001	4.00e+000	1	STREME	4-GAUGACA	 
 
-# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.3 released on Sat Jun 10 16:19:38 2023 -0700
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.4 released on Fri Jun 16 12:19:08 2023 -0700
 # The format of this file is described at https://meme-suite.org/meme/doc/xstreme-output-format.html
 # xstreme --p common/Puf3p-200.s --oc results/xstreme3 --verbosity 0 --rna --evt 0.5 --meme-evt 0.05 --streme-evt 0.2 --meme-p 4

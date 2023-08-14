@@ -1,26 +1,30 @@
 #!/bin/sh
 
-# See if --help given.
+# See if we are doing an update or just getting information.
 help="false"
+list_rel="false"
+update="false"
 for arg in $@ ; do
-  if [ $arg == "--help" ]; then
-    help="true"
-  fi
+  if [ $arg == "--help" ] ; then help="true" ; fi
+  if [ $arg == "--list_rel" ] ; then list_rel="true" ; fi
+  if [[ $arg == "--db_regexp" ]] || [[ $arg == "--db_all" ]] ; then update="true" ; fi
 done
+if [[ $help == "true" ]] || [[ $list_rel == "true" ]] ; then update="false" ; fi
 
-# Run fasta-indexer.
-run_fasta_indexer() {
-  if [ "$help" != "true" ]; then
-    echo "\njava -jar @JAVALIBDIR@/fasta-indexer.jar $1"
-    java -jar @JAVALIBDIR@/fasta-indexer.jar $1
+# Run index-sequence-db if Signal and we did an update.
+run_index_sequence_db() {
+  if [ "$update" == "true" ]; then
+    echo "Updating sequence file indices."
+    index-sequence-db $1
   fi
 }
 
-# Make sure fasta-indexer gets run so partial database has all columns.
-trap "run_fasta_indexer ${@:$#}" SIGINT
+# Make sure index-sequence-db gets run so partial database has all columns.
+trap "run_index_sequence_db ${@:$#}" SIGINT
 
 # Run updatedb.
-echo java -jar @JAVALIBDIR@/updatedb.jar $@
-java -jar @JAVALIBDIR@/updatedb.jar $@
-#status=$?
+echo java -jar @JAVALIBDIR@/updatedb.jar "$@"
+java -jar @JAVALIBDIR@/updatedb.jar "$@"
 
+# Index sequences if we did an update.
+run_index_sequence_db ${@:$#}

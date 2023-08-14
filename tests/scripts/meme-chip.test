@@ -24,7 +24,6 @@ my %memechip_ignore = (
   [
     '-oc', 'results/meme-chip1', 
     '-db', 'meme-chip/JASPAR_CORE_2014_vertebrates.meme',
-    '-parse-genomic-coord',
     'meme-chip/Klf1.100.fa', 
     @pargs,
     (@valgrind)
@@ -69,7 +68,7 @@ if (&is_comprehensive()) {
     'meme-chip', '',
     [
       '-oc', 'results/meme-chip2',
-      '-parse-genomic-coord',
+      '-no-pgc',
       '-meme-nmotifs', '1', 
       '-xalph', 
       'common/dna_with_covalent.alph',

@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
     <script src="js/citation.js"></script>
   </head>
   <body>
@@ -135,16 +136,9 @@
         can be used to indicate that the sequence data should be read from
         standard input.</p>
         
-        <p>The FASTA header lines are used as the source of sequence names. The
-        sequence name is the string following the initial '&gt;' up to the first
-        white space character. If the sequence name is of the form
-        <code>text:number-number</code>, then the text portion will be used as the
-        sequence name. If the <span class="popt">--parse-genomic-coord</span>
-        option is specified,
-        the numbers will be assumed to be the genomic coordinates of the sequence. 
-        The first number will be used as the coordinate of the first position of
-        the sequence. In all other cases the coordinate of the first position of
-        the sequence is taken as 1.</p>
+	<div id="fasta_coordinates">
+	  <script>print_doc("fasta_coordinates", "shared", "fasta-coordinates-brief", "-");</script>
+	</div>
 
       </div>
 
@@ -163,6 +157,9 @@
           <li><a href=examples/fimo_example_output_files/fimo.gff><code>fimo.gff</code></a> -
             a <a href=fimo-output-format.html#gff3_results>GFF3 format file</a> 
 	    that provides the results in a format suitable for display in the UCSC genome browser
+          <li><a href=examples/fimo_example_output_files/best_site.narrowPeak><code>best_site.narrowPeak</code></a> -
+            an <a href=fimo-output-format.html#best_site_results>Best Site narrowPeak Format file</a> 
+	    that provides the genomic coordinates and score of the best site for each motif in each sequence<br>
           <li><a href=examples/fimo_example_output_files/cisml.xml><code>cisml.xml</code></a> -
 	    that provides the results in the <a href="http://zlab.bu.edu/~phaverty/SupplementalData/CisML">CisML</a>
             schema</li>
@@ -200,17 +197,26 @@
             <tr>
               <th colspan="4">Output</th>
             </tr>
-            <tr>
             <script>
               wropt("all-o", {"ddash": true, "dir": "fimo_out"});
               wropt("all-oc", {"ddash": true, "dir": "fimo_out"});
               wropt("all-text", {"ddash": true, "tsv": true, "unsorted": true});
             </script>
-	    <td class="popt">--skip-matched-sequence</td><td>&nbsp;</td>
-	    <td>Like the <span class="popt">--text</span> option, this limits output to 
-	    tab-separated values (TSV) sent to standard out, but in addition, turns off output of 
-	    the sequence of motif matches.  This speeds up processing considerably. </td>
-	    <td>The program thresholds on <i>p</i>-values.</td>
+            <tr>
+	      <td class="popt">--skip-matched-sequence</td><td>&nbsp;</td>
+	      <td>Like the <span class="popt">--text</span> option, this limits output to 
+	      tab-separated values (TSV) sent to standard out, but in addition, turns off output of 
+	      the sequence of motif matches.  This speeds up processing considerably. </td>
+	      <td>All formats are output to files in the selected output directory.</td>
+	    </tr>
+	    <tr>
+	      <td class="popt">--best-site</td><td>&nbsp;</td>
+	      <td>Limits output to <a href="fimo-output-format.html#best_site_results">FIMO Best Site narrowPeak Format</a>
+	      sent to standard output.  This output provides the genomic coordinates of the 
+	      single best site for each motif in each sequence.  
+	      Only sites that pass the significance threshold (see "Scoring", below) are considered.</td>
+	      <td>All formats are output to files in the selected output directory.</td>
+	    </tr>
           </tbody>
 
           <tbody>
@@ -235,7 +241,7 @@
               <th colspan="4">Sequences</th>
             </tr>
             <script>
-              wropt("all-pgc", {"ddash": true});
+              wropt("all-no_pgc", {"ddash": true});
             </script>
           </tbody>
 

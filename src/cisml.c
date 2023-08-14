@@ -33,6 +33,8 @@ const int PATTERN_INCREMENT = 5;
 const int SEQUENCE_INCREMENT = 50;
 const int ELEMENT_INCREMENT = 500;
 
+static long UID = 0;
+
 // Define data structures related to CisML format.
 
 struct multi_pattern {
@@ -81,31 +83,32 @@ struct pattern {
 };
 
 struct scanned_sequence {
+  char *accession;	// Required.
+  char *name;		// Required.
 
-  char* accession; // Required.
-  char* name; // Required.
+  double *pvalue;	// May be NULL.
+  double *score;	// May be NULL.
+  int *length;		// May be NULL.
+  char *db;		// May be NULL.
+  char *lsid;		// May be NULL.
 
-  double *pvalue; // May be NULL.
-  double *score; // May be NULL.
-  int *length; // May be NULL.
-  char* db; // May be NULL.
-  char* lsid; // May be NULL.
+  long uid;		// Unique number identifying the sequence.
 
-  long num_scanned_positions; // Count of all positions scanned for
-                            // matched_elements.
-  int num_matched_elements; // Count of all matched_elements
-                            // <= num_scanned_elements because of filtering.
-  int num_allocated_elements; // Number of elements in elements array.
+  long num_scanned_positions;	// Count of all positions scanned for
+                            	// matched_elements.
+  int num_matched_elements; 	// Count of all matched_elements
+                            	// <= num_scanned_elements because of filtering.
+  int num_allocated_elements; 	// Number of elements in elements array.
 
   MATCHED_ELEMENT_T **elements; // Array of all matched elements for this sequence
-  PATTERN_T *parent_pattern; // Pointer to containing pattern.
+  PATTERN_T *parent_pattern; 	// Pointer to containing pattern.
 
 };
 
 struct matched_element {
 
-  int start; // Required.
-  int stop; // Required.
+  int start;		// Required.
+  int stop;		// Required.
 
   double score;
   bool has_score;
@@ -113,9 +116,10 @@ struct matched_element {
   bool has_pvalue;
   double qvalue;
   bool has_qvalue;
-  char* clusterid; // May be NULL.
-  char* sequence; // May be NULL.
+  char *clusterid;	// May be NULL.
+  char *sequence;	// May be NULL.
   char strand;
+  bool is_best_site;	// true if best site in its sequence
 
   SCANNED_SEQUENCE_T *parent_sequence; // Pointer to containing scanned-sequence.
 
@@ -1772,6 +1776,7 @@ SCANNED_SEQUENCE_T *allocate_scanned_sequence(
   scanned_sequence->length = NULL;
   scanned_sequence->db = NULL;
   scanned_sequence->lsid = NULL;
+  scanned_sequence->uid = UID++;
   scanned_sequence->num_scanned_positions = 0L;
   scanned_sequence->num_matched_elements = 0;
   scanned_sequence->num_allocated_elements = 0;
@@ -1952,6 +1957,16 @@ bool has_scanned_sequence_score(SCANNED_SEQUENCE_T *scanned_sequence) {
 double get_scanned_sequence_score(SCANNED_SEQUENCE_T* scanned_sequence) {
   assert(scanned_sequence != NULL);
   return *(scanned_sequence->score);
+}
+
+/**********************************************************************
+  get_scanned_sequence_uid
+
+  Gets the unique numeric identifier from a cisml scanned_sequence object.
+**********************************************************************/
+long get_scanned_sequence_uid(SCANNED_SEQUENCE_T* scanned_sequence) {
+  assert(scanned_sequence != NULL);
+  return scanned_sequence->uid;
 }
 
 /**********************************************************************
@@ -2201,6 +2216,7 @@ MATCHED_ELEMENT_T *allocate_matched_element(
   element->clusterid = NULL;
   element->sequence = NULL;
   element->strand = (start < stop) ? '+' : '-';
+  element->is_best_site = false;
 
   return element;
 }
@@ -2244,6 +2260,7 @@ MATCHED_ELEMENT_T *allocate_matched_element_without_inversion(
   element->has_qvalue = false;
   element->clusterid = NULL;
   element->strand = '\0';
+  element->is_best_site = false;
 
   return element;
 }
@@ -2431,6 +2448,29 @@ bool has_matched_element_qvalue(MATCHED_ELEMENT_T *element) {
 double get_matched_element_qvalue(MATCHED_ELEMENT_T* element) {
   assert(element != NULL);
   return element->qvalue;
+}
+
+/**********************************************************************
+  set_matched_element_is_best_site
+
+  Sets the is_best_site member in a cisml matched_element object.
+**********************************************************************/
+void set_matched_element_is_best_site(
+  MATCHED_ELEMENT_T *element,
+  double is_best_site
+) {
+  assert(element != NULL);
+  element->is_best_site = is_best_site;
+}
+
+/**********************************************************************
+  get_matched_element_is_best_site
+
+  Gets if a cisml matched_element object is the best site in the sequence.
+**********************************************************************/
+bool get_matched_element_is_best_site(MATCHED_ELEMENT_T* element) {
+  assert(element != NULL);
+  return element->is_best_site;
 }
 
 /**********************************************************************
@@ -3189,6 +3229,61 @@ void sort_matched_elements(
 }
 
 /*************************************************************************
+ * Find the best site for each sequence and mark the matches.
+ *************************************************************************/
+void pattern_find_best_site(PATTERN_T *pattern) {
+
+  assert(pattern != NULL);
+  assert(pattern->is_complete == true);
+
+  long uid;
+  int num_stored_matches = get_pattern_num_stored_matches(pattern);
+  double score;
+  int i_element = 0;
+  MATCHED_ELEMENT_T *element = NULL;
+  int n_best_sites = 0;
+
+  // Tell the user what's up.
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Finding best site passing the output threshold in each of the %d sequences.\n",
+      get_pattern_num_scanned_sequences(pattern));
+  }
+
+  if (num_stored_matches) {
+    // Create an array to store the best score for each sequence
+    // and initialize it to negative infinity.
+    double *best_scores = mm_malloc(sizeof(double *) * UID);
+    for (uid=0; uid<UID; uid++) best_scores[uid] = -BIG;
+
+    // Find the best score for each sequence by examining all matches.
+    for (i_element = 0; i_element < num_stored_matches; i_element++) {
+      element = pattern->elements[i_element];
+      uid = get_scanned_sequence_uid(element->parent_sequence);
+      score = get_matched_element_score(element);
+      if (score > best_scores[uid]) best_scores[uid] = score;
+    }
+
+    // Set the first pattern with best_score for the sequence to best_site.
+    for (i_element = 0; i_element < num_stored_matches; i_element++) {
+      element = pattern->elements[i_element];
+      uid = get_scanned_sequence_uid(element->parent_sequence);
+      score = get_matched_element_score(element);
+      if (score == best_scores[uid]) {
+        set_matched_element_is_best_site(element, true);
+        best_scores[uid] = BIG;		// only one best_site per sequence
+        n_best_sites++;
+      }
+    }
+
+    myfree(best_scores);
+  } // matches found
+
+  if (verbosity >= NORMAL_VERBOSE) {
+    fprintf(stderr, "Found a best site in %d sequences.\n", n_best_sites);
+  }
+} // pattern_find_best_site
+
+/*************************************************************************
  * Calculate the q-values for each matched-element in this pattern
  * from the p-values.
  *************************************************************************/
@@ -3276,7 +3371,7 @@ static int multi_pattern_compare_by_pvalue
 /*************************************************************************
  * sort_multi_patterns
  *
- * Sort a an array of pointers to multi-patters by pvalue
+ * Sort a an array of pointers to multi-patterns by pvalue
  *************************************************************************/
 void sort_multi_patterns(
   int num_multi_patterns,

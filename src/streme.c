@@ -36,7 +36,7 @@ static void usage(char *format, ...) {
     "                                 de : Differential Enrichment\n"
     "                                 cd : Central Distance\n"
     "                               default: de\n"
-    "     --parse-genomic-coord     Show actual genomic coordinates for the discovered motif\n"
+    "     --no-pgc                  Do not show actual genomic coordinates for the discovered motif\n"
     "                               sites reported in the Sites TSV file.\n"
     "     --n <filename>            control (negative) sequence file name;\n"
     "     --notrim                  do not trim the control sequences even if their\n"
@@ -152,7 +152,7 @@ static void usage(char *format, ...) {
 // Be careful that there are not more than 62 options as otherwise the value
 // of '?' will be used.
 enum Opts {
-  OPT_P, OPT_N, OPT_PGC, OPT_NOTRIM, OPT_ORDER, OPT_KMER, OPT_BFILE, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
+  OPT_P, OPT_N, OPT_NOPGC, OPT_PGC, OPT_NOTRIM, OPT_ORDER, OPT_KMER, OPT_BFILE, OPT_O, OPT_OC, OPT_TEXT, OPT_OBJFUN,
   OPT_DNA, OPT_RNA, OPT_PROTEIN, OPT_ALPH,
   OPT_MINWIDTH, OPT_MAXWIDTH, OPT_WIDTH, OPT_NEVAL, OPT_NREF, OPT_NITER, OPT_NMOTIFS, 
   OPT_TIME, OPT_TOTALLENGTH, OPT_PVT, OPT_THRESH, OPT_EVALUE, OPT_PATIENCE, OPT_MPR, OPT_MPE, OPT_HOFRACT, 
@@ -168,7 +168,8 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   struct option streme_options[] = {
     {"p", required_argument, NULL, OPT_P},
     {"n", required_argument, NULL, OPT_N},
-    {"parse-genomic-coord", no_argument, NULL, OPT_PGC},
+    {"no-pgc", no_argument, NULL, OPT_NOPGC},
+    {"parse-genomic-coord", no_argument, NULL, OPT_PGC},	// backward compatability
     {"notrim", no_argument, NULL, OPT_NOTRIM},
     {"order", required_argument, NULL, OPT_ORDER},
     {"kmer", required_argument, NULL, OPT_KMER},
@@ -220,7 +221,7 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
   options->text_only = False;
   options->posfile = NULL;
   options->negfile = NULL;
-  options->parse_genomic_coord = False;
+  options->parse_genomic_coord = True;
   options->notrim = False;
   options->objfun = DEFAULT_OBJFUN;
   options->order = -1;			// flags no option given
@@ -284,6 +285,9 @@ static char *process_command_line(int argc, char* argv[], STREME_OPTIONS_T *opti
         break;
       case OPT_N:
         options->negfile = optarg;
+        break;
+      case OPT_NOPGC:
+        options->parse_genomic_coord = False;
         break;
       case OPT_PGC:
         options->parse_genomic_coord = True;

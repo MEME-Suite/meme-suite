@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
     <script src="js/xstreme_doc.js"></script>
     <script src="js/citation.js"></script>
   </head>
@@ -53,6 +54,9 @@
           <a href="fasta-format.html">FASTA format</a>
 	  on which to perform comprehensive motif analysis. The file must contain
 	  at least two valid sequences or XSTREME will reject it.
+	  <div id="fasta_coordinates">
+	    <script>print_doc("fasta_coordinates", "shared", "fasta-coordinates-brief", "-");</script>
+	  </div>
         </div>
       </div>
 
@@ -125,7 +129,7 @@
               <td>None.  This input is required.</td>
             </tr>
             <script>
-              wropt("all-pgc", {"ddash": true});
+              wropt("all-no_pgc", {"ddash": true});
             </script>
           </tbody>
 

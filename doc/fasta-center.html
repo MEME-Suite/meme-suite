@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -35,6 +36,9 @@
     <h3>Input</h3>
     <div class="indent">
       <p>Sequences in <a href="fasta-format.html">FASTA format</a> from standard input.</p>
+      <div id="fasta_coordinates">
+	<script>print_doc("fasta_coordinates", "shared", "fasta-coordinates-brief");</script>
+      </div>
     </div>
 
     <h3>Output</h3>
@@ -89,12 +93,11 @@
             <td>Rejected central regions are not output.</td>
           </tr>
           <tr>
-            <td class="popt">-parse-genomic-coord</td><td></td>
-            <td>If possible, output centered (and flanking) sequences with FASTA headers
-		containing their correct genomic coordinates.  This 
-		requires that the FASTA headers of the input
-		sequences be in valid UCSC or Galaxy format.
-            <td>Output sequences with their FASTA headers unmodified.</td>
+            <td class="popt">-no-pgc</td><td></td>
+            <td>Suppress parsing of genomic coordinates in FASTA header lines
+		and output sequences with their FASTA headers unmodified.</td>
+            <td>Output centered (and flanking) sequences with FASTA headers
+                containing their correct genomic coordinates.</td>
           </tr>
           <script>
             wropt("all-help", {"short": true});

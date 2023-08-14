@@ -74,6 +74,7 @@ EXAMPLE_OUTPUT_FILES = \
   fimo_example_output_files/fimo.gff \
   fimo_example_output_files/fimo.html \
   fimo_example_output_files/cisml.xml \
+  fimo_example_output_files/best_site.narrowPeak \
   glam2_example_output_files/logo_ssc9.png \
   glam2_example_output_files/logo_ssc1.eps \
   glam2_example_output_files/logo_ssc8.png \
@@ -159,6 +160,7 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/fimo_out_1/fimo.gff \
   memechip_example_output_files/fimo_out_1/fimo.html \
   memechip_example_output_files/fimo_out_1/cisml.xml \
+  memechip_example_output_files/fimo_out_1/best_site.narrowPeak \
   memechip_example_output_files/seqs-centered \
   memechip_example_output_files/spamo_out_1/spamo.tsv \
   memechip_example_output_files/spamo_out_1/spamo.html \
@@ -180,6 +182,7 @@ EXAMPLE_OUTPUT_FILES = \
   memechip_example_output_files/fimo_out_2/fimo.gff \
   memechip_example_output_files/fimo_out_2/fimo.html \
   memechip_example_output_files/fimo_out_2/cisml.xml \
+  memechip_example_output_files/fimo_out_2/best_site.narrowPeak \
   memechip_example_output_files/progress_log.txt \
   memechip_example_output_files/spamo_out_2/spamo.tsv \
   memechip_example_output_files/spamo_out_2/spamo.html \
@@ -256,12 +259,14 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/fimo_out_11/fimo.gff \
   xstreme_example_output_files/fimo_out_11/fimo.html \
   xstreme_example_output_files/fimo_out_11/cisml.xml \
+  xstreme_example_output_files/fimo_out_11/best_site.narrowPeak \
   xstreme_example_output_files/background \
   xstreme_example_output_files/fimo_out_10/fimo.tsv \
   xstreme_example_output_files/fimo_out_10/fimo.xml \
   xstreme_example_output_files/fimo_out_10/fimo.gff \
   xstreme_example_output_files/fimo_out_10/fimo.html \
   xstreme_example_output_files/fimo_out_10/cisml.xml \
+  xstreme_example_output_files/fimo_out_10/best_site.narrowPeak \
   xstreme_example_output_files/streme_out/sites.tsv \
   xstreme_example_output_files/streme_out/streme.xml \
   xstreme_example_output_files/streme_out/sequences.tsv \
@@ -276,27 +281,32 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/fimo_out_1/fimo.gff \
   xstreme_example_output_files/fimo_out_1/fimo.html \
   xstreme_example_output_files/fimo_out_1/cisml.xml \
+  xstreme_example_output_files/fimo_out_1/best_site.narrowPeak \
   xstreme_example_output_files/fimo_out_6/fimo.tsv \
   xstreme_example_output_files/fimo_out_6/fimo.xml \
   xstreme_example_output_files/fimo_out_6/fimo.gff \
   xstreme_example_output_files/fimo_out_6/fimo.html \
   xstreme_example_output_files/fimo_out_6/cisml.xml \
+  xstreme_example_output_files/fimo_out_6/best_site.narrowPeak \
   xstreme_example_output_files/fimo_out_8/fimo.tsv \
   xstreme_example_output_files/fimo_out_8/fimo.xml \
   xstreme_example_output_files/fimo_out_8/fimo.gff \
   xstreme_example_output_files/fimo_out_8/fimo.html \
   xstreme_example_output_files/fimo_out_8/cisml.xml \
+  xstreme_example_output_files/fimo_out_8/best_site.narrowPeak \
   xstreme_example_output_files/xstreme.txt \
   xstreme_example_output_files/fimo_out_9/fimo.tsv \
   xstreme_example_output_files/fimo_out_9/fimo.xml \
   xstreme_example_output_files/fimo_out_9/fimo.gff \
   xstreme_example_output_files/fimo_out_9/fimo.html \
   xstreme_example_output_files/fimo_out_9/cisml.xml \
+  xstreme_example_output_files/fimo_out_9/best_site.narrowPeak \
   xstreme_example_output_files/fimo_out_7/fimo.tsv \
   xstreme_example_output_files/fimo_out_7/fimo.xml \
   xstreme_example_output_files/fimo_out_7/fimo.gff \
   xstreme_example_output_files/fimo_out_7/fimo.html \
   xstreme_example_output_files/fimo_out_7/cisml.xml \
+  xstreme_example_output_files/fimo_out_7/best_site.narrowPeak \
   xstreme_example_output_files/streme_tomtom_out/tomtom.html \
   xstreme_example_output_files/streme_tomtom_out/tomtom.xml \
   xstreme_example_output_files/streme_tomtom_out/tomtom.tsv \
@@ -305,6 +315,7 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/fimo_out_12/fimo.gff \
   xstreme_example_output_files/fimo_out_12/fimo.html \
   xstreme_example_output_files/fimo_out_12/cisml.xml \
+  xstreme_example_output_files/fimo_out_12/best_site.narrowPeak \
   xstreme_example_output_files/meme_tomtom_out/tomtom.html \
   xstreme_example_output_files/meme_tomtom_out/tomtom.xml \
   xstreme_example_output_files/meme_tomtom_out/tomtom.tsv \
@@ -318,21 +329,25 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/fimo_out_5/fimo.gff \
   xstreme_example_output_files/fimo_out_5/fimo.html \
   xstreme_example_output_files/fimo_out_5/cisml.xml \
+  xstreme_example_output_files/fimo_out_5/best_site.narrowPeak \
   xstreme_example_output_files/fimo_out_2/fimo.tsv \
   xstreme_example_output_files/fimo_out_2/fimo.xml \
   xstreme_example_output_files/fimo_out_2/fimo.gff \
   xstreme_example_output_files/fimo_out_2/fimo.html \
   xstreme_example_output_files/fimo_out_2/cisml.xml \
+  xstreme_example_output_files/fimo_out_2/best_site.narrowPeak \
   xstreme_example_output_files/fimo_out_3/fimo.tsv \
   xstreme_example_output_files/fimo_out_3/fimo.xml \
   xstreme_example_output_files/fimo_out_3/fimo.gff \
   xstreme_example_output_files/fimo_out_3/fimo.html \
   xstreme_example_output_files/fimo_out_3/cisml.xml \
+  xstreme_example_output_files/fimo_out_3/best_site.narrowPeak \
   xstreme_example_output_files/fimo_out_4/fimo.tsv \
   xstreme_example_output_files/fimo_out_4/fimo.xml \
   xstreme_example_output_files/fimo_out_4/fimo.gff \
   xstreme_example_output_files/fimo_out_4/fimo.html \
   xstreme_example_output_files/fimo_out_4/cisml.xml \
+  xstreme_example_output_files/fimo_out_4/best_site.narrowPeak \
   xstreme_example_output_files/xstreme.html \
   xstreme_example_output_files/progress_log.txt \
   xstreme_example_output_files/meme_out/meme.txt \

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<tomtom version="5.5.3" release="Sat Jun 10 16:19:38 2023 -0700">
+<tomtom version="5.5.4" release="Fri Jun 16 12:19:08 2023 -0700">
   <model>
     <command_line>tomtom -verbosity 1 -oc memechip_example_output_files/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme</command_line>
     <distance_measure value="pearson"/>
@@ -24,13 +24,13 @@
     <strands>both</strands>
     <background from="--query--" A="0.25" C="0.25" G="0.25" T="0.25"/>
     <host>Timothys-iMac.local</host>
-    <when>Tue Jun 13 16:00:42 2023</when>
+    <when>Mon Aug 14 11:16:40 2023</when>
   </model>
   <query_dbs>
-    <db source="memechip_example_output_files/streme_out/streme.xml" name="streme.xml" loaded="6" excluded="0" last_mod_date="Tue Jun 13 16:00:23 2023"/>
+    <db source="memechip_example_output_files/streme_out/streme.xml" name="streme.xml" loaded="6" excluded="0" last_mod_date="Mon Aug 14 11:16:12 2023"/>
   </query_dbs>
   <target_dbs>
-    <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Mon Aug 16 16:20:49 2021"/>
+    <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Sun Jun 18 07:59:29 2023"/>
   </target_dbs>
   <queries>
     <motif db="0" id="1-RCCACACCCWD" alt="STREME-1" length="11" nsites="262" evalue="6.3e-007">
@@ -772,5 +772,5 @@
       <target idx="34" rc="y" off="8" pv="6.97e-04" ev="9.79e-01" qv="2.01e-01"/>
     </query>
   </matches>
-  <runtime cycles="3379497" seconds="3.379"/>
+  <runtime cycles="4678428" seconds="4.678"/>
 </tomtom>

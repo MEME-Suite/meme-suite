@@ -7,12 +7,9 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.5.3",
-        "release": "Sat Jun 10 16:19:38 2023 -0700",
-        "cmd": [
-          "streme", "--oc", "streme_example_output_files", "--p", "Klf1.fna",
-          "--parse-genomic-coord"
-        ],
+        "version": "5.5.4",
+        "release": "Fri Jun 16 12:19:08 2023 -0700",
+        "cmd": ["streme", "--oc", "streme_example_output_files", "--p", "Klf1.fna"],
         "options": {
           "strands": "both",
           "objfun": "Differential Enrichment",
@@ -167,7 +164,7 @@
             "test_evalue": "1.6e-008",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 6.7,
+            "elapsed_time": 5.6,
             "total_sites": 291,
             "site_distr": [
               1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0,
@@ -240,7 +237,7 @@
             "test_evalue": "2.1e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 28.9,
+            "elapsed_time": 23.7,
             "total_sites": 38,
             "site_distr": [
               0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -308,7 +305,7 @@
             "test_evalue": "3.1e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 13.8,
+            "elapsed_time": 12.5,
             "total_sites": 307,
             "site_distr": [
               0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0,
@@ -378,7 +375,7 @@
             "test_evalue": "3.3e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 21.5,
+            "elapsed_time": 18.5,
             "total_sites": 348,
             "site_distr": [
               2, 2, 0, 1, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0, 1, 0,
@@ -446,7 +443,7 @@
             "test_evalue": "1.5e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 41.9,
+            "elapsed_time": 29.2,
             "total_sites": 327,
             "site_distr": [
               0, 1, 1, 3, 2, 2, 0, 2, 2, 1, 0, 0, 0, 2, 1, 0, 2, 0, 0, 0, 1,
@@ -517,7 +514,7 @@
             "test_evalue": "4.2e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 47.7,
+            "elapsed_time": 33.4,
             "total_sites": 156,
             "site_distr": [
               0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 2, 0, 1, 0, 1, 0, 0, 3, 0, 1,
@@ -584,7 +581,7 @@
             "test_evalue": "7.0e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 66.4,
+            "elapsed_time": 38.1,
             "total_sites": 34,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -637,7 +634,7 @@
         "stop_reason": "Stopped because 3 consecutive motifs exceeded the p-value threshold (0.05).",
         "runtime": {
           "host": "Timothys-iMac.local",
-          "cpu": 67.27
+          "cpu": 38.57
         }
       };
     </script>
@@ -5351,6 +5348,26 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates-name':
+      return(`
+        The sequence IDs in the FASTA header lines are used as the source of sequence names. 
+        The sequence ID is the string following the initial '>' up to the first white space character. 
+        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
+        then the coordinates are removed from the sequence ID to create the sequence name.
+      `);
+    case 'fasta-coordinates-brief':
+      return(`
+        The sequence IDs in the FASTA header lines are used as the source of sequence names. 
+        The sequence ID is the string following the initial '>' up to the first white space character. 
+        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
+        then the coordinates are removed from the sequence ID to create the sequence name,
+	and the starting coordinate given in the sequence ID will be used as the 
+        coordinate of the first position of the sequence. 
+        Otherwise, the coordinate of the first position of the sequence is taken as 1 and the entire
+	sequence ID is used as the sequence name. 
+      `);
     case 'fasta-coordinates':
       return(`
 	For sequence coordinates embedded in FASTA sequence headers to be parsed 
@@ -5473,20 +5490,10 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The identifier of the sequence (from the FASTA sequence header line)` + extra + `
       `);
-    case 'sequence-name':
-      return(`
-	` + extra + `name of the sequence extracted from the sequence identifier (in the FASTA sequence header line).<br>
-	When you use the <code>--parse-genomic--coord</code> option, the sequence name ends at the
-	first colon ':' (if any) present in the sequence\'s FASTA identifier.  Typically this is the
-	chromosome or contig name.  With the <code>--parse-genomic--coord</code> option,
-	the start and stop positions are in 0-based coordinates relative to the sequence start given 
-	in the FASTA sequence identifier (just after the sequence name).</td> </tr>
-      `);
     case 'sequence-desc':
       return(`
         The description appearing after the identifier of the sequence in the FASTA header line.
       `);
-    case 'sequence-name':
     case 'alph-name':
       return(`
 	The name of the alphabet symbol.
@@ -5494,6 +5501,14 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'alph-bg':
       return(`
 	The frequency of the alphabet symbol as defined by the background model.
+      `);
+    case 'match-start':
+      return(`
+	The start position of the ` + extra + `.
+      `);
+    case 'match-stop':
+      return(`
+	The end position of the ` + extra + `.
       `);
     case 'match-start-seq':
       return(`
@@ -5510,12 +5525,6 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'match-stop-genomic':
       return(`
 	The end position of the ` + extra + `; genomic coordinates.
-      `);
-    case 'parse-genomic-coord':
-      return(`
-	` + extra + ` was run with the <code>--parse-genomic-coord</code> option
-	and has split the sequence identifier into sequence name, sequence start and sequence end 
-	in genomic coordinates.
       `);
     case 'motif-consensus':
       return(`
@@ -5618,7 +5627,9 @@ function get_streme_doc_text(doc_type, extra) {
           <tr> <td>2</td> <td>motif_ALT_ID</td> <td>` + get_doc_text('streme', 'streme-motif-alt-id') + `</td> </tr>
           <tr> <td rowspan=2>3</td> <td>motif_P-value</td> <td>` + get_doc_text('streme', 'streme-pvalue') + `</td> </tr>
           <tr>                      <td>motif_Score</td> <td>` + get_doc_text('streme', 'streme-score') + `</td> </tr>
-          <tr> <td>4</td> <td>seq_ID</td> <td>The ID of the sequence.</td> </tr>
+          <tr> <td>4</td> <td>seq_ID</td> <td>The name of the sequence.
+            ` + get_doc_text('shared', 'fasta-coordinates-name', '-') +
+            `</td> </tr>
           <tr> <td>5</td> <td>seq_Score</td> <td>` + get_doc_text('shared', 'motif-match-score', "", "The seq_Score of a sequence is its maximum motif match score over all sequence positions.") + `</td> </tr>
           <tr> <td>5</td> <td>seq_Class</td> <td>Whether the sequence is a true positive, 'tp', or a false positive, 'fp'.</td> </tr>
           <tr> <td>6</td> <td>is_holdout?</td> <td>Whether the sequence was in the holdout set, '1', or not, '0'.</td> </tr>
@@ -5637,16 +5648,14 @@ function get_streme_doc_text(doc_type, extra) {
           <tr> <th>field</th> <th>name</th>       <th>contents</th> </tr>
           <tr> <td>1</td> <td>motif_ID</td>       <td>` + get_doc_text('streme', 'streme-motif-id') + `</td> </tr>
           <tr> <td>2</td> <td>motif_ALT_ID</td>   <td>` + get_doc_text('streme', 'streme-motif-alt-id') + `</td> </tr>
-          <tr> <td>3</td> <td>seq_ID</td>         <td>The FASTA ID of the sequence unless you used the
-						      --parse-genomic-coord option, in which case 'seq_ID' is just
-						      the chromosome name.</td> </tr>
+          <tr> <td>3</td> <td>seq_ID</td> <td>The name of the sequence.
+            ` + get_doc_text('shared', 'fasta-coordinates-brief', '-') +
+            `</td> </tr>
           <tr> <td>4</td> <td>site_Start</td>     <td>The starting position of the site in the input sequence (even if the site is on the
-						      reverse complement strand of the input sequence). 
-						      The first position of in the input sequence is position '1' unless you used the
-						      --parse-genomic-coord option, in which case the first position of the input
-						      sequence is the number following the chromosome name in its FASTA ID.</td> </tr>
+						      reverse complement strand of the input sequence).</td> </tr>
           <tr> <td>5</td> <td>site_End</td>       <td>The ending position of the site in the sequence.</td> </tr>
-          <tr> <td>6</td> <td>site_Strand</td>    <td>The strand (+/-) of the sequence containing the site (or '.' if the alphabet is single-stranded).
+          <tr> <td>6</td> <td>site_Strand</td>    <td>The strand (+/-) of the sequence containing the site 
+						      (or '.' if the alphabet is single-stranded).
                                                       The value '+' means the input sequence, '-' means its reverse-complement.</td> </tr>
           <tr> <td>7</td> <td>site_Score</td>     <td>The score of the site is the log of the ratio of the probability of the site
 						      given the motif position-specific frequency matrix over the probability

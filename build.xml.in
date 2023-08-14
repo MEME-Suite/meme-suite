@@ -125,10 +125,10 @@
     </jar>
   </target>
 
-  <target name="fasta-indexer" depends="compile">
+  <target name="index-sequence-db" depends="compile">
     <available file="MemeSuite.properties" type="file" property="configured"/>
     <fail unless="configured" message="Can not build jar as the MemeSuite.properties file has not been generated. Please run make."/>
-    <jar destfile="fasta-indexer.jar">
+    <jar destfile="index-sequence-db.jar">
       <fileset file="MemeSuite.properties"/>
       <fileset dir="@MYHOME@/website/src">
         <include name="au/edu/uq/imb/memesuite/data/SequenceInfo.class"/>
@@ -141,7 +141,7 @@
         <include name="au/edu/uq/imb/memesuite/util/GlobFilter$*.class"/>
       </fileset>
       <manifest>
-        <attribute name="Main-Class" value="au.edu.uq.imb.memesuite.updatedb.FastaIndexer"/>
+        <attribute name="Main-Class" value="au.edu.uq.imb.memesuite.updatedb.IndexSequenceDB"/>
         <attribute name="Class-Path" value="${updater.classpath}"/>
       </manifest>
     </jar>
@@ -265,7 +265,7 @@
     <delete dir="${temp.dir}"/>
   </target>
 
-  <target name="build" depends="build_war,build_sequencedb_updater,fasta-indexer"/>
+  <target name="build" depends="build_war,build_sequencedb_updater,index-sequence-db"/>
 
   <target name="install" depends="build,check_prop">
     <!-- install the libraries needed by the updatedb.jar -->
@@ -274,8 +274,8 @@
     </copy>
     <!-- install the updatedb.jar -->
     <copy file="updatedb.jar" todir="${lib.dir}/java" preservelastmodified="true"/>
-    <!-- install the fasta-indexer.jar -->
-    <copy file="fasta-indexer.jar" todir="${lib.dir}/java" preservelastmodified="true"/>
+    <!-- install the index-sequence-db.jar -->
+    <copy file="index-sequence-db.jar" todir="${lib.dir}/java" preservelastmodified="true"/>
     <!-- install the SQLite library -->
     <copy todir="${catalina.base}/lib" preservelastmodified="true">
       <fileset dir="@MYHOME@/website/lib">

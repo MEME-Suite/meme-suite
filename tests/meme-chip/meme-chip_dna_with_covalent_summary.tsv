@@ -15,6 +15,6 @@ MOTIF_INDEX	MOTIF_SOURCE	MOTIF_ID	ALT_ID	CONSENSUS	WIDTH	SITES	E-VALUE	E-VALUE_S
 14	STREME	9-CCTAGTCACTG	STREME-9	CCTAGTCACTG	11	56	4.7e-005	STREME	common/Jaspar-subset.meme	MA0035.2 (Gata1)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0035.2&rm=present&collection=CORE
 15	STREME	4-CCATTACTA	STREME-4	CCATTACTA	9	67	3.0e-002	STREME	common/Jaspar-subset.meme	MA0309.1 (GZF3)	http://jaspar.genereg.net/cgi-bin/jaspar_db.pl?ID=MA0309.1&rm=present&collection=CORE
 
-# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.5.3 released on Sat Jun 10 16:19:38 2023 -0700
+# MEME-ChIP (Motif Analysis of Large Nucleotide Datasets): Version 5.5.4 released on Fri Jun 16 12:19:08 2023 -0700
 # The format of this file is described at https://meme-suite.org/meme//doc/meme-chip-output-format.html
-# meme-chip -oc results/meme-chip2 -parse-genomic-coord -meme-nmotifs 1 -xalph common/dna_with_covalent.alph -bfile common/dna_with_covalent.bg -db common/Jaspar-subset.meme -db common/dna_with_covalent.meme common/dna_with_covalent.fa --meme-p 4
+# meme-chip -oc results/meme-chip2 -no-pgc -meme-nmotifs 1 -xalph common/dna_with_covalent.alph -bfile common/dna_with_covalent.bg -db common/Jaspar-subset.meme -db common/dna_with_covalent.meme common/dna_with_covalent.fa --meme-p 4

@@ -78,7 +78,6 @@
       <script>
         if (data.settings.genomic_coord) {
           print_doc_para('pop_cluster_start', 'shared', 'match-start-genomic', 'matched sequence region');
-          print_doc_para('pop_cluster_start', 'shared', 'parse-genomic-coord', 'MCAST');
         } else {
           print_doc_para('pop_cluster_start', 'shared', 'match-start-seq', 'matched sequence region');
         }
@@ -90,7 +89,6 @@
       <script>
         if (data.settings.genomic_coord) {
           print_doc_para('pop_cluster_stop', 'shared', 'match-stop-genomic', 'matched sequence region');
-          print_doc_para('pop_cluster_stop', 'shared', 'parse-genomic-coord', 'MCAST');
         } else {
           print_doc_para('pop_cluster_stop', 'shared', 'match-stop-seq', 'matched sequence region');
         }
@@ -136,7 +134,7 @@
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
     <div class="pop_content" id="pop_seq_name">
-      <script>print_doc_para('pop_seq_name', 'shared', 'sequence-name', 'The ');</script>
+      <script>print_doc_para('pop_seq_name', 'shared', 'fasta-coordinates-name', '-');</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -158,7 +156,6 @@
     <div class="pop_content" id="pop_genomic_start">
       <script>
         print_doc_para('pop_genomic_start', 'shared', 'match-start-genomic', 'displayed region');
-        print_doc_para('pop_genomic_start', 'shared', 'parse-genomic-coord', 'MCAST');
       </script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
@@ -166,7 +163,6 @@
     <div class="pop_content" id="pop_genomic_stop">
       <script>
         print_doc_para('pop_genomic_stop', 'shared', 'match-stop-genomic', 'displayed region');
-        print_doc_para('pop_genomic_stop', 'shared', 'parse-genomic-coord', 'MCAST');
       </script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>

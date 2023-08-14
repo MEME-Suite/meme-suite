@@ -30,6 +30,6 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 29	0	2	STREME	3-ATGACTCAGCAWDH	STREME-3	ATGACTCAGCAWDH	14	52	1.66e-002	8.48e-001	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0501.1 (NFE2::MAF)	http://jaspar2014.genereg.net?ID=MA0501.1&rm=present&collection=CORE
 30	1	10	MEME	WAAAAAAAAAAAVAA	MEME-2	WAAAAAAAAAAAVAA	15	24	3.91e-001	1.70e-024	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0481.1 (FOXP1)	http://jaspar2014.genereg.net?ID=MA0481.1&rm=present&collection=CORE
 
-# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.3 released on Sat Jun 10 16:19:38 2023 -0700
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.4 released on Fri Jun 16 12:19:08 2023 -0700
 # The format of this file is described at https://meme-suite.org/meme/doc/xstreme-output-format.html
 # xstreme --p common/nrmix.100bp.fa --oc results/xstreme7 --verbosity 0 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme -evt 0.5 --meme-nmotifs 4 --meme-searchsize 50000 --meme-p 4

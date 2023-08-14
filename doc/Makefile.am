@@ -72,7 +72,7 @@ NORMAL_FILES = \
   dust.html \
   elm2meme.html \
   fasta-center.html \
-	fasta-coordinates-format.html \
+  fasta-coordinates-format.html \
   fasta-dinucleotide-shuffle.html \
   fasta-fetch.html \
   fasta-format.html \
@@ -104,6 +104,7 @@ NORMAL_FILES = \
   gomo.html \
   gomo-output-format.html \
   gomo_highlight.html \
+  index-sequence-db.html \
   ismb94.pdf \
   iupac.html \
   iupac2meme.html \

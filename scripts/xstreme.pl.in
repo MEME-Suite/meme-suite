@@ -32,7 +32,7 @@ xstreme [options] [--m <motifs>]* --p <primary sequences>
 			         ***PRIMARY SEQUENCES ***
   --p                <path>  : [REQUIRED] name of file containing the primary (positive) sequences
                                on which XSTREME will perform comprehensive motif analysis
-  --parse-genomic-coord      : if possible show actual genomic coordinates of discovered motif sites
+  --no-pgc:                  : suppress parsing of genomic coordinates in FASTA sequence headers
                                in the STREME sites TSV output and FIMO outputs
 
                                  ***CONTROL SEQUENCES AND BACKGROUND MODEL***
@@ -284,7 +284,7 @@ sub arguments {
     MEME_MINSITES => undef, MEME_MAXSITES => undef, 
     MEME_P => undef, MEME_SEARCHSIZE => undef,
     STREME_EVT => undef, STREME_NMOTIFS => undef, STREME_TOTALLENGTH => undef,
-    DBS => [], PARSE_GENOMIC_COORD => 0, VALGRIND => undef};
+    DBS => [], PARSE_GENOMIC_COORD => 1, VALGRIND => undef};
   # General Options
   my $help = 0; # FALSE
   my $show_version = 0; # FALSE
@@ -320,7 +320,7 @@ sub arguments {
     'm=s'               	=> \@{$options->{DBS}},
     'p=s'               	=> \$options->{POS_SEQS},
     'n=s'               	=> \$options->{NEG_SEQS},
-    'parse-genomic-coord'	=> \$options->{PARSE_GENOMIC_COORD},
+    'no-pgc'			=> sub {$options->{PARSE_GENOMIC_COORD}=0},
     'dna'               	=> sub {$options->{ALPH_NAME} = 'DNA'},
     'rna'               	=> sub {$options->{ALPH_NAME} = 'RNA'},
     'protein'           	=> sub {$options->{ALPH_NAME} = 'PROTEIN'},
@@ -821,7 +821,7 @@ sub get_sequences {
   # Extract the central portions of the primary sequences if requested.
   if ($opts->{CTRIM}) {
     my @args = (@{$alphabet->{args}}, '-len', $opts->{CTRIM});
-    push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
+    push(@args, '-no-pgc') unless ($opts->{PARSE_GENOMIC_COORD});
     &run_job($opts, $registry, 'center_seqs', [],
       {
         PROG => 'fasta-center', BIN => $script_dir,
@@ -952,7 +952,7 @@ sub run_streme {
   push(@args, '--nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
   push(@args, '--p', $seqs->{PRIMARY});
   push(@args, '--n', $seqs->{CONTROL}) if defined($seqs->{CONTROL});
-  push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
+  push(@args, '--no-pgc') unless ($opts->{PARSE_GENOMIC_COORD});
 
   my @required = ('bg');
   &run_job($opts, $registry, 'streme', \@required, {
@@ -1577,7 +1577,7 @@ sub run_fimo {
     my $job_id = 'fimo'.($nmotifs+1);
     my $fimo_dir = catdir($opts->{OUT_DIR}, 'fimo_out_'.($nmotifs+1));
     my @args = ('--verbosity', $opts->{VERBOSITY}, '--oc', $fimo_dir, '--bgfile', $background->{file});
-    push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
+    push(@args, '--no-pgc') unless ($opts->{PARSE_GENOMIC_COORD});
     push(@args, '--motif', $key_motif->{id}, $key_motif->{file}, $opts->{POS_SEQS});
 
     &run_job($opts, $registry, $job_id, [], {

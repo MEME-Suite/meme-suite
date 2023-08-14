@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.5.3 (Release date: Fri Jun 9 08:12:01 2023 -0700)
+MEME version 5.5.4 (Release date: Fri Jun 16 12:19:08 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -57,9 +57,9 @@ letter-probability matrix: alength= 4 w= 11 nsites= 28 E= 4.9e-001
 ********************************************************************************
 Stopped because maximum number of motifs (2) reached.
 ********************************************************************************
-COMMAND:	streme -p common/Klf1-200-100.fa -oc results/streme3 -objfun de -order 1 -nmotifs 2 -dna -neval 20 -useer -hofract 0.2 -verbosity 1 
+COMMAND:	streme -p common/Klf1-200-100.fa -oc results/streme3 -objfun de -order 1 -nmotifs 2 -dna -neval 20 -useer -hofract 0.2 -no-pgc -verbosity 1 
 ********************************************************************************
 CPU:		Timothys-iMac.local
 ********************************************************************************
-FINALTIME:	1.19 seconds
+FINALTIME:	1.00 seconds
 ********************************************************************************

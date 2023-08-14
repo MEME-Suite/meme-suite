@@ -74,7 +74,7 @@ clusterid CDATA #IMPLIED
 >
 <program-name>fimo</program-name>
 <parameters>
-<command-line>fimo --oc fimo_example_output_files --parse-genomic-coord some_vertebrates.meme mm9_tss_500bp_sampled_1000.fna</command-line>
+<command-line>fimo --oc fimo_example_output_files some_vertebrates.meme mm9_tss_500bp_sampled_1000.fna</command-line>
 <pattern-file>some_vertebrates.meme</pattern-file>
 <sequence-file>mm9_tss_500bp_sampled_1000.fna</sequence-file>
 <site-pvalue-cutoff>0.0001</site-pvalue-cutoff>

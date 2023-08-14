@@ -18,7 +18,7 @@ mcast_webservice [options] <motifs> <sequence db>
         -max_gap  <gap>       maximum allowed distance between adjacent hits
         -output_evthresh <ev> Print matches with E-values less than 
         -hardmask             mask any lowercase sequence
-        -parse-genomic-coord  parse genomic coordinates
+        -no-pgc               suppress parsing of genomic coordinates in FASTA sequence headers
         -help                 brief help message
 
 =cut
@@ -44,6 +44,7 @@ my ($motifs, $sequences);
 # option defaults
 my ($bfile, $bedfile, $genome, $hardmask, $pgc, $psp, $pdist, 
     $motif_pvthresh, $max_gap, $output_evthresh);
+$pgc = 1;			# TRUE
 #status page
 my $status = new StatusPage('MCAST', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -63,7 +64,7 @@ my $opts_ok = do {
   'max_gap=i'			=> opt_integer(\$max_gap, 0),
   'output_evthresh=f'		=> opt_evalue(\$output_evthresh),
   'hardmask'			=> \$hardmask,
-  'parse-genomic-coord'		=> \$pgc
+  'no-pgc'              	=> sub {$pgc = 0}
   );
 };
 # add additional error messages for missing sequences and motifs
@@ -154,7 +155,7 @@ if ($sequences =~ m/^db\//) {
 # Run MCAST
 my @mcast_args = ('--oc', '.', '--verbosity', 1);
 push(@mcast_args, '--hardmask') if ($hardmask);
-push(@mcast_args, '--parse-genomic-coord') if ($pgc);
+push(@mcast_args, '--no-pgc') unless ($pgc);
 push(@mcast_args, '--bgfile', $bfile) if (defined($bfile));
 push(@mcast_args, '--psp', $psp) if (defined($psp));
 push(@mcast_args, '--prior-dist', $pdist) if (defined($pdist));

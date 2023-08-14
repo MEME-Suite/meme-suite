@@ -1,7 +1,7 @@
 &test('create-priors1', '',
   'create-priors', '',
   [ 
-    '-oc', 'results/create-priors1', 
+    '-oc', 'results/create-priors1', '-no-pgc',
     make_test_src_path('create-priors/chrX.fa'), 
     make_test_src_path('create-priors/DNaseHS_gm12878.wig')
   ],
@@ -18,7 +18,7 @@
 &test('create-priors2', '',
   'create-priors', '',
   [ 
-    '-oc', 'results/create-priors2', 
+    '-oc', 'results/create-priors2',
     make_test_src_path('create-priors/chrX.fa'), 
     make_test_src_path('create-priors/DNaseHS_gm12878.wig')
   ],

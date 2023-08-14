@@ -50,14 +50,12 @@ function get_mcast_doc_text(doc_type, extra) {
         <table class="dark" style="width:100%" border=1>
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
           <tr> <td>1</td> <td>pattern_name</td> <td>A unique name that MCAST generates for the match. </td> </tr>
-          <tr> <td>2</td> <td>sequence_name</td> <td> ` + get_doc_text('shared', 'sequence-id') + ` --OR-- the `
-            + get_doc_text('shared', 'sequence-name') + `</td> </tr>
-          <tr> <td>3</td> <td>start</td> <td> ` + get_doc_text('shared', 'match-start-seq', 'matched sequence region') + ` --OR-- `
-            + get_doc_text('shared', 'match-start-genomic', 'motif occurrence')
-            + get_doc_text('shared', 'parse-genomic-coord', 'The latter case occurs when MCAST') + `</td> </tr>
-          <tr> <td>4</td> <td>stop</td> <td> ` + get_doc_text('shared', 'match-stop-seq', 'matched sequence region') + ` --OR-- `
-            + get_doc_text('shared', 'match-stop-genomic', 'motif occurrence')
-            + get_doc_text('shared', 'parse-genomic-coord', 'The latter case occurs when MCAST') + `</td> </tr>
+          <tr> <td>2</td> <td>sequence_name</td> <td> ` + get_doc_text('shared', 'fasta-coordinates-brief', '-')
+            + `</td> </tr>
+          <tr> <td>3</td> <td>start</td> <td> ` + get_doc_text('shared', 'match-start', 'motif occurrence')
+            + `</td> </tr>
+          <tr> <td>4</td> <td>stop</td> <td> ` + get_doc_text('shared', 'match-stop', 'motif occurrence')
+            + `</td> </tr>
           <tr> <td>5</td> <td>score</td> <td> ` + get_doc_text('mcast', 'mcast-cluster-score') + ` </td> </tr>
           <tr> <td>6</td> <td>p-value</td> <td> ` + get_doc_text('mcast', 'mcast-cluster-p-value') + ` </td> </tr>
           <tr> <td>7</td> <td>E-value</td> <td> ` + get_doc_text('mcast', 'mcast-cluster-E-value') + ` </td> </tr>

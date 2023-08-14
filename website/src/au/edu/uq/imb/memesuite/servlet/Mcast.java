@@ -95,7 +95,7 @@ public class Mcast extends SubmitJob<Mcast.Data> {
         addArgs(args, "-prior-dist", priors.getPriorsDistName());
       }
       if (hardmask) addArgs(args, "-hardmask");
-      if (pgc) addArgs(args, "-parse-genomic-coord");
+      if (! pgc) addArgs(args, "-no-pgc");
       addArgs(args, "-motif_pvthresh", motifPv);
       addArgs(args, "-max_gap", maxGap);
       addArgs(args, "-output_evthresh", outputEv);

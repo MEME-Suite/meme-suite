@@ -26,7 +26,7 @@ xstreme_webservice [options] <local motif database>*
     -maxw <num>                 maximum motif width
     -ctrim <num>		use central region for discovery and enrichment
     -align <align>              how to align sequences for site position diagrams
-    -parse-genomic-coord        parse genomic coordinates
+    -no-pgc                     suppress parsing of genomic coordinates in FASTA sequence headers
     -sea-noseqs                 SEA will not output matching sequences TSV file
     -upmotif <file>             uploaded motifs
     -help                       brief help message
@@ -138,7 +138,7 @@ my ($alphabet, $alpha, $alphf, $bedfile_pos, $bedfile_neg, $genome_pos, $genome_
   $sea_noseqs, $help);
 my @dbmotifs;
 my @motifs;
-$pgc = 0; 			# FALSE
+$pgc = 1; 			# TRUE
 $meme_searchsize = 100000;	# Currently fixed, not an option here.
 $sea_noseqs = 0; 		# FALSE
 $help = 0; 			# FALSE
@@ -167,7 +167,7 @@ $opts_ok = GetOptions(
   'maxw=i'          	=> \$maxw,
   'ctrim=i'         	=> \$ctrim,
   'align=s'         	=> \$align,
-  'parse-genomic-coord'	=> \$pgc,
+  'no-pgc'              => sub {$pgc = 0},
   'streme-evt=f'    	=> \$streme_evt,
   'streme-nmotifs=i'  	=> \$streme_nmotifs,
   'meme-evt=f'      	=> \$meme_evt,
@@ -358,7 +358,7 @@ push(@args, '--order', $order) if defined($order);
 push(@args, '--evt', $evt) if defined($evt);
 push(@args, '--minw', $minw) if defined($minw);
 push(@args, '--maxw', $maxw) if defined($maxw);
-push(@args, '--parse-genomic-coord') if ($pgc);
+push(@args, '--no-pgc') unless ($pgc);
 push(@args, '--ctrim', $ctrim) if defined($ctrim);
 push(@args, '--align', $align) if defined($align);
 push(@args, '--streme-evt', $streme_evt) if defined($streme_evt);

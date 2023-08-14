@@ -7,11 +7,11 @@
       // @JSON_VAR data
       var data = {
         "filter_thresh": "0.05",
-        "version": "5.5.3",
-        "revision": "3194a1d08a2407c3fd5a1e349a0533389910bf33",
-        "release": "Sat Jun 10 16:19:38 2023 -0700",
+        "version": "5.5.4",
+        "revision": "be1989929ecae212f5524b93c506a8bd084bec30",
+        "release": "Fri Jun 16 12:19:08 2023 -0700",
         "cmd": [
-          "meme-chip", "-oc", "results/meme-chip2", "-parse-genomic-coord",
+          "meme-chip", "-oc", "results/meme-chip2", "-no-pgc",
           "-meme-nmotifs", "1", "-xalph", "common/dna_with_covalent.alph",
           "-bfile", "common/dna_with_covalent.bg", "-db",
           "common/Jaspar-subset.meme", "-db", "common/dna_with_covalent.meme",
@@ -23,21 +23,21 @@
             "cmd": "getsize results/meme-chip2/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.070713,
+            "time": 0.065318,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < results/meme-chip2/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.071881,
+            "time": 0.069381,
             "outputs": []
           }, {
             "name": "center_seqs",
-            "cmd": "fasta-center -alph results/meme-chip2/dna_with_covalent.alph -len 100 --parse-genomic-coord < results/meme-chip2/dna_with_covalent.fa 1> results/meme-chip2/seqs-centered",
+            "cmd": "fasta-center -alph results/meme-chip2/dna_with_covalent.alph -len 100 -no-pgc < results/meme-chip2/dna_with_covalent.fa 1> results/meme-chip2/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.088819,
+            "time": 0.093615,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -49,7 +49,7 @@
             "cmd": "meme results/meme-chip2/seqs-centered -oc results/meme-chip2/meme_out -mod zoops -nmotifs 1 -minw 6 -maxw 15 -bfile results/meme-chip2/dna_with_covalent.bg -alph results/meme-chip2/dna_with_covalent.alph -seed 0 -p 4 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 265.0285,
+            "time": 297.410568,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -64,10 +64,10 @@
             ]
           }, {
             "name": "streme",
-            "cmd": "streme --verbosity 1 --oc results/meme-chip2/streme_out -alph results/meme-chip2/dna_with_covalent.alph --seed 0 --p results/meme-chip2/seqs-centered --minw 6 --maxw 15 --order 2 --parse-genomic-coord",
+            "cmd": "streme --verbosity 1 --oc results/meme-chip2/streme_out -alph results/meme-chip2/dna_with_covalent.alph --seed 0 --p results/meme-chip2/seqs-centered --minw 6 --maxw 15 --order 2 --no-pgc",
             "status": 0,
             "oot": false,
-            "time": 88.657686,
+            "time": 89.046547,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -91,7 +91,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc results/meme-chip2/centrimo_out -bfile results/meme-chip2/dna_with_covalent.bg -xalph results/meme-chip2/dna_with_covalent.alph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 1.113752,
+            "time": 1.078033,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -106,7 +106,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip2/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -xalph results/meme-chip2/meme_out/meme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.247985,
+            "time": 0.146536,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -124,7 +124,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/meme-chip2/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc -xalph results/meme-chip2/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.416542,
+            "time": 0.39787,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -142,7 +142,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/meme-chip2/combined.meme results/meme-chip2/combined.meme 1> results/meme-chip2/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.098699,
+            "time": 0.096473,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -154,7 +154,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_1 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary m1CWGN -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/meme_out/meme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.800517,
+            "time": 0.772135,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -166,7 +166,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_2 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 3-CTGAGGCWGM -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.283978,
+            "time": 0.288957,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -178,7 +178,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_3 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 2-CAGACAGCm1GCCAC -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.199162,
+            "time": 0.194572,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -190,7 +190,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_4 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 12-GCAGTGTTTTGGA -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.189508,
+            "time": 0.186559,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -202,7 +202,7 @@
             "cmd": "spamo -verbosity 1 -oc results/meme-chip2/spamo_out_5 -bgfile results/meme-chip2/dna_with_covalent.bg -keepprimary -primary 4-CCATTACTA -xalph results/meme-chip2/dna_with_covalent.fa results/meme-chip2/streme_out/streme.xml results/meme-chip2/meme_out/meme.xml results/meme-chip2/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.195657,
+            "time": 0.186675,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -211,10 +211,10 @@
             ]
           }, {
             "name": "fimo1",
-            "cmd": "fimo --verbosity 1 --oc results/meme-chip2/fimo_out_1 --bgfile results/meme-chip2/dna_with_covalent.bg --parse-genomic-coord --motif m1CWGN results/meme-chip2/meme_out/meme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --verbosity 1 --oc results/meme-chip2/fimo_out_1 --bgfile results/meme-chip2/dna_with_covalent.bg --no-pgc --motif m1CWGN results/meme-chip2/meme_out/meme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 1.008426,
+            "time": 0.977449,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -229,10 +229,10 @@
             ]
           }, {
             "name": "fimo2",
-            "cmd": "fimo --verbosity 1 --oc results/meme-chip2/fimo_out_2 --bgfile results/meme-chip2/dna_with_covalent.bg --parse-genomic-coord --motif 3-CTGAGGCWGM results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --verbosity 1 --oc results/meme-chip2/fimo_out_2 --bgfile results/meme-chip2/dna_with_covalent.bg --no-pgc --motif 3-CTGAGGCWGM results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.982333,
+            "time": 0.941672,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -247,10 +247,10 @@
             ]
           }, {
             "name": "fimo3",
-            "cmd": "fimo --verbosity 1 --oc results/meme-chip2/fimo_out_3 --bgfile results/meme-chip2/dna_with_covalent.bg --parse-genomic-coord --motif 2-CAGACAGCm1GCCAC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --verbosity 1 --oc results/meme-chip2/fimo_out_3 --bgfile results/meme-chip2/dna_with_covalent.bg --no-pgc --motif 2-CAGACAGCm1GCCAC results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 1.066217,
+            "time": 0.955201,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -265,10 +265,10 @@
             ]
           }, {
             "name": "fimo4",
-            "cmd": "fimo --verbosity 1 --oc results/meme-chip2/fimo_out_4 --bgfile results/meme-chip2/dna_with_covalent.bg --parse-genomic-coord --motif 12-GCAGTGTTTTGGA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --verbosity 1 --oc results/meme-chip2/fimo_out_4 --bgfile results/meme-chip2/dna_with_covalent.bg --no-pgc --motif 12-GCAGTGTTTTGGA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.998277,
+            "time": 0.979254,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -283,10 +283,10 @@
             ]
           }, {
             "name": "fimo5",
-            "cmd": "fimo --verbosity 1 --oc results/meme-chip2/fimo_out_5 --bgfile results/meme-chip2/dna_with_covalent.bg --parse-genomic-coord --motif 4-CCATTACTA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
+            "cmd": "fimo --verbosity 1 --oc results/meme-chip2/fimo_out_5 --bgfile results/meme-chip2/dna_with_covalent.bg --no-pgc --motif 4-CCATTACTA results/meme-chip2/streme_out/streme.xml results/meme-chip2/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.972344,
+            "time": 0.949193,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -6446,6 +6446,17 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates-brief':
+      return(`
+        The sequence IDs in the FASTA header lines are used as the source of sequence names. 
+        The sequence ID is the string following the initial '>' up to the first white space character. 
+        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), then the coordinates are removed from the sequence ID to create
+	the sequence name, and the starting coordinate given in the sequence ID will be used as the 
+        coordinate of the first position of the sequence. 
+        Otherwise, the coordinate of the first position of the sequence is taken as 1 and the entire
+	sequence ID is used as the sequence name.
+      `);
     case 'fasta-coordinates':
       return(`
 	For sequence coordinates embedded in FASTA sequence headers to be parsed 
@@ -6589,6 +6600,14 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'alph-bg':
       return(`
 	The frequency of the alphabet symbol as defined by the background model.
+      `);
+    case 'match-start':
+      return(`
+	The start position of the ` + extra + `.
+      `);
+    case 'match-stop':
+      return(`
+	The end position of the ` + extra + `.
       `);
     case 'match-start-seq':
       return(`

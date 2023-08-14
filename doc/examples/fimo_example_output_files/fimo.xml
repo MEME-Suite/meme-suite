@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<fimo version="5.5.3" release="Fri Jun 9 08:12:01 2023 -0700">
+<fimo version="5.5.4" release="Fri Jun 16 12:19:08 2023 -0700">
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
   xsi:schemaLocation=  xmlns:fimo="http://noble.gs.washington.edu/schema/fimo"
 >
-<command-line>fimo --oc fimo_example_output_files --parse-genomic-coord some_vertebrates.meme mm9_tss_500bp_sampled_1000.fna</command-line>
+<command-line>fimo --oc fimo_example_output_files some_vertebrates.meme mm9_tss_500bp_sampled_1000.fna</command-line>
 <settings>
 <setting name="output directory">fimo_example_output_files</setting>
 <setting name="MEME file name">some_vertebrates.meme</setting>

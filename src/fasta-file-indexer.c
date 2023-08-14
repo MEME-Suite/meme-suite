@@ -303,8 +303,8 @@ void create_fasta_index_file(const char* fasta_file_name, const char* index_file
       break;
     }
     name = get_sequence_name(fasta_data, sequence_start, file_size, eol_char[eol]);
-    offset = get_sequence_first_base(fasta_data, sequence_start, file_size, eol_char[eol]);
     length = get_sequence_length(fasta_data, sequence_start, file_size, eol_char[eol]);
+    offset = get_sequence_first_base(fasta_data, sequence_start, file_size, eol_char[eol]);
     line_length = get_sequence_line_length(fasta_data, sequence_start, file_size, eol_char[eol]);
     line_length_bytes = (line_length + 2) ? (line_length + 1) : eol == CRLF;
     fprintf(index_file, "%s\t%ld\t%ld\t%ld\t%ld\n", name, length, offset, line_length, line_length_bytes);
@@ -317,14 +317,26 @@ void create_fasta_index_file(const char* fasta_file_name, const char* index_file
 
 int main(int argc, char *argv[]) {
 
-  const char *fasta_filename = argv[1];
-  const char *index_filename = argv[2];
+  const char* usage = 
+    "Usage: fasta-file-indexer <FASTA filename> [<index filename>]\n"
+    "\n"
+    "  Create an index for a FASTA file for use with programs such as BED2FASTA.\n"
+    "  If the name of the index file is not specified, it defaults\n"
+    "  to the name of the FASTA file with '.fai' appended.\n"
+    "\n";
 
-  const char* usage = "Usage: index_fasta_file <FASTA filename> <index filename>\n";
-
-  if (argc != 3) {
+  if (argc < 2 || argc > 3) {
     fprintf(stderr, "%s", usage);
     exit(EXIT_SUCCESS);
+  }
+  const char *fasta_filename = argv[1];
+  char *index_filename;
+  if (argc > 2) {
+    index_filename = argv[2];
+  } else {
+    index_filename = mm_malloc(sizeof(char) * strlen(fasta_filename) + 5);
+    strcpy(index_filename, fasta_filename);
+    strcat(index_filename, ".fai");
   }
   create_fasta_index_file(fasta_filename, index_filename);
   return 0;

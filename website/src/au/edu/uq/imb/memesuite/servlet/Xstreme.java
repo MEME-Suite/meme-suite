@@ -134,7 +134,7 @@ public class Xstreme extends SubmitJob<Xstreme.Data> {
       if (evt > 0) addArgs(args, "-evt", evt);
       addArgs(args, "-minw", minw);
       addArgs(args, "-maxw", maxw);
-      if (pgc) addArgs(args, "-parse-genomic-coord");
+      if (! pgc) addArgs(args, "-no-pgc");
       // STREME specific options
       if (stremeOptE > 0) addArgs(args, "-streme-evt", stremeOptE);
       if (stremeOptM != null) addArgs(args, "-streme-nmotifs", stremeOptM);

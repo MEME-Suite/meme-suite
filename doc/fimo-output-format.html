@@ -24,6 +24,7 @@
       <h3><li><a href="#html_results">FIMO Results HTML Format</a></li></h3>
       <h3><li><a href="#tsv_results">FIMO Results TSV Format</a></li></h3>
       <h3><li><a href="#gff3_results">FIMO Results GFF3 Format</a></li></h3>
+      <h3><li><a href="#best_site_results">FIMO Best Site narrowPeak Format</a></li></h3>
     </ul>
 
     <div id="html_results">
@@ -37,7 +38,7 @@
       <h3>FIMO Results TSV Format</h3>
       <p>See this <a href="examples/fimo_example_output_files/fimo.tsv">sample TSV results file</a>.</p>
       <script>print_doc("tsv_results", "fimo", "fimo-results-tsv");</script>
-      <!-- Pop-up needed by fimo-results-tsv -->
+      <!-- Pop-up needed by fimo-results-tsv and fimo-results-best-site -->
       <div class="pop_content" id="pop_motif_match_score">
         <script>print_doc_para('pop_motif_match_score', 'shared', 'motif-match-score');</script>
         <div style="float:right; bottom:0px;">[
@@ -49,6 +50,12 @@
       <h3>FIMO Results GFF3 Format</h3>
       <p>See this <a href="examples/fimo_example_output_files/fimo.gff">sample GFF3 results file</a>.</p>
       <script>print_doc("gff3_results", "fimo", "fimo-results-gff3");</script>
+    </div>
+
+    <div id="best_site_results">
+      <h3>FIMO Best Site narrowPeak Format</h3>
+      <p>See this <a href="examples/fimo_example_output_files/best_site.narrowPeak">sample Best Site file</a>.</p>
+      <script>print_doc("best_site_results", "fimo", "fimo-results-best-site");</script>
     </div>
 
   </body>

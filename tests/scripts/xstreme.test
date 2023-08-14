@@ -16,7 +16,7 @@ my %params = (
     '--meme-searchsize', '10000', '--xalph', 'common/dna_with_covalent.alph', 
     '--bfile', 'common/dna_with_covalent.bg', '--ctrim', '100'],
   'nrmix.100bp.mea' => ['--mea-only'],
-  'Klf1-200-100' => ['--dna', '--evt', '0.2', '--n', 'common/Klf1-200-100-shuffled.py2.fa'],
+  'Klf1-200-100' => ['--dna', '--evt', '0.2', '--n', 'common/Klf1-200-100-shuffled.py2.fa', '--no-pgc'],
   'nrmix.100bp' => ['-evt', '0.5', '--meme-nmotifs', '4', '--meme-searchsize', '50000'],
   'Klf1-200' => ['--dna', '--ctrim', '110', '--minw', '4', '--maxw', '30', '--order', '1', '--n', 'common/Klf1-200-100-shuffled.py2.fa']
 );
@@ -60,6 +60,40 @@ for ($i_dset=0; $i_dset<@datasets; $i_dset++) {
   my $ext = ($dset =~ /Klf1|nrmix.100bp|dna_with_covalent/) ? '.fa' : '.s';
   $dset2 = ($dset eq 'nrmix.100bp.mea') ? 'nrmix.100bp' : $dset;
 
+  # Set up tests.
+  my @tests = (
+    {
+      output => 'results/xstreme' . $counter . '/xstreme.html',
+      reference => make_test_src_path($reference_root.'.html'),
+      type => 'json',
+      ignore => $xstreme_ignore{'json'}
+    },
+    {
+      output => 'results/xstreme' . $counter . '/xstreme.tsv',
+      reference => make_test_src_path($reference_root.'.tsv'),
+      type => 'text',
+    ignore => $xstreme_ignore{'text'}
+    },
+    {
+      output => 'results/xstreme' . $counter . '/xstreme.txt',
+      reference => make_test_src_path($reference_root.'.txt'),
+      type => 'text',
+      ignore => $xstreme_ignore{'text'}
+    }
+  );
+
+  # Add test of STREME sites.tsv file to check parsing of genomic coordinates.
+  if ($dset ne 'nrmix.100bp.mea') {
+    push(@tests, 
+      {  
+	output => 'results/xstreme' . $counter . '/streme_out/sites.tsv',
+	reference => make_test_src_path($reference_root.'.sites.tsv'),
+	type => 'text', 
+	ignore => ['^#']
+      }
+    );
+  }
+
   &test('xstreme'.$counter, '',
     'xstreme', '',
     [
@@ -71,26 +105,7 @@ for ($i_dset=0; $i_dset<@datasets; $i_dset++) {
       @pargs,
       (@valgrind)
     ],
-    [
-      {
-	output => 'results/xstreme' . $counter . '/xstreme.html', 
-	reference => make_test_src_path($reference_root.'.html'), 
-	type => 'json', 
-	ignore => $xstreme_ignore{'json'}
-      },
-      {
-	output => 'results/xstreme' . $counter . '/xstreme.tsv', 
-	reference => make_test_src_path($reference_root.'.tsv'), 
-	type => 'text', 
-      ignore => $xstreme_ignore{'text'}
-      },
-      {
-	output => 'results/xstreme' . $counter . '/xstreme.txt', 
-	reference => make_test_src_path($reference_root.'.txt'), 
-	type => 'text', 
-	ignore => $xstreme_ignore{'text'}
-      }
-    ], 
+    \@tests,
     catdir('results', 'xstreme' . $counter), 
     'scripts'
   );

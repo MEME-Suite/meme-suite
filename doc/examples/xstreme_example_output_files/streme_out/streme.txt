@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.5.3 (Release date: Sat Jun 10 16:19:38 2023 -0700)
+MEME version 5.5.4 (Release date: Fri Jun 16 12:19:08 2023 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -144,9 +144,9 @@ letter-probability matrix: alength= 4 w= 13 nsites= 59 E= 2.7e+000
 ********************************************************************************
 Stopped because 3 consecutive motifs exceeded the E-value threshold (0.05).
 ********************************************************************************
-COMMAND:	streme --verbosity 1 --oc xstreme_example_output_files/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --evalue --thresh 0.05 --p nrmix.nseqs.100.100bp.seed.1.fa --parse-genomic-coord
+COMMAND:	streme --verbosity 1 --oc xstreme_example_output_files/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile xstreme_example_output_files/background --seed 0 --align center --evalue --thresh 0.05 --p nrmix.nseqs.100.100bp.seed.1.fa
 ********************************************************************************
 CPU:		Timothys-iMac.local
 ********************************************************************************
-FINALTIME:	35.65 seconds
+FINALTIME:	34.08 seconds
 ********************************************************************************

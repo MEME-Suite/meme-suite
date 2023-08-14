@@ -150,7 +150,7 @@ public class EnsemblGenome extends AbstractFtpSource {
 
   @Override
   public String getListingDescription() {
-    return "Ensembl Protists Genomes - " + commonName + " (<i>" + scientificName + "</i>) - " + version;
+    return categoryName + " - " + commonName + " (<i>" + scientificName + "</i>)";
   }
 
   public void setSourceFile(File file) {

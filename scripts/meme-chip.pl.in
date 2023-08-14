@@ -29,8 +29,7 @@ meme-chip [options] <primary sequence file>
   -oc               <dir>         : output to the specified directory, overwriting if the directory exists
 
                                       ***PRIMARY SEQUENCES***
-  -parse-genomic-coord	          : if possible show actual genomic coordinates of discovered motif sites
-                                    in the STREME sites TSV output and FIMO outputs
+  -no-pgc:                          suppress parsing of genomic coordinates in FASTA sequence headers
 
                                       ***CONTROL SEQUENCES AND BACKGROUND MODEL***
   -neg              <path>        : negative (control) sequence file name;
@@ -299,7 +298,7 @@ sub arguments {
     STREME_PVT => undef, STREME_NMOTIFS => undef, STREME_ALIGN => undef, STREME_TOTALLENGTH => undef,
     CENTRIMO_LOCAL => 0, CENTRIMO_SCORE => undef, 
     CENTRIMO_MAXREG => undef, CENTRIMO_ETHRESH => undef, CENTRIMO_NOSEQ => 0,
-    CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => [], PARSE_GENOMIC_COORD => 0, VALGRIND => undef};
+    CENTRIMO_FLIP => undef, SEQUENCES => '', DBS => [], PARSE_GENOMIC_COORD => 1, VALGRIND => undef};
   # General Options
   my $help = 0; # FALSE
   my $show_version = 0; # FALSE
@@ -335,7 +334,7 @@ sub arguments {
     'time=i'            	=> \$options->{TIME},
     'db=s'              	=> \@{$options->{DBS}},
     'neg=s'             	=> \$options->{NEG_SEQS},
-    'parse-genomic-coord'	=> \$options->{PARSE_GENOMIC_COORD},
+    'no-pgc'			=> sub {$options->{PARSE_GENOMIC_COORD}=0},
     'psp-gen'           	=> \$options->{PSP_GEN},
     # TODO
     #'bedfile=s'         	=> \$options->{BEDFILE},
@@ -841,7 +840,7 @@ sub get_sequences {
   # cut out the center of the sequences
   if ($opts->{CCUT}) {
     my @args = (@{$alphabet->{args}}, '-len', $opts->{CCUT});
-    push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
+    push(@args, '-no-pgc') unless ($opts->{PARSE_GENOMIC_COORD});
     &run_job($opts, $registry, 'center_seqs', [], 
       {
         PROG => 'fasta-center', BIN => $script_dir, 
@@ -901,7 +900,7 @@ sub get_control_sequences {
   # cut out the center of the control sequences
   if ($opts->{CCUT}) {
     my @args = (@{$alphabet->{args}}, '-len', $opts->{CCUT});
-    push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
+    push(@args, '-no-pgc') unless ($opts->{PARSE_GENOMIC_COORD});
     &run_job($opts, $registry, 'center_control', [], 
       {
         PROG => 'fasta-center', BIN => $script_dir, 
@@ -1056,7 +1055,7 @@ sub streme {
   push(@args, '--nmotifs', $opts->{STREME_NMOTIFS}) if defined($opts->{STREME_NMOTIFS});
   push(@args, '--align', $opts->{STREME_ALIGN}) if defined($opts->{STREME_ALIGN});
   push(@args, '--totallength', $opts->{STREME_TOTALLENGTH}) if defined($opts->{STREME_TOTALLENGTH});
-  push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
+  push(@args, '--no-pgc') unless ($opts->{PARSE_GENOMIC_COORD});
 
   &run_job($opts, $registry, 'streme', ['center_seqs'], {
       PROG => 'streme', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
@@ -1516,7 +1515,7 @@ sub fimo {
     my $job_id = 'fimo'.($nmotifs+1);
     my $fimo_dir = catdir($opts->{OUT_DIR}, 'fimo_out_'.($nmotifs+1));
     my @args = ('--verbosity', 1, '--oc', $fimo_dir, '--bgfile', $background->{file}); 
-    push(@args, '--parse-genomic-coord') if ($opts->{PARSE_GENOMIC_COORD});
+    push(@args, '--no-pgc') unless ($opts->{PARSE_GENOMIC_COORD});
     push(@args, '--motif', $key_motif->{id}, $key_motif->{file}, $seqs->{ORIGINAL});
 
     &run_job($opts, $registry, $job_id, [], {

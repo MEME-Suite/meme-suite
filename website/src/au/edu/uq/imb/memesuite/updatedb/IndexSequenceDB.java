@@ -26,7 +26,7 @@ import static au.edu.uq.imb.memesuite.db.SQL.*;
 /**
  * Updates selected sequence databases with FASTA index files
  */
-public class FastaIndexer {
+public class IndexSequenceDB {
 
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.updatedb");
   private static final Pattern DIR_FASTA = Pattern.compile("^(.*/)(.+)$");
@@ -125,7 +125,7 @@ public class FastaIndexer {
           && indexFile.length() > 0
           && indexFile.lastModified() >= fastaFile.lastModified();
         if (indexFileName == null || ! indexFileValid) {
-          String cmd = binDir + "/index-fasta-file " + fastaFilePath + " " + tmpFilePath;
+          String cmd = binDir + "/fasta-file-indexer " + fastaFilePath + " " + tmpFilePath;
           System.out.println("Creating index for " + fastaFilePath + " in " + tmpFilePath);
           Process ps = null;
           try {
@@ -253,12 +253,12 @@ public class FastaIndexer {
    * 1. the command line option --libexec
    * 2. the environment variable MEME_LIBEXC_DIR
    * 3. the configured value for the ${prefix}/bin
-   * 4. the environment variable PATH looking for a folder containing the program index-fasta-file
+   * 4. the environment variable PATH looking for a folder containing the program fasta-file-indexer
    * If options 1-3 are used then the folder is also checked for
-   * index-fasta-file and a IOException is thrown when it is missing.
+   * fasta-file-indexer and a IOException is thrown when it is missing.
    * @param config the parsed command line arguments.
-   * @return the directory containing the program index-fasta-file
-   * @throws IOException if index-fasta-file cannot be found.
+   * @return the directory containing the program fasta-file-indexer
+   * @throws IOException if fasta-file-indexer cannot be found.
    */
   private static File getBinDir(JSAPResult config) throws IOException {
     File binDir = null;
@@ -283,17 +283,17 @@ public class FastaIndexer {
       String path_var = System.getenv("PATH");
       String[] exe_paths = path_var.split(File.pathSeparator);
       for (String exe_path : exe_paths) {
-        File fastaGetMarkov = new File(exe_path, "index-fasta-file");
+        File fastaGetMarkov = new File(exe_path, "fasta-file-indexer");
         if (fastaGetMarkov.exists() && fastaGetMarkov.canExecute()) {
           binDir = new File(exe_path);
           break found;
         }
       }
-      throw new FileNotFoundException("Cannot find runnable index-fasta-file program in path.");
+      throw new FileNotFoundException("Cannot find runnable fasta-file-indexer program in path.");
     } else {
-      File fastaGetMarkov = new File(binDir, "index-fasta-file");
+      File fastaGetMarkov = new File(binDir, "fasta-file-indexer");
       if (!fastaGetMarkov.exists() || !fastaGetMarkov.canExecute()) {
-        throw new FileNotFoundException("Cannot find runnable index-fasta-file program at location " + binDir);
+        throw new FileNotFoundException("Cannot find runnable fasta-file-indexer program at location " + binDir);
       }
     }
     return binDir;
@@ -317,7 +317,7 @@ public class FastaIndexer {
       new FlaggedOption("bin_dir").setStringParser(DIR_PARSER).
           setLongFlag("bin").setShortFlag('b').
           setHelp("Specify the path to the bin directory where the " +
-              "index-fasta-file tool can be located.")
+              "fasta-file-file tool can be located.")
     );
     parameters.add(
       new FlaggedOption("log_file").setStringParser(FILE_PARSER)
@@ -336,7 +336,7 @@ public class FastaIndexer {
     );
 
     SimpleJSAP jsap = new SimpleJSAP(
-      "fasta-indexer",
+      "index-sequence-db",
       "Generate index files for genomic databases.",
       parameters.toArray(new Parameter[parameters.size()])
     );

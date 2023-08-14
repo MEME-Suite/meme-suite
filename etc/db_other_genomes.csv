@@ -1,3 +1,6 @@
 # <db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>
 ,,,no,----Other Genomes----,,,
+
+lotus_japonicus,no,yes,no,Lotus Japonicus Gifu v1.2 assembly,Genome of L. japonicus from Gifu v1.2 <a href="https://lotus.au.dk/data/download">LOTUS Base</a>. We have stripped the text "LjG1.1_" from in front of the chromosome names.,,https://meme-suite.org/meme/meme-software/Databases/OTHER_GENOMES/Lotusjaponicus_Gifu_v1.2_genome.ucsd.fa.gz
+
 tribolium_castaneum,yes,yes,no,Tribolium castaneum (red flour beetle),Genome of T. castaneum from <a href="https://ftp.ncbi.nlm.nih.gov/genomes/genbank/invertebrate/Tribolium_castaneum/latest_assembly_versions/GCA_000002335.3_Tcas5.2/">Beetlebase</a>., ftp.ncbi.nlm.nih.gov/genomes/genbank/invertebrate/Tribolium_castaneum/latest_assembly_versions/GCA_000002335.3_Tcas5.2/GCA_000002335.3_Tcas5.2_protein.faa.gz, ftp.ncbi.nlm.nih.gov/genomes/genbank/invertebrate/Tribolium_castaneum/latest_assembly_versions/GCA_000002335.3_Tcas5.2/GCA_000002335.3_Tcas5.2_genomic.fna.gz

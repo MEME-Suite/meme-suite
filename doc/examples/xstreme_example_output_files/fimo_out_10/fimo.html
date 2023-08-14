@@ -19,6 +19,7 @@ td.right {text-align: right; padding-right: 1cm;}
 <td bgcolor="#DDDDFF"><a href="#debugging_information"><b>Debugging Information</b></a></td>
 <td bgcolor="#FFDD00"><a href="fimo.tsv""><b>Results in TSV Format</b></a></td>
 <td bgcolor="#FFDDFF"><a href="fimo.gff""><b>Results in GFF3 Format</b></a></td>
+<td bgcolor="#00FFFF"><a href="best_site.narrowPeak""><b>Best Site per Sequence</b></a></td>
 </tr>
 </table>
 <br/>
@@ -27,7 +28,7 @@ td.right {text-align: right; padding-right: 1cm;}
 <center><big><b>FIMO - Motif search tool</b></big></center>
 <hr>
 <p>
-FIMO version 5.5.3, (Release date: Sat Jun 10 16:19:38 2023 -0700)
+FIMO version 5.5.4, (Release date: Fri Jun 16 12:19:08 2023 -0700)
 </p>
 <p>
 For further information on how to interpret these results please access <a href="https://meme-suite.org/meme/doc/fimo-output-format.html">https://meme-suite.org/meme/doc/fimo-output-format.html</a>.<br>
@@ -1258,7 +1259,7 @@ false discovery rate if the occurrence is accepted as significant.
 Command line:
 </p>
 <pre>
-fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_10 --bgfile xstreme_example_output_files/background --parse-genomic-coord --motif 7-CAAGATGGC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa
+fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_10 --bgfile xstreme_example_output_files/background --motif 7-CAAGATGGC xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa
 </pre>
 <p>
 Settings:

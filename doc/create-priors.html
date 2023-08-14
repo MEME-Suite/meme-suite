@@ -8,6 +8,7 @@
     <link href="css/style.css" rel="stylesheet" type="text/css">
     <script src="js/menu.js"></script>
     <script src="js/shared-doc.js"></script>
+    <script src="js/simple-shared-doc.js"></script>
   </head>
   <body>
     <div class="memesuitelogo">
@@ -48,20 +49,24 @@
     <div class="indent">
       <h4><span class='popt'>&lt;sequence file&gt;</span></h4>
       The name of a file he name of a file containing <a href="fasta-format.html">FASTA formatted sequences</a>.
+      <div id="fasta_coordinates">
+	<script>print_doc("fasta_coordinates", "shared", "fasta-coordinates-brief", "-");</script>
+      </div>
       <h4><span class='popt'>&lt;wiggle file&gt;</span></h4>
-      <p>The name of a file in <a
+      The name of a file in <a
       href="http://genome.ucsc.edu/goldenPath/help/wiggle.html">wiggle format</a>
       <!-- 
       or 
       <a href="http://genome.ucsc.edu/goldenPath/help/bigWig.html">bigWig format</a>.</p>
       -->
       containing the scores that will be converted to priors.
-      <p/>
+      <p>
       The sequences in the wiggle file should be a subset of the sequences included
       in the sequence file. The wiggle file need not contain scores for every
       position in the sequence file, but the sequences must be in the same order.
       Any positions missing from the input wiggle file
       will be assigned the median prior computed from the observed scores.
+      </p>
     </div>
 
     <h3>Output</h3>
@@ -141,7 +146,7 @@
           <script>
             wropt("all-o", {"ddash": true, "dir": "create-priors_out"});
             wropt("all-oc", {"ddash": true, "dir": "create-priors_out"});
-            wropt("all-pgc", {"ddash": true});
+            wropt("all-no_pgc", {"ddash": true});
           </script>
           <tr>
             <td class="popt">--psp</td><td>&nbsp;</td>
@@ -150,7 +155,7 @@
             The name of the output file will be <code>create-priors.psp</code>.
             This format is only suitable when the number of positions is
             relatively small.</td>
-            <td></td>
+            <td>The output will be just a wiggle file (priors.wig) and a distribution file (priors.dist).</td>
           </tr>
         </tbody> 
       </table>

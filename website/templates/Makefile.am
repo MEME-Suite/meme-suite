@@ -14,6 +14,7 @@ glam2.tmpl.in \
 meme-chip.tmpl.in \
 meme.tmpl.in \
 sea.tmpl.in \
+show_sequence_dbs.tmpl.in \
 spamo.tmpl.in \
 streme.tmpl.in \
 xstreme.tmpl.in
@@ -59,7 +60,6 @@ request_redirect.tmpl \
 sea_verify.tmpl \
 show_gomo_dbs.tmpl \
 show_motif_dbs.tmpl \
-show_sequence_dbs.tmpl \
 spamo_verify.tmpl \
 status.tmpl \
 streme_verify.tmpl \
@@ -77,11 +77,12 @@ glam2.tmpl \
 meme-chip.tmpl \
 meme.tmpl \
 sea.tmpl \
+show_sequence_dbs.tmpl \
 spamo.tmpl \
 streme.tmpl \
 xstreme.tmpl
 
-SED_URLS = -e 's%\@SITE_URL\@%$(URL)%g'
+SED_URLS = -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g'
 
 %.tmpl : %.tmpl.in
 	$(SED) $(SED_URLS) $< > $@

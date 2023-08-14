@@ -25,14 +25,12 @@ function get_fimo_doc_text(doc_type, extra) {
           <tr> <th>field</th> <th>name</th> <th>contents</th> </tr>
           <tr> <td>1</td> <td>motif_id</td> <td> ` + get_doc_text('shared', 'motif-id') + `</td> </tr>
           <tr> <td>2</td> <td>motif_alt_id</td> <td> ` + get_doc_text('shared', 'motif-alt-id') + `</td> </tr>
-          <tr> <td>3</td> <td>sequence_name</td> <td> ` + get_doc_text('shared', 'sequence-id') + ` --OR-- the `
-            + get_doc_text('shared', 'sequence-name') + `</td> </tr>
-          <tr> <td>4</td> <td>start</td> <td> ` + get_doc_text('shared', 'match-start-seq', 'motif occurrence') + ` --OR-- `
-            + get_doc_text('shared', 'match-start-genomic', 'motif occurrence')
-            + get_doc_text('shared', 'parse-genomic-coord', 'The latter case occurs when FIMO') + `</td> </tr>
-          <tr> <td>5</td> <td>stop</td> <td> ` + get_doc_text('shared', 'match-stop-seq', 'motif occurrence') + ` --OR-- `
-            + get_doc_text('shared', 'match-stop-genomic', 'motif occurrence')
-            + get_doc_text('shared', 'parse-genomic-coord', 'The latter case occurs when FIMO') + `</td> </tr>
+          <tr> <td>3</td> <td>sequence_name</td> <td> ` + get_doc_text('shared', 'fasta-coordinates-brief', '-')
+            + `</td> </tr>
+          <tr> <td>4</td> <td>start</td> <td> ` + get_doc_text('shared', 'match-start', 'motif occurrence') 
+            + `</td> </tr>
+          <tr> <td>5</td> <td>stop</td> <td> ` + get_doc_text('shared', 'match-stop', 'motif occurrence')
+            + `</td> </tr>
           <tr> <td>6</td> <td>strand</td> <td>The strand '<code>+</code>' indicates the motif matched the forward
             strand, '<code>-</code>' the reverse strand, and '<code>.</code>'
             indicates strand is not applicable (as for amino acid sequences).</td> </tr>
@@ -59,6 +57,24 @@ function get_fimo_doc_text(doc_type, extra) {
           and the 'display name' ('Name=' tag in column 9) is composed of the contents of three
           fields as follows <br/>
           &nbsp;&nbsp;&nbsp;&nbsp;<code>&lt;motif_id&gt;_&lt;sequence_name&gt;&lt;strand&gt;</code>.
+        </p>
+      `);
+    case 'fimo-results-best-site':
+      return(`
+        <p>
+          FIMO outputs an <a href="https://genome.ucsc.edu/FAQ/FAQformat.html#format12">ENCODE narrowPeak format</a> 
+	  file ('best_site.narrowPeak') that contains one line for the best site for each motif in each sequence.
+          Only sites passing the significance threshold are output.
+          The lines are sorted in order of decreasing statistical significance (increasing <i>p</i>-value).
+        </p>
+        <p>
+          The 'name' reported by FIMO in the ENCODE narrowPeak output (in column 4) is the motif ID.
+        </p>
+        <p>
+          The 'signalValue' reported by FIMO in the ENCODE narrowPeak output (in column 7) is the log-odds score of the site.
+        </p>
+        <p>
+          The 'peak' reported by FIMO in the ENCODE narrowPeak output (in column 10) is the offset to the center of the site.
         </p>
       `);
     default:

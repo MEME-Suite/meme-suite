@@ -21,7 +21,7 @@ streme_webservice [options] <positive sequences file>
     -order <order>	Markov order for shuffling and background
     -notrim             do not trim control sequences
     -align <align>	how to align sequences for site position diagrams
-    -parse-genomic-coord        parse genomic coordinates
+    -no-pgc             suppress parsing of genomic coordinates in FASTA sequence headers
     -help             	brief help message
 
 =cut
@@ -48,6 +48,7 @@ my $positives;
 my ($alpha, $alphf, $negatives, $minw, $maxw, $thresh, $nmotifs, $bfile, $order, $notrim, $align, $pgc);
 my ($bedfile_pos, $bedfile_neg, $genome_pos, $genome_neg);
 $alpha = 'DNA';
+$pgc = 1;		# TRUE
 #status page
 my $status = new StatusPage('STREME', \@ARGV);
 $status->add_message('Parsing arguments');
@@ -72,7 +73,7 @@ my $opts_ok = do {
   'order=i'		=> opt_integer(\$order),
   'notrim'		=> \$notrim,
   'align=s'		=> \$align,
-  'parse-genomic-coord' => \$pgc,
+  'no-pgc'		=> sub {$pgc = 0}
   );
 };
 
@@ -175,7 +176,7 @@ push(@streme_args, '--bfile', $bfile) if defined($bfile);
 push(@streme_args, '--order', $order) if defined($order);
 push(@streme_args, '--notrim') if ($notrim);
 push(@streme_args, '--align', $align) if defined($align);
-push(@streme_args, '--parse-genomic-coord') if ($pgc);
+push(@streme_args, '--no-pgc') unless ($pgc);
 push(@streme_args, '--dfile', 'description') if (-e 'description');
 push(@streme_args, '--p', $positives);
 push(@streme_args, '--n', $negatives) if $negatives;
