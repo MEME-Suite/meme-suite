@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>fasta-file-indexer - MEME Suite</title>
+    <link rel="shortcut icon" type="image/x-icon" href="images/memesuite_icon.ico">
+    <link rel="icon" type="image/png" href="images/memesuite_icon.png">
+    <link href="css/style.css" rel="stylesheet" type="text/css">
+    <script src="js/menu.js"></script>
+    <script src="js/shared-doc.js"></script>
+    <style>
+    h4.db_table_name {
+      font-size: larger;
+      text-decoration: underline;
+      margin-top: 20px;
+    }
+    table.db_schema td {
+      padding-right: 20px;
+    }
+    </style>
+  </head>
+  <body>
+    <div class="memesuitelogo">
+      <h1>The MEME Suite</h1>
+      <h2>Motif-based sequence analysis tools</h2>
+    </div>
+    <h2>fasta-file-indexer</h2>
+    
+    <div class="usage">
+      <h3>Usage:</h3>
+      <code>fasta-file-indexer &lt;FASTA filename&gt; [&lt;index filename&gt;]</code>
+    </div>
+
+    <h3>Description</h3>
+    <div class="indent">
+      <p>Create an index for a FASTA sequence file for use with programs
+	such as <a href="bed2fasta.html">BED2FASTA</a>.</p>
+    </div>
+
+    <h3>Input</h3>
+    <div class="indent">
+      <h4><span class='popt'>&lt;FASTA filename&gt;</h4>
+      <div class="indent">
+        <p>The name of a FASTA file containing multiple sequences.
+	This is typically a genome file.</p>
+      </div>
+      <h4><span class='popt'>&lt;index filename&gt; [OPTIONAL]</h4>
+      <div class="indent">
+        <p>The name of the index file. If this is omitted, it defaults
+	to <code>&lt;FASTA filename&gt;.fai</code>, which is what <code>BED2FASTA</code> expects.
+        </p>
+      </div>
+    </div>
+
+    <h3>Output</h3>
+    <div class="indent">
+      <p>An index file in tab-separated values (TSV) format. For each sequence in the FASTA sequence file, 
+	the index file contains a record allowing direct access the the sequence's contents.  The meaning of the fields
+	in the index file are as follows:
+      </p>
+
+      <table border=1>
+	<tr><th>Field</th><th>Description</th></tr>
+	<tr><td>Sequence_Name</td><td>The FASTA sequence ID; this is often the chromosome name.</td></tr>
+	<tr><td>Sequence_Length</td><td>The number of bases or residues in the sequence.</td></tr>
+	<tr><td>Offset</td><td>FIXME</td></tr>
+	<tr><td>Line_Length</td><td>FIXME</td></tr>
+	<tr><td>Line_Length_Bytes</td><td>FIXME</td></tr>
+      </table>
+    </div>
+
+  </body>
+</html>
