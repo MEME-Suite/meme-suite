@@ -63,9 +63,10 @@
 	<tr><th>Field</th><th>Description</th></tr>
 	<tr><td>Sequence_Name</td><td>The FASTA sequence ID; this is often the chromosome name.</td></tr>
 	<tr><td>Sequence_Length</td><td>The number of bases or residues in the sequence.</td></tr>
-	<tr><td>Offset</td><td>FIXME</td></tr>
-	<tr><td>Line_Length</td><td>FIXME</td></tr>
-	<tr><td>Line_Length_Bytes</td><td>FIXME</td></tr>
+	<tr><td>Offset</td><td>The position in the file of the first symbol in the sequence.</td></tr>
+	<tr><td>Line_Length</td><td>The number of symbols in each line of the sequence.</td></tr>
+	<tr><td>Line_Length_Bytes</td><td>The number of symbols in each line of the sequence plus 
+  the length of the end-of-line marker (1 for UNIX style LF, 2 for Windows style CRLF).</td></tr>
       </table>
     </div>
 
