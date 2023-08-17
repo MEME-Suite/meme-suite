@@ -241,12 +241,18 @@
         </thead>
         <tbody>
           <tr>
-            <th colspan="4">Input/Output</th>
+            <th colspan="4">Output</th>
           </tr>
           <script>
             wropt("all-o", {"dir": "spamo_out"});
             wropt("all-oc", {"dir": "spamo_out"});
           </script>
+          <tr>
+            <td class='popt'>-text</td>
+            <td>&nbsp;</td>
+            <td>Output only a TSV file (<code>spamo.tsv</code>), not an HTML file (<code>spamo.html</code>).</td>
+            <td>Both an HTML and a TSV file are output.</td>
+          </tr>
           <tr>
             <td class='popt'>-eps</td>
             <td>&nbsp;</td>
@@ -267,25 +273,24 @@
           <tr>
             <td class='popt'>-dumpseqs</td>
             <td>&nbsp;</td>
-            <td>Write space separated values in columns, describing the motif 
-              matches used to make the histograms, to output files named 
+            <td>Write TSV files describing the motif matches used to make the histograms
+              to output files named 
               <code>seqs_&lt;primary_motif&gt;_&lt;secondary_db&gt;_&lt;secondary_motif&gt;.tsv</code>. 
               The rows are sorted in sequence name order, but various command-line tools can
               be used to sort them on other values.
 	      The format of the files is described in detail 
-	      in the <a href="spamo-output-format.html#dumpseqs">SpaMo output formats</a> documentation.
+	      in the <a href="spamo-output-format.html#tsv_dumpseqs">SpaMo output formats</a> documentation.
             </td>
             <td>No specific match information is output.</td>
           </tr>
           <tr>
             <td class='popt'>-dumpsigs</td>
             <td>&nbsp;</td>
-            <td>Same as <span class='popt'>-dumpseqs</span>, but only secondary matches in significant
-              bins are dumped.
-	      The format of the files is described in detail 
-	      in the <a href="spamo-output-format.html#dumpseqs">SpaMo output formats</a> documentation.
+            <td>Same as <span class='popt'>-dumpseqs</span>, but only secondary matches in <i>significant</i>
+              bins are dumped.  The format of the files is described in detail 
+	      in the <a href="spamo-output-format.html#tsv_dumpseqs">SpaMo output formats</a> documentation.
             </td>
-            <td>As in <span class='popt'>-dumpseqs</span>.</td>
+            <td>No specific match information is output.</td>
           </tr>
         </tbody>
         <tbody>
@@ -293,30 +298,15 @@
             <th colspan="4">Scanning</th>
           </tr>
           <tr>
-            <td class='popt'>-numgen</td>
-            <td><span class="pdat">seed</span></td>
-            <td>Specify a number as the seed for initializing the pseudo-random
-            number generator used in breaking scoring ties. The seed is included
-            in the output so experiments can be repeated. If you wish to run
-            multiple experiments with different seeds then you can use the special
-            value 'time' (without the quotes) which sets the seed to the system
-            clock.</td>
-            <td>A seed of 1 is used.</td>
-          </tr>
-          <tr>
-            <td class='popt'>-margin</td> 
-            <td><span class="pdat">size</span></td>   
-            <td>The distance either side of the primary motif site which makes up
-            the region that can contain the secondary motif site. Additionally it
-            is the minimum gap between the primary motif site and the edge of the
-            sequence. These constraints mean that input sequences shorter than
-            the trimmed length of the primary motif plus two times the margin size
-            can not be used by SpaMo.</td> 
-            <td>A margin of 150 is used. For an input sequence of length 500 this 
-            means the central 200 bases are scanned for the best primary motif 
-            match and then the 300 bases surrounding the best primary site are
-            scanned for the best secondary site.</td>
-          </tr>
+            <td class='popt'>-norc</td> 
+            <td></td>
+            <td>Do not scan the reverse-complement strand of the sequences
+	    for motif sites.
+	    This is useful if the input sequences are DNA but you wish
+	    to treat them as RNA.</td>
+            <td>Scan both strands of the input sequences for motif sites
+		if the alphabet has a complement (as does DNA but not
+		RNA or protein).</td>
           <tr>
             <td class='popt'>-minscore</td> 
             <td><span class="pdat">value</span></td>   
@@ -333,12 +323,18 @@
             <td>A minimum score of 7 bits is used.</td>
           </tr>
           <tr>
-            <td class='popt'>-bin</td>
-            <td><span class="pdat">size</span></td>
-            <td>The size of the bin used to calculate the histogram and
-            <i>p</i>-values. A bin size of 1 is recommended as it gives better
-            output.</td>
-            <td>A bin size of 1 is used.</td>
+            <td class='popt'>-margin</td> 
+            <td><span class="pdat">size</span></td>   
+            <td>The distance either side of the primary motif site which makes up
+            the region that can contain the secondary motif site. Additionally it
+            is the minimum gap between the primary motif site and the edge of the
+            sequence. These constraints mean that input sequences shorter than
+            the trimmed length of the primary motif plus two times the margin size
+            can not be used by SpaMo.</td> 
+            <td>A margin of 150 is used. For an input sequence of length 500 this 
+            means the central 200 bases are scanned for the best primary motif 
+            match and then the 300 bases surrounding the best primary site are
+            scanned for the best secondary site.</td>
           </tr>
           <tr>
             <td class='popt'>-range</td>
@@ -349,6 +345,33 @@
             larger the range the more bins have to be tested leading to a larger
             factor used in the Bonferroni correction for multiple tests.</td>
             <td>A range of 150 is used.</td>
+          </tr>
+          <tr>
+            <td class='popt'>-bin</td>
+            <td><span class="pdat">size</span></td>
+            <td>The size of the bin used to calculate the histogram and
+            <i>p</i>-values. A bin size of 1 is recommended as it gives better
+            output.</td>
+            <td>A bin size of 1 is used.</td>
+          </tr>
+          <tr>
+            <td class='popt'>-usebestsec</td>
+            <td></td>
+            <td>Use only the best match of the secondary motif that occurs within
+	    the distance range.</td>
+            <td>Count all secondary matches above the score match threshold in the margins 
+            around the primary motif match.</td>
+          </tr>
+          <tr>
+            <td class='popt'>-numgen</td>
+            <td><span class="pdat">seed</span></td>
+            <td>Specify a number (or the word 'time') as the seed for initializing the pseudo-random
+            number generator used in breaking scoring ties. The seed is included
+            in the output so experiments can be repeated. If you wish to run
+            multiple experiments with different seeds then you can use the special
+            value 'time' (without the quotes), which sets the seed to the 
+            current value of the system clock.</td>
+            <td>A seed of 1 is used.</td>
           </tr>
           <tr>
             <td class='popt'>-shared</td>
@@ -494,8 +517,8 @@
             <th colspan="4">Miscellaneous</th>
           </tr>
           <script>wropt("all-help");</script>
-          <script>wropt("all-verbosity");</script>
           <script>wropt("all-version");</script>
+          <script>wropt("all-verbosity");</script>
         </tbody>
       </table>
       </div>

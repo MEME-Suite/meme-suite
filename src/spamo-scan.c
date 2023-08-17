@@ -35,7 +35,6 @@ static inline ARRAY_T* best_in_region(
   ATYPE best_lo;
   ALPH_T *alph;
   MATRIX_T *pssm_matrix, *pssm_rc_matrix;
-  bool revcomp;
   char *seq = sequence->data;
   //basic checks on parameters
   assert(pssm != NULL);
@@ -43,7 +42,7 @@ static inline ARRAY_T* best_in_region(
   assert(seq != NULL);
   assert(regions != NULL);
   // check if we're scanning revcomp
-  revcomp = (pssm_rc != NULL);
+  bool revcomp = (pssm_rc != NULL);
   // init hits list
   hits_lo = best_hit_only ? (double *)mm_malloc(hits_size * sizeof(double)) : NULL;
   //get the alphabet
@@ -177,7 +176,8 @@ void scan_spamo_primary(
   ARRAY_T *background, 
   MOTIF_T *motif, 
   RBTREE_T *sequences,
-  bool trimmed
+  bool trimmed,
+  bool norc
 ) {
   MOTIF_T *motif_rc;
   PSSM_T *pssm, *pssm_rc;
@@ -185,9 +185,8 @@ void scan_spamo_primary(
   SEQUENCE_T *sequence;
   int regions[3];
   int *hits, hits_size;
-  bool revcomp;
   if ((node = rbtree_first(sequences)) == NULL) return;
-  revcomp = alph_has_complement(get_motif_alph(motif));
+  bool revcomp = !norc && alph_has_complement(get_motif_alph(motif));
   sequence = (SEQUENCE_T*)rbtree_value(node);
   hits_size = (sequence->length - 2 * margin) * 2;
   hits = mm_malloc(sizeof(int) * hits_size);
@@ -240,15 +239,15 @@ void scan_spamo_secondary(
   RBTREE_T *sequences, 
   ARRAY_T **matches,
   int *hits,
-  int hits_size
+  int hits_size,
+  bool norc
 ) {
   MOTIF_T *motif_rc;
   PSSM_T *pssm, *pssm_rc;
   RBNODE_T *node;
   SEQUENCE_T *sequence;
   int regions[5];
-  bool revcomp;
-  revcomp = alph_has_complement(get_motif_alph(motif));
+  bool revcomp = !norc && alph_has_complement(get_motif_alph(motif));
   if ((node = rbtree_first(sequences)) == NULL) return;
   sequence = (SEQUENCE_T*)rbtree_value(node);
   // set up the two regions flanking the primary motif

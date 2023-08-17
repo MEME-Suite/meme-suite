@@ -19,6 +19,7 @@ my $spamo_json_ignore = [
     '-margin', 20, 
     '-shared', 1, 
     '-bgfile', '--uniform--', 
+    '-dumpsigs',
     make_test_src_path('spamo/limits.fasta'), 
     make_test_src_path('spamo/primary.meme'), 
     make_test_src_path('spamo/secondary.meme')
@@ -34,6 +35,11 @@ my $spamo_json_ignore = [
       reference => make_test_src_path('spamo/limits.tsv'),
       type => 'text', ignore => ['^#']
     },
+    {
+      output => 'results/spamo1/seqs_GATATATG_db1_CAAATTTC.tsv',
+      reference => make_test_src_path('spamo/dumpsigs.tsv'),
+      type => 'text', ignore => ['^#']
+    }
    ],
   'results/spamo1'
 );
@@ -109,7 +115,7 @@ my $spamo_json_ignore = [
   'results/spamo3'
 );
 # test spamo with --dumpseqs and names in Genome Browser format,
-#   -primary, -keepprimary, -inc
+#   -primary, -keepprimary, -inc, -dumpseqs, -norc
 &test(
   'spamo4', 
   'dumpseqs test',
@@ -118,10 +124,11 @@ my $spamo_json_ignore = [
   [
     '-oc', 'results/spamo4', 
     '-verbosity', 1, 
+    '-norc',
     '-margin', 20, 
     '-shared', 1, 
     '-bgfile', '--uniform--', 
-    '-dumpseqs', 
+    '-dumpseqs',
     '-primary', 'MA0039.2', 
     '-keepprimary',
     '-inc', 'MA0039.2', 
@@ -157,4 +164,73 @@ my $spamo_json_ignore = [
     },
    ],
   'results/spamo4'
+);
+
+# test spamo with RNA
+#   -keepprimary, -minscore
+&test(
+  'spamo5', 
+  'RNA test',
+  'spamo', 
+  '',
+  [
+    '-oc', 'results/spamo5', 
+    '-verbosity', 1, 
+    '-margin', 40, 
+    '-minscore', 6,
+    '-keepprimary',
+    'common/Puf3p.s',
+    'common/motif.Puf3p/meme.html',
+    'common/motif.Puf3p/meme.html',
+  ],
+  [
+    {
+      output => 'results/spamo5/spamo.html',
+      reference => make_test_src_path('spamo/rna.html'),
+      type => 'json', 
+      ignore => $spamo_json_ignore
+    },
+    {
+      output => 'results/spamo5/spamo.tsv',
+      reference => make_test_src_path('spamo/rna.tsv'),
+      type => 'text', 
+      ignore => ['^#']
+    }
+   ],
+  'results/spamo5'
+);
+
+# test spamo with RNA and -norc (should have no effect)
+#   -keepprimary, -minscore, -norc
+&test(
+  'spamo5', 
+  'RNA test -norc',
+  'spamo', 
+  '',
+  [
+    '-oc', 'results/spamo6', 
+    '-verbosity', 1, 
+    '-margin', 40, 
+    '-minscore', 6,
+    '-norc',
+    '-keepprimary',
+    'common/Puf3p.s',
+    'common/motif.Puf3p/meme.html',
+    'common/motif.Puf3p/meme.html',
+  ],
+  [
+    {
+      output => 'results/spamo6/spamo.html',
+      reference => make_test_src_path('spamo/rna.html'),
+      type => 'json', 
+      ignore => $spamo_json_ignore
+    },
+    {
+      output => 'results/spamo6/spamo.tsv',
+      reference => make_test_src_path('spamo/rna.tsv'),
+      type => 'text', 
+      ignore => ['^#']
+    }
+   ],
+  'results/spamo6'
 );

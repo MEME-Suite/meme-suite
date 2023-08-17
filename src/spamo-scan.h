@@ -16,7 +16,8 @@ void scan_spamo_primary(
   ARRAY_T *background, 
   MOTIF_T *motif, 
   RBTREE_T *sequences,
-  bool trimmed
+  bool trimmed,
+  bool norc
 );
 
 /**************************************************************************
@@ -33,7 +34,8 @@ void scan_spamo_secondary(
   //int *matches,
   ARRAY_T **matches,
   int *hits,
-  int hits_size
+  int hits_size,
+  bool norc
 );
 
 #endif

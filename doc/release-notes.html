@@ -54,6 +54,14 @@
 		This file is intended to be suitable as input to T-Gene and other programs.
 	      </ul>
             </li>
+            <li>SpaMo:
+	      <ul>
+	        <li>Added a new option <code>-norc</code> to allow DNA sequences to be treated
+		as though they were RNA.  That is, only the given strand of the sequences will
+		be scanned with the primary and secondary motifs.  Without this option, both
+		strands of DNA sequences will be scanned for motif sites.</li>
+              </ul> 
+            </li>
             <li>CREATE-PRIORS, FASTA-CENTER, FIMO, MCAST, MEME-ChIP, STREME, XSTREME:
 	      <ul>
 	        <li>Removed <code>--parse-genomic-coord</code> switch and added <code>--no-pgc</code> switch.  Now, by default,
@@ -115,11 +123,19 @@
               <ul>
 	 	<li>Fixed table describing GTF fields under <code>--rna-source</code> option.</li>
               </ul>
+            </li>
+            <li>SpaMo: 
+              <ul>
+	 	<li>Added missing documentation for option <code>-usebestsec</code>.</li>
+	 	<li>Fixed documentation of <code>-dumpseqs</code> and <code>dumpsigs</code> options.</li>
+	        <li>Added documentation for new option <code>-norc</code>.</li>
+              </ul>
             <li>index-sequence-db: Added missing manual page.</li>
             <li>fasta-file-indexer: Added missing manual page.</li>
             <li>Sequence Databases: Added note to Sequence Databases page about
 		contacting us with requests to add a database or database release to the
 		MEME Suite web server.</li>
+            </li>
           </ul>
         </li>
         <li><b>Bug Fixes</b>
