@@ -1,7 +1,7 @@
-This is the official Docker image for the [MEME Suite](@SOURCE_URL@) collection of tools for motif analysis. 
+This is the official Docker image for the [MEME Suite](https://meme-suite.org) collection of tools for motif analysis. 
 It is produced by the MEME Suite development team.
 The MEME Suite Docker container is available under a limited, non-commercial
-use license.  See the [license details](@SOURCE_URL@/doc/copyright.html) here.
+use license.  See the [license details](https://meme-suite.org/doc/copyright.html) here.
 If you encounter problems with a MEME Suite Docker image, please contact
 [meme-suite@uw.edu](mailto:meme-suite@uw.edu).
 
@@ -9,8 +9,10 @@ This Docker image allows you to easily download, install and run a local copy of
 - the MEME Suite command line tools AND
 - a MEME Suite web server.
 The following instructions assume you have installed Docker Desktop on your 
-local computer and it is running.
+local computer and it is running. We'll cover the instructions for Linux and MacOS
+first, and then the instructions for Windows.
 
+# For Linux and MacOS
 ## Obtaining the most recent Docker image for the MEME Suite
 
 Type the following command on your computer:
@@ -57,7 +59,7 @@ if you redirected the output of the MEME Suite command.
 You can list all of the available MEME Suite command line tools by typing the following
 command in the container:
 
-``ls /opt/meme/bin ; ls /opt/meme/libexec/meme-@ARCHIVE_VERSION@``
+``ls /opt/meme/bin ; ls /opt/meme/libexec/meme-5.5.3``
 
 **Note:** If your computer has multiple CPUs you can run MEME in
 parallel mode, using `meme -p n` where `n` is the number of CPUs available.
@@ -80,7 +82,7 @@ This will run the latest MEME Suite Docker image in a Docker container on your c
 Allow two or three minutes for the web server to be completely initialized.
 The MEME Suite web server will then be available on your computer at URL:
 
-[http://localhost:8080/meme_@ARCHIVE_VERSION@](http://localhost:8080/meme_@ARCHIVE_VERSION@)
+[http://localhost:8080/meme_5.5.3](http://localhost:8080/meme_5.5.3)
 
 (You can also download earlier versions of the MEME Suite and run Docker
 appending the appropriate tag after `memesuite/memesuite`, e.g.,
@@ -98,11 +100,55 @@ computer and then make them accessible to the Docker MEME Suite container.
 **Note:** If you run STREME with large input files, you may need to add 
 `-m 10g --memory-swap 10g` to the `docker run` command above.
 
+# For Windows
+
+## Obtaining the most recent Docker image for the MEME Suite
+
+On Windows setting up the MEME Suite Docker image is most done using the Docker Desktop App.
+Once you’ve started the Docker Desktop you’ll need to download MEME Suite Docker image (you’ve probably already done this):
+
+1. Go to images tab in Docker Desktop
+2. Click on "Search Images to run" button
+3. Search for memesuite/memesuite
+4. Pull
+
+## Running a Local MEME Suite Web Server and the Command Line Tools on Windows
+
+Once you’ve downloaded the image, you can launch the container from Images tab:
+1. Go to images tab
+2. Click on run button for memesuite/memesuite
+3. Click on Optional settings drop down
+4. Choose a name for the container (optional)
+
+If you want to run the web server:
+
+5. Set the 1st host port to 8000:8000/tcp
+6. Set 2nd host port to 8080:8080/tcp
+
+If you want to be able to run MEME Suite tools in one of your host directories
+
+7. Click on the "..." next to Host Path under Volumes.
+8. Select the host folder that you want to access with MEME Suite tools
+9. Set the container path to /home/meme
+
+Finally, 
+
+10. Click the Run button
+
+If may take a while for the web server to start. Once the server has finished starting up you’ll see a message in the log tab about "Catalina.start Server startup in (x) milliseconds”. Note that the MEME web application has an issue with hyper-threading on Windows. It makes MEME think it has twice as many threads as are actually available. If you try to run a MEME job on the web server and get an error message from MPI about trying to run on too many cores, this is the problem. Unfortunately the only way to fix this currently is to turn off hyper-threading on your computer, which has to be done in your BIOS settings, and will degrade performance in other applications. We’re looking for a fix for this, but don’t have one yet.
+
+The MEME Suite web server will then be available on your computer at URL:
+
+[http://localhost:8080/meme_5.5.3](http://localhost:8080/meme_5.5.3)
+
+
+Click on the “Terminal” tab to get an interactive shell where all the command line MEME Suite tools are available. The shell will start in the directory you set under “Host Path” in the previous step. You may want to do a quick tutorial on the UNIX bash shell to enhance your productivity.
+
 ******
 ## Installing Sequence Databases for Docker
 
 You can download genome sequence database archives for model organisms from 
-[@SOURCE_URL@/doc/download.html](@SOURCE_URL@/doc/download.html#seq_dbs).
+[https://meme-suite.org/doc/download.html](https://meme-suite.org/doc/download.html#seq_dbs).
 There are archives for **Human** (hg16, hg17, hg18, hg19, hg38);
 **Mouse** (mm7, mm8, mm9, mm10, mm39);
 **Rat** (rn3, rn4, rn5, rn6, rn7);
@@ -138,11 +184,11 @@ the upper left corner screen after you select the the container.
 are in a directory at or below the directory where you did the Docker run command.
 
 If you require genome, proteome or upstream sequences not available in the archives listed
-above, you can use the [update-sequence-db](@SOURCE_URL@/doc/update-sequence-db.html) command
+above, you can use the [update-sequence-db](https://meme-suite.org/doc/update-sequence-db.html) command
 from within the running Docker container to create your own sequence archive.
 In Docker Desktop, open the `Terminal Tab` of the running container and type
 
-``/opt/meme/libexec/meme-@ARCHIVE_VERSION@/update-sequence-db --the_databases_you_want fasta_databases``
+``/opt/meme/libexec/meme-5.5.3/update-sequence-db --the_databases_you_want fasta_databases``
 
 See the help page (above) for more information on `update-sequence-db`.
 
@@ -152,6 +198,6 @@ See the help page (above) for more information on `update-sequence-db`.
 
 The procedure for installing the T-Gene databases is similar to that for sequence
 databases (previous section).  Download the T-Gene database archive 
-from [@SOURCE_URL@/doc/download.html](@SOURCE_URL@/doc/download.html).
+from [https://meme-suite.org/doc/download.html](https://meme-suite.org/doc/download.html).
 Expand it using the `tar` command.  Then soft link the expanded directory to `tgene_databases`
 in the directory where you will run Docker.  Then start (or restart) the Docker container.
