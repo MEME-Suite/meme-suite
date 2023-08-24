@@ -14,6 +14,7 @@ spamo_webservice [options] <sequences file> <primary motif> <secondary db patter
     -uploaded <file>  file containing uploaded secondary motif database
     -margin <margin>  margin parameter passed to SpaMo 
     -dumpseqs         dump the sequence matches to a file for each significant primary/secondary
+    -norc 	      treat DNA as single-stranded
     -help             brief help message
 
 =cut
@@ -48,6 +49,7 @@ my @secondaries = ();
 my $bedfile;
 my $genome;
 my $dumpseqs = 0; # FALSE
+my $norc = 0; # FALSE
 my $margin = undef;
 my $xalph = 0;
 my $bgfile = undef;
@@ -70,6 +72,7 @@ my $opts_ok = do {
   'uploaded=s' => opt_uploaded(\@up_secondaries),
   'bgfile=s' => opt_uploaded(\$bgfile),
   'xalph' => \$xalph,
+  'norc' => \$norc,
   'dumpseqs' => \$dumpseqs
   );
 };
@@ -94,7 +97,7 @@ $opts_ok = 0 if (scalar(@arg_errors) > 0);
 $status->add_file('html', 'spamo.html', 'SpaMo HTML output');
 $status->add_file('tsv', 'spamo.tsv', 'SpaMo TSV output');
 $status->add_file('xml', 'spamo.xml', 'SpaMo XML output');
-$status->add_file('dump', $dump_seqs_tar, 'Spamo dumped sequences');
+$status->add_file('dump', $dump_seqs_tar, 'SpaMo dumped sequences');
 if (defined $bedfile) {
   $status->add_file('bed', $sequences, 'Uploaded BED file');
   $status->add_file('seq', $sequences . '.fa', 'Sequences from BED file');
@@ -136,6 +139,7 @@ my @spamo_args = ('-verbosity', 1, '-oc', '.', '-numgen', 1);
 push(@spamo_args, ('-margin', $margin)) if $margin;
 push(@spamo_args, ('-bgfile', $bgfile)) if $bgfile;
 push(@spamo_args, '-dumpseqs') if $dumpseqs;
+push(@spamo_args, '-norc') if $norc;
 push(@spamo_args, '-xalph') if $xalph;
 push(@spamo_args, $sequences, $primary,  @secondaries);
 $status->run(PROG => 'spamo', BIN => $bin_dir, ARGS => \@spamo_args);

@@ -42,6 +42,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     public MotifDataSource primary;
     public MotifInfo secondaries;
     public boolean dumpseqs;
+    public boolean norc;
     public boolean xalph;
     public Integer margin;
     public Background background;
@@ -53,6 +54,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
       out.property("primary", primary);
       out.property("secondaries", secondaries);
       out.property("dumpseqs", dumpseqs);
+      out.property("norc", norc);
       out.property("xalph", xalph);
       out.property("background", background);
       if (margin != null) out.property("margin", margin);
@@ -91,6 +93,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
       //        -margin <margin>  margin parameter passed to spamo
       //        -bgfile <file>    background file (0-order)
       //        -dumpseqs         dump the sequence matches to a file for each significant primary/secondary
+      //        -norc		  treat DNA as single-stranded
       //        -help             brief help message
       StringBuilder args = new StringBuilder();
       if (secondaries instanceof MotifDataSource) {
@@ -98,6 +101,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
       }
       if (margin != null) addArgs(args, "-margin", margin);
       if (dumpseqs) addArgs(args, "-dumpseqs");
+      if (norc) addArgs(args, "-norc");
       if (xalph) addArgs(args, "-xalph");
       if (sequences instanceof LociDataSource) {
         addArgs(args, "-bedfile");
@@ -258,6 +262,7 @@ public class Spamo extends SubmitJob<Spamo.Data> {
     // get the options
     data.background = background.getBfile(backgroundName, request, feedback);
     data.dumpseqs = paramBool(request, "dumpseqs");
+    data.norc = paramBool(request, "norc");
     data.margin = null; //TODO
     return data;
   }

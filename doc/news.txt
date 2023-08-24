@@ -1,5 +1,144 @@
 #### MEME SUITE NEWS
 <p><hr></p>
+* [August 24, 2023] Release 5.5.4 MEME Suite
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li>FIMO:
+              <ul>
+                <li>A new output file is now created containing the "best" (i.e, highest log-odds score) site for each motif
+                in each sequence.  This file is in ENCODE narrowPeak format.  The new file contains, for each
+                site, its genomic location and its log-odds score, as well as other information such as its strand
+                and <i>p</i>-value.  Only sites passing the significance threshold you specify are output.
+                This file is intended to be suitable as input to T-Gene and other programs.
+              </ul>
+            </li>
+            <li>SpaMo:
+              <ul>
+                <li>Added a new option <code>-norc</code> to allow DNA sequences to be treated
+                as though they were RNA.  That is, only the given strand of the sequences will
+                be scanned with the primary and secondary motifs.  Without this option, both
+                strands of DNA sequences will be scanned for motif sites.</li>
+              </ul>
+            </li>
+            <li>CREATE-PRIORS, FASTA-CENTER, FIMO, MCAST, MEME-ChIP, STREME, XSTREME:
+              <ul>
+                <li>Removed <code>--parse-genomic-coord</code> switch and added <code>--no-pgc</code> switch.  Now, by default,
+                FASTA sequence headers are <b>always</b> parsed for genomic coordinates unless the <code>--no-pgc</code>
+                option is specified.</li>
+              </ul>
+            </li>
+            <li>T-GENE:
+              <ul>
+                <li>Changed how the Correlation <i>p</i>-value is computed.  The null
+                  scores (correlations) are now generated using a different method of randomizing
+                  the input data.  Previously, the order of the tissues for just the expression was
+                  permuted when computing a null correlation for a link.
+                  This caused problems with excessively low <i>p</i>-values being reported
+                  if some of the tissues had very similar expression values for many (or all) genes.
+                  Now, a null correlation for a link is computed by replacing the links expression
+                  values with the expression values for a different link.  This change generally results in
+                  a small change in the Correlation <i>p</i>-values, except when one or more tissues
+                  have very similar expression values for many (or all) genes.</li>
+                <li>Added the ability to sort the results on the <i>q</i>-values of links.</li>
+                <li>Added check that the tissue list contains at least three tissues. There is nothing
+                    to be gained using only two tissues because all of the expression-histone correlations
+                    will, by definition, be equal to +1 or -1.</li>
+                <li>Clarified the coordinate systems for TSS Locus and RE Locus columns in the HTML output.</li>
+              </ul>
+            </li>
+            <li>update-sequence-db:
+              <ul>
+                <li>In addition to its previous use for downloading all the FASTA sequence files
+                 for a selected category of database (e.g., Ensembl Vertebrates),
+                 this program can now be used to list which FASTA sequence files are missing from the category.
+                 This is the new default output.
+                 The program can also be used to download a single FASTA file (or group of FASTA files)
+                 that is/are missing from the category.  This behaviour is controlled by new options
+                 <code>--db_all</code> and <code>--db_regexp</code>. Another new feature is the ability to list
+                 the available releases for a particular category (supported only for Ensembl currently).
+                 New option <code>--list_rel</code> causes this output.
+                 In conjunction with the ability to list releases, you can now specify a specific release
+                 and only missing FASTA sequence files for that release will be listed or downloaded.
+                 This uses new option <code>--db_rel</code>.</li>
+                <li>Removed --epd switch. The EPD is now handled using the <code>--misc</code> option
+                 and the <code>conf/db_general.csv</code> file.</li>
+                <li>Downloaded Ensembl genomes are now the "soft-masked" versions whenever these
+                 are available, otherwise the un-masked versions are downloaded.  The UCSC genomes
+                 are already always the soft-masked versions.  GenBank genomes are not masked.</li>
+                <li>Fixed FTP address in properties file for UCSC databases (it had changed at UCSC).</li>
+              </ul>
+            </li>
+            <li>Usage Statistics: added new choice to "Authors & Citing" menu
+                that provides information about past usage of the main
+                MEME Suite production server.</li>
+            <li>index-sequence-db: The utility program "fasta-indexer" was renamed to "index-sequence-db".</li>
+            <li>index-fasta-file: The utility program "index-fasta-file" was renamed to "fasta-file-indexer".</li>
+          </ul>
+        </li>
+        <li><b>Documentation</b>
+          <ul>
+            <li>T-GENE:
+              <ul>
+                <li>Fixed table describing GTF fields under <code>--rna-source</code> option.</li>
+              </ul>
+            </li>
+            <li>SpaMo:
+              <ul>
+                <li>Added missing documentation for option <code>-usebestsec</code>.</li>
+                <li>Fixed documentation of <code>-dumpseqs</code> and <code>dumpsigs</code> options.</li>
+                <li>Added documentation for new option <code>-norc</code>.</li>
+              </ul>
+            <li>index-sequence-db: Added missing manual page.</li>
+            <li>fasta-file-indexer: Added missing manual page.</li>
+            <li>Sequence Databases: Added note to Sequence Databases page about
+                contacting us with requests to add a database or database release to the
+                MEME Suite web server.</li>
+            </li>
+          </ul>
+        </li>
+        <li><b>Bug Fixes</b>
+          <ul>
+             <li>T-GENE:
+               <ul>
+                 <li>Fixed computation of correlation coefficient. Previously was sometimes
+                   giving correlations above +1 or below -1 due to rounding errors. This was
+                   resulting in anomolously low correlation <i>p</i>-values. All correlations
+                   are now rounded to 6 significant digits. Note: This also affects AME results very slightly
+                   when using the Pearson method.</li>
+                 <li>Fixed computation of correlation <i>p</i>-value when many correlations have the same magnitude.
+                   Was giving very low <i>p</i>-values when many correlations have the same magnitude.</li>
+                 <li>Fixed the documentation bubble for the correlation in the HTML output.</li>
+                 <li>Added check so that the permutations used for computing the Correlation <i>p</i>-value
+                   are all non-identity permutations.</li>
+                 <li>Renamed "Number of Permutations" to "Maximum Number of Permutations" in HTML output.</li>
+               </ul>
+             <li>CREATE-PRIORS: Fixed bug that caused it to crash when parsing genomic coordinates.</li>
+             <li>update-sequence-db:
+               <ul>
+                 <li>Fixed problem with incorrect description fields in Ensembl databases.</li>
+                 <li>Fixed problem with incorrect description fields in Other Genomes and Other Databases.</li>
+                 <li>Fixed problem with Ensembl FTP address:  <code>ftp.ebi.ac.uk/pub/ensemblgenomes/pub</code>
+                   does not have recent releases. Now using ftp addresses: <code>ftp.ensembl.org/pub</code>
+                   for vertebrates and <code>ftp.ensemblgenomes.org/pub</code> for all other organisms.</li>
+               </ul>
+             </li>
+          </ul>
+        </li>
+      </ul>
+
+<p><hr></p>
+* [August 21, 2023] Update of Sequence Databases
+      <ul>
+        <li>The MEME Suite Ensembl Sequence Databases have now been updated to
+        Ensembl Release 110 (Ensembl Vertebrates) and Ensembl Genomes Release 57 (all other categories).</li>
+        <li>The Ensembl Mouse Release 102 sequence databases (DNA and Protein) have been
+        added.  This release is equivalent to genome assembly GRCm38.</li>
+        <li>Let us know about any other DNA and Protein databases that you would like to
+        see added to the MEME Suite Sequence database collection.</li>
+      </ul>
+
+<p><hr></p>
 * [June 15, 2023] Release 5.5.3 MEME Suite
       <ul>
         <li><b>New Features and Enhancements</b>

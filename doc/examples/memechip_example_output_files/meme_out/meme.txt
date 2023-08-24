@@ -444,7 +444,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile memechip_example_output_files/background -dna -seed 0 -p 4 -revcomp -nostatus 
+command: meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile memechip_example_output_files/background -dna -seed 0 -p 1 -revcomp -nostatus 
 
 model:  mod=         zoops    nmotifs=         3    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -1499,7 +1499,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 312 E= 6.7e-293
 
 
 
-Time 161.23 secs.
+Time 161.52 secs.
 
 ********************************************************************************
 
@@ -2105,7 +2105,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 171 E= 5.3e-014
 
 
 
-Time 302.80 secs.
+Time 291.07 secs.
 
 ********************************************************************************
 
@@ -2287,7 +2287,7 @@ CC[AT][CT]CC[CT]TC[CT]C[CA][CA]TC
 
 
 
-Time 446.41 secs.
+Time 417.97 secs.
 
 ********************************************************************************
 

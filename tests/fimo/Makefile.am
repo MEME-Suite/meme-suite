@@ -33,6 +33,7 @@ DATAFILES = \
 	fimo.tsv \
 	fimo.xml \
 	fimo5.tsv \
+	fimo6.tsv \
 	prior.dist.txt \
 	spiked.fasta
 EXTRA_DIST = $(DATAFILES)

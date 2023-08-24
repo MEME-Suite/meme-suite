@@ -45,8 +45,8 @@ RUN cpan \
 # Install Ant.
 ENV ANT_HOME /opt/ant
 RUN mkdir ${ANT_HOME} && \
-  ( wget -O ant.tar.gz "https://downloads.apache.org/ant/binaries/apache-ant-1.10.12-bin.tar.gz" || \
-    wget -O ant.tar.gz "https://archive.apache.org/dist/ant/binaries/binaries/apache-ant-1.10.12-bin.tar.gz" \
+  ( wget -O ant.tar.gz "https://downloads.apache.org/ant/binaries/apache-ant-1.10.14-bin.tar.gz" || \
+    wget -O ant.tar.gz "https://archive.apache.org/dist/ant/binaries/binaries/apache-ant-1.10.14-bin.tar.gz" \
   ) && \
   tar xf ant.tar.gz -C ${ANT_HOME} --strip-components=1 && \
   rm ant.tar.gz

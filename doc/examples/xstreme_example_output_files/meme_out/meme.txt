@@ -37,7 +37,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme -oc xstreme_example_output_files/meme_out -mod zoops -minw 6 -maxw 15 -bfile xstreme_example_output_files/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 4 -nostatus nrmix.nseqs.100.100bp.seed.1.fa 
+command: meme -oc xstreme_example_output_files/meme_out -mod zoops -minw 6 -maxw 15 -bfile xstreme_example_output_files/background -markov_order 2 -seed 0 -dna -revcomp -evt 0.05 -p 1 -nostatus nrmix.nseqs.100.100bp.seed.1.fa 
 
 model:  mod=         zoops    nmotifs=      1000    evt=          0.05
 objective function:           em=       E-value of product of p-values
@@ -140,7 +140,7 @@ TT[TA]T[TC]TT[TA][TC][TC]T[TG]T[CT][TA]
 
 
 
-Time 210.78 secs.
+Time 234.35 secs.
 
 ********************************************************************************
 
@@ -215,7 +215,7 @@ letter-probability matrix: alength= 4 w= 10 nsites= 210 E= 3.5e-062
 
 
 
-Time 427.86 secs.
+Time 408.65 secs.
 
 ********************************************************************************
 
@@ -292,7 +292,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 324 E= 1.3e-045
 
 
 
-Time 598.28 secs.
+Time 578.77 secs.
 
 ********************************************************************************
 
@@ -377,7 +377,7 @@ CCA[CG][CT]AG[GA][GT]GGC[GA][CG][TC]
 
 
 
-Time 691.06 secs.
+Time 744.80 secs.
 
 ********************************************************************************
 
@@ -446,7 +446,7 @@ CTTATCT
 
 
 
-Time 780.10 secs.
+Time 907.54 secs.
 
 ********************************************************************************
 
@@ -531,7 +531,7 @@ letter-probability matrix: alength= 4 w= 15 nsites= 23 E= 8.9e-014
 
 
 
-Time 868.65 secs.
+Time 1068.78 secs.
 
 ********************************************************************************
 
@@ -616,7 +616,7 @@ TGCACTCCAGCCTGG
 
 
 
-Time 956.61 secs.
+Time 1229.24 secs.
 
 ********************************************************************************
 
@@ -693,7 +693,7 @@ AA[AT][CG]AGGAAGT
 
 
 
-Time 1045.99 secs.
+Time 1390.35 secs.
 
 ********************************************************************************
 
@@ -770,7 +770,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 103 E= 3.1e-003
 
 
 
-Time 1132.65 secs.
+Time 1552.09 secs.
 
 ********************************************************************************
 
@@ -855,7 +855,7 @@ letter-probability matrix: alength= 4 w= 15 nsites= 20 E= 2.8e-002
 
 
 
-Time 1217.62 secs.
+Time 1710.26 secs.
 
 ********************************************************************************
 

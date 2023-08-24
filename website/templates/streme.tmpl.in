@@ -306,7 +306,7 @@
           <!-- Advanced Options -->
           <div style="margin-top:5px; margin-bottom: 5px; width:90%;">
 	    <!--{advanced_options}-->
-              <!--{banner}-->NEW<!--{/banner}-->
+              <!--{banner}-->NEW OPTIONS<!--{/banner}-->
 	    <!--{/advanced_options}-->
             <div>
 
@@ -338,7 +338,6 @@
 
               <!--{bfile}-->
                 <!--{prefix}-->background<!--{/prefix}-->
-                <!--{new_icon/}-->
                 <!--{alphabets}-->DNA RNA Protein<!--{/alphabets}-->
                 <!--{enable_control/}-->
                 <!--{enable_upload/}-->
@@ -362,7 +361,6 @@
 	      <input class="meme" type="checkbox" id="notrim" name="notrim" value="1">
 	      <label for="notrim">Do NOT trim the control sequences.</label>
 	      <div class="help" data-topic="pop_notrim"></div>
-	      <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
               <!-- /notrim -->
 
               <!-- align -->
@@ -382,7 +380,7 @@
 	      <input class="meme" type="checkbox" id="pgc" name="pgc" value="1" checked>
 	      <label for="pgc">Parse genomic coordinates.</label>
 	      <div class="help" data-topic="pop_pgc"></div>
-	      <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
+              <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
               <!-- /pgc -->
             </div>
           </div>

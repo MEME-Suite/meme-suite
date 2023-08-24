@@ -414,11 +414,11 @@
           <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
 
 	    <!--{universal_opts}-->
+              <!--{banner}-->NEW OPTIONS<!--{/banner}-->
 	      <!--{prefix}-->universal_opts<!--{/prefix}-->
 	      <!--{title}-->Universal options<!--{/title}-->
 	      <!--{change_fn}-->general_changed<!--{/change_fn}-->
 	      <!--{reset_fn}-->general_reset<!--{/reset_fn}-->
-	      <!--{banner}-->NEW OPTIONS<!--{/banner}-->
 	    <!--{/universal_opts}-->
 
 	    <div>

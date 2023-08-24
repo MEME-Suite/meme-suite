@@ -389,11 +389,11 @@
           <div style="margin-top:5px; margin-bottom: 5px; width:80%;">
 
 	  <!--{universal_opts}-->
+            <!--{banner}-->NEW OPTIONS<!--{/banner}-->
 	    <!--{prefix}-->universal_opts<!--{/prefix}-->
             <!--{title}-->Universal options<!--{/title}-->
 	    <!--{change_fn}-->general_changed<!--{/change_fn}-->
 	    <!--{reset_fn}-->general_reset<!--{/reset_fn}-->
-            <!--{banner}-->NEW OPTIONS<!--{/banner}-->
 	  <!--{/universal_opts}-->
 
 	  <div>
@@ -485,7 +485,6 @@
             <!--{title}-->STREME options<!--{/title}-->
             <!--{change_fn}-->streme_changed<!--{/change_fn}-->
             <!--{reset_fn}-->streme_reset<!--{/reset_fn}-->
-            <!--{banner}-->NEW OPTIONS<!--{/banner}-->
           <!--{/streme_opts}-->
           <div>
             <h3 class="meme top">How should STREME limit its search?</h3>
@@ -508,7 +507,6 @@
 	    <input type="radio" name="streme_align" id="streme_align_right" value="right">
 	    <label for="right"><b>Right Ends</b></label>
 	    <div class="help" data-topic="pop_streme_align"></div>
-            <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
           </div>
 
           <!--{centrimo_opts}-->

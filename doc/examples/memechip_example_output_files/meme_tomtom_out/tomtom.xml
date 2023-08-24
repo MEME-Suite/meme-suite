@@ -24,10 +24,10 @@
     <strands>both</strands>
     <background from="--query--" A="0.256" C="0.244" G="0.244" T="0.256"/>
     <host>Timothys-iMac.local</host>
-    <when>Mon Aug 14 11:16:35 2023</when>
+    <when>Tue Aug 22 20:48:26 2023</when>
   </model>
   <query_dbs>
-    <db source="memechip_example_output_files/meme_out/meme.xml" name="meme.xml" loaded="3" excluded="0" last_mod_date="Mon Aug 14 11:15:46 2023"/>
+    <db source="memechip_example_output_files/meme_out/meme.xml" name="meme.xml" loaded="3" excluded="0" last_mod_date="Tue Aug 22 20:48:03 2023"/>
   </query_dbs>
   <target_dbs>
     <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Sun Jun 18 07:59:29 2023"/>
@@ -521,5 +521,5 @@
       <target idx="16" rc="y" off="0" pv="7.06e-04" ev="9.91e-01" qv="2.47e-01"/>
     </query>
   </matches>
-  <runtime cycles="4021523" seconds="4.022"/>
+  <runtime cycles="2855010" seconds="2.855"/>
 </tomtom>

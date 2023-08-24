@@ -105,6 +105,13 @@
       </ol>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+
+    <div class="pop_content" id="pop_norc">
+      <p>SpaMo scans both strands of sequences that have complements (e.g., DNA-like sequences)
+      by default. Selecting this option will cause DNA sequences to be treated as single-stranded
+      and SpaMo will only scan the given strand of each sequence for motif matches.</p>
+    </div>
+
     <!--{help/}-->
     <div class="content_box">
       <!--{header}-->
@@ -151,7 +158,9 @@
 
           <!-- Advanced Options -->
           <div style="margin-top: 5px; margin-bottom: 5px; width: 80%">
-	    <!--{advanced_options/}-->
+            <!--{advanced_options}-->
+              <!--{banner}-->NEW OPTIONS<!--{/banner}-->
+            <!--{/advanced_options}-->
 	    <div>
               <!--{bfile}-->
                 <!--{prefix}-->background<!--{/prefix}-->
@@ -168,6 +177,12 @@
 	      <input type="checkbox" class="meme" name="dumpseqs" id="dumpseqs" value="1">
 	      <label for="dumpseqs">Print significant primary-secondary motif matches to a file.</label>
 	      <div class="help" data-topic="pop_dumpseqs"></div>
+
+              <h3 class="meme">Treat DNA sequences as single-stranded?</h3>
+	      <input type="checkbox" class="meme" name="norc" id="norc" value="1">
+	      <label for="norc">Scan only the given strand of sequences for motif matches.</label>
+	      <div class="help" data-topic="pop_norc"></div>
+              <img src="../doc/images/new_icon.png" alt="new" class="imtip2">
 	    </div>
 	  </div>
          

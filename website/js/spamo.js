@@ -38,12 +38,14 @@ function check() {
 function options_changed() {
   if (background != null && background.changed()) return true;
   if ($('dumpseqs').checked) return true;
+  if ($('norc').checked) return true;
   return false;
 }
 
 function options_reset() {
   if (background != null) background.reset();
   $('dumpseqs').checked = false;
+  $('norc').checked = false;
 }
 
 function fix_reset() {

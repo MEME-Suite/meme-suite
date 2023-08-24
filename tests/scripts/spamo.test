@@ -203,7 +203,7 @@ my $spamo_json_ignore = [
 # test spamo with RNA and -norc (should have no effect)
 #   -keepprimary, -minscore, -norc
 &test(
-  'spamo5', 
+  'spamo6', 
   'RNA test -norc',
   'spamo', 
   '',

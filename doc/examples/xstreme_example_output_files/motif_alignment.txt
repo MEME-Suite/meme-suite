@@ -5758,6 +5758,6 @@ Query_ID	Target_ID	Optimal_offset	p-value	E-value	q-value	Overlap	Query_consensu
 183	183	0	2.18523e-33	4.02083e-31	8.01617e-31	15	TGCACTCCAGCCTGG	TGCACTCCAGCCTGG	+
 184	184	0	2.00217e-38	3.684e-36	7.36478e-36	15	AGCTCACTGCAGCCT	AGCTCACTGCAGCCT	+
 
-# Tomtom (Motif Comparison Tool): Version 5.5.4 compiled on Aug 14 2023 at 10:44:11
+# Tomtom (Motif Comparison Tool): Version 5.5.4 compiled on Aug 22 2023 at 20:10:22
 # The format of this file is described at https://meme-suite.org/meme/doc/tomtom-output-format.html.
 # tomtom -verbosity 1 -text -thresh 0.1 xstreme_example_output_files/combined.meme xstreme_example_output_files/combined.meme
