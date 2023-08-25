@@ -127,8 +127,11 @@ function get_shared_doc_text(doc_type, extra, extra2) {
         <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
 
 	<p>	
-	For both formats, the following rules apply:
+	For both formats, the following rules also apply:
         <ul>
+	  <li>The the coordinates are 1-start, fully-closed.  This means
+	  that the first base of the chromosome is position "1", and the bases at the
+	  first and last positions of the given range are included.</li>
 	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
 	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
 	  <li>The <span class='pdat'>strand</span> is ignored.</li>

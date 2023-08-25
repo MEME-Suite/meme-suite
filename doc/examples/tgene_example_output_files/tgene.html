@@ -13695,8 +13695,8 @@ function get_tgene_doc_text(doc_type, extra) {
     case 'tss-locus':
       return(`
 	The genomic coordinates of the TSS (transcription start site) of the gene.
-        The coordinates are given in 1-start, fully-closed format (as described
-        <a href="http://genome.ucsc.edu/blog/the-ucsc-genome-browser-coordinate-counting-systems">here</a>).
+        The coordinates are given in 1-start, fully-closed format (i.e., the first position
+	in the chromosome is "1", the bases at the start and end positions are included).
       `);
     case 'strand':
       return(`
@@ -13711,8 +13711,8 @@ function get_tgene_doc_text(doc_type, extra) {
       return(`
 	The genomic coordinates of a (potential) regulatory element (RE) you 
 	provided in your (RE) locus file.  
-        The coordinates are given in 1-start, fully-closed format (as described
-        <a href="http://genome.ucsc.edu/blog/the-ucsc-genome-browser-coordinate-counting-systems">here</a>).
+        The coordinates are given in 1-start, fully-closed format (i.e., the first position
+        in the chromosome is "1", the bases at the start and end positions are included).
       `);
     case 'max-hist':
       return(`
@@ -13992,8 +13992,11 @@ function get_shared_doc_text(doc_type, extra, extra2) {
         <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
 
 	<p>	
-	For both formats, the following rules apply:
+	For both formats, the following rules also apply:
         <ul>
+	  <li>The the coordinates are 1-start, fully-closed.  This means
+	  that the first base of the chromosome is position "1", and the bases at the
+	  first and last positions of the given range are included.</li>
 	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
 	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
 	  <li>The <span class='pdat'>strand</span> is ignored.</li>

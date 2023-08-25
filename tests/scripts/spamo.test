@@ -5,7 +5,7 @@ my $spamo_json_ignore = [
     '^data:run_time:(cpu|real)',
     'data:primary_dbs@1:source',
     'data:secondary_dbs@1:source',
-    'data:sequence_dbs@1:source'
+    'data:sequence_dbs@1:(source|name)'
   ];
 # test spamo with data at the limits of the scan
 &test(
@@ -200,11 +200,11 @@ my $spamo_json_ignore = [
   'results/spamo5'
 );
 
-# test spamo with RNA and -norc (should have no effect)
-#   -keepprimary, -minscore, -norc
+# test spamo with DNA-encoded sequences and RNA motifs (should be same as RNA sequences)
+#   -keepprimary, -minscore
 &test(
   'spamo6', 
-  'RNA test -norc',
+  'DNA-encoded RNA test',
   'spamo', 
   '',
   [
@@ -212,9 +212,8 @@ my $spamo_json_ignore = [
     '-verbosity', 1, 
     '-margin', 40, 
     '-minscore', 6,
-    '-norc',
     '-keepprimary',
-    'common/Puf3p.s',
+    'common/Puf3p-dna_encoded.s',
     'common/motif.Puf3p/meme.html',
     'common/motif.Puf3p/meme.html',
   ],

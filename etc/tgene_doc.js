@@ -27,8 +27,8 @@ function get_tgene_doc_text(doc_type, extra) {
     case 'tss-locus':
       return(`
 	The genomic coordinates of the TSS (transcription start site) of the gene.
-        The coordinates are given in 1-start, fully-closed format (as described
-        <a href="http://genome.ucsc.edu/blog/the-ucsc-genome-browser-coordinate-counting-systems">here</a>).
+        The coordinates are given in 1-start, fully-closed format (i.e., the first position
+	in the chromosome is "1", the bases at the start and end positions are included).
       `);
     case 'strand':
       return(`
@@ -43,8 +43,8 @@ function get_tgene_doc_text(doc_type, extra) {
       return(`
 	The genomic coordinates of a (potential) regulatory element (RE) you 
 	provided in your (RE) locus file.  
-        The coordinates are given in 1-start, fully-closed format (as described
-        <a href="http://genome.ucsc.edu/blog/the-ucsc-genome-browser-coordinate-counting-systems">here</a>).
+        The coordinates are given in 1-start, fully-closed format (i.e., the first position
+        in the chromosome is "1", the bases at the start and end positions are included).
       `);
     case 'max-hist':
       return(`

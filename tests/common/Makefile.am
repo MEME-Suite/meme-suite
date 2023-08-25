@@ -59,6 +59,7 @@ DATAFILES = \
 	Puf3p-200.s \
 	Puf3p-20.s \
 	Puf3p.s \
+	Puf3p-dna_encoded.s \
 	sample.meme \
 	simple.aln \
 	simple.meme \
