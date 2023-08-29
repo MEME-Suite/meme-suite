@@ -74,6 +74,13 @@
                 MEME Suite production server.</li>
             <li>index-sequence-db: The utility program "fasta-indexer" was renamed to "index-sequence-db".</li>
             <li>index-fasta-file: The utility program "index-fasta-file" was renamed to "fasta-file-indexer".</li>
+            <li>Sequence Databases: Added note to Sequence Databases page about
+                contacting us with requests to add a database or database release to the
+                MEME Suite web server.</li>
+            </li>
+            <li>Webservers for MAST, MCAST, Glam2Scan: make "Upload File" the default for sequences because
+                the old default ("Databases Select Category") slowed down loading the page due to the presence of 35,000
+                Ensembl bacterial genomes at the top of the list of databases.</li>
           </ul>
         </li>
         <li><b>Documentation</b>
