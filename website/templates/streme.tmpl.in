@@ -147,21 +147,21 @@
     <div class="pop_content" id="pop_order">
       <p>
         Specify the order (<i>m</i>) for the background model and sequence shuffling.
-        By default, XSTREME uses <i>m</i>=2 for DNA and RNA sequences, and <i>m</i>=0 for
+        By default, STREME uses <i>m</i>=2 for DNA and RNA sequences, and <i>m</i>=0 for
         protein or custom alphabet sequences.
         Check this box and set the value of <i>m</i> if you want to override
-        the default value of <i>m</i> that XSTREME uses.
+        the default value of <i>m</i> that STREME uses.
       </p>
       <p>
-        If you upload a background model (see option above), XSTREME will only
+        If you upload a background model (see option above), STREME will only
         use the <i>m</i>-order portion of that model.
         If you do not upload a background model,
-        XSTREME will create an order-<i>m</i> model
+        STREME will create an order-<i>m</i> model
         from the control sequences that you provide, or from the shuffled primary sequences
         if you don't provide control sequences.
       </p>
       <p>
-        If you do not specify a set of control sequences, XSTREME will
+        If you do not specify a set of control sequences, STREME will
         create one by shuffling each primary sequence while preserving
         the frequencies of all words of length <i>k</i> that it contains,
         where <i>k</i>=<i>m</i>+1.
