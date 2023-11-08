@@ -68,7 +68,6 @@ PROGS = \
   mcast \
   momo \
   sea \
-  streme \
   spamo \
   tgene \
   tomtom
@@ -489,10 +488,6 @@ ramen_LDADD = libcommon.la $(LIBXML2_LIBS) -lm
 shadow_CFLAGS = -DMAIN -DSHADOW $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 shadow_LDADD = libcommon.la 
 shadow_SOURCES = shadow.c
-
-streme_CFLAGS = -DMAIN -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
-streme_LDADD = libcommon.la $(LIBXML2_LIBS)
-streme_SOURCES = streme.c fisher_exact.c 
 
 sea_CFLAGS = -DMAIN -DSTREEHUGE $(AM_CFLAGS) $(LIBXML2_CFLAGS)
 sea_LDADD = libcommon.la $(LIBXML2_LIBS)

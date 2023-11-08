@@ -17,9 +17,11 @@
 # the serial compiler and MPIFLAGS is empty.
 CC = $(MPICC)
 
-bin_PROGRAMS = meme
+bin_PROGRAMS = meme streme
 meme_LDADD = ../libcommon.la $(LIBXML2_LIBS)
-meme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) -DMPI_CMD="${MPI_CMD}" -DMEME_MAIN
+meme_CFLAGS = -v -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) -DMPI_CMD="${MPI_CMD}" -DMEME_MAIN
+streme_LDADD = ../libcommon.la $(LIBXML2_LIBS)
+streme_CFLAGS = -I.. $(MPIFLAGS) $(LIBXML2_CFLAGS) -DMPI_CMD="${MPI_CMD}" -DMAIN -DSTREEHUGE 
 
 meme_SOURCES = \
   ../banner.c \
@@ -57,5 +59,8 @@ meme_SOURCES = \
   ../tcm.c \
   ../ushuffle.c
 
+streme_SOURCES = ../streme.c ../fisher_exact.c 
+
 check:
 	cp -f meme ../meme;
+	cp -f streme ../streme;

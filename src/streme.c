@@ -6,6 +6,12 @@
 #include "seq-reader-from-fasta.h"
 #include "citation.js.h"
 
+#ifndef PARALLEL
+#define mpMyID() 0
+#endif
+
+#define DEBUG_PARALLEL 1
+
 // Nasty global variable for compare_node_score().
 // We'll need to change this for multithreading.
 int CURRENT_WIDTH;
@@ -3162,6 +3168,21 @@ int main(int argc, char *argv[])
   char *xml_path=NULL, *html_path=NULL, *seqs_tsv_path=NULL, *sites_tsv_path=NULL;
   #define MAX_REASON_LENGTH 255
   char stopping_reason[MAX_REASON_LENGTH]; 
+
+#ifdef PARALLEL
+  int start_start, incr;
+  exec_parallel(argc, argv);     // Relaunch using MPI if -p <np> given.
+  // Initialize MPI. 
+  mpInit(&argc, &argv);
+  // turn off printing if parallel and not the main processor 
+  no_print = (mpMyID() != 0);
+  incr = mpNodes();
+  //await_debugger();
+#ifdef DEBUG_PARALLEL
+  fprintf(stderr, "Running on %d nodes...\n", incr);
+  fflush(stderr);
+#endif 
+#endif // PARALLEL 
 
   // command line processing
   options.commandline = process_command_line(argc, argv, &options);
