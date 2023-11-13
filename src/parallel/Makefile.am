@@ -59,7 +59,7 @@ meme_SOURCES = \
   ../tcm.c \
   ../ushuffle.c
 
-streme_SOURCES = ../streme.c ../fisher_exact.c 
+streme_SOURCES = ../streme.c ../fisher_exact.c ../exec_parallel.c ../mp.c
 
 check:
 	cp -f meme ../meme;

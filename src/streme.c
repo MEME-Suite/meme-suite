@@ -18,6 +18,8 @@ int CURRENT_WIDTH;
 
 static char *DEFAULT_OUTPUT_DIRNAME = "streme_out";
 
+bool no_print = false; // turn off printing if parallel and not main 
+
 /*****************************************************************************
  * Print a usage message with an optional reason for failure.
  *****************************************************************************/
@@ -3169,23 +3171,22 @@ int main(int argc, char *argv[])
   #define MAX_REASON_LENGTH 255
   char stopping_reason[MAX_REASON_LENGTH]; 
 
+  // command line processing
+  options.commandline = process_command_line(argc, argv, &options);
+
 #ifdef PARALLEL
-  int start_start, incr;
-  exec_parallel(argc, argv);     // Relaunch using MPI if -p <np> given.
+  int incr;
+  exec_parallel(argc, argv);     // Relaunch using MPI if -np <np> given.
   // Initialize MPI. 
   mpInit(&argc, &argv);
   // turn off printing if parallel and not the main processor 
   no_print = (mpMyID() != 0);
   incr = mpNodes();
-  //await_debugger();
 #ifdef DEBUG_PARALLEL
   fprintf(stderr, "Running on %d nodes...\n", incr);
   fflush(stderr);
 #endif 
 #endif // PARALLEL 
-
-  // command line processing
-  options.commandline = process_command_line(argc, argv, &options);
 
   // Initilize the clock for reporting times.
   mytime(0);
