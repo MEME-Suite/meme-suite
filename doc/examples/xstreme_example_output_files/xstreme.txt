@@ -1,7 +1,7 @@
 ********************************************************************************
 XSTREME - Motif Discovery and Enrichment Analysis
 ********************************************************************************
-MEME version 5.5.4 (Fri Jun 16 12:19:08 2023 -0700)
+MEME version 5.5.5 (Thu Sep 14 08:48:04 2023 +1000)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -28,7 +28,7 @@ A 0.22190 C 0.27810 G 0.27810 T 0.22190
 
 MOTIF 2-GCTGAGTCATN STREME-2
 
-letter-probability matrix: alength= 4 w= 11 nsites= 188 E= 8.5e-004
+letter-probability matrix: alength= 4 w= 11 nsites= 181 E= 8.5e-004
   0.016567	  0.020591	  0.928765	  0.034078	
   0.157305	  0.767699	  0.047690	  0.027306	
   0.013760	  0.000272	  0.000272	  0.985697	
@@ -62,7 +62,7 @@ letter-probability matrix: alength= 4 w= 15 nsites= 214 E= 4.6e-056
 
 MOTIF 5-AGATAAGG STREME-5
 
-letter-probability matrix: alength= 4 w= 8 nsites= 383 E= 5.0e-002
+letter-probability matrix: alength= 4 w= 8 nsites= 289 E= 5.0e-002
   0.938337	  0.022526	  0.009024	  0.030113	
   0.097030	  0.021313	  0.846658	  0.034999	
   0.995108	  0.001520	  0.001795	  0.001576	
@@ -89,7 +89,7 @@ letter-probability matrix: alength= 4 w= 11 nsites= 324 E= 1.3e-045
 
 MOTIF 3-GCGCATGCGCAC STREME-3
 
-letter-probability matrix: alength= 4 w= 12 nsites= 85 E= 1.4e-002
+letter-probability matrix: alength= 4 w= 12 nsites= 82 E= 1.4e-002
   0.094025	  0.000625	  0.889266	  0.016084	
   0.062843	  0.889272	  0.047387	  0.000499	
   0.016084	  0.000625	  0.982792	  0.000499	
@@ -105,7 +105,7 @@ letter-probability matrix: alength= 4 w= 12 nsites= 85 E= 1.4e-002
 
 MOTIF 4-CACTTCCTGKT STREME-4
 
-letter-probability matrix: alength= 4 w= 11 nsites= 96 E= 4.3e-002
+letter-probability matrix: alength= 4 w= 11 nsites= 87 E= 4.3e-002
   0.155575	  0.579884	  0.145498	  0.119043	
   0.998521	  0.000529	  0.000529	  0.000422	
   0.000422	  0.998627	  0.000529	  0.000422	
@@ -259,7 +259,7 @@ URL http://jaspar2018.genereg.net/matrix/MA0517.1
 
 MOTIF 8-GGTCACGTGABBS STREME-8
 
-letter-probability matrix: alength= 4 w= 13 nsites= 62 E= 2.7e+000
+letter-probability matrix: alength= 4 w= 13 nsites= 59 E= 2.7e+000
   0.000491	  0.046667	  0.798848	  0.153994	
   0.046542	  0.108068	  0.844899	  0.000491	
   0.031192	  0.108068	  0.015966	  0.844774	
@@ -276,7 +276,7 @@ letter-probability matrix: alength= 4 w= 13 nsites= 62 E= 2.7e+000
 
 MOTIF 7-CAAGATGGC STREME-7
 
-letter-probability matrix: alength= 4 w= 9 nsites= 64 E= 1.8e+000
+letter-probability matrix: alength= 4 w= 9 nsites= 58 E= 1.8e+000
   0.000703	  0.865748	  0.132845	  0.000703	
   0.953579	  0.000882	  0.000882	  0.044658	
   0.997533	  0.000882	  0.000882	  0.000703	

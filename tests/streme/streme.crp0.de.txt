@@ -1,7 +1,7 @@
 ********************************************************************************
 STREME - Sensitive, Thorough, Rapid, Enriched Motif Elicitation
 ********************************************************************************
-MEME version 5.5.4 (Release date: Fri Jun 16 12:19:08 2023 -0700)
+MEME version 5.5.5 (Release date: Thu Sep 14 08:48:04 2023 +1000)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -76,5 +76,5 @@ COMMAND:	streme -p common/crp0.s -oc results/streme1 -notrim -objfun de -order 1
 ********************************************************************************
 CPU:		Timothys-iMac.local
 ********************************************************************************
-FINALTIME:	0.44 seconds
+FINALTIME:	0.43 seconds
 ********************************************************************************

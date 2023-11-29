@@ -277,6 +277,9 @@ int main(int argc, char *argv[])
     exit(EXIT_FAILURE);
   }
 
+  // Initialize the alphabet.
+  (void) initialize_st_alphabet(options.alph);
+
   // Input the sequences, converting non-core characters to SEPARATOR.
   // Also reads or creates the background model.
   options.nmotifs = 1;				// suppress warning message
@@ -285,9 +288,10 @@ int main(int argc, char *argv[])
   BOOL do_rc = False;				// don't create reverse complements
   BOOL no_trim = True;				// don't trim the sequences to average length
   BOOL set_back = False;			// don't set the background in the objects
+  BOOL no_reset = False;			// don't set reset the random number generator
   ARRAY_T *back = NULL;				// space for the MEME-style background
   Multiseq *holdout_multiseq = NULL;
-  Multiseq *train_multiseq = read_pos_neg_seqs(&options, do_rc, True, True, no_trim, set_back, back, &holdout_multiseq);
+  Multiseq *train_multiseq = read_pos_neg_seqs(&options, do_rc, True, True, no_trim, set_back, no_reset, back, &holdout_multiseq);
   free_array(back);
 
   // 

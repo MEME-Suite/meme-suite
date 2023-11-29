@@ -173,7 +173,7 @@
 
 ]>
 <!-- Begin document body -->
-<MEME version="5.5.3" release="Sat Jun 10 16:19:38 2023 -0700">
+<MEME version="5.5.5" release="Thu Sep 14 08:48:04 2023 +1000">
 <training_set primary_sequences="common/adh.s" primary_count="33" primary_positions="14974" control_sequences="Primary sequences shuffled preserving 2-mers" control_count="0" control_positions="0">
 <alphabet name="Protein" like="protein">
 <letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -316,7 +316,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="LGRVDVLVNNAG" alt="MEME-1" width="12" sites="27" ic="33.8" re="29.3" llr="549" p_value="3.1e-005" e_value="3.1e-005" bayes_threshold="8.9365" elapsed_time="0.277264">
+<motif id="motif_1" name="LGRVDVLVNNAG" alt="MEME-1" width="12" sites="27" ic="33.8" re="29.3" llr="549" p_value="3.1e-005" e_value="3.1e-005" bayes_threshold="8.9365" elapsed_time="0.312427">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -1345,7 +1345,7 @@ LG[RP][VL]D[VI]L[VI]NNAG
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="VTGASSGIGKAI" alt="MEME-2" width="12" sites="27" ic="34.5" re="28.7" llr="536" p_value="3.1e-005" e_value="3.1e-005" bayes_threshold="8.9365" elapsed_time="0.507112">
+<motif id="motif_2" name="VTGASSGIGKAI" alt="MEME-2" width="12" sites="27" ic="34.5" re="28.7" llr="536" p_value="3.1e-005" e_value="3.1e-005" bayes_threshold="8.9365" elapsed_time="0.532174">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

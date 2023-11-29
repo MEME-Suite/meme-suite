@@ -233,6 +233,7 @@ EXAMPLE_OUTPUT_FILES = \
   motiph_example_output_files/cisml.css \
   motiph_example_output_files/motiph.gff \
   motiph_example_output_files/motiph.xml \
+  sea_example_output_files/sites.tsv \
   sea_example_output_files/sea.tsv \
   sea_example_output_files/sequences.tsv \
   sea_example_output_files/sea.html \
@@ -272,6 +273,7 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/streme_out/sequences.tsv \
   xstreme_example_output_files/streme_out/streme.txt \
   xstreme_example_output_files/streme_out/streme.html \
+  xstreme_example_output_files/sea_out/sites.tsv \
   xstreme_example_output_files/sea_out/sea.tsv \
   xstreme_example_output_files/sea_out/sequences.tsv \
   xstreme_example_output_files/sea_out/sea.html \
@@ -322,7 +324,6 @@ EXAMPLE_OUTPUT_FILES = \
   xstreme_example_output_files/combined.meme \
   xstreme_example_output_files/motif_alignment.txt \
   xstreme_example_output_files/sea_disc_out/sea.tsv \
-  xstreme_example_output_files/sea_disc_out/sequences.tsv \
   xstreme_example_output_files/sea_disc_out/sea.html \
   xstreme_example_output_files/fimo_out_5/fimo.tsv \
   xstreme_example_output_files/fimo_out_5/fimo.xml \

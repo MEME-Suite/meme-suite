@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.5.4",
-        "release": "Fri Jun 16 12:19:08 2023 -0700",
+        "version": "5.5.5",
+        "release": "Thu Sep 14 08:48:04 2023 +1000",
         "cmd": [
           "streme", "-p", "common/dna_with_covalent.fa", "-oc",
           "results/streme8", "-objfun", "de", "-order", "1", "-nmotifs", "2",
@@ -207,7 +207,7 @@
             "initial_width": 6,
             "seed": "1CCATCTTGTAA",
             "score_threshold": 13.9852,
-            "npassing": 224,
+            "npassing": 222,
             "train_pos_count": 185,
             "train_neg_count": 1,
             "train_log_pvalue": -55.6374,
@@ -222,7 +222,7 @@
             "test_evalue": "1.5e-010",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 16.7,
+            "elapsed_time": 15.8,
             "total_sites": 185,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 0,
@@ -314,7 +314,7 @@
             "initial_width": 6,
             "seed": "AAGAAAAAG",
             "score_threshold": 9.18298,
-            "npassing": 1531,
+            "npassing": 1040,
             "train_pos_count": 835,
             "train_neg_count": 377,
             "train_log_pvalue": -56.2971,
@@ -329,7 +329,7 @@
             "test_evalue": "8.3e-010",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 32.8,
+            "elapsed_time": 32.4,
             "total_sites": 835,
             "site_distr": [
               6, 7, 2, 2, 5, 4, 6, 2, 2, 5, 2, 1, 6, 4, 6, 2, 4, 1, 2, 2, 2,
@@ -406,7 +406,7 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-iMac.local",
-          "cpu": 33.78
+          "cpu": 33.60
         }
       };
     </script>
@@ -5120,16 +5120,25 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates-name':
+      return(`
+        The sequence IDs in the FASTA header lines are used as the source of sequence names. 
+        The sequence ID is the string following the initial '>' up to the first white space character. 
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
+        then the coordinates are removed from the sequence ID to create the sequence name.
+      `);
     case 'fasta-coordinates-brief':
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
-        (e.g., UCSC or Galaxy format), then the coordinates are removed from the sequence ID to create
-	the sequence name, and the starting coordinate given in the sequence ID will be used as the 
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
+        then the coordinates are removed from the sequence ID to create the sequence name,
+	and the starting coordinate given in the sequence ID will be used as the 
         coordinate of the first position of the sequence. 
         Otherwise, the coordinate of the first position of the sequence is taken as 1 and the entire
-	sequence ID is used as the sequence name.
+	sequence ID is used as the sequence name. 
       `);
     case 'fasta-coordinates':
       return(`
@@ -5168,8 +5177,11 @@ function get_shared_doc_text(doc_type, extra, extra2) {
         <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
 
 	<p>	
-	For both formats, the following rules apply:
+	For both formats, the following rules also apply:
         <ul>
+	  <li>The the coordinates are 1-start, fully-closed.  This means
+	  that the first base of the chromosome is position "1", and the bases at the
+	  first and last positions of the given range are included.</li>
 	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
 	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
 	  <li>The <span class='pdat'>strand</span> is ignored.</li>
@@ -5253,20 +5265,10 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The identifier of the sequence (from the FASTA sequence header line)` + extra + `
       `);
-    case 'sequence-name':
-      return(`
-	` + extra + `name of the sequence extracted from the sequence identifier (in the FASTA sequence header line).<br>
-	When you use the <code>--parse-genomic--coord</code> option, the sequence name ends at the
-	first colon ':' (if any) present in the sequence\'s FASTA identifier.  Typically this is the
-	chromosome or contig name.  With the <code>--parse-genomic--coord</code> option,
-	the start and stop positions are in 0-based coordinates relative to the sequence start given 
-	in the FASTA sequence identifier (just after the sequence name).</td> </tr>
-      `);
     case 'sequence-desc':
       return(`
         The description appearing after the identifier of the sequence in the FASTA header line.
       `);
-    case 'sequence-name':
     case 'alph-name':
       return(`
 	The name of the alphabet symbol.
@@ -5298,12 +5300,6 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'match-stop-genomic':
       return(`
 	The end position of the ` + extra + `; genomic coordinates.
-      `);
-    case 'parse-genomic-coord':
-      return(`
-	` + extra + ` was run with the <code>--parse-genomic-coord</code> option
-	and has split the sequence identifier into sequence name, sequence start and sequence end 
-	in genomic coordinates.
       `);
     case 'motif-consensus':
       return(`
@@ -5406,7 +5402,9 @@ function get_streme_doc_text(doc_type, extra) {
           <tr> <td>2</td> <td>motif_ALT_ID</td> <td>` + get_doc_text('streme', 'streme-motif-alt-id') + `</td> </tr>
           <tr> <td rowspan=2>3</td> <td>motif_P-value</td> <td>` + get_doc_text('streme', 'streme-pvalue') + `</td> </tr>
           <tr>                      <td>motif_Score</td> <td>` + get_doc_text('streme', 'streme-score') + `</td> </tr>
-          <tr> <td>4</td> <td>seq_ID</td> <td>The ID of the sequence.</td> </tr>
+          <tr> <td>4</td> <td>seq_ID</td> <td>The name of the sequence.
+            ` + get_doc_text('shared', 'fasta-coordinates-name', '-') +
+            `</td> </tr>
           <tr> <td>5</td> <td>seq_Score</td> <td>` + get_doc_text('shared', 'motif-match-score', "", "The seq_Score of a sequence is its maximum motif match score over all sequence positions.") + `</td> </tr>
           <tr> <td>5</td> <td>seq_Class</td> <td>Whether the sequence is a true positive, 'tp', or a false positive, 'fp'.</td> </tr>
           <tr> <td>6</td> <td>is_holdout?</td> <td>Whether the sequence was in the holdout set, '1', or not, '0'.</td> </tr>
@@ -5425,16 +5423,14 @@ function get_streme_doc_text(doc_type, extra) {
           <tr> <th>field</th> <th>name</th>       <th>contents</th> </tr>
           <tr> <td>1</td> <td>motif_ID</td>       <td>` + get_doc_text('streme', 'streme-motif-id') + `</td> </tr>
           <tr> <td>2</td> <td>motif_ALT_ID</td>   <td>` + get_doc_text('streme', 'streme-motif-alt-id') + `</td> </tr>
-          <tr> <td>3</td> <td>seq_ID</td>         <td>The FASTA ID of the sequence unless you used the
-						      --parse-genomic-coord option, in which case 'seq_ID' is just
-						      the chromosome name.</td> </tr>
+          <tr> <td>3</td> <td>seq_ID</td> <td>The name of the sequence.
+            ` + get_doc_text('shared', 'fasta-coordinates-brief', '-') +
+            `</td> </tr>
           <tr> <td>4</td> <td>site_Start</td>     <td>The starting position of the site in the input sequence (even if the site is on the
-						      reverse complement strand of the input sequence). 
-						      The first position of in the input sequence is position '1' unless you used the
-						      --parse-genomic-coord option, in which case the first position of the input
-						      sequence is the number following the chromosome name in its FASTA ID.</td> </tr>
+						      reverse complement strand of the input sequence).</td> </tr>
           <tr> <td>5</td> <td>site_End</td>       <td>The ending position of the site in the sequence.</td> </tr>
-          <tr> <td>6</td> <td>site_Strand</td>    <td>The strand (+/-) of the sequence containing the site (or '.' if the alphabet is single-stranded).
+          <tr> <td>6</td> <td>site_Strand</td>    <td>The strand (+/-) of the sequence containing the site 
+						      (or '.' if the alphabet is single-stranded).
                                                       The value '+' means the input sequence, '-' means its reverse-complement.</td> </tr>
           <tr> <td>7</td> <td>site_Score</td>     <td>The score of the site is the log of the ratio of the probability of the site
 						      given the motif position-specific frequency matrix over the probability
@@ -8211,12 +8207,12 @@ tbody.collapsed *.less {
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_sequences">
+    <div class="pop_content_wide" id="pop_sequences">
       <script>print_doc("pop_sequences", "streme", "streme-sequences-tsv");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_sites">
+    <div class="pop_content_wide" id="pop_sites">
       <script>print_doc("pop_sites", "streme", "streme-sites-tsv");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>

@@ -9,6 +9,6 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 8	1	4	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0062.2	GABPA	CCGGAAGTGVV	11	49	1.92e-004	3.93e-002	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0062.2	http://jaspar2014.genereg.net?ID=MA0062.2&rm=present&collection=CORE
 9	0	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0037.2	GATA3	AGATAAGA	8	28	1.98e-004	4.06e-002	1	meme-chip/JASPAR_CORE_2014_vertebrates.meme	MA0037.2	http://jaspar2014.genereg.net?ID=MA0037.2&rm=present&collection=CORE
 
-# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.4 released on Fri Jun 16 12:19:08 2023 -0700
+# XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.5 released on Thu Sep 14 08:48:04 2023 +1000
 # The format of this file is described at https://meme-suite.org/meme/doc/xstreme-output-format.html
 # xstreme --p common/nrmix.100bp.fa --oc results/xstreme5 --verbosity 0 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --mea-only --meme-p 4

@@ -6,9 +6,9 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.4",
-        "revision": "be1989929ecae212f5524b93c506a8bd084bec30",
-        "release": "Fri Jun 16 12:19:08 2023 -0700",
+        "version": "5.5.5",
+        "revision": "18049e03f33776c99e0013a8718512c16cfb8a90",
+        "release": "Thu Sep 14 08:48:04 2023 +1000",
         "cmd": [
           "xstreme", "--p", "common/nrmix.100bp.fa", "--oc",
           "results/xstreme5", "--verbosity", "0", "--m",
@@ -25,14 +25,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.015298,
+            "time": 0.019686,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme5/background",
             "status": 0,
             "oot": false,
-            "time": 0.012039,
+            "time": 0.015688,
             "outputs": [
               {
                 "name": "Background",
@@ -44,7 +44,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/sea_out --thresh 0.05 --order 2 --bfile results/xstreme5/background --seed 0 --align center --motif-pseudo 0.01 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 1.561061,
+            "time": 2.008379,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -55,21 +55,24 @@
               }, {
                 "name": "SEA SEQUENCES",
                 "file": "sea_out/sequences.tsv"
+              }, {
+                "name": "SEA SITES",
+                "file": "sea_out/sites.tsv"
               }
             ]
           }, {
             "name": "distr_sea",
-            "cmd": "sea --verbosity 1 --oc results/xstreme5/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme5/background --seed 0 --motif-pseudo 0.01 --p common/nrmix.100bp.fa --m results/xstreme5/combined.meme",
+            "cmd": "sea --verbosity 1 --oc results/xstreme5/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme5/background --seed 0 --motif-pseudo 0.01 --no-pgc --p common/nrmix.100bp.fa --m results/xstreme5/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.098995,
+            "time": 0.224771,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme5/combined.meme results/xstreme5/combined.meme 1> results/xstreme5/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.079963,
+            "time": 0.112849,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -4262,16 +4265,25 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates-name':
+      return(`
+        The sequence IDs in the FASTA header lines are used as the source of sequence names. 
+        The sequence ID is the string following the initial '>' up to the first white space character. 
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
+        then the coordinates are removed from the sequence ID to create the sequence name.
+      `);
     case 'fasta-coordinates-brief':
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
-        (e.g., UCSC or Galaxy format), then the coordinates are removed from the sequence ID to create
-	the sequence name, and the starting coordinate given in the sequence ID will be used as the 
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
+        then the coordinates are removed from the sequence ID to create the sequence name,
+	and the starting coordinate given in the sequence ID will be used as the 
         coordinate of the first position of the sequence. 
         Otherwise, the coordinate of the first position of the sequence is taken as 1 and the entire
-	sequence ID is used as the sequence name.
+	sequence ID is used as the sequence name. 
       `);
     case 'fasta-coordinates':
       return(`
@@ -4310,8 +4322,11 @@ function get_shared_doc_text(doc_type, extra, extra2) {
         <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
 
 	<p>	
-	For both formats, the following rules apply:
+	For both formats, the following rules also apply:
         <ul>
+	  <li>The the coordinates are 1-start, fully-closed.  This means
+	  that the first base of the chromosome is position "1", and the bases at the
+	  first and last positions of the given range are included.</li>
 	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
 	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
 	  <li>The <span class='pdat'>strand</span> is ignored.</li>
@@ -4395,20 +4410,10 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The identifier of the sequence (from the FASTA sequence header line)` + extra + `
       `);
-    case 'sequence-name':
-      return(`
-	` + extra + `name of the sequence extracted from the sequence identifier (in the FASTA sequence header line).<br>
-	When you use the <code>--parse-genomic--coord</code> option, the sequence name ends at the
-	first colon ':' (if any) present in the sequence\'s FASTA identifier.  Typically this is the
-	chromosome or contig name.  With the <code>--parse-genomic--coord</code> option,
-	the start and stop positions are in 0-based coordinates relative to the sequence start given 
-	in the FASTA sequence identifier (just after the sequence name).</td> </tr>
-      `);
     case 'sequence-desc':
       return(`
         The description appearing after the identifier of the sequence in the FASTA header line.
       `);
-    case 'sequence-name':
     case 'alph-name':
       return(`
 	The name of the alphabet symbol.
@@ -4440,12 +4445,6 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'match-stop-genomic':
       return(`
 	The end position of the ` + extra + `; genomic coordinates.
-      `);
-    case 'parse-genomic-coord':
-      return(`
-	` + extra + ` was run with the <code>--parse-genomic-coord</code> option
-	and has split the sequence identifier into sequence name, sequence start and sequence end 
-	in genomic coordinates.
       `);
     case 'motif-consensus':
       return(`
@@ -5368,6 +5367,7 @@ function make_expand(target, nmotifs, grow_box, grow_table) {
   deactivator.grow_table = grow_table;
   deactivator.onclick = less_logos;
   control.appendChild(deactivator);
+  control.append("\u2009");  // thin space
   control.appendChild(help_button("pop_show_clustered"));
   return control;
 }
@@ -7645,7 +7645,7 @@ table.navigation * td
       <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_summary">
+    <div class="pop_content_wide" id="pop_summary">
       <script>print_doc("pop_summary", "xstreme", "xstreme-results-tsv");</script>
       <script>print_doc("pop_summary", "shared", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 

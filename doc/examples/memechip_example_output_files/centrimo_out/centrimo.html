@@ -6,9 +6,9 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.5.4",
-        "revision": "be1989929ecae212f5524b93c506a8bd084bec30",
-        "release": "Fri Jun 16 12:19:08 2023 -0700",
+        "version": "5.5.5",
+        "revision": "18049e03f33776c99e0013a8718512c16cfb8a90",
+        "release": "Thu Sep 14 08:48:04 2023 +1000",
         "program": "CentriMo",
         "cmd": [
           "centrimo", "-seqlen", "500", "-verbosity", "1", "-oc",
@@ -12048,7 +12048,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
         (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
         then the coordinates are removed from the sequence ID to create the sequence name.
       `);
@@ -12056,7 +12056,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
         (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
         then the coordinates are removed from the sequence ID to create the sequence name,
 	and the starting coordinate given in the sequence ID will be used as the 
@@ -12101,8 +12101,11 @@ function get_shared_doc_text(doc_type, extra, extra2) {
         <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
 
 	<p>	
-	For both formats, the following rules apply:
+	For both formats, the following rules also apply:
         <ul>
+	  <li>The the coordinates are 1-start, fully-closed.  This means
+	  that the first base of the chromosome is position "1", and the bases at the
+	  first and last positions of the given range are included.</li>
 	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
 	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
 	  <li>The <span class='pdat'>strand</span> is ignored.</li>
@@ -16058,7 +16061,7 @@ table.navigation * td
       <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_results">
+    <div class="pop_content_wide" id="pop_results">
       <script>print_doc("pop_results", "centrimo", "centrimo-results-tsv");</script>
       <script>print_doc("pop_results", "shared", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[

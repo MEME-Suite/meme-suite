@@ -1,4 +1,4 @@
-<STREME version="5.5.4" release="Fri Jun 16 12:19:08 2023 -0700">
+<STREME version="5.5.5" release="Thu Sep 14 08:48:04 2023 +1000">
   <model>
     <command_line>streme -p common/lipocalin.s -oc results/streme6 -objfun de -order 1 -nmotifs 2 -protein -maxw 20 -hofract 0.2 -verbosity 1 </command_line>
     <train_positives count="5" positions="903" maxlen="189" file="common/lipocalin.s"/>

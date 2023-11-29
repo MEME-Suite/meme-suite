@@ -41,6 +41,45 @@
 -->
     <p>
     <hr>
+      <b>MEME version 5.5.5 (November 30, 2023)</b>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li>SEA:
+              <ul>
+                <li>SEA now creates a single file ('sites.tsv') in TSV format that contains
+                    the positions of the sites in the positive (primary) sequences
+                    of each motif found to be significant by SEA.  This file is NOT output
+		    if you specify the <code>--noseqs</code> option.</li>  
+	        <li>Added the <code>--no-pgc</code> option. FASTA sequence headers are <b>always</b> 
+		  parsed for genomic coordinates unless the <code>--no-pgc</code> option is specified.</li>
+              </ul>
+            <li>XSTREME and MEME-ChIP output: added space before help bubbles for expand-cluster 
+		and CentriMo Group links for clarity.</li>
+	    <li>CentriMo, STREME, SEA, XSTREME, MEME-ChIP: Increased width of some help bubbles for ease of reading.</li>
+          </ul>
+        </li>
+        <li><b>Bug Fixes</b>
+          <ul>
+	    <li>STREME:
+	       <ul>
+		 <li>Fixed problem that caused the Sites column in the HTML output to sometimes be incorrect.  
+		   The total number of sites was (incorrectly) including negative (control) sequences matching the motif.  
+		   Now, the total is only the number of positive sequences matching the motif, as was documented.</li>
+		 <li>Fixed a problem when the input size was greater than specified by <code>--totallength</code>.
+		   This problem caused the Matching Sites file (<code>sites.tsv</code>) to contain sites coming from
+		   a different subsample of the input sequences than used during motif discovery.</li>
+	       </ul>
+            </li>
+	    <li>STREME and SEA: Fixed broken links to FASTA Coordinates Format document in help bubbles in HTML outputs.</li>
+	    <li>XSTREME: Removed empty <code>sites.tsv</code> and <code>sequences.tsv</code> files from output.</li>
+	    <li>fasta-holdout-set: Fixed bug causing output sequences to be blank.</li>
+          </ul>
+	</li>
+      </ul>
+    </p>
+    <p>
+    <hr>
       <b>MEME version 5.5.4 (August 24, 2023)</b>
       <ul>
         <li><b>New Features and Enhancements</b>

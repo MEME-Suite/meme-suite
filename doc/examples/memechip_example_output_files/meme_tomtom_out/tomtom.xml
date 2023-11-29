@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<tomtom version="5.5.4" release="Fri Jun 16 12:19:08 2023 -0700">
+<tomtom version="5.5.5" release="Thu Sep 14 08:48:04 2023 +1000">
   <model>
     <command_line>tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/meme_out/meme.xml JASPAR2018_CORE_non-redundant.meme</command_line>
     <distance_measure value="pearson"/>
@@ -24,10 +24,10 @@
     <strands>both</strands>
     <background from="--query--" A="0.256" C="0.244" G="0.244" T="0.256"/>
     <host>Timothys-iMac.local</host>
-    <when>Tue Aug 22 20:48:26 2023</when>
+    <when>Tue Nov 28 17:51:49 2023</when>
   </model>
   <query_dbs>
-    <db source="memechip_example_output_files/meme_out/meme.xml" name="meme.xml" loaded="3" excluded="0" last_mod_date="Tue Aug 22 20:48:03 2023"/>
+    <db source="memechip_example_output_files/meme_out/meme.xml" name="meme.xml" loaded="3" excluded="0" last_mod_date="Tue Nov 28 17:51:25 2023"/>
   </query_dbs>
   <target_dbs>
     <db source="JASPAR2018_CORE_non-redundant.meme" name="JASPAR2018_CORE_non-redundant" loaded="1404" excluded="0" last_mod_date="Sun Jun 18 07:59:29 2023"/>
@@ -521,5 +521,5 @@
       <target idx="16" rc="y" off="0" pv="7.06e-04" ev="9.91e-01" qv="2.47e-01"/>
     </query>
   </matches>
-  <runtime cycles="2855010" seconds="2.855"/>
+  <runtime cycles="2877452" seconds="2.877"/>
 </tomtom>

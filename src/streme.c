@@ -3,7 +3,6 @@
 //
 #define DEFINE_GLOBALS
 #include "streme-utils.h"
-#include "seq-reader-from-fasta.h"
 #include "citation.js.h"
 
 // Nasty global variable for compare_node_score().
@@ -36,8 +35,8 @@ static void usage(char *format, ...) {
     "                                 de : Differential Enrichment\n"
     "                                 cd : Central Distance\n"
     "                               default: de\n"
-    "     --no-pgc                  Do not show actual genomic coordinates for the discovered motif\n"
-    "                               sites reported in the Sites TSV file.\n"
+    "     --no-pgc                  do not show actual genomic coordinates for the discovered motif\n"
+    "                               sites reported in the Sites TSV file\n"
     "     --n <filename>            control (negative) sequence file name;\n"
     "     --notrim                  do not trim the control sequences even if their\n"
     "                               average length is greater the than primary sequences;\n"
@@ -649,7 +648,6 @@ static void print_streme_passing_sequences_tsv(
     } else {
       exp10_logx(model->train_log_pvalue/log(10), m1, e1, prec); \
     }
-    //MOTIF_T *motif = model->motif;
     Passing_seq *sequences = model->passing_seqs;
     int npassing = model->npassing;
     for (i=0; i<npassing; i++) {
@@ -672,6 +670,116 @@ static void print_streme_passing_sequences_tsv(
     } // passing sequence
   } // model
 } // print_streme_passing_sequences_tsv
+
+//
+// Print positive sites for each motif in TSV format.
+//
+void print_streme_positive_sites_tsv(
+  STREME_OPTIONS_T *options,    // STREME options
+  const char *sites_tsv_path,	// path to positive sites TSV output file
+  Model **models,               // the discovered motifs
+  int n_out_motifs              // the number of motifs to output
+) {
+  int imotif, isite;
+
+  // Create the TSV output file.
+  FILE *outfile;
+  if ((outfile = fopen(sites_tsv_path, "w")) == NULL) {
+    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Unable to open SITES TSV file \"%s\" for writing.\n", sites_tsv_path);
+    return;
+  }
+
+  // Reread the ALL primary sequences because sites got erased.
+  BOOL do_rc = alph_has_complement(options->alph);
+  ARRAY_T *back = NULL;				// space for the MEME-style background
+  Multiseq *test_multiseq = NULL;
+  Multiseq *multiseq = read_pos_neg_seqs(options, do_rc, True, False, options->notrim, True, True, back, &test_multiseq);
+  free_array(back);
+
+  // Process each motif.
+  for (imotif=0; imotif<n_out_motifs; imotif++) {
+    Model *model = models[imotif];
+    double score_threshold = model->score_threshold;
+    int width = model->width;
+
+    // Score ALL positive sequences saving ALL passing matches in each sequence.
+    score_model_pssm(options, multiseq, model, False, False, PASSING, False, False, True);
+    if (test_multiseq) score_model_pssm(options, test_multiseq, model, False, False, APPEND_PASSING, True, False, True);
+    Site *sites = model->matches;
+    int nsites = model->nmatches;
+
+    // Sort the positive sites by decreasing score.
+    qsort(sites, nsites, sizeof(Site), compare_site_score);
+
+    // Print the TSV header for first motif.
+    if (imotif == 0) {
+      fprintf(outfile,
+	"%s\t"			// motif ID
+	"%s\t"			// motif Alternate ID
+	"%s\t"			// sequence ID
+	"%s\t"			// site start
+	"%s\t"			// site end
+	"%s\t"			// strand
+	"%s\t"			// site score
+	"%s\n",			// site sequence
+	"motif_ID", "motif_ALT_ID", "seq_ID", "site_Start", "site_End", "site_Strand", "site_Score", "site_Sequence"
+      );
+    } else {
+      fprintf(outfile, "#\n");
+    }
+
+    // Print the sorted positive sequence sites.
+    for (isite=0; isite<nsites; isite++) {
+      Site *site = sites + isite;
+      if (! site->is_positive) continue;	// skip negative sequences
+      int seqno = site->seqno;
+      Multiseq *mseq = (site->is_holdout ? test_multiseq : multiseq);
+      char *seq_id = (char *) DESCRIPTIONPTR(mseq, seqno);
+      char *chr_name = NULL;
+      size_t chr_name_len;
+      int seq_start, seq_end;
+      if (options->parse_genomic_coord && 
+        parse_genomic_coordinates_helper(seq_id, &chr_name, &chr_name_len, &seq_start, &seq_end)
+      ) {
+        seq_id = chr_name; 
+        seq_start++;
+      } else {
+        seq_start = 1;
+      }
+      // Get the start of the site in the positive or rc sequence as needed.
+      Uchar *word;
+      if (do_rc && site->strand == '-') {
+        Uint seqlen = mseq->seqlengths[seqno];
+        Uint rc_seqstart = mseq->seqstarts[seqno] + mseq->totallength/2 + 1;
+        word = mseq->sequence + rc_seqstart + (seqlen - site->pos) - width;
+      } else {
+        word = mseq->sequence + mseq->seqstarts[seqno] + site->pos;
+      }
+      fprintf(outfile,
+	"%d-%s\t"		// Motif ID
+	"STREME-%d\t"		// Motif Alternate ID
+	"%s\t"    		// Sequence ID
+        "%d\t"	  		// site start position
+        "%d\t"	  		// site end position
+        "%c\t"	  		// site strand
+	"%.2f\t"		// site score
+	"%*.*s\n",		// site sequence
+	imotif+1, model->consensus,			// Motif_ID
+        imotif+1,					// Motif Alternate ID
+        seq_id,						// Sequence ID
+        seq_start + site->pos,				// site start
+        seq_start + site->pos + width - 1,		// site end
+        (do_rc ? site->strand : '.'),			// site strand
+        site->score,					// site score
+        width, width, word				// site sequence
+      );
+      if (chr_name) free(chr_name);
+    } // passing sequence
+
+    // Free the sites.
+    free(sites);
+  } // motif
+} // print_streme_positive_sites_tsv
 
 //
 // Add counts to suffix tree: process a leaf.
@@ -2147,6 +2255,7 @@ void nested_subset_enrichment(
  
       // Free the nested model matches.
       free(nested_model.matches);
+      nested_model.matches = NULL;
       nested_model.nmatches = 0;
       // Save the nested model if it is better than the model and the best nested model.
       if (nested_model.train_log_pvalue < model->train_log_pvalue && 
@@ -2162,6 +2271,7 @@ void nested_subset_enrichment(
     // Free the original model's sites.
     free(model->matches);
     model->matches = NULL;
+    model->nmatches = 0;
 
     // Replace contents of model with contents of best nested model if it is better.
     if (best_nested_model.train_log_pvalue < model->train_log_pvalue) {
@@ -2636,6 +2746,7 @@ int erase_matches(
   // Free the list of matching sites
   free(model->matches);
   model->matches = NULL;
+  model->nmatches = 0;
   return(n_pos_erased + n_neg_erased);
 } // erase_matches
 
@@ -2913,7 +3024,7 @@ static void print_streme_motifs_xml(
       models[i]->initial_width,
       models[i]->seed,
       models[i]->score_threshold,
-      models[i]->npassing,
+      models[i]->npos_passing,		// changed in 5.5.5
       models[i]->train_pos_count,
       models[i]->train_neg_count,
       models[i]->train_log_pvalue/log(10),
@@ -2971,116 +3082,6 @@ static void print_streme_file_txt(
   PSTARS(options->text_output);
   fprintf(options->text_output, "%s\n", stopping_reason);
 } // print_streme_file_txt
-
-//
-// Print positive sequences for each motif in TSV format.
-//
-static void print_streme_positive_sites_tsv(
-  STREME_OPTIONS_T *options,    // STREME options
-  char *sites_tsv_path,		// path to positive sites TSV output file
-  Model **models,               // the discovered motifs
-  int n_out_motifs              // the number of motifs to output
-) {
-  int imotif, isite;
-
-  // Create the TSV output file.
-  FILE *outfile;
-  if ((outfile = fopen(sites_tsv_path, "w")) == NULL) {
-    DEBUG_FMT(QUIET_VERBOSE, "# Warning: Unable to open SITES TSV file \"%s\" for writing.\n", sites_tsv_path);
-    return;
-  }
-
-  // Reread the ALL primary sequences because sites got erased.
-  BOOL do_rc = alph_has_complement(options->alph);
-  ARRAY_T *back = NULL;				// space for the MEME-style background
-  Multiseq *test_multiseq = NULL;
-  double saved_hofract = options->hofract;	// Fake out--don't create hold-out set.
-  options->hofract = -1;			// Tell read_pos_neg_seqs to not set nmotifs instead of pvt.
-  Multiseq *multiseq = read_pos_neg_seqs(options, do_rc, False, False, options->notrim, True, back, &test_multiseq);
-  options->hofract = saved_hofract;		// Restore options after fake-out.
-  free_array(back);
-
-  // Process each motif.
-  for (imotif=0; imotif<n_out_motifs; imotif++) {
-    Model *model = models[imotif];
-    double score_threshold = model->score_threshold;
-    int width = model->width;
-
-    // Score ALL positive sequences saving all passing matches.
-    score_model_pssm(options, multiseq, model, False, False, PASSING, False, False, True);
-    Site *sites = model->matches;
-    int nsites = model->nmatches;
-
-    // Sort the positive sites by decreasing score.
-    qsort(sites, nsites, sizeof(Site), compare_site_score);
-
-    // Print the TSV header for first motif.
-    if (imotif == 0) {
-      fprintf(outfile,
-	"%s\t"			// motif ID
-	"%s\t"			// motif Alternate ID
-	"%s\t"			// sequence ID
-	"%s\t"			// site start
-	"%s\t"			// site end
-	"%s\t"			// strand
-	"%s\t"			// site score
-	"%s\n",			// site sequence
-	"motif_ID", "motif_ALT_ID", "seq_ID", "site_Start", "site_End", "site_Strand", "site_Score", "site_Sequence"
-      );
-    } else {
-      fprintf(outfile, "#\n");
-    }
-
-    // Print the sorted positive sites.
-    for (isite=0; isite<nsites; isite++) {
-      Site *site = sites + isite;
-      int seqno = site->seqno;
-      char *seq_id = (char *) DESCRIPTIONPTR(multiseq, seqno);
-      char *chr_name = NULL;
-      size_t chr_name_len;
-      int seq_start, seq_end;
-      if (options->parse_genomic_coord && 
-        parse_genomic_coordinates_helper(seq_id, &chr_name, &chr_name_len, &seq_start, &seq_end)
-      ) {
-        seq_id = chr_name; 
-        seq_start++;
-      } else {
-        seq_start = 1;
-      }
-      // Get the start of the site in the positive or rc sequence as needed.
-      Uchar *word;
-      if (do_rc && site->strand == '-') {
-        Uint seqlen = multiseq->seqlengths[seqno];
-        Uint rc_seqstart = multiseq->seqstarts[seqno] + multiseq->totallength/2 + 1;
-        word = multiseq->sequence + rc_seqstart + (seqlen - site->pos) - width;
-      } else {
-        word = multiseq->sequence + multiseq->seqstarts[seqno] + site->pos;
-      }
-      fprintf(outfile,
-	"%d-%s\t"		// Motif ID
-	"STREME-%d\t"		// Motif Alternate ID
-	"%s\t"    		// Sequence ID
-        "%d\t"	  		// site start position
-        "%d\t"	  		// site end position
-        "%c\t"	  		// site strand
-	"%.2f\t"		// site score
-	"%*.*s\n",		// site sequence
-	imotif+1, model->consensus,			// Motif_ID
-        imotif+1,					// Motif Alternate ID
-        seq_id,						// Sequence ID
-        seq_start + site->pos,				// site start
-        seq_start + site->pos + width - 1,		// site end
-        (do_rc ? site->strand : '.'),			// site strand
-        site->score,					// site score
-        width, width, word				// site sequence
-      );
-      if (chr_name) free(chr_name);
-    } // passing sequence
-
-    // Free the sites.
-    free(sites);
-  } // motif
-} // print_streme_positive_sites_tsv
 
 //
 // Print STREME results in XML format. 
@@ -3203,8 +3204,8 @@ int main(int argc, char *argv[])
   // Also reads or creates the background model.
   ARRAY_T *back = NULL;				// space for the MEME-style background
   Multiseq *test_multiseq = NULL;
-  Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, True, False, options.notrim, True, back, &test_multiseq);
-  // print_multiseq(multiseq);
+  Multiseq *multiseq = read_pos_neg_seqs(&options, do_rc, True, False, options.notrim, True, False, back, &test_multiseq);
+  //print_multiseq(multiseq);
   free_array(back);
 
   // Print the model header if we are outputting candidate motifs.

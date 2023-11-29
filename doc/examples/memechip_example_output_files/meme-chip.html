@@ -7,11 +7,11 @@
       // @JSON_VAR data
       var data = {
         "filter_thresh": "0.05",
-        "version": "5.5.4",
-        "revision": "be1989929ecae212f5524b93c506a8bd084bec30",
-        "release": "Fri Jun 16 12:19:08 2023 -0700",
+        "version": "5.5.5",
+        "revision": "18049e03f33776c99e0013a8718512c16cfb8a90",
+        "release": "Thu Sep 14 08:48:04 2023 +1000",
         "cmd": [
-          "meme-chip", "-meme-p", "1", "-oc", "memechip_example_output_files",
+          "meme-chip", "-meme-p", "8", "-oc", "memechip_example_output_files",
           "-db", "JASPAR2018_CORE_non-redundant.meme", "Klf1.fna"
         ],
         "programs": [
@@ -20,21 +20,21 @@
             "cmd": "getsize memechip_example_output_files/Klf1.fna 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.034009,
+            "time": 0.033809,
             "outputs": []
           }, {
             "name": "most_seqs",
             "cmd": "fasta-most -min 50 < memechip_example_output_files/Klf1.fna 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.063838,
+            "time": 0.060524,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 100 < memechip_example_output_files/Klf1.fna 1> memechip_example_output_files/seqs-centered",
             "status": 0,
             "oot": false,
-            "time": 0.08132,
+            "time": 0.075894,
             "outputs": [
               {
                 "name": "seqs-centered",
@@ -46,7 +46,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 memechip_example_output_files/Klf1.fna memechip_example_output_files/background",
             "status": 0,
             "oot": false,
-            "time": 0.017193,
+            "time": 0.014192,
             "outputs": [
               {
                 "name": "Background",
@@ -55,10 +55,10 @@
             ]
           }, {
             "name": "meme",
-            "cmd": "meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile memechip_example_output_files/background -dna -seed 0 -p 1 -revcomp -nostatus",
+            "cmd": "meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile memechip_example_output_files/background -dna -seed 0 -p 8 -revcomp -nostatus",
             "status": 0,
             "oot": false,
-            "time": 418.597843,
+            "time": 251.526768,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -76,7 +76,7 @@
             "cmd": "streme --verbosity 1 --oc memechip_example_output_files/streme_out -dna --seed 0 --p memechip_example_output_files/seqs-centered --minw 6 --maxw 15 --order 2",
             "status": 0,
             "oot": false,
-            "time": 7.364273,
+            "time": 8.263368,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -100,7 +100,7 @@
             "cmd": "centrimo -seqlen 500 -verbosity 1 -oc memechip_example_output_files/centrimo_out -bfile memechip_example_output_files/background memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 13.735584,
+            "time": 13.987614,
             "outputs": [
               {
                 "name": "CentriMo HTML",
@@ -115,7 +115,7 @@
             "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/meme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/meme_out/meme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 2.999262,
+            "time": 3.030279,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -133,7 +133,7 @@
             "cmd": "tomtom -verbosity 1 -oc memechip_example_output_files/streme_tomtom_out -min-overlap 5 -dist pearson -evalue -thresh 1 -no-ssc memechip_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme",
             "status": 0,
             "oot": false,
-            "time": 3.37687,
+            "time": 3.522722,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -151,7 +151,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 memechip_example_output_files/combined.meme memechip_example_output_files/combined.meme 1> memechip_example_output_files/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 2.146413,
+            "time": 2.247838,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -163,7 +163,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_1 -bgfile memechip_example_output_files/background -keepprimary -primary WGGGTGTGGYYS memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.538011,
+            "time": 0.53085,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -175,7 +175,7 @@
             "cmd": "spamo -verbosity 1 -oc memechip_example_output_files/spamo_out_2 -bgfile memechip_example_output_files/background -keepprimary -primary NWGATAAG memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/streme_out/streme.xml",
             "status": 0,
             "oot": false,
-            "time": 0.468402,
+            "time": 0.474931,
             "outputs": [
               {
                 "name": "SpaMo HTML",
@@ -187,7 +187,7 @@
             "cmd": "fimo --verbosity 1 --oc memechip_example_output_files/fimo_out_1 --bgfile memechip_example_output_files/background --motif WGGGTGTGGYYS memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.467436,
+            "time": 0.479824,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -205,7 +205,7 @@
             "cmd": "fimo --verbosity 1 --oc memechip_example_output_files/fimo_out_2 --bgfile memechip_example_output_files/background --motif NWGATAAG memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/Klf1.fna",
             "status": 0,
             "oot": false,
-            "time": 0.465561,
+            "time": 0.460905,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -493,7 +493,7 @@
             "consensus": "RCCACACCCWD",
             "len": 11,
             "evalue": "3.8e-006",
-            "sites": 279,
+            "sites": 262,
             "sig": "1.6e-073",
             "pwm": [
               [0.366786, 0.0302936, 0.585545, 0.0173761], 
@@ -1123,7 +1123,7 @@
             "consensus": "ACWGATAAS",
             "len": 9,
             "evalue": "3.4e-002",
-            "sites": 380,
+            "sites": 278,
             "sig": "3.0e-034",
             "pwm": [
               [0.525002, 0.190881, 0.0783076, 0.205809], 
@@ -2561,7 +2561,7 @@
             "consensus": "CCCCKCCC",
             "len": 8,
             "evalue": "1.9e-001",
-            "sites": 76,
+            "sites": 64,
             "sig": "2.0e-007",
             "pwm": [
               [0.000878224, 0.772803, 0.0254065, 0.200913], 
@@ -8546,7 +8546,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
         (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
         then the coordinates are removed from the sequence ID to create the sequence name.
       `);
@@ -8554,7 +8554,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
         (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
         then the coordinates are removed from the sequence ID to create the sequence name,
 	and the starting coordinate given in the sequence ID will be used as the 
@@ -8599,8 +8599,11 @@ function get_shared_doc_text(doc_type, extra, extra2) {
         <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
 
 	<p>	
-	For both formats, the following rules apply:
+	For both formats, the following rules also apply:
         <ul>
+	  <li>The the coordinates are 1-start, fully-closed.  This means
+	  that the first base of the chromosome is position "1", and the bases at the
+	  first and last positions of the given range are included.</li>
 	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
 	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
 	  <li>The <span class='pdat'>strand</span> is ignored.</li>
@@ -9038,6 +9041,7 @@ function make_clustered_motifs(container) {
       link.appendChild(document.createTextNode("CentriMo Group \u21B7"));
       link.href = centrimo_url(centrimo_list);
       group.appendChild(link);
+      group.append("\u2009");  // thin space
       group.appendChild(help_button("pop_centrimo_group"));
       motifbox.appendChild(group);
     }
@@ -9438,6 +9442,7 @@ function make_expand(target, nmotifs, grow_box, grow_table) {
   deactivator.grow_table = grow_table;
   deactivator.onclick = less_logos;
   control.appendChild(deactivator);
+  control.append("\u2009");		// thin space
   control.appendChild(help_button("pop_show_clustered"));
   return control;
 }
@@ -10427,7 +10432,7 @@ table.navigation * td
       <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_summary">
+    <div class="pop_content_wide" id="pop_summary">
       <script>print_doc("pop_summary", "meme-chip", "meme-chip-results-tsv");</script>
       <script>print_doc("pop_summary", 'shared', "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 

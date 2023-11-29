@@ -6,9 +6,9 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.4",
-        "revision": "be1989929ecae212f5524b93c506a8bd084bec30",
-        "release": "Fri Jun 16 12:19:08 2023 -0700",
+        "version": "5.5.5",
+        "revision": "18049e03f33776c99e0013a8718512c16cfb8a90",
+        "release": "Thu Sep 14 08:48:04 2023 +1000",
         "cmd": [
           "xstreme", "--p", "common/Klf1-200.fa", "--oc", "results/xstreme8",
           "--verbosity", "0", "--m",
@@ -26,21 +26,21 @@
             "cmd": "getsize common/Klf1-200.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.017346,
+            "time": 0.057855,
             "outputs": []
           }, {
             "name": "count_control_seqs",
             "cmd": "getsize common/Klf1-200-100-shuffled.py2.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.012676,
+            "time": 0.026907,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -dna -len 110 < common/Klf1-200.fa 1> results/xstreme8/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.074322,
+            "time": 0.124077,
             "outputs": [
               {
                 "name": "Trimmed Primary Sequences",
@@ -52,7 +52,7 @@
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 1 -pseudo 1 common/Klf1-200-100-shuffled.py2.fa results/xstreme8/background",
             "status": 0,
             "oot": false,
-            "time": 0.011509,
+            "time": 0.024379,
             "outputs": [
               {
                 "name": "Background",
@@ -64,7 +64,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme8/streme_out -dna --minw 4 --maxw 30 --order 1 --bfile results/xstreme8/background --seed 0 --align center --evalue --thresh 0.05 --p results/xstreme8/trimmed_primary_seqs --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 2.224677,
+            "time": 6.905487,
             "messages_file": "streme_msgs.txt",
             "outputs": [
               {
@@ -89,7 +89,7 @@
             "cmd": "meme -oc results/xstreme8/meme_out -mod zoops -minw 4 -maxw 30 -bfile results/xstreme8/background -markov_order 1 -seed 0 -dna -revcomp -evt 0.05 -p 4 -nostatus results/xstreme8/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 13.627152,
+            "time": 21.977646,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -107,7 +107,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme8/sea_disc_out --qvalue --thresh 1 --order 1 --bfile results/xstreme8/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme8/meme_out/meme.xml --m results/xstreme8/streme_out/streme.xml --p results/xstreme8/trimmed_primary_seqs --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 0.069213,
+            "time": 0.110463,
             "messages_file": "sea_disc_msgs.txt",
             "outputs": [
               {
@@ -123,7 +123,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme8/sea_out --thresh 0.05 --order 1 --bfile results/xstreme8/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme8/meme_out/meme.xml --m results/xstreme8/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p results/xstreme8/trimmed_primary_seqs --n common/Klf1-200-100-shuffled.py2.fa",
             "status": 0,
             "oot": false,
-            "time": 0.584365,
+            "time": 0.848684,
             "messages_file": "sea_msgs.txt",
             "outputs": [
               {
@@ -135,21 +135,24 @@
               }, {
                 "name": "SEA SEQUENCES",
                 "file": "sea_out/sequences.tsv"
+              }, {
+                "name": "SEA SITES",
+                "file": "sea_out/sites.tsv"
               }
             ]
           }, {
             "name": "distr_sea",
-            "cmd": "sea --verbosity 1 --oc results/xstreme8/distr_out --pvalue --thresh 1 --hofract 0 --order 1 --bfile results/xstreme8/background --seed 0 --motif-pseudo 0.01 --p common/Klf1-200.fa --m results/xstreme8/combined.meme",
+            "cmd": "sea --verbosity 1 --oc results/xstreme8/distr_out --pvalue --thresh 1 --hofract 0 --order 1 --bfile results/xstreme8/background --seed 0 --motif-pseudo 0.01 --no-pgc --p common/Klf1-200.fa --m results/xstreme8/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.147147,
+            "time": 0.443839,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme8/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme8/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.404821,
+            "time": 0.598983,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -167,7 +170,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme8/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme8/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 0.303559,
+            "time": 0.431093,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -185,7 +188,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme8/combined.meme results/xstreme8/combined.meme 1> results/xstreme8/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.094814,
+            "time": 0.139513,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -197,7 +200,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme8/fimo_out_1 --bgfile results/xstreme8/background --motif 2-SAGATAA results/xstreme8/streme_out/streme.xml common/Klf1-200.fa",
             "status": 0,
             "oot": false,
-            "time": 0.10991,
+            "time": 0.157666,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -215,7 +218,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme8/fimo_out_2 --bgfile results/xstreme8/background --motif RGCCACACCCW results/xstreme8/meme_out/meme.xml common/Klf1-200.fa",
             "status": 0,
             "oot": false,
-            "time": 0.120407,
+            "time": 0.180791,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -233,7 +236,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme8/fimo_out_3 --bgfile results/xstreme8/background --motif 3-TAACAGAAAC results/xstreme8/streme_out/streme.xml common/Klf1-200.fa",
             "status": 0,
             "oot": false,
-            "time": 0.100258,
+            "time": 0.141611,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -416,7 +419,7 @@
             "alt": "STREME-2",
             "consensus": "SAGATAA",
             "len": 7,
-            "sites": 68,
+            "sites": 63,
             "rank": 2,
             "sea_pvalue": "4.40e-009",
             "sea_evalue": "9.20e-007",
@@ -917,7 +920,7 @@
             "alt": "STREME-1",
             "consensus": "RCCACACCCWGM",
             "len": 12,
-            "sites": 67,
+            "sites": 65,
             "rank": 9,
             "sea_pvalue": "1.46e-003",
             "sea_evalue": "",
@@ -4785,16 +4788,25 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates-name':
+      return(`
+        The sequence IDs in the FASTA header lines are used as the source of sequence names. 
+        The sequence ID is the string following the initial '>' up to the first white space character. 
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
+        then the coordinates are removed from the sequence ID to create the sequence name.
+      `);
     case 'fasta-coordinates-brief':
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
-        (e.g., UCSC or Galaxy format), then the coordinates are removed from the sequence ID to create
-	the sequence name, and the starting coordinate given in the sequence ID will be used as the 
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
+        then the coordinates are removed from the sequence ID to create the sequence name,
+	and the starting coordinate given in the sequence ID will be used as the 
         coordinate of the first position of the sequence. 
         Otherwise, the coordinate of the first position of the sequence is taken as 1 and the entire
-	sequence ID is used as the sequence name.
+	sequence ID is used as the sequence name. 
       `);
     case 'fasta-coordinates':
       return(`
@@ -4833,8 +4845,11 @@ function get_shared_doc_text(doc_type, extra, extra2) {
         <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
 
 	<p>	
-	For both formats, the following rules apply:
+	For both formats, the following rules also apply:
         <ul>
+	  <li>The the coordinates are 1-start, fully-closed.  This means
+	  that the first base of the chromosome is position "1", and the bases at the
+	  first and last positions of the given range are included.</li>
 	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
 	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
 	  <li>The <span class='pdat'>strand</span> is ignored.</li>
@@ -4918,20 +4933,10 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The identifier of the sequence (from the FASTA sequence header line)` + extra + `
       `);
-    case 'sequence-name':
-      return(`
-	` + extra + `name of the sequence extracted from the sequence identifier (in the FASTA sequence header line).<br>
-	When you use the <code>--parse-genomic--coord</code> option, the sequence name ends at the
-	first colon ':' (if any) present in the sequence\'s FASTA identifier.  Typically this is the
-	chromosome or contig name.  With the <code>--parse-genomic--coord</code> option,
-	the start and stop positions are in 0-based coordinates relative to the sequence start given 
-	in the FASTA sequence identifier (just after the sequence name).</td> </tr>
-      `);
     case 'sequence-desc':
       return(`
         The description appearing after the identifier of the sequence in the FASTA header line.
       `);
-    case 'sequence-name':
     case 'alph-name':
       return(`
 	The name of the alphabet symbol.
@@ -4963,12 +4968,6 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'match-stop-genomic':
       return(`
 	The end position of the ` + extra + `; genomic coordinates.
-      `);
-    case 'parse-genomic-coord':
-      return(`
-	` + extra + ` was run with the <code>--parse-genomic-coord</code> option
-	and has split the sequence identifier into sequence name, sequence start and sequence end 
-	in genomic coordinates.
       `);
     case 'motif-consensus':
       return(`
@@ -5891,6 +5890,7 @@ function make_expand(target, nmotifs, grow_box, grow_table) {
   deactivator.grow_table = grow_table;
   deactivator.onclick = less_logos;
   control.appendChild(deactivator);
+  control.append("\u2009");  // thin space
   control.appendChild(help_button("pop_show_clustered"));
   return control;
 }
@@ -8168,7 +8168,7 @@ table.navigation * td
       <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_summary">
+    <div class="pop_content_wide" id="pop_summary">
       <script>print_doc("pop_summary", "xstreme", "xstreme-results-tsv");</script>
       <script>print_doc("pop_summary", "shared", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 

@@ -1,7 +1,7 @@
 ********************************************************************************
 XSTREME - Motif Discovery and Enrichment Analysis
 ********************************************************************************
-MEME version 5.5.4 (Fri Jun 16 12:19:08 2023 -0700)
+MEME version 5.5.5 (Thu Sep 14 08:48:04 2023 +1000)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -65,7 +65,7 @@ letter-probability matrix: alength= 4 w= 14 nsites= 60 E= 4.7e-045
 
 MOTIF 2-CCCCTCCCCT STREME-2
 
-letter-probability matrix: alength= 4 w= 10 nsites= 124 E= 5.2e-001
+letter-probability matrix: alength= 4 w= 10 nsites= 89 E= 5.2e-001
   0.024221	  0.812096	  0.000479	  0.163204	
   0.000381	  0.823997	  0.088899	  0.086723	
   0.000381	  0.974920	  0.024319	  0.000381	
@@ -96,7 +96,7 @@ URL http://jaspar2014.genereg.net?ID=MA0466.1&rm=present&collection=CORE
 
 MOTIF 1-VTTATC STREME-1
 
-letter-probability matrix: alength= 4 w= 6 nsites= 134 E= 1.9e-001
+letter-probability matrix: alength= 4 w= 6 nsites= 95 E= 1.9e-001
   0.248460	  0.434145	  0.315979	  0.001416	
   0.001416	  0.001783	  0.046128	  0.950673	
   0.001416	  0.001783	  0.001783	  0.995018	
@@ -118,7 +118,7 @@ letter-probability matrix: alength= 4 w= 8 nsites= 116 E= 1.6e-009
 
 MOTIF 4-CAACCACA STREME-4
 
-letter-probability matrix: alength= 4 w= 8 nsites= 37 E= 8.5e-001
+letter-probability matrix: alength= 4 w= 8 nsites= 34 E= 8.5e-001
   0.131973	  0.734900	  0.033967	  0.099161	
   0.982797	  0.001313	  0.014848	  0.001043	
   0.996332	  0.001313	  0.001313	  0.001043	
@@ -151,7 +151,7 @@ URL http://jaspar2014.genereg.net?ID=MA0148.3&rm=present&collection=CORE
 
 MOTIF 5-GACTACAK STREME-5
 
-letter-probability matrix: alength= 4 w= 8 nsites= 61 E= 1.3e+000
+letter-probability matrix: alength= 4 w= 8 nsites= 52 E= 1.3e+000
   0.000655	  0.000825	  0.794272	  0.204249	
   0.997696	  0.000825	  0.000825	  0.000655	
   0.000655	  0.590877	  0.214587	  0.193882	

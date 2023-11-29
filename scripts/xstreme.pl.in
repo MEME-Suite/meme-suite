@@ -1053,6 +1053,7 @@ sub run_sea {
       '--noseqs',
       @disc_motif_inputs
     );
+    push(@args, '--no-pgc') unless ($opts->{PARSE_GENOMIC_COORD});
     push(@args, '--xalph', $alphabet->{file}) if ($opts->{XALPH});
     push(@args, '--p', $seqs->{PRIMARY});
     push(@args, '--n', $seqs->{CONTROL}) if ($seqs->{CONTROL});
@@ -1060,8 +1061,7 @@ sub run_sea {
       {PROG => 'sea', BIN => $bin_dir, ARGS => \@args, TIMEOUT => $timeout},
       0,
       [ {FILE => catfile($sea_dir, 'sea.html'), NAME => $title . ' HTML'},
-	{FILE => catfile($sea_dir, 'sea.tsv'), NAME => $title . ' TSV'},
-	{FILE => catfile($sea_dir, 'sequences.tsv'), NAME => $title . ' SEQUENCES'}
+	{FILE => catfile($sea_dir, 'sea.tsv'), NAME => $title . ' TSV'}
       ]
     );
     # Done if SEA failed.
@@ -1104,6 +1104,7 @@ sub run_sea {
       @known_motif_inputs
     );
     push(@args, '--noseqs') if ($opts->{SEA_NOSEQS});
+    push(@args, '--no-pgc') unless ($opts->{PARSE_GENOMIC_COORD});
     push(@args, '--xalph', $alphabet->{file}) if ($opts->{XALPH});
     push(@args, '--p', $seqs->{PRIMARY});
     push(@args, '--n', $seqs->{CONTROL}) if ($seqs->{CONTROL});
@@ -1112,7 +1113,8 @@ sub run_sea {
       0, 
       [ {FILE => catfile($sea_dir, 'sea.html'), NAME => 'SEA HTML'},
 	{FILE => catfile($sea_dir, 'sea.tsv'), NAME => 'SEA TSV'},
-	{FILE => catfile($sea_dir, 'sequences.tsv'), NAME => 'SEA SEQUENCES'}
+	{FILE => catfile($sea_dir, 'sequences.tsv'), NAME => 'SEA SEQUENCES'},
+	{FILE => catfile($sea_dir, 'sites.tsv'), NAME => 'SEA SITES'},
       ]
     );
 
@@ -1268,7 +1270,8 @@ sub run_distr {
     '--hofract', 0, 
     '--order', $opts->{ORDER}, '--bfile', $background->{file},
     '--seed', $opts->{SEED},
-    '--motif-pseudo', $DEFAULT_MOTIF_PSEUDO
+    '--motif-pseudo', $DEFAULT_MOTIF_PSEUDO,
+    '--no-pgc'
   );
   push(@args, '--xalph', $alphabet->{file}) if ($opts->{XALPH});
   push(@args, '--p', $opts->{POS_SEQS});		# full-length sequences
@@ -1615,6 +1618,8 @@ sub summary {
   $tmpfile = $distr_dir . '/sea.tsv';
   unlink($tmpfile);
   $tmpfile = $distr_dir . '/sequences.tsv';
+  unlink($tmpfile);
+  $tmpfile = $distr_dir . '/sites.tsv';
   unlink($tmpfile);
   rmdir($distr_dir);
   

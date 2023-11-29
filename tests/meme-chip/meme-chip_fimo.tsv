@@ -52,6 +52,6 @@ WGGGTGTGGY	MEME-1	chr12	114386783	114386792	+	10.5778	7.3e-05	0.104	TGGGTGTGTA
 WGGGTGTGGY	MEME-1	chr13	23643497	23643506	-	10.4	7.57e-05	0.106	TGGTCGTGGT
 WGGGTGTGGY	MEME-1	chr19	45865249	45865258	+	10.1222	8.39e-05	0.115	TGGGTGAGTC
 
-# FIMO (Find Individual Motif Occurrences): Version 5.5.4 compiled on Jul 21 2023 at 12:04:27
+# FIMO (Find Individual Motif Occurrences): Version 5.5.5 compiled on Nov 28 2023 at 12:23:39
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html#tsv_results.
 # fimo --verbosity 1 --oc results/meme-chip1/fimo_out_1 --bgfile results/meme-chip1/background --motif WGGGTGTGGY results/meme-chip1/meme_out/meme.xml results/meme-chip1/Klf1.100.fa

@@ -31,7 +31,7 @@
       <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_summary">
+    <div class="pop_content_wide" id="pop_summary">
       <script>print_doc("pop_summary", "xstreme", "xstreme-results-tsv");</script>
       <script>print_doc("pop_summary", "shared", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 

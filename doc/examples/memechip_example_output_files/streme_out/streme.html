@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.5.4",
-        "release": "Fri Jun 16 12:19:08 2023 -0700",
+        "version": "5.5.5",
+        "release": "Thu Sep 14 08:48:04 2023 +1000",
         "cmd": [
           "streme", "--verbosity", "1", "--oc",
           "memechip_example_output_files/streme_out", "-dna", "--seed", "0",
@@ -154,7 +154,7 @@
             "initial_width": 11,
             "seed": "ACCACACCCAG",
             "score_threshold": 9.79479,
-            "npassing": 279,
+            "npassing": 262,
             "train_pos_count": 240,
             "train_neg_count": 16,
             "train_log_pvalue": -61.0779,
@@ -169,7 +169,7 @@
             "test_evalue": "3.8e-006",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 1.3,
+            "elapsed_time": 1.7,
             "total_sites": 240,
             "site_distr": [
               3, 1, 0, 2, 2, 1, 2, 5, 6, 0, 2, 5, 2, 0, 3, 1, 1, 2, 2, 2, 2,
@@ -204,7 +204,7 @@
             "initial_width": 8,
             "seed": "ACTGATAAG",
             "score_threshold": 7.57587,
-            "npassing": 380,
+            "npassing": 278,
             "train_pos_count": 254,
             "train_neg_count": 92,
             "train_log_pvalue": -23.3729,
@@ -219,7 +219,7 @@
             "test_evalue": "3.4e-002",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 2.7,
+            "elapsed_time": 3.2,
             "total_sites": 254,
             "site_distr": [
               3, 0, 2, 1, 2, 7, 4, 5, 0, 5, 2, 7, 5, 2, 8, 1, 0, 3, 4, 4, 2,
@@ -252,7 +252,7 @@
             "initial_width": 8,
             "seed": "CCCCTCCC",
             "score_threshold": 10.115,
-            "npassing": 76,
+            "npassing": 64,
             "train_pos_count": 57,
             "train_neg_count": 11,
             "train_log_pvalue": -8.52089,
@@ -267,7 +267,7 @@
             "test_evalue": "1.9e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 3.8,
+            "elapsed_time": 4.5,
             "total_sites": 57,
             "site_distr": [
               0, 0, 0, 0, 1, 4, 0, 0, 1, 0, 1, 0, 3, 3, 0, 1, 0, 0, 0, 0, 0,
@@ -299,7 +299,7 @@
             "initial_width": 9,
             "seed": "CTGGGGAGA",
             "score_threshold": 10.7733,
-            "npassing": 36,
+            "npassing": 31,
             "train_pos_count": 30,
             "train_neg_count": 2,
             "train_log_pvalue": -7.02479,
@@ -314,7 +314,7 @@
             "test_evalue": "5.6e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 6.0,
+            "elapsed_time": 6.8,
             "total_sites": 30,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
@@ -362,7 +362,7 @@
             "test_evalue": "6.0e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 4.9,
+            "elapsed_time": 5.6,
             "total_sites": 24,
             "site_distr": [
               0, 0, 1, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0,
@@ -395,7 +395,7 @@
             "initial_width": 12,
             "seed": "AACAAGGAAAAA",
             "score_threshold": 11.5929,
-            "npassing": 22,
+            "npassing": 20,
             "train_pos_count": 20,
             "train_neg_count": 0,
             "train_log_pvalue": -6.07781,
@@ -410,7 +410,7 @@
             "test_evalue": "6.0e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 7.0,
+            "elapsed_time": 8.0,
             "total_sites": 20,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0,
@@ -443,7 +443,7 @@
         "stop_reason": "Stopped because 3 consecutive motifs exceeded the p-value threshold (0.05).",
         "runtime": {
           "host": "Timothys-iMac.local",
-          "cpu": 7.11
+          "cpu": 8.05
         }
       };
     </script>
@@ -5161,7 +5161,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
         (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
         then the coordinates are removed from the sequence ID to create the sequence name.
       `);
@@ -5169,7 +5169,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
         (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
         then the coordinates are removed from the sequence ID to create the sequence name,
 	and the starting coordinate given in the sequence ID will be used as the 
@@ -5214,8 +5214,11 @@ function get_shared_doc_text(doc_type, extra, extra2) {
         <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
 
 	<p>	
-	For both formats, the following rules apply:
+	For both formats, the following rules also apply:
         <ul>
+	  <li>The the coordinates are 1-start, fully-closed.  This means
+	  that the first base of the chromosome is position "1", and the bases at the
+	  first and last positions of the given range are included.</li>
 	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
 	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
 	  <li>The <span class='pdat'>strand</span> is ignored.</li>
@@ -8241,12 +8244,12 @@ tbody.collapsed *.less {
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_sequences">
+    <div class="pop_content_wide" id="pop_sequences">
       <script>print_doc("pop_sequences", "streme", "streme-sequences-tsv");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_sites">
+    <div class="pop_content_wide" id="pop_sites">
       <script>print_doc("pop_sites", "streme", "streme-sites-tsv");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>

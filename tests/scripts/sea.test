@@ -1,5 +1,5 @@
 my $verbose = 1;
-my @controls = ('no', 'yes');
+my @controls = ('no', 'yes', 'noseqs');
 my $primary_only = 'common/Klf1-200-100.combined.fa';
 my $primary = 'common/Klf1-200-100.fa';
 my $control = 'sea/Klf1-200-100-shuffled.fa';
@@ -18,6 +18,11 @@ foreach my $cntrl (@controls) {
     $cntrl_str = 'no_control';
     push(@args, '--p', $primary_only);
     push(@args, '--bfile', '--uniform--') if ($counter != 1);
+  } elsif ($cntrl eq 'noseqs') {
+    $cntrl_str = 'noseqs';
+    push(@args, '--p', $primary);
+    push(@args, '--n', $control);
+    push(@args, '--motif-pseudo', '0', '--hofract', '0', '--noseqs');
   }
   if ($counter == 1) {
     push(@args, '--m', "$motifs[0]");
@@ -49,14 +54,30 @@ foreach my $cntrl (@controls) {
       reference => make_test_src_path('sea/'.$out.'.sequences.tsv'),
       type => 'text', ignore => ['^#']
     };
+  my $check_sites = 
+    {
+      output => 'results/sea'.$counter.'/sites.tsv',
+      reference => make_test_src_path('sea/'.$out.'.sites.tsv'),
+      type => 'text', ignore => ['^#']
+    };
 
-  &test('sea'.$counter, '',
-    'sea', '',
-    ['--verbosity', $verbose, '--oc', 'results/sea'.$counter, @args
-    ],
-    [$check_html, $check_tsv, $check_seq],
-    catdir('results', 'sea' . $counter)
-  );
+  if ($cntrl_str != 'noseqs') {
+    &test('sea'.$counter, '',
+      'sea', '',
+      ['--verbosity', $verbose, '--oc', 'results/sea'.$counter, @args
+      ],
+      [$check_html, $check_tsv, $check_seq, $check_sites],
+      catdir('results', 'sea' . $counter)
+    );
+  } else {
+    &test('sea'.$counter, '',
+      'sea', '',
+      ['--verbosity', $verbose, '--oc', 'results/sea'.$counter, @args
+      ],
+      [$check_html, $check_tsv],
+      catdir('results', 'sea' . $counter)
+    );
+  }
   $counter++;
 } # control
 
@@ -88,6 +109,11 @@ $out = "dna_with_covalent";
     {
       output => 'results/sea'.$counter.'/sequences.tsv', 
       reference => make_test_src_path('sea/sea.'.$out.'.sequences.tsv'),
+      type => 'text', ignore => ['^#']
+    },
+    {
+      output => 'results/sea'.$counter.'/sites.tsv',
+      reference => make_test_src_path('sea/sea.'.$out.'.sites.tsv'),
       type => 'text', ignore => ['^#']
     }
   ],

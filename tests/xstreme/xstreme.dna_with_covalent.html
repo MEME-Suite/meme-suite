@@ -6,9 +6,9 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.4",
-        "revision": "be1989929ecae212f5524b93c506a8bd084bec30",
-        "release": "Fri Jun 16 12:19:08 2023 -0700",
+        "version": "5.5.5",
+        "revision": "18049e03f33776c99e0013a8718512c16cfb8a90",
+        "release": "Thu Sep 14 08:48:04 2023 +1000",
         "cmd": [
           "xstreme", "--p", "common/dna_with_covalent.fa", "--oc",
           "results/xstreme4", "--verbosity", "0", "--m",
@@ -27,14 +27,14 @@
             "cmd": "getsize common/dna_with_covalent.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.067597,
+            "time": 0.068234,
             "outputs": []
           }, {
             "name": "center_seqs",
             "cmd": "fasta-center -alph results/xstreme4/dna_with_covalent.alph -len 100 < common/dna_with_covalent.fa 1> results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.092164,
+            "time": 0.096478,
             "outputs": [
               {
                 "name": "Trimmed Primary Sequences",
@@ -46,7 +46,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme4/streme_out -alph results/xstreme4/dna_with_covalent.alph --minw 6 --maxw 15 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --evalue --nmotifs 2 --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 24.273038,
+            "time": 25.30673,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -70,7 +70,7 @@
             "cmd": "meme -oc results/xstreme4/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme4/dna_with_covalent.bg -markov_order 0 -seed 0 -alph results/xstreme4/dna_with_covalent.alph -revcomp -nmotifs 3 -p 4 -nostatus -searchsize 10000 results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 5.630982,
+            "time": 5.756877,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -88,7 +88,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/sea_disc_out --qvalue --thresh 1 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme4/meme_out/meme.xml --m results/xstreme4/streme_out/streme.xml --xalph results/xstreme4/dna_with_covalent.alph --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.152292,
+            "time": 0.181634,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -103,7 +103,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme4/sea_out --thresh 0.05 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme4/meme_out/meme.xml --m results/xstreme4/streme_out/streme.xml --m common/Jaspar-subset.meme --m common/dna_with_covalent.meme --xalph results/xstreme4/dna_with_covalent.alph --p results/xstreme4/trimmed_primary_seqs",
             "status": 0,
             "oot": false,
-            "time": 0.658091,
+            "time": 1.245741,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -114,21 +114,24 @@
               }, {
                 "name": "SEA SEQUENCES",
                 "file": "sea_out/sequences.tsv"
+              }, {
+                "name": "SEA SITES",
+                "file": "sea_out/sites.tsv"
               }
             ]
           }, {
             "name": "distr_sea",
-            "cmd": "sea --verbosity 1 --oc results/xstreme4/distr_out --pvalue --thresh 1 --hofract 0 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --motif-pseudo 0.01 --xalph results/xstreme4/dna_with_covalent.alph --p common/dna_with_covalent.fa --m results/xstreme4/combined.meme",
+            "cmd": "sea --verbosity 1 --oc results/xstreme4/distr_out --pvalue --thresh 1 --hofract 0 --order 0 --bfile results/xstreme4/dna_with_covalent.bg --seed 0 --motif-pseudo 0.01 --no-pgc --xalph results/xstreme4/dna_with_covalent.alph --p common/dna_with_covalent.fa --m results/xstreme4/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 2.621307,
+            "time": 4.826587,
             "outputs": []
           }, {
             "name": "streme_tomtom",
             "cmd": "tomtom -verbosity 1 -oc results/xstreme4/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc -xalph results/xstreme4/streme_out/streme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.149348,
+            "time": 0.201355,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -146,7 +149,7 @@
             "cmd": "tomtom -verbosity 1 -oc results/xstreme4/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc -xalph results/xstreme4/meme_out/meme.xml common/Jaspar-subset.meme common/dna_with_covalent.meme",
             "status": 0,
             "oot": false,
-            "time": 0.15007,
+            "time": 0.18378,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -164,7 +167,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme4/combined.meme results/xstreme4/combined.meme 1> results/xstreme4/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.108054,
+            "time": 0.12905,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -176,7 +179,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme4/fimo_out_1 --bgfile results/xstreme4/dna_with_covalent.bg --motif 1-Sm1BCMDS results/xstreme4/streme_out/streme.xml common/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.978955,
+            "time": 1.245652,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -194,7 +197,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme4/fimo_out_2 --bgfile results/xstreme4/dna_with_covalent.bg --motif 2-GCWGCWGC results/xstreme4/streme_out/streme.xml common/dna_with_covalent.fa",
             "status": 0,
             "oot": false,
-            "time": 0.958828,
+            "time": 1.233865,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -374,7 +377,7 @@
             "alt": "STREME-1",
             "consensus": "Sm1BCMDS",
             "len": 8,
-            "sites": 1193,
+            "sites": 1099,
             "rank": 1,
             "sea_pvalue": "5.87e-274",
             "sea_evalue": "1.53e-272",
@@ -703,7 +706,7 @@
             "alt": "STREME-2",
             "consensus": "GCWGCWGC",
             "len": 8,
-            "sites": 1322,
+            "sites": 1041,
             "rank": 5,
             "sea_pvalue": "2.95e-155",
             "sea_evalue": "7.66e-154",
@@ -5683,16 +5686,25 @@ function get_shared_doc_text(doc_type, extra, extra2) {
   if (extra == undefined) {extra = ""};
   if (extra2 == undefined) {extra2 = ""};
   switch (doc_type) {
+    case 'fasta-coordinates-name':
+      return(`
+        The sequence IDs in the FASTA header lines are used as the source of sequence names. 
+        The sequence ID is the string following the initial '>' up to the first white space character. 
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
+        then the coordinates are removed from the sequence ID to create the sequence name.
+      `);
     case 'fasta-coordinates-brief':
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
-        (e.g., UCSC or Galaxy format), then the coordinates are removed from the sequence ID to create
-	the sequence name, and the starting coordinate given in the sequence ID will be used as the 
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
+        then the coordinates are removed from the sequence ID to create the sequence name,
+	and the starting coordinate given in the sequence ID will be used as the 
         coordinate of the first position of the sequence. 
         Otherwise, the coordinate of the first position of the sequence is taken as 1 and the entire
-	sequence ID is used as the sequence name.
+	sequence ID is used as the sequence name. 
       `);
     case 'fasta-coordinates':
       return(`
@@ -5731,8 +5743,11 @@ function get_shared_doc_text(doc_type, extra, extra2) {
         <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
 
 	<p>	
-	For both formats, the following rules apply:
+	For both formats, the following rules also apply:
         <ul>
+	  <li>The the coordinates are 1-start, fully-closed.  This means
+	  that the first base of the chromosome is position "1", and the bases at the
+	  first and last positions of the given range are included.</li>
 	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
 	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
 	  <li>The <span class='pdat'>strand</span> is ignored.</li>
@@ -5816,20 +5831,10 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The identifier of the sequence (from the FASTA sequence header line)` + extra + `
       `);
-    case 'sequence-name':
-      return(`
-	` + extra + `name of the sequence extracted from the sequence identifier (in the FASTA sequence header line).<br>
-	When you use the <code>--parse-genomic--coord</code> option, the sequence name ends at the
-	first colon ':' (if any) present in the sequence\'s FASTA identifier.  Typically this is the
-	chromosome or contig name.  With the <code>--parse-genomic--coord</code> option,
-	the start and stop positions are in 0-based coordinates relative to the sequence start given 
-	in the FASTA sequence identifier (just after the sequence name).</td> </tr>
-      `);
     case 'sequence-desc':
       return(`
         The description appearing after the identifier of the sequence in the FASTA header line.
       `);
-    case 'sequence-name':
     case 'alph-name':
       return(`
 	The name of the alphabet symbol.
@@ -5861,12 +5866,6 @@ function get_shared_doc_text(doc_type, extra, extra2) {
     case 'match-stop-genomic':
       return(`
 	The end position of the ` + extra + `; genomic coordinates.
-      `);
-    case 'parse-genomic-coord':
-      return(`
-	` + extra + ` was run with the <code>--parse-genomic-coord</code> option
-	and has split the sequence identifier into sequence name, sequence start and sequence end 
-	in genomic coordinates.
       `);
     case 'motif-consensus':
       return(`
@@ -6789,6 +6788,7 @@ function make_expand(target, nmotifs, grow_box, grow_table) {
   deactivator.grow_table = grow_table;
   deactivator.onclick = less_logos;
   control.appendChild(deactivator);
+  control.append("\u2009");  // thin space
   control.appendChild(help_button("pop_show_clustered"));
   return control;
 }
@@ -9066,7 +9066,7 @@ table.navigation * td
       <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_summary">
+    <div class="pop_content_wide" id="pop_summary">
       <script>print_doc("pop_summary", "xstreme", "xstreme-results-tsv");</script>
       <script>print_doc("pop_summary", "shared", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[ 

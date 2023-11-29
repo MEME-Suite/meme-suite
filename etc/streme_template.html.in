@@ -45,12 +45,12 @@
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_sequences">
+    <div class="pop_content_wide" id="pop_sequences">
       <script>print_doc("pop_sequences", "streme", "streme-sequences-tsv");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_sites">
+    <div class="pop_content_wide" id="pop_sites">
       <script>print_doc("pop_sites", "streme", "streme-sites-tsv");</script>
       <div style="float:right; bottom:0px;">[
         <a href="javascript:help_popup()">close</a> ]</div>

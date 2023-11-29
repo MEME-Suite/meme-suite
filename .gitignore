@@ -249,6 +249,7 @@ src/spamo
 src/streme
 src/tgene
 src/tomtom
+TEST_FILES
 tests/common/Klf1-200-100-shuffled.fa
 tests/results
 tests/scripts/*.log

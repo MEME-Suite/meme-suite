@@ -41,6 +41,11 @@
       <div style="float:right; bottom:0px;">[ 
         <a href="javascript:help_popup()">close</a> ]</div>
     </div>
+    <div class="pop_content_wide" id="pop_sites">
+      <script>print_doc("pop_sites", "sea", "sea-sites-tsv");</script>
+      <div style="float:right; bottom:0px;">[
+        <a href="javascript:help_popup()">close</a> ]</div>
+    </div>
     <div class="pop_content" id="pop_db">
       <script>print_doc_para("pop_db", 'shared', "motif-db", "motif.");</script>
       <div style="float:right; bottom:0px;">[ 
@@ -132,10 +137,16 @@
 	&nbsp;&nbsp;|&nbsp;&nbsp;
 	<a class="jump" href="sequences.tsv">Matching Sequences</a>&nbsp;<span id="sequences_help"></span>
       </div>
+      <div id="sites_file">
+        &nbsp;&nbsp;|&nbsp;&nbsp;
+        <a class="jump" href="sites.tsv">Matching Sites</a>&nbsp;<span id="sites_help"></span>
+      </div>
       <script>
         make_help_button($("results_help"), "pop_results");
         make_help_button($("sequences_help"), "pop_sequences");
+        make_help_button($("sites_help"), "pop_sites");
         sequences_file.style.display = (! data.options.noseqs) ? "inline" : "none";
+        sites_file.style.display = (! data.options.noseqs) ? "inline" : "none";
       </script>
     </div>
     <!-- alert the user when their browser is not up to the task -->

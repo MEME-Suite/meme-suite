@@ -141,10 +141,40 @@ function get_sea_doc_text(doc_type, extra) {
           <tr> <td>1</td> <td>motif_DB</td> <td>` + get_doc_text('shared', 'motif-db', 'the motif.') + `</td> </tr>
           <tr> <td>2</td> <td>motif_ID</td> <td>` + get_doc_text('shared', 'motif-id') + `</td> </tr>
           <tr> <td>3</td> <td>motif_ALT_ID</td> <td>` + get_doc_text('shared', 'motif-alt-id') + `</td> </tr>
-          <tr> <td>4</td> <td>seq_ID</td> <td>The ID of the sequence.</td> </tr>
+          <tr> <td>4</td> <td>seq_ID</td> <td>The name of the sequence.
+            ` + get_doc_text('shared', 'fasta-coordinates-brief', '-') +
+            `</td> </tr>
           <tr> <td>5</td> <td>seq_Score</td> <td>` + get_doc_text('shared', 'motif-match-score', '', 'The seq_Score of a sequence is its maximum motif match score over all sequence positions.') + `</td> </tr>
           <tr> <td>6</td> <td>seq_Class</td> <td>Whether the sequence is a true positive, 'tp', or a false positive, 'fp'.</td> </tr>
           <tr> <td>7</td> <td>is_holdout?</td> <td>Whether the sequence was in the holdout set, '1', or not, '0'.</td> </tr>
+        </table>
+      `);
+    case 'sea-sites-tsv':
+      return(`
+        <p>SEA outputs a tab-separated values (TSV) file ('sites.tsv') containing one line for
+        each primary sequence site whose score passes the motif's match threshold for each motif reported by SEA.
+        The lines are grouped by motif, and groups are separated by a line
+        starting with the character "#".
+        The first line in the file contains the (tab-separated) names of the fields.
+        The names and meanings of each of the fields are described in the table below.
+        </p>
+        <table class="dark" style="width:100%" border=1>
+          <tr> <th>field</th> <th>name</th>       <th>contents</th> </tr>
+          <tr> <td>1</td> <td>motif_ID</td>       <td>` + get_doc_text('shared', 'motif-id') + `</td> </tr>
+          <tr> <td>2</td> <td>motif_ALT_ID</td>   <td>` + get_doc_text('shared', 'motif-alt-id') + `</td> </tr>
+          <tr> <td>3</td> <td>seq_ID</td>	  <td>The name of the sequence.
+                                                    ` + get_doc_text('shared', 'fasta-coordinates-brief', '-') +
+                                                    `</td> </tr>
+          <tr> <td>4</td> <td>site_Start</td>     <td>The starting position of the site in the input sequence (even if the site is on the
+                                                      reverse complement strand of the input sequence).</td> </tr>
+          <tr> <td>5</td> <td>site_End</td>       <td>The ending position of the site in the sequence.</td> </tr>
+          <tr> <td>6</td> <td>site_Strand</td>    <td>The strand (+/-) of the sequence containing the site
+                                                      (or '.' if the alphabet is single-stranded).
+                                                      The value '+' means the input sequence, '-' means its reverse-complement.</td> </tr>
+          <tr> <td>7</td> <td>site_Score</td>     <td>The score of the site is the log of the ratio of the probability of the site
+                                                      given the motif position-specific frequency matrix over the probability
+                                                      of the site given the background Markov model.</td></tr>
+          <tr> <td>8</td> <td>site_Sequence</td>  <td>The sequence of the site on the matching strand.</td> </tr>
         </table>
       `);
     default:

@@ -1,7 +1,7 @@
 ********************************************************************************
 XSTREME - Motif Discovery and Enrichment Analysis
 ********************************************************************************
-MEME version 5.5.4 (Fri Jun 16 12:19:08 2023 -0700)
+MEME version 5.5.5 (Thu Sep 14 08:48:04 2023 +1000)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -28,7 +28,7 @@ A 0.24840 C 0.25160 G 0.25160 T 0.24840
 
 MOTIF 2-SAGATAA STREME-2
 
-letter-probability matrix: alength= 4 w= 7 nsites= 68 E= 1.6e+000
+letter-probability matrix: alength= 4 w= 7 nsites= 63 E= 1.6e+000
   0.124399	  0.378772	  0.478492	  0.018337	
   0.648699	  0.074227	  0.000724	  0.276350	
   0.058958	  0.000724	  0.939603	  0.000715	

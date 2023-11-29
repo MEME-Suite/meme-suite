@@ -7,15 +7,15 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.5.4",
-        "release": "Fri Jun 16 12:19:08 2023 -0700",
+        "version": "5.5.5",
+        "release": "Thu Sep 14 08:48:04 2023 +1000",
         "stop_reason": "Stopped because requested number of motifs (3) found.",
         "cmd": [
           "meme", "memechip_example_output_files/seqs-centered", "-oc",
           "memechip_example_output_files/meme_out", "-mod", "zoops",
           "-nmotifs", "3", "-minw", "6", "-maxw", "15", "-bfile",
           "memechip_example_output_files/background", "-dna", "-seed", "0",
-          "-p", "1", "-revcomp", "-nostatus"
+          "-p", "8", "-revcomp", "-nostatus"
         ],
         "options": {
           "mod": "zoops",
@@ -3397,7 +3397,7 @@
             "re": 13.6,
             "llr": 2936,
             "bt": 9.42762,
-            "time": 161.517545,
+            "time": 98.279660,
             "psm": [
               [77, -445, -137, 84], [-367, -827, 200, -827], 
               [-599, -455, 200, -514], [-827, -593, 202, -599], 
@@ -5930,7 +5930,7 @@
             "re": 11.7,
             "llr": 1392,
             "bt": 9.54627,
-            "time": 291.074635,
+            "time": 178.165319,
             "psm": [
               [-63, 43, 32, -35], [94, -238, -1406, 85], 
               [-1406, -1406, 203, -1406], [197, -1406, -1406, -1406], 
@@ -7329,7 +7329,7 @@
             "re": 17.4,
             "llr": 302,
             "bt": 11.6758,
-            "time": 417.968202,
+            "time": 250.889948,
             "psm": [
               [-1129, 198, -1129, -267], [-1129, 185, -1129, -109], 
               [64, -102, -61, 32], [-1129, 148, -102, -36], 
@@ -17815,7 +17815,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
         (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
         then the coordinates are removed from the sequence ID to create the sequence name.
       `);
@@ -17823,7 +17823,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
         (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
         then the coordinates are removed from the sequence ID to create the sequence name,
 	and the starting coordinate given in the sequence ID will be used as the 
@@ -17868,8 +17868,11 @@ function get_shared_doc_text(doc_type, extra, extra2) {
         <b>Example:</b> <span class="pdata">>mm9_chr18_75759530_7575972_-</span>
 
 	<p>	
-	For both formats, the following rules apply:
+	For both formats, the following rules also apply:
         <ul>
+	  <li>The the coordinates are 1-start, fully-closed.  This means
+	  that the first base of the chromosome is position "1", and the bases at the
+	  first and last positions of the given range are included.</li>
 	  <li>The <span class='pdat'>sequence name</span> may not contain any white space.</li>
 	  <li>The <span class='pdat'>assembly name</span> is not optional.</li>
 	  <li>The <span class='pdat'>strand</span> is ignored.</li>

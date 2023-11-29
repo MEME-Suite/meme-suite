@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.3 (Release date: Sat Jun 10 16:19:38 2023 -0700)
+MEME version 5.5.5 (Release date: Thu Sep 14 08:48:04 2023 +1000)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -293,7 +293,7 @@ V[AV][LI][VI]TG[AG][AGS]SG[IL]G
 
 
 
-Time  0.37 secs.
+Time  0.32 secs.
 
 ********************************************************************************
 
@@ -510,7 +510,7 @@ G[GR][LV]DVL[VI]NNAGI
 
 
 
-Time  0.59 secs.
+Time  0.60 secs.
 
 ********************************************************************************
 

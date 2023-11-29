@@ -1,7 +1,7 @@
 ********************************************************************************
 XSTREME - Motif Discovery and Enrichment Analysis
 ********************************************************************************
-MEME version 5.5.4 (Fri Jun 16 12:19:08 2023 -0700)
+MEME version 5.5.5 (Thu Sep 14 08:48:04 2023 +1000)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -53,7 +53,7 @@ A 0.20700 C 0.27130 G 0.27130 T 0.20700 c 0.00000 f 0.00000 h 0.00024 m 0.02146 
 
 MOTIF 1-Sm1BCMDS STREME-1
 
-letter-probability matrix: alength= 12 w= 8 nsites= 1193 E= 2.9e-031
+letter-probability matrix: alength= 12 w= 8 nsites= 1099 E= 2.9e-031
   0.189471	  0.392695	  0.225439	  0.152511	  0.000000	  0.000000	  0.000000	  0.000003	  0.039881	  0.000000	  0.000000	  0.000000	
   0.000031	  0.000040	  0.000040	  0.000031	  0.000000	  0.000000	  0.000000	  0.999856	  0.000003	  0.000000	  0.000000	  0.000000	
   0.000031	  0.000040	  0.000040	  0.000031	  0.000000	  0.000000	  0.000000	  0.000003	  0.999856	  0.000000	  0.000000	  0.000000	
@@ -65,7 +65,7 @@ letter-probability matrix: alength= 12 w= 8 nsites= 1193 E= 2.9e-031
 
 MOTIF 2-GCWGCWGC STREME-2
 
-letter-probability matrix: alength= 12 w= 8 nsites= 1322 E= 5.5e-014
+letter-probability matrix: alength= 12 w= 8 nsites= 1041 E= 5.5e-014
   0.142989	  0.205669	  0.513978	  0.136432	  0.000000	  0.000000	  0.000000	  0.000927	  0.000006	  0.000000	  0.000000	  0.000000	
   0.039660	  0.822851	  0.135580	  0.000055	  0.000000	  0.000000	  0.000000	  0.000006	  0.000006	  0.001843	  0.000000	  0.000000	
   0.404013	  0.000072	  0.000072	  0.595831	  0.000000	  0.000000	  0.000000	  0.000006	  0.000006	  0.000000	  0.000000	  0.000000	

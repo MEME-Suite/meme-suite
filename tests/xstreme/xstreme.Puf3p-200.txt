@@ -1,7 +1,7 @@
 ********************************************************************************
 XSTREME - Motif Discovery and Enrichment Analysis
 ********************************************************************************
-MEME version 5.5.4 (Fri Jun 16 12:19:08 2023 -0700)
+MEME version 5.5.5 (Thu Sep 14 08:48:04 2023 +1000)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -44,7 +44,7 @@ letter-probability matrix: alength= 4 w= 14 nsites= 72 E= 3.1e-030
 
 MOTIF 2-UUAAUAAAAWWAAW STREME-2
 
-letter-probability matrix: alength= 4 w= 14 nsites= 40 E= 2.0e+000
+letter-probability matrix: alength= 4 w= 14 nsites= 37 E= 2.0e+000
   0.001133	  0.146368	  0.000496	  0.852003	
   0.171297	  0.000596	  0.000496	  0.827610	
   0.851857	  0.024891	  0.121972	  0.001279	
@@ -62,7 +62,7 @@ letter-probability matrix: alength= 4 w= 14 nsites= 40 E= 2.0e+000
 
 MOTIF 3-UUUUUCUCU STREME-3
 
-letter-probability matrix: alength= 4 w= 9 nsites= 29 E= 2.8e+000
+letter-probability matrix: alength= 4 w= 9 nsites= 26 E= 2.8e+000
   0.050513	  0.001184	  0.146356	  0.801947	
   0.050513	  0.001184	  0.000986	  0.947317	
   0.002251	  0.049446	  0.000986	  0.947317	
@@ -75,7 +75,7 @@ letter-probability matrix: alength= 4 w= 9 nsites= 29 E= 2.8e+000
 
 MOTIF 4-GAUGACA STREME-4
 
-letter-probability matrix: alength= 4 w= 7 nsites= 51 E= 4.0e+000
+letter-probability matrix: alength= 4 w= 7 nsites= 41 E= 4.0e+000
   0.001075	  0.000565	  0.881625	  0.116735	
   0.859329	  0.000565	  0.000471	  0.139635	
   0.001075	  0.092723	  0.210144	  0.696058	

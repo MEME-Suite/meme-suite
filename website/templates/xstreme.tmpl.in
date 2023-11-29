@@ -318,7 +318,8 @@
 
     <div class="pop_content" id="pop_sea_seqs">
       <p>Check this box if you want SEA to output the IDs of the sequences matching
-	each significant motif in a TSV file.  This file can be very large, so don't
+	each significant motif in a TSV file, and the matching sites in a separate
+        TSV file.  These files can be very large, so don't
 	check this box if you don't need that information.
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
     </div>
@@ -541,15 +542,16 @@
 	      <div class="help" data-topic="pop_meme_dist"></div>
 	    </div>
 	    <!--{sea_opts}-->
+              <!--{banner}-->CHANGED OPTIONS<!--{/banner}-->
 	      <!--{prefix}-->sea_opts<!--{/prefix}-->
 	      <!--{title}-->SEA options<!--{/title}-->
 	      <!--{change_fn}-->sea_changed<!--{/change_fn}-->
 	      <!--{reset_fn}-->sea_reset<!--{/reset_fn}-->
 	    <!--{/sea_opts}-->
 	    <div>
-	      <h3 class="meme top">Should SEA output a TSV file of matching sequences?</h3>
+	      <h3 class="meme top">Should SEA output TSV files of matching sequences and sites?</h3>
 	      &nbsp;&nbsp;<input class="meme" type="checkbox" value="1" name="sea_seqs" id="sea_seqs">
-	      <label for="sea_seqs">Output the matching sequences in a TSV file</label>
+	      <label for="sea_seqs">Output the matching sequences and sites in TSV files</label>
 	      <div class="help" data-topic="pop_sea_seqs"></div>
 	    </div>
           </div>

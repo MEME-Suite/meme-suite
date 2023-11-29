@@ -10,6 +10,7 @@
     <script src="js/menu.js"></script>
     <script src="js/simple-shared-doc.js"></script>
     <script src="js/sea_doc.js"></script>
+    <script src="js/streme_doc.js"></script>
     <script src="js/discovery_doc.js"></script>
   </head>
   <body>
@@ -24,6 +25,7 @@
       <h3><li><a href="#html_results">SEA Results HTML Format</a></li></h3>
       <h3><li><a href="#tsv_results">SEA Results TSV Format</a></li></h3>
       <h3><li><a href="#tsv_sequences">SEA Positive Sequences TSV Format</a></li></h3>
+      <h3><li><a href="#tsv_sites">SEA Matching Sites TSV Format</a></li></h3>
     </ul>
 
     <div id="html_results">
@@ -42,6 +44,12 @@
       <h3>SEA Positive Sequences TSV Format</h3>
       See this <a href="examples/sea_example_output_files/sequences.tsv">sample positive sequences file</a>.
       <script>print_doc("tsv_sequences", "sea", "sea-sequences-tsv", "SEA");</script>
+    </div>
+
+    <div id="tsv_sites">
+      <h3>SEA Matching Sites TSV Format</h3>
+      See this <a href="examples/sea_example_output_files/sites.tsv">sample matching sites in primary sequences file</a>.
+      <script>print_doc("tsv_sites", "streme", "streme-sites-tsv");</script>
     </div>
 
   </body>

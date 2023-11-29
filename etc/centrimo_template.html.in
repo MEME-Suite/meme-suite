@@ -33,7 +33,7 @@
       <script>print_doc_para('pop_alph_bg', 'shared', 'alph-bg', 'The ');</script>
       <div class="pop_close">[<a href="javascript:help_popup()">close</a> ]</div>
     </div>
-    <div class="pop_content" id="pop_results">
+    <div class="pop_content_wide" id="pop_results">
       <script>print_doc("pop_results", "centrimo", "centrimo-results-tsv");</script>
       <script>print_doc("pop_results", "shared", "motif-consensus");</script>
       <div style="float:right; bottom:0px;">[

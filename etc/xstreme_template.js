@@ -564,6 +564,7 @@ function make_expand(target, nmotifs, grow_box, grow_table) {
   deactivator.grow_table = grow_table;
   deactivator.onclick = less_logos;
   control.appendChild(deactivator);
+  control.append("\u2009");  // thin space
   control.appendChild(help_button("pop_show_clustered"));
   return control;
 }

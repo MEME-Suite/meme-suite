@@ -77,14 +77,18 @@
         </p>
         <ul>
           <li><a href=examples/sea_example_output_files/sea.html><code>sea.html</code></a> -
-            an HTML file that provides the results in an interactive, human-readable format
+            an HTML file that provides the results in an interactive, human-readable format</li>
           <li><a href=examples/sea_example_output_files/sea.tsv><code>sea.tsv</code></a> -
             a <a href=sea-output-format.html#tsv_results>TSV (tab-separated values)</a> 
             file that provides the results in a format suitable for parsing by 
-	    scripts and viewing with Excel 
+	    scripts and viewing with Excel </li>
           <li><a href=examples/sea_example_output_files/sequences.tsv><code>sequences.tsv</code></a> -
             (optional) a <a href=sea-output-format.html#tsv_sequences>TSV (tab-separated values)</a> 
-            file that lists the true- and false-positive sequences identified by SEA
+            file that lists the true- and false-positive sequences identified by SEA</li>
+          <li><a href=examples/sea_example_output_files/sites.tsv><code>sites.tsv</code></a> -
+            (optional) a <a href=sea-output-format.html#tsv_sequences>TSV (tab-separated values)</a> 
+            file that lists the positions of the motif sites in the positive (primary) sequences
+	    for each motif found to be significant by SEA</li>
         </ul>
 
         <p><b>Note: </b> All options may be preceded by a single dash (<span class="popt">-</span>)
@@ -120,52 +124,14 @@
             </tr>
           </tbody>
 
-<!--
-	  <tbody>
+          <tbody>
             <tr>
-              <th colspan="4">Objective Function</th>
+              <th colspan="4">Primary Sequences</th>
             </tr>
-            <tr>
-              <td class="popt">--objfun</td>
-              <td>
-                 <span class="popt">de</span>|&#8203;
-                 <span class="popt">cd</span>
-              </td>
-              <td>This option is used to select the objective function that
-                  SEA optimizes in searching for motifs.
-                <table class="dark">
-                  <tr>
-                    <th>Value</th><th>Name</th><th>Description</th>
-                  </tr>
-                  <tr>
-                    <td><span class="popt">de</span></td><td>Differential Enrichment</td>
-                    <td>This objective function scores motifs based on the
-                        enrichment of their sites in the primary sequences
-                        compared with the control sequences.
-                        SEA estimates motif enrichment using Fisher's
-			exact test if the primary and control sequences have the
-			same average length (within 0.01%), otherwise it uses the Binomial test.
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><span class="popt">cd</span></td><td>Central Distance</td>
-                    <td>This objective function scores motifs based on their
-                        tendency to occur near the center of the primary
-                        sequences, which must all be of the same length.
-			No set of control sequences is allowed, and
-                        the primary sequences should include adequate flanking
-                        region around the expected motif sites&mdash;e.g., use sequences
-                        of 500bp for ChIP-seq.  SEA estimates the tendency of a motif
-			to occur near the centers of primary sequences
-                        using the cumulative Bates distribution applied to the 
-			mean distance of the best site from the sequence center.
-                    </td>
-                  </tr>
-                </table>
-              </td>
-              <td>SEA uses the Differential Enrichment (de) function.</td>
-	  </tbody>
--->
+            <script>
+              wropt("all-no_pgc", {"ddash": true});
+            </script>
+          </tbody>
 
           <tbody>
             <tr>
@@ -336,11 +302,15 @@
             <tr>
               <td class="popt">--noseqs</td>
               <td></td>
-              <td>Do not output a TSV file (<code>sequences.tsv</code>) containing the matching sequences
+              <td>Do not output the TSV file <code>sequences.tsv</code> containing the matching sequences
 		for each significant motif.  This file can be quite large,
 		so suppressing its output can be useful if it is not needed.
+	        This also suppresses output of the TSV file <code>sites.tsv</code> containing
+		the positions of the sites in the positive (primary) sequences of each motif
+		found to be significant by SEA.</li>
               </td>
-              <td>Output a TSV file containing the matching sequences.
+              <td>Output two TSV files containing, respectively, the matching sequences, 
+                and the positions of the predicted sites in those sequences.
               </td>
             </tr>
 	    <script>
