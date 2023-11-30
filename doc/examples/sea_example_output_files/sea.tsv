@@ -100,6 +100,6 @@ RANK	DB	ID	ALT_ID	CONSENSUS	TP	TP%	FP	FP%	ENR_RATIO	SCORE_THR	PVALUE	LOG_PVALUE	
 99	JASPAR2018_CORE_non-redundant.meme	MA1108.1	MXI1	NVVCCACGTGSNB	46	10.22	24	5.33	1.88	7.4	4.27e-3	-5.46	6.04e0	1.80	4.90e-2	-3.02
 100	JASPAR2018_CORE_non-redundant.meme	MA0415.1	YAP1	NBKWNMTTACGTAAKVYNNT	82	18.22	53	11.78	1.54	0.32	4.39e-3	-5.43	6.20e0	1.82	4.98e-2	-3.00
 
-# SEA (Simple Enrichment Analysis): Version 5.5.5 compiled on Nov 28 2023 at 12:23:46
+# SEA (Simple Enrichment Analysis): Version 5.5.5 compiled on Nov 29 2023 at 23:04:47
 # The format of this file is described at https://meme-suite.org/meme/doc/sea-output-format.html.
 # sea --oc sea_example_output_files --p nrmix.100bp.fa --m JASPAR2018_CORE_non-redundant.meme --m xstreme.nrmix.100bp.txt --qvalue

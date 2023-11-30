@@ -1014,7 +1014,7 @@
 </letter_frequencies>
 </training_set>
 <model>
-<command_line>meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile memechip_example_output_files/background -dna -seed 0 -p 8 -revcomp -nostatus </command_line>
+<command_line>meme memechip_example_output_files/seqs-centered -oc memechip_example_output_files/meme_out -mod zoops -nmotifs 3 -minw 6 -maxw 15 -bfile memechip_example_output_files/background -dna -seed 0 -p 1 -revcomp -nostatus </command_line>
 <host>Timothys-iMac.local</host>
 <type>zoops</type>
 <nmotifs>3</nmotifs>
@@ -1058,7 +1058,7 @@
 </background_frequencies>
 </model>
 <motifs>
-<motif id="motif_1" name="WGGGTGTGGYYS" alt="MEME-1" width="12" sites="312" ic="13.4" re="13.6" llr="2936" p_value="2.2e-1228" e_value="6.7e-293" bayes_threshold="9.42762" elapsed_time="98.279660">
+<motif id="motif_1" name="WGGGTGTGGYYS" alt="MEME-1" width="12" sites="312" ic="13.4" re="13.6" llr="2936" p_value="2.2e-1228" e_value="6.7e-293" bayes_threshold="9.42762" elapsed_time="501.816387">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -6833,7 +6833,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_2" name="NWGATAAG" alt="MEME-2" width="8" sites="171" ic="11.8" re="11.7" llr="1392" p_value="3.8e-582" e_value="5.3e-014" bayes_threshold="9.54627" elapsed_time="178.165319">
+<motif id="motif_2" name="NWGATAAG" alt="MEME-2" width="8" sites="171" ic="11.8" re="11.7" llr="1392" p_value="3.8e-582" e_value="5.3e-014" bayes_threshold="9.54627" elapsed_time="847.768875">
 <scores>
 <alphabet_matrix>
 <alphabet_array>
@@ -9338,7 +9338,7 @@
 </contributing_site>
 </contributing_sites>
 </motif>
-<motif id="motif_3" name="CCWCCCCTCCCCCTC" alt="MEME-3" width="15" sites="25" ic="17.2" re="17.4" llr="302" p_value="6.3e-100" e_value="1.2e+004" bayes_threshold="11.6758" elapsed_time="250.889948">
+<motif id="motif_3" name="CCWCCCCTCCCCCTC" alt="MEME-3" width="15" sites="25" ic="17.2" re="17.4" llr="302" p_value="6.3e-100" e_value="1.2e+004" bayes_threshold="11.6758" elapsed_time="1106.326623">
 <scores>
 <alphabet_matrix>
 <alphabet_array>

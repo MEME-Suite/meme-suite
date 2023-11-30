@@ -116,6 +116,8 @@ $opts_ok = 0 if (scalar(@arg_errors) > 0);
 $status->add_file('html', 'streme.html', 'STREME HTML output');
 $status->add_file('text', 'streme.txt', 'STREME text output (motifs in MEME format)');
 $status->add_file('xml', 'streme.xml', 'STREME XML output');
+$status->add_file('seq', 'sequences.tsv', 'STREME passing sequences');
+$status->add_file('sites', 'sites.tsv', 'STREME matching sites');
 if (defined $bedfile_pos) {
   $status->add_file('pos_bed', $positives, '(Primary) Uploaded BED file');
   $status->add_file('pos_seqs', $positives . '.fa', '(Primary) Sequences from BED file');

@@ -186,4 +186,4 @@ RANK	SEED_MOTIF	CLUSTER	SOURCE	ID	ALT_ID	CONSENSUS	WIDTH	SITES	SEA_PVALUE	EVALUE
 
 # XSTREME (Motif Discovery and Enrichment Analysis): Version 5.5.5 released on Thu Sep 14 08:48:04 2023 +1000
 # The format of this file is described at https://meme-suite.org/meme/doc/xstreme-output-format.html
-# xstreme -oc xstreme_example_output_files --meme-p 8 --p nrmix.nseqs.100.100bp.seed.1.fa --m JASPAR2018_CORE_non-redundant.meme
+# xstreme -oc xstreme_example_output_files --meme-p 4 --p nrmix.nseqs.100.100bp.seed.1.fa --m JASPAR2018_CORE_non-redundant.meme

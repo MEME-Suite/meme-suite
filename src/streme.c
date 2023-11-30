@@ -708,9 +708,6 @@ void print_streme_positive_sites_tsv(
     Site *sites = model->matches;
     int nsites = model->nmatches;
 
-    // Sort the positive sites by decreasing score.
-    qsort(sites, nsites, sizeof(Site), compare_site_score);
-
     // Print the TSV header for first motif.
     if (imotif == 0) {
       fprintf(outfile,
@@ -728,6 +725,27 @@ void print_streme_positive_sites_tsv(
       fprintf(outfile, "#\n");
     }
 
+    // If parsing genomic coordinates, compute the starting position of site
+    // in the chromosome so that ties will sort correctly.
+    if (options->parse_genomic_coord) {
+      for (isite=0; isite<nsites; isite++) {
+        Site *site = sites + isite;
+        if (! site->is_positive) continue;        // skip negative sequences
+        int seqno = site->seqno;
+        Multiseq *mseq = (site->is_holdout ? test_multiseq : multiseq);
+        char *seq_id = (char *) DESCRIPTIONPTR(mseq, seqno);
+        char *chr_name = NULL;
+        size_t chr_name_len;
+        int seq_start, seq_end;
+        if (parse_genomic_coordinates_helper(seq_id, &chr_name, &chr_name_len, &seq_start, &seq_end)) {
+          site->pos += seq_start;
+        }
+      }
+    }
+
+    // Sort the positive sites by decreasing score.
+    qsort(sites, nsites, sizeof(Site), compare_site_score);
+
     // Print the sorted positive sequence sites.
     for (isite=0; isite<nsites; isite++) {
       Site *site = sites + isite;
@@ -742,6 +760,7 @@ void print_streme_positive_sites_tsv(
         parse_genomic_coordinates_helper(seq_id, &chr_name, &chr_name_len, &seq_start, &seq_end)
       ) {
         seq_id = chr_name; 
+        site->pos -= seq_start;
         seq_start++;
       } else {
         seq_start = 1;

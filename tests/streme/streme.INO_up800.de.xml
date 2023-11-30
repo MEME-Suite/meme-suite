@@ -87,5 +87,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.48"/>
+  <run_time cpu="0.47"/>
 </STREME>

@@ -87,6 +87,6 @@ db_index	motif_id	motif_alt_id	consensus	E-value	adj_p-value	log_adj_p-value	bin
    3	MA1101.1	BACH2	NMTGACTCAGCANH	9.2e0	   6.5e-3	          -5.03	         0.0	    133.0	        487	         155	        426	  0.27310	2.7e-5	       243
    3	MA0006.1	Ahr::Arnt	YGCGTG	9.8e0	   6.9e-3	          -4.97	         0.0	    149.0	        495	         227	        600	  0.30101	2.8e-5	       247
 
-# CentriMo (Local Motif Enrichment Analysis): Version 5.5.5 compiled on Nov 28 2023 at 12:23:37
+# CentriMo (Local Motif Enrichment Analysis): Version 5.5.5 compiled on Nov 28 2023 at 18:23:12
 # The format of this file is described at https://meme-suite.org/meme/doc/centrimo-output-format.html.
 # centrimo -seqlen 500 -verbosity 1 -oc memechip_example_output_files/centrimo_out -bfile memechip_example_output_files/background memechip_example_output_files/Klf1.fna memechip_example_output_files/meme_out/meme.xml memechip_example_output_files/streme_out/streme.xml JASPAR2018_CORE_non-redundant.meme

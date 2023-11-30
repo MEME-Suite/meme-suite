@@ -6,12 +6,17 @@
           <ul>
             <li>SEA:
               <ul>
-                <li>SEA now creates a single file ('sites.tsv') in TSV format that contains
+                <li>SEA now creates a single file (<code>sites.tsv</code>) in TSV format that contains
                     the positions of the sites in the positive (primary) sequences
                     of each motif found to be significant by SEA.  This file is NOT output
-		    if you specify the <code>--noseqs</code> option.</li>  
-	        <li>Added the <code>--no-pgc</code> option. FASTA sequence headers are <b>always</b> 
-		  parsed for genomic coordinates unless the <code>--no-pgc</code> option is specified.</li>
+                    if you specify the <code>--noseqs</code> option.</li>
+                <li>Added the <code>--no-pgc</code> option. FASTA sequence headers are <b>always</b>
+                  parsed for genomic coordinates unless the <code>--no-pgc</code> option is specified.</li>
+              </ul>
+            <li>STREME:
+              <ul>
+                <li>Fixed how matching sites are sorted for output to make consistent across computer types.</li>
+                <li>Added links to matching sequences and matching sites files to web server status results page.</li>
               </ul>
             <li>XSTREME and MEME-ChIP output: added space before help bubbles for expand-cluster 
 		and CentriMo Group links for clarity.</li>
