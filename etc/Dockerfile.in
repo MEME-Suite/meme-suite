@@ -32,8 +32,10 @@ RUN dnf clean packages && \
     zlib-devel
 #
 # Install required Perl modules.
+#ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
 ENV PERL5LIB ${PERL5LIB}:/opt/meme/lib/meme-@ARCHIVE_VERSION@/perl
 RUN cpan \
+  XML::Parser\
   HTML::Template \
   HTML::TreeBuilder \
   JSON \

@@ -26,8 +26,9 @@ docker_test_driver: docker_test_driver.pl.in
 	$(SED) -e 's%@DOCKER_PERL@%/usr/bin/perl%' \
 	       -e 's%@DOCKER_BIN@%/opt/meme/bin%' \
 	       -e 's%@DOCKER_LIBEXEC@%/opt/meme/libexec/meme-@VERSION@%' \
+	       -e 's%@DOCKER_SHARE@%/opt/meme/share/meme-@VERSION@%' \
 	       -e 's%@version@%$(VERSION)%' \
-	       -e 's%@DOCKER_DISTDIR@%/home/meme/meme%' \
+	       -e 's%@DOCKER_DISTDIR@%/home/meme%' \
 	       -e 's%@BUILDDIR@%$(abs_top_builddir)%' $< > $@
 	chmod +x $@
 

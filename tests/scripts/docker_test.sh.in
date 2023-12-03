@@ -1,8 +1,17 @@
 #!@DOCKER_SHELL@
-#!/usr/bin/sh
 
-echo "Run Docker from directory meme_git containing directory meme."
-echo "Run docker_test from within the Docker Container in directory ~/meme/tests/scripts."
+if [ ! -f "/home/meme/scripts/docker_test" ]; then
+  echo "ERROR: To test the MEME Suite, you must run Docker from the 'tests' directory "
+  echo "of a locally-installed version of the MEME Suite."
+  echo "Please restart the container from that directory."
+  exit 1
+fi
+
+if [ `pwd` != "/home/meme/scripts" ]; then
+  echo "ERROR: You must run docker_test from the '/home/meme/scripts' directory."
+  echo "Please rerun docker_test from that directory."
+  exit 1
+fi
 
 # set higher for debugging
 first=1

@@ -42,10 +42,12 @@ appending the appropriate tag after `memesuite/memesuite`, e.g., `memesuite/meme
 
 To run MEME Suite commands, you can open a terminal in the container.
 First, go to Docker Desktop and select the running container by clicking on its name.
-This should open a page with the tabs `Logs`, `Inspect`,
-`Terminal` and `Stats`. Click on the `Terminal` tab.
+This should open a page with the tabs `Logs`, `Inspect`, `Bind mounts`, `Exec`, `Files` and `Stats`.
+Click on the `Exec` tab.
 This will open a terminal where you can run all of the MEME Suite command line tools
 including, MEME, MAST, STREME, XSTREME etc.
+(Note: On older versions of the Docker Desktop the tabs are `Logs`, `Inspect`,
+`Terminal` and `Stats`; click on the `Terminal` tab in that case to open a terminal.)
 
 For example, if the directory where you executed the `docker run`
 command contains a FASTA protein sequences file named `adh.fa`,

@@ -12,6 +12,20 @@ use File::Temp qw(tempfile);
 use Getopt::Long;
 use Pod::Usage;
 
+if (! -e "/home/meme/scripts/docker_test") {
+  print STDERR "ERROR: To test the MEME Suite, you must run Docker from the 'tests' directory \n";
+  print STDERR "of a locally-installed version of the MEME Suite.\n";
+  print STDERR "Please restart the container from that directory.\n";
+  exit(1);
+}
+
+my $pwd = `pwd`; chop $pwd;
+if ($pwd ne "/home/meme/scripts") {
+  print STDERR "ERROR: You must run docker_test_driver from the '/home/meme/scripts' directory.\n";
+  print STDERR "Please rerun docker_test_driver from that directory.\n";
+  exit(1)
+}
+
 # Get number of cores and use them all for MEME test.
 my $cores = 1;
 # macOS or Linux?
@@ -100,8 +114,8 @@ test_driver [options] <TEST>+
 
   This implements the test protocol used by Automake for custom test drivers.
 
-  Run Docker from directory meme_git containing directory meme."
-  Run docker_test_driver from within the Docker Container in directory ~/meme/tests/scripts."
+  Run Docker from directory meme/tests."
+  Run docker_test_driver from within the Docker Container in directory /home/meme/scripts."
 
 =cut
 
@@ -208,14 +222,12 @@ sub setup {
   if (defined($trs_filename)) {
     sysopen($trs_fh, $trs_filename, O_WRONLY | O_CREAT | O_TRUNC) or die("Unable to write to test result file $trs_filename: $!");
   }
-  # find the file directory
-  my ($file_name, $file_dir) = fileparse(__FILE__);
-  $file_dir = abs_path($file_dir);
+  # find the scripts directory
+  my ($file_name, $scripts_dir) = fileparse(__FILE__);
+  $scripts_dir = abs_path($scripts_dir);
   # other directories
-  my $dist_dir = abs_path(catdir($file_dir, '../..'));
-  my $test_dir = catdir($dist_dir, 'tests');
-  my $scripts_dir = catdir($dist_dir, 'scripts');
-  my $data_dir = catdir($dist_dir, 'etc');
+  my $dist_dir = abs_path(catdir($scripts_dir, '..'));
+  my $test_dir = $dist_dir;
   my $src_dir = "@DOCKER_BIN@";
   # change the current directory to the test dir
   chdir($test_dir);
@@ -232,7 +244,7 @@ sub setup {
   $ENV{'PERL5LIB'} = '@DOCKER_LIBEXEC@' . ':' . (defined($ENV{'PERL5LIB'}) ? ':' . $ENV{'PERL5LIB'} : '');
   $ENV{'PYTHONPATH'} = '@DOCKER_LIBEXEC@' . ':' . (defined($ENV{'PYTHONPATH'}) ? ':' . $ENV{'PYTHONPATH'} : '');
   $ENV{'MEME_DIST_DIR'} = "@DOCKER_BIN@";
-  $ENV{'MEME_DATA_DIR'} = $data_dir;
+  $ENV{'MEME_DATA_DIR'} = "@DOCKER_SHARE@";
   $ENV{'MEME_SCRIPT_DIR'} = "@DOCKER_LIBEXEC@";
   $ENV{'MEME_LIBEXEC_DIR'} = $src_dir;
   $ENV{'MEME_SECONDARY_BIN_DIR'} = "@DOCKER_LIBEXEC@";
@@ -662,11 +674,11 @@ sub num_cores {
 
 sub make_test_build_path {
   my ($dir) = @_;
-  return $abs_top_builddir . '/tests/' . $dir;
+  return $abs_top_builddir . '/' . $dir;
 }
 sub make_test_src_path {
   my ($dir) = @_;
-  return $abs_top_srcdir . '/tests/' . $dir;
+  return $abs_top_srcdir . '/' . $dir;
 }
 
 &setup();

@@ -55,6 +55,8 @@ BUILT_PERL_MOD = \
 NORMAL_PERL_MOD = \
   Alphabet.pm \
   CheckingSAX.pm \
+  DiffJSON.pm \
+  DiffXML.pm \
   DremeSAX.pm \
   ExecUtils.pm \
   HtmlMonolithWr.pm \
@@ -72,8 +74,6 @@ NORMAL_PERL_MOD = \
 
 OTHER_PERL_MOD = \
   CombDynProg.pm \
-  DiffJSON.pm \
-  DiffXML.pm \
   HypergeometricDynProg.pm
 
 perlmoddir=$(memelibdir)/perl
