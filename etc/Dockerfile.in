@@ -35,12 +35,12 @@ RUN dnf clean packages && \
 #ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
 ENV PERL5LIB ${PERL5LIB}:/opt/meme/lib/meme-@ARCHIVE_VERSION@/perl
 RUN cpan \
-  XML::Parser\
   HTML::Template \
   HTML::TreeBuilder \
   JSON \
   Log::Log4perl \
   Math::CDF \
+  XML::Parser \
   XML::SAX \
   XML::Simple
 #

@@ -138,6 +138,7 @@ scripts/glam2scan_webservice
 scripts/gomo_webservice
 scripts/hart2meme-bkg
 scripts/hartemink2psp
+scripts/index-sequence-db
 scripts/index-sequence-db.jar
 scripts/iupac2meme
 scripts/jaspar2meme
@@ -268,6 +269,7 @@ website/templates/glam2.tmpl
 website/templates/meme-chip.tmpl
 website/templates/meme.tmpl
 website/templates/sea.tmpl
+website/templates/show_sequence_dbs.tmpl
 website/templates/spamo.tmpl
 website/templates/streme.tmpl
 website/templates/xstreme.tmpl

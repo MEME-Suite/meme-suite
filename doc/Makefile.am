@@ -135,7 +135,6 @@ NORMAL_FILES = \
   motif-consensus.html \
   motif_conversion.html \
   motiph.html \
-  news.txt \
   nmica2meme.html \
   overview.html \
   pmp_bf.html \
@@ -178,13 +177,16 @@ SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e
 %.html: %.html.in
 	$(SED) $(SED_URLS) $< > $@
 
+news.txt: release-notes.html
+	$(PERL) ./generate_news_txt.pl < release-notes.html > news.txt
+
 memedocdir = ${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}/doc
 export memedocdir
 memedoc_DATA =  $(NORMAL_FILES) $(BUILT_HTML_FILES)
 
 # force the generation of copyright.html when making a website
-BUILT_SOURCES = copyright.html
+BUILT_SOURCES = copyright.html news.txt
 
-CLEANFILES = $(BUILT_HTML_FILES) copyright.html
+CLEANFILES = $(BUILT_HTML_FILES) copyright.html news.txt
 
-EXTRA_DIST = copyright.html.in $(NORMAL_FILES) $(SOURCE_HTML_FILES)
+EXTRA_DIST = news.txt copyright.html.in $(NORMAL_FILES) $(SOURCE_HTML_FILES)
