@@ -10,8 +10,8 @@ while (<stdin>) {
     next; 
   }
   if ($state == 2) {
-    if ($_ =~ /MEME version (\d\.\d\.\d) (\(\w+ (\d+, |)\d\d\d\d\))/ ) {
-      print "<hr>\n";
+    if ($_ =~ /MEME version (\d\.\d\.\d) \((\w+ (\d+, |)\d\d\d\d)\)/ ) {
+      print "<p><hr></p>\n";
       print "* [$2] Release $1 MEME Suite\n";
     } else {
       print;
