@@ -85,7 +85,7 @@ foreach my $file (@files) {
     # handle motifs that must be anchored? 
     if ($anchored) { $regex =~ s/^\^|\$$//; }
     # can not handle motifs that are of variable length
-    if ($regex =~ m/(^|[^\[])\^/ || $regex =~ m/[\$\{\}\?\|\*\+]/) {
+    if ($regex =~ m/(^\^|[^\[]\^)/ || $regex =~ m/[\$\{\}\?\|\*\+]/) {
       $num_skipped++;
       printf STDERR "Skipping %15s %25s     %s\n", $acc, $elmid, $regex;
       next;
