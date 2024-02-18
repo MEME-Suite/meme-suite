@@ -291,7 +291,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
         String a_verb = (navailable_genomes == 1) ? " is " : " are ";
         String m_verb = (nmissing_genomes == 1) ? " is " : " are ";
 	System.out.println("\nThere" + a_verb + navailable_genomes + " available sequence file(s) and " + 
-          (navailable_genomes - nhave_genomes) + m_verb + "missing.\n*******");
+          (navailable_genomes - nhave_genomes) + m_verb + "missing or out of date.\n*******");
       }
     } finally {
       if (reader != null) {
