@@ -49,7 +49,7 @@
       may provide a set of control sequences ("User-provided sequences").
       </p>
       <p><b>IMPORTANT NOTE:</b> If you provide control sequences,
-      they should have the same length nistribution as your
+      they should have the same length distribution as your
       the primary sequences.  For example, all sequences
       in both sets could have the same length, or, for each sequence in
       the primary set there could be exactly <i>N</i> sequences with the 
