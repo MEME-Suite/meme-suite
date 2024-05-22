@@ -111,8 +111,8 @@ BedChecker.prototype.process_file = function (file_input, sequence_index) {
           var length = Number(sequence_index.get(chrom));
           var start = Number(tabs[1].trim());
           var stop = Number(tabs[2].trim());
-            // The 2nd field thould be a positive integer
-          if (isNaN(start) || (Math.floor(start) != start) || start <= 0)  {
+          // The 2nd field should be a non-negative integer
+          if (isNaN(start) || (Math.floor(start) != start) || start < 0)  {
             err = true;
             error = {
               name: "Invalid BED file", 

@@ -76,7 +76,7 @@ public class BedWriter {
         " was not found in the sequence file.";
       throw new BedException(message);
     }
-    if (start <= 0) {
+    if (start < 0) {
       String message = "BED format error at line " + lineNumber + ": starting coordinate for " + sequenceName + 
         " was less than 0 (" + start + ").";
       throw new BedException(message);
