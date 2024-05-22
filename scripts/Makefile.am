@@ -156,10 +156,6 @@ PROGS = dreme \
   meme-chip \
   xstreme
 
-BUILT_UTILS += \
-  fasta-dinucleotide-shuffle \
-  fasta-hamming-enrich
-
 UTILS = \
   fasta-grep \
   plotgen \
@@ -178,7 +174,7 @@ BUILT_DUALUSE_SERVICES = \
 	
 BUILT_WEBSERVICE_SERVICES = \
   ame_webservice \
-	bed2fasta_webservice \
+  bed2fasta_webservice \
   centrimo_webservice \
   tgene_webservice \
   dreme_webservice \
@@ -201,6 +197,7 @@ WEBSITE_BUILT_WEBUTILS = \
   create-png-plots \
   cron-usage \
   index-sequence-db \
+  logfile-stats \
   lrun \
   make-usage-reports \
   texit \

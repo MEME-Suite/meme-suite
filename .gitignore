@@ -143,6 +143,7 @@ scripts/index-sequence-db
 scripts/index-sequence-db.jar
 scripts/iupac2meme
 scripts/jaspar2meme
+scripts/logfile-stats
 scripts/lrun
 scripts/mast_webservice
 scripts/mast_xml_to_html
