@@ -16,8 +16,6 @@ my %momo_ignore = (
 );
 my $momo_dir = 'src';
 
-#goto test18;
-
 # Test momo default input (PSM), default width (7) 
 $out_dir = 'results/momo1';
 $out_file = 'momo/default-no-fasta';
@@ -714,6 +712,49 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--remove-unknowns', 'T',
     '--protein-database', make_test_src_path('momo/small-yeast.fasta'), 
     make_test_src_path('momo/small-tide-mod.txt')
+  ],
+  [
+    { 
+      output => $txt_out, 
+      reference => make_test_src_path($txt_ref), 
+      type => 'text', 
+      ignore => $momo_ignore{'text'} 
+    },
+    { 
+      output => $html_out, 
+      reference => make_test_src_path($html_ref), 
+      type => 'json', 
+      ignore => $momo_ignore{'json'} 
+    },
+    { 
+      output => $tsv_out, 
+      reference => make_test_src_path($tsv_ref), 
+      type => 'text', 
+      ignore => $momo_ignore{'text'} 
+    }
+  ],
+  $out_dir, 
+  $momo_dir
+);
+
+# Test momo with PTM file containing names in the weight fields
+# like 'S[Phospho (STY)]' and weird stuff like '[Acetyl (Protein N-term)]'.
+$out_dir = 'results/momo19';
+$out_file = 'momo/text-in-weights';
+my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($out_dir, $out_file);
+&test(
+  'momo19', '',
+  'momo', '',
+  [
+    'motifx', 
+    '--oc', $out_dir, 
+    '--sequence-column', 'Modified sequence',
+    '--width', '13',
+    '--protein-database', make_test_src_path('momo/tiny_mouse.fasta'),
+    '--eliminate-repeats', '13', 
+    '--min-occurrences', '20',
+    '--score-threshold', '1.0E-6',
+    make_test_src_path('momo/text-in-weights.ptm.txt')
   ],
   [
     { 

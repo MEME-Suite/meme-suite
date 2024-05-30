@@ -198,9 +198,11 @@
             <tr>
               <td class="popt">--sequence-column</td><td><span class="pdat">name</span></td>
 	      <td>The name of the column containing the <b>modified peptides</b> in the PTM file. 
-		This option is required if the PTM file(s)
+		The column names must be specified, separated by tabs, in the first line of the PTM file.
+		<br><b>Note:</b> Column names must NOT contain tabs.
+		<br><b>Note:</b> This option is required if the PTM file(s)
 		are in <a href="psm-format.html">PSM format</a> unless you use
-		the <span class="popt">--psm-type</span> option, above..
+		the <span class="popt">--psm-type</span> option, above.
               </td>
               <td>None.</td>
             </tr>

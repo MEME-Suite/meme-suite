@@ -28,6 +28,53 @@
 /* local variables */
 #define DATA_HASH_SIZE 100003
 
+//
+// Create a regular expression string from the motifid.
+//
+char *motifid2regexp(
+  char *motifid,
+  char crw,			// central residue wildcard
+  bool convert_x,		// convert 'x' and 'X' to '.'
+  bool keep_mod			// keep mod text or weight in regular expression
+) {
+  int i, j;
+  char *regexp_str = malloc(sizeof(char) * (strlen(motifid) + 2));
+  bool in_mod = false;
+  for (i=j=0; i < strlen(motifid); i++) {
+    // TLB: Allow modificatons to contain any text except underscores.
+    if (! in_mod) {
+      if ( (i == 0) && (motifid[0]-'0' >= 0 && motifid[0]-'0' <= 9) ) {
+        // Single motif per mass at start of motifid signaled by initial digit in motifid.
+	regexp_str[j++] = crw;
+        if (keep_mod) regexp_str[j++] = motifid[0];
+        in_mod = true;
+      } else if (motifid[i] == '_') {
+        if (keep_mod) regexp_str[j++] = '_';
+        // Check for single motif per mass signaled by digit or '_' following '-'.
+        if (motifid[i+1] == '_' || (motifid[i+1]-'0' >= 0 && motifid[i+1]-'0' <= 9)) {
+	  // Add wildcard for (missing) central residue.
+	  regexp_str[j++] = crw;
+	} else {
+          // Include central residue.
+//FIXME
+	  //regexp_str[j++] = motifid[++i];
+	  regexp_str[j++] = (convert_x && (motifid[i+1] == 'x' || motifid[i+1] == 'X')) ? '.' : motifid[++i];
+        }
+        in_mod = true;
+      } else {
+	// Convert 'x' to '.'.
+	regexp_str[j++] = (convert_x && (motifid[i] == 'x' || motifid[i] == 'X')) ? '.' : motifid[i];
+      }
+    } else {
+      // In a modification.
+      if (keep_mod) regexp_str[j++] = motifid[i];
+      if (motifid[i] == '_') in_mod = false;
+    }
+  }
+  regexp_str[j] = '\0';
+  return(regexp_str);
+} // motifid2regexp
+
 /**
  * The counts of matches given a MOMO motif ID (modified regular expression) and a set of sequences.
  *
@@ -44,26 +91,12 @@ int get_counts_from_motifid(
   int status = 0;
   static regex_t motif_regex;
   static regmatch_t matches[NUM_SUBMATCHES];
-  int  i, j;
+  int i;
 
-  // Create a regular expression string from the motifid.
-  char *regexp_str = malloc(sizeof(char) * (strlen(motifid) + 1));
-  for (i=j=0; i < strlen(motifid); i++) {
-    // Check for single motif per mass (may be "__" or "_number").
-    if (motifid[i] == '_' && (motifid[i+1] == '_' || (motifid[i+1]-'0' >= 0 && motifid[i+1]-'0' <= 9))) {
-      // Convert '_' to '.' for (missing) central residue.
-      regexp_str[j++] = '.';
-    } else if (motifid[i] == '_' || (motifid[i]-'0' >= 0 && motifid[i]-'0' <= 9) || motifid[i] == '.') {
-      // skip
-    } else {
-      // Convert 'x' to '.'.
-      regexp_str[j++] = (motifid[i] == 'x') ? '.' : motifid[i];
-    }
-  }
-  regexp_str[j] = '\0';
-  //printf("motifid %s regexp_str %s\n", motifid, regexp_str);
+  // Create a regular expression string from the motif ID.
+  char *regexp_str = motifid2regexp(motifid, '.', true, false);
 
-  // Create a regular expression from the string.
+  // Create a regular expression from the regular expression string.
   status = regcomp(
     &motif_regex,
     regexp_str,
