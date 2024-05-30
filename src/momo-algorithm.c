@@ -56,8 +56,6 @@ char *motifid2regexp(
 	  regexp_str[j++] = crw;
 	} else {
           // Include central residue.
-//FIXME
-	  //regexp_str[j++] = motifid[++i];
 	  regexp_str[j++] = (convert_x && (motifid[i+1] == 'x' || motifid[i+1] == 'X')) ? '.' : motifid[++i];
         }
         in_mod = true;

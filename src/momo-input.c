@@ -565,11 +565,11 @@ void get_tsv_mod_array(ARRAYLST_T* mod_array, char** modless, char* sequence, co
         new_mod[0] = mod[0];
         new_mod[1] = '\0';
         if (strcmp(mod+1, "Phospho (STY)") == 0) {
-          strlcat(new_mod, "Phospho-STY", mod_len);
+          strncat(new_mod, "Phospho-STY", mod_len);
         } else if (strcmp(mod+1, "Carbamidomethyl (C)") == 0) {
-          strlcat(new_mod, "Carbamidomethyl-C", mod_len);
+          strncat(new_mod, "Carbamidomethyl-C", mod_len);
         } else if (strcmp(mod+1, "Oxidation (M)") == 0) {
-          strlcat(new_mod, "Oxidation-M", mod_len);
+          strncat(new_mod, "Oxidation-M", mod_len);
         } else {
 	  fprintf(stderr, "Illegal mod weight or label value '%s' in PSM '%s'.\n", mod+1, unprocessed_sequence);
 	  exit(EXIT_FAILURE);
@@ -695,7 +695,8 @@ void add_phospho_file_to_table(char* phospho_filename,
         // Remove ending underscore.
         if (unprocessed_sequence[useq_len-1] == '_') seq_len--;
         sequence = mm_malloc(seq_len + 1);
-        strlcpy(sequence, unprocessed_sequence + seq_start, seq_len + 1);
+        strncpy(sequence, unprocessed_sequence + seq_start, seq_len);
+        sequence[seq_len] = '\0';
       } else if (strlen(unprocessed_sequence) > 2 && unprocessed_sequence[1] == '.') {
         // sequences are in A.AS[79.9]A.- format, remove the dots and '-' from ends.
         sequence = mm_malloc(strlen(unprocessed_sequence) + 1);
