@@ -838,7 +838,7 @@ void add_phospho_file_to_table(char* phospho_filename,
     fprintf(stderr, 
       "\nFATAL: No modified peptides were found in the PSM format (tab-delimited) file\n"
       "  \'%s\'.\n"
-      "Check that the peptides are in an allowable format (with modification weights)\n"
+      "Check that the peptides are in an allowable PSM format\n"
       "or enter them in 'raw' or 'FASTA' format.\n"
       "Refer to %s/doc/psm-format.html for allowable formats.\n",
 	phospho_filename, SITE_URL);

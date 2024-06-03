@@ -118,20 +118,6 @@ void momo_print_motifs(
       char *motif_regexp = NULL;
       if (options.algorithm == Motifx || options.algorithm == Modl) {
         motif_regexp = motifid2regexp(motifid, '.', true, false);
-#ifdef FRED
-        motif_regexp = mm_malloc(strlen(motifid) + 2);
-        // Convert motif_name to PERL regular expression.
-	for (k=m=0; k < strlen(motif_name); k++) {
-	  if (motif_name[k] == 'x' || motif_name[k] == 'X') {
-	    motif_regexp[m++] = '.';
-	  } else if (motif_name[k]-'A' >= 0 && motif_name[k]-'Z' <= 0) {
-	    motif_regexp[m++] = motif_name[k];
-	  } else if (motif_name[k] == '[' || motif_name[k] == ']') {
-	    motif_regexp[m++] = motif_name[k];
-	  }
-	}
-	motif_regexp[m] = '\0';
-#endif
       } else {				// algorithm = simple
         // Create expanded motif name.
         int w = options.width;
