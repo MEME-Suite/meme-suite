@@ -174,7 +174,7 @@ BedChecker.prototype.process_file = function (file_input, sequence_index, prefix
         expanded_size += stop - start;
         // Check that expanded BED file has less that 80MB of sequence.
 	// If this value changes, change form_size check in site.js, too.
-        if (expanded_size > (1024 * 1024 * 80)) {
+        if (expanded_size > (1024 * 1024 * 80)) { 
 	  err = true;
 	  error = {
 	    name: "Invalid BED file", 

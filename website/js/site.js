@@ -1252,7 +1252,7 @@ function check_job_details(skip_email_check) {
   // Check that form has less that 80MB total size.
   // If this value changes, change expanded_size check in bedchecker.js, too.
   if (form_size > (1024 * 1024 * 80)) {
-    alert("The combined size of the form inputs (" + form_size + " bytes) exceeds 80MB and is too large to be accepted by the server.\n");
+    alert("The combined size of the form inputs (" + form_size + " bytes) exceeds 80MB and is too large to be accepted by the server.\n"); 
     return false;
   }
   return true;
