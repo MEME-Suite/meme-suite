@@ -995,13 +995,15 @@ SequenceInput.prototype.bed_file_validate = function() {
   }
   this.bed_file_dbh.configure(this.options);
   version_opt = this.bed_file_db_version.options[this.bed_file_db_version.selectedIndex];
+//FIXME: On broswer BACK button click, this fails because version_opt does not contain "data-sequences".
+//FIXME: Can this be fixed so that version_opt is correctly initiated?
   sequences = (version_opt != null ? JSON.parse(version_opt.getAttribute("data-sequences")) : {});
   alph = this.alph_info.innerText;
   if (sequences != null) {
     sequence_id = sequences[alph].id;
     sequence_index = load_sequence_index(sequence_id);
     this.parser = new BedChecker(this.bed_file_dbh);
-    this.parser.process_file(file, sequence_index);
+    this.parser.process_file(file, sequence_index, this.bed_file_input.name);
   }
 };
 

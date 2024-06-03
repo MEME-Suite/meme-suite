@@ -26,13 +26,14 @@ BedChecker.prototype._signal_stop = function() {
 // Public functions
 //******************************************************************************
 
-BedChecker.prototype.process_file = function (file_input, sequence_index) {
+BedChecker.prototype.process_file = function (file_input, sequence_index, prefix) {
   "use strict";
-  var err, me, message, comment_count, line_count, sequence_count, reader;
+  var err, me, message, comment_count, line_count, expanded_size, sequence_count, reader;
   me = this;
   err = false;
   comment_count = 0;
   line_count = 0;
+  expanded_size = 0;
   sequence_count = 0;
   if (this.give_up) return;
   if (typeof this.handler.begin == "function") {
@@ -56,140 +57,164 @@ BedChecker.prototype.process_file = function (file_input, sequence_index) {
     if (typeof me.handler.begin == "function") {
       me.handler.begin(this.size, lines.length);
     }
-     for(var line = 0; line < lines.length; line++) {
-        if (typeof me.handler.progress == "function") {
-          me.handler.progress(line / lines.length);
+    for(var line = 0; line < lines.length; line++) {
+      if (typeof me.handler.progress == "function") {
+	me.handler.progress(line / lines.length);
+      }
+      if (lines[line].charAt(0) == '#' ||
+        lines[line].startsWith("browser") ||
+        lines[line].startsWith("track")) {
+	comment_count++;
+      } else {
+	var tabs = lines[line].split('\t');
+	if (tabs.length < 3) {
+	  error = {
+	    name: "Invalid BED file", 
+	    type: FileType.INVALID_BED,
+	    message: "Line " + (line+1) + ": too few fields."
+	  };
+	  err = true;
+	  // report error and stop scan as we don't have a chance of understanding this file
+	  if (typeof me.handler.error_format == "function") {
+	    me.handler.error_format(error);
+	    me._signal_stop();
+	    return
+	  }
+	}
+	if (tabs.length > 12) {
+	  error = {
+	    name: "Invalid BED file", 
+	    type: FileType.INVALID_BED, 
+	    message: "Line " + (line+1) + ": too many fields."
+	  };
+	  err = true;
+	  // report error and stop scan as we don't have a chance of understanding this file
+	  if (typeof me.handler.error_format == "function") {
+	    me.handler.error_format(error);
+	    me._signal_stop();
+	    return
+	  }
+	}
+	var chrom = tabs[0].trim();
+	if (!sequence_index.has(chrom)) {
+	  err = true;
+	  error = {
+	    name: "Invalid BED file", 
+	    type: FileType.INVALID_BED,
+	    message: "Line "  + (line+1) + ": sequence " + chrom + " not found in genome database."
+	  };
+	  // report error and stop scan as we don't have a chance of understanding this file
+	  if (typeof me.handler.error_format == "function") {
+	    me.handler.error_format(error);
+	    me._signal_stop();
+	    return
+	  }
+	}
+	var length = Number(sequence_index.get(chrom));
+	var start = Number(tabs[1].trim());
+	var stop = Number(tabs[2].trim());
+	// The 2nd field should be a non-negative integer
+	if (isNaN(start) || (Math.floor(start) != start) || start < 0)  {
+	  err = true;
+	  error = {
+	    name: "Invalid BED file", 
+	    type: FileType.INVALID_BED,
+	    message: "Line "  + (line+1) + ": field 2 (start) is " + start + ". It must be a positive integer."
+	  };
+	  if (typeof me.handler.error_format == "function") 
+	    me.handler.error_format(error);
+	  me._signal_stop();
+	  return;
+	}
+	// The 3rd field thould be a positive integer
+	if (isNaN(stop) || (Math.floor(stop)  != stop) || stop <= 0) {
+	  err = true;
+	  error = {
+	    name: "Invalid BED file", 
+	    type: FileType.INVALID_BED,
+	    message: "Line "  + (line+1) + ": field 3 (stop) is " + stop + ". It must be a positive integer."
+	  };
+	  me.handler.error_format(format.type, format.name);
+	  me._signal_stop();
+	  return;
+	}
+	if (start > stop) {
+	  err = true;
+	  error = {
+	    name: "Invalid BED file", 
+	    type: FileType.INVALID_BED,
+	    message: "Line " + (line+1) + ": field 2 (start) is " + start + ". It must be less than field 3 (stop), " + stop + "."
+	  };
+	  me.handler.error_format(error);
+	  me._signal_stop();
+	  return;
+	}
+	if (start > length) {
+	  err = true;
+	  error = {
+	    name: "Invalid BED file", 
+	    type: FileType.INVALID_BED,
+	    message: "Line " + (line+1) + ": field 2 (start) is " + start + ". It must be less than chromosome length, " + length + "."
+	  };
+	  me.handler.error_format(error);
+	  me._signal_stop();
+	  return;
+	}
+	if (stop > length) {
+	  err = true;
+	  error = {
+	    name: "Invalid BED file", 
+	    type: FileType.INVALID_BED,
+	    message: "Line " + (line+1) + ": field 3 (end) is " + stop + ". It must be less than chromosome length, " + length + "."
+	  };
+	  me.handler.error_format(error);
+	  me._signal_stop();
+	  return;
+	}
+        expanded_size += stop - start;
+        // Check that expanded BED file has less that 80MB of sequence.
+	// If this value changes, change form_size check in site.js, too.
+        if (expanded_size > (1024 * 1024 * 80)) {
+	  err = true;
+	  error = {
+	    name: "Invalid BED file", 
+	    type: FileType.INVALID_BED,
+	    message: "The FASTA file created from the BED file will have more than 80MB of sequence and is too large to be accepted by the server."
+          };
+	  me.handler.error_format(error);
+	  me._signal_stop();
+          return;
         }
-        if (lines[line].charAt(0) == '#') {
-          comment_count++;
-        }
-        else {
-          var tabs = lines[line].split('\t');
-          if (tabs.length < 3) {
-            error = {
-              name: "Invalid BED file", 
-              type: FileType.INVALID_BED,
-              message: "Line " + (line+1) + ": too few fields."
-            };
-            err = true;
-            // report error and stop scan as we don't have a chance of understanding this file
-            if (typeof me.handler.error_format == "function") {
-              me.handler.error_format(error);
-              me._signal_stop();
-              return
-            }
-          }
-          if (tabs.length > 12) {
-            error = {
-              name: "Invalid BED file", 
-              type: FileType.INVALID_BED, 
-              message: "Line " + (line+1) + ": too many fields."
-            };
-            err = true;
-            // report error and stop scan as we don't have a chance of understanding this file
-            if (typeof me.handler.error_format == "function") {
-              me.handler.error_format(error);
-              me._signal_stop();
-              return
-            }
-          }
-          var chrom = tabs[0].trim();
-          if (!sequence_index.has(chrom)) {
-            err = true;
-            error = {
-              name: "Invalid BED file", 
-              type: FileType.INVALID_BED,
-              message: "Line "  + (line+1) + ": sequence " + chrom + " not found in genome database."
-            };
-            // report error and stop scan as we don't have a chance of understanding this file
-            if (typeof me.handler.error_format == "function") {
-              me.handler.error_format(error);
-              me._signal_stop();
-              return
-            }
-          }
-          var length = Number(sequence_index.get(chrom));
-          var start = Number(tabs[1].trim());
-          var stop = Number(tabs[2].trim());
-          // The 2nd field should be a non-negative integer
-          if (isNaN(start) || (Math.floor(start) != start) || start < 0)  {
-            err = true;
-            error = {
-              name: "Invalid BED file", 
-              type: FileType.INVALID_BED,
-              message: "Line "  + (line+1) + ": field 2 (start) is " + start + ". It must be a positive integer."
-           };
-           if (typeof me.handler.error_format == "function") 
-              me.handler.error_format(error);
-            me._signal_stop();
-            return;
-          }
-          // The 3rd field thould be a positive integer
-          if (isNaN(stop) || (Math.floor(stop)  != stop) || stop <= 0) {
-            err = true;
-            error = {
-              name: "Invalid BED file", 
-              type: FileType.INVALID_BED,
-              message: "Line "  + (line+1) + ": field 3 (stop) is " + stop + ". It must be a positive integer."
-            };
-            me.handler.error_format(format.type, format.name);
-            me._signal_stop();
-            return;
-          }
-          if (start > stop) {
-            err = true;
-            error = {
-              name: "Invalid BED file", 
-              type: FileType.INVALID_BED,
-              message: "Line " + (line+1) + ": field 2 (start) is " + start + ". It must be less than field 3 (stop), " + stop + "."
-            };
-            me.handler.error_format(error);
-            me._signal_stop();
-            return;
-          }
-          if (start > length) {
-            err = true;
-            error = {
-              name: "Invalid BED file", 
-              type: FileType.INVALID_BED,
-              message: "Line " + (line+1) + ": field 2 (start) is " + start + ". It must be less than chromosome length, " + length + "."
-            };
-            me.handler.error_format(error);
-            me._signal_stop();
-            return;
-          }
-          if (stop > length) {
-            err = true;
-            error = {
-              name: "Invalid BED file", 
-              type: FileType.INVALID_BED,
-              message: "Line " + (line+1) + ": field 3 (end) is " + stop + ". It must be less than chromosome length, " + length + "."
-            };
-            me.handler.error_format(error);
-            me._signal_stop();
-            return;
-          }
-          sequence_count++;
+	sequence_count++;
       }
     }
     if (lines.length === 0 || comment_count === lines.length) {
-            err = true;
-            format = {name: "Invalid BED file", type: FileType.INVALID_BED, message: "Empty file"};
-            me.handler.error_format(format.type, format.name);
-            me._signal_stop();
-            return;
+      err = true;
+      format = {name: "Invalid BED file", type: FileType.INVALID_BED, message: "Empty file"};
+      me.handler.error_format(format.type, format.name);
+      me._signal_stop();
+      return;
     }
     if (comment_count === lines.length) {
-            err = true;
-            format = {name: "Invalid BED file", type: FileType.INVALID_BED, message: "File only contains comments"};
-            me.handler.error_format(format.type, format.name);
-            me._signal_stop();
-            return;
+      err = true;
+      format = {name: "Invalid BED file", type: FileType.INVALID_BED, message: "File only contains comments"};
+      me.handler.error_format(format.type, format.name);
+      me._signal_stop();
+      return;
     }
     me.handler.line_count = line_count;
     me.handler.comment_count = comment_count;
+    me.handler.expanded_size = expanded_size;
     me.handler.sequence_count = sequence_count;
     me._signal_stop();
+
+    // Save the expanded size and sequence count of BED files in hidden fields.
+    var size_id = prefix + "_expanded_size";
+    // Save the sequence count of BED files in a hidden field.
+    var count_id = prefix + "_sequence_count";
+    document.getElementById(size_id).value = expanded_size;
+    document.getElementById(count_id).value = sequence_count;
+    me.handler.prefix = prefix;
   };
   if (file_input) {
     reader.readAsText(file_input);
@@ -242,6 +267,7 @@ BedHandler.prototype.reset = function () {
   this.file_size = 0;
   this.line_count = 0;
   this.comment_count = 0;
+  this.expanded_size = 0;
   this.sequence_count = 0;
   // keep track of problems found
   this.error_type = 0;

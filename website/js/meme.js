@@ -38,7 +38,7 @@ function check() {
     if (sequences.source.value == "file") {
       num_sequences = sequences.file_dbh.sequence_count;
     } else if (sequences.source.value == "bedfile") {
-      num_sequences = sequences.bed_file_dbh.sequence_count;
+      num_sequences = parseFloat(document.getElementById("sequences_bedfile_sequence_count").value);
     } else if (sequences.source.value == "text") {
       num_sequences = sequences.text_dbh.sequence_count;
     }
@@ -139,7 +139,8 @@ function on_load() {
   $("meme_form").addEventListener("submit", on_form_submit, false);
   $("meme_form").addEventListener("reset", on_form_reset, false);
   window.addEventListener('pageshow', on_pageshow, false);
-  fix_reset();
+  $("sites").style.display = ($('dist').value == 'oops' ? 'none' : 'block');
+  $('discr_sequences_area').style.display = ($("classic").checked ? 'none' : 'block');
 }
 
 // add a load

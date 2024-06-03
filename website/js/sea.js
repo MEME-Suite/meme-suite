@@ -107,7 +107,8 @@ function on_load() {
   $("sea_form").addEventListener("submit", on_form_submit, false);
   $("sea_form").addEventListener("reset", on_form_reset, false);
   window.addEventListener('pageshow', on_pageshow, false);
-  fix_reset();
+  //fix_reset();
+  $('discr_sequences_area').style.display = ($('discr_on').checked ? 'block' : 'none');
 }
 
 // add a load

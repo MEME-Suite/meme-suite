@@ -1177,7 +1177,36 @@ function calculate_form_size(form) {
       if (field.tagName == "INPUT") {
         if (field.type.toUpperCase() == "FILE") {
           for (j = 0; j < field.files.length; j++) {
-            size += field.files[j].size;
+            var file = field.files[j];
+	    // Handle expanded BED file size.
+            if (/_bedfile/.test(field.name)) {
+	      var rx = /(.+)_bedfile/;
+	      var arr = rx.exec(field.name);
+	      if (arr.length > 0) {
+		var expanded_size = 0;
+		if (arr[1] == "sequences") {
+	          var id = "sequences_bedfile" + "_expanded_size";
+		  expanded_size = parseFloat(document.getElementById(id).value);
+		} else if (arr[1] == "control_sequences") {
+	          var id = "control_sequences_bedfile" + "_expanded_size";
+		  expanded_size = parseFloat(document.getElementById(id).value);
+		} else {
+		  console.log("Unknown BED file name: %s", field.name);
+		  return -1;
+		}
+		if (expanded_size == 0) {
+		  alert("Please reenter the name of the " + arr[1].replace("_", " ") + " BED file.\n");
+		  return -1;
+		}
+		size += expanded_size;
+              } else {
+		expanded_size = 0;
+		console.log("Unknown BED file type: %s", field.name);
+		return -1;
+              }
+	    } else {
+	      size += file.size;
+            }
           }
         } else {
           blob = new Blob([field.value], {type: 'text/plain'});
@@ -1195,7 +1224,6 @@ function calculate_form_size(form) {
   }
   return size;
 }
-
 
 /*
  * Checks the value of the email field as defined in component_job_details.tmpl
@@ -1218,7 +1246,11 @@ function check_job_details(skip_email_check) {
       }
     }
   }
-  form_size = calculate_form_size($("email").form) + 1024;
+  form_size = calculate_form_size($("email").form);
+  if (form_size < 0) return false;
+  form_size += 1024;
+  // Check that form has less that 80MB total size.
+  // If this value changes, change expanded_size check in bedchecker.js, too.
   if (form_size > (1024 * 1024 * 80)) {
     alert("The combined size of the form inputs (" + form_size + " bytes) exceeds 80MB and is too large to be accepted by the server.\n");
     return false;

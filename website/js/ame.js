@@ -44,7 +44,7 @@ function check() {
     if (sequences.source.value == "file") {
       num_sequences = sequences.file_dbh.sequence_count;
     } else if (sequences.source.value == "bedfile") {
-      num_sequences = sequences.bed_file_dbh.sequence_count;
+      num_sequences = parseFloat(document.getElementById("sequences_bedfile_sequence_count").value);
     } else if (sequences.source.value == "text") {
       num_sequences = sequences.text_dbh.sequence_count;
     }
@@ -54,11 +54,11 @@ function check() {
       if(!control_sequences.check(alphs)) return false;
       if (alphs == null) alphs = control_sequences.get_alphabets();
       if (control_sequences.source.value == "file") {
-	      num_control_sequences = control_sequences.file_dbh.sequence_count;
+	num_control_sequences = control_sequences.file_dbh.sequence_count;
       } else if (control_sequences.source.value == "bedfile") {
-        num_control_sequences = control_sequences.bed_file_dbh.sequence_count;
+        num_control_sequences = parseFloat(document.getElementById("control_sequences_bedfile_sequence_count").value);
       } else if (control_sequences.source.value == "text") {
-	      num_control_sequences = control_sequences.text_dbh.sequence_count;
+	num_control_sequences = control_sequences.text_dbh.sequence_count;
       }
     }
   } else if ($("generate_on").checked) {
@@ -176,8 +176,8 @@ function on_pageshow() {
 
 function on_load() {
   // add listeners for the control generation mode
-  $("generate_off").addEventListener("click", on_ch_generate, false);
   $("generate_on").addEventListener("click", on_ch_generate, false);
+  $("generate_off").addEventListener("click", on_ch_generate, false);
   $("generate_none").addEventListener("click", on_ch_generate, false);
   // add listener to the form to check the fields before submit
   $("ame_form").addEventListener("submit", on_form_submit, false);
@@ -187,6 +187,7 @@ function on_load() {
   window.addEventListener('pageshow', on_pageshow, false);
   on_ch_scoring();
   on_ch_method();
+  on_ch_generate();
 }
 
 // add a load
