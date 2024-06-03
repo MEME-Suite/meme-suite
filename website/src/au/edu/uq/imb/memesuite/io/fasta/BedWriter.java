@@ -40,13 +40,16 @@ public class BedWriter {
         String line = in.readLine();
         long lociCount = 0;
         long lociLength = 0;
-        long lineCount = 1;
+        long lineCount = 0;
         while (line != null) {
-          ++lineCount;
-          out.write(line + System.lineSeparator());
-          lociLength = checkBEDFormat(line, lineCount, fastaIndex);
-          stats.addSeq(lociLength);
-          ++lociCount;
+	  ++lineCount;
+	  lociLength = checkBEDFormat(line, lineCount, fastaIndex);
+          // Don't include Header lines as loci and don't write them out.
+          if (lociLength >= 0) {
+	    out.write(line + System.lineSeparator());
+	    stats.addSeq(lociLength);
+	    ++lociCount;
+          }
           line = in.readLine();
         }
       }
@@ -61,6 +64,15 @@ public class BedWriter {
   }
 
   private long checkBEDFormat(String line, long lineNumber, HashMap<String, Long> fastaIndex) throws BedException {
+    // Signal Header lines using length = -1.
+    int length = line.length();
+    if ((length >= 1 && line.substring(0, 1).equals("#")) ||
+      (length >= 7 && line.substring(0, 7).equals("browser")) ||
+      (length >= 5 && line.substring(0, 5).equals("track"))
+    ) {
+      System.out.println("skipping '" + line + "'");
+      return(-1);
+    }
     String[] fields = line.split("\t");
     if (fields.length < 3 || fields.length > 12) {
       String message = "BED format error at line " + lineNumber + ": found " + fields.length + 
