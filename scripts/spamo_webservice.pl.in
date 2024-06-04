@@ -40,7 +40,7 @@ my $motif_db_dir = '@MEMEDB@/motif_databases/';
 my $fasta_db_dir = '@MEMEDB@/fasta_databases/';
 my $dump_seqs_dir = 'dumpseqs';
 my $dump_seqs_tar = 'dumpseqs.tar.gz';
-my $dump_seqs_pattern = 'seqs_*.txt';
+my $dump_seqs_pattern = 'seqs_*.tsv';
 # required parameters
 my $sequences;
 my $primary;

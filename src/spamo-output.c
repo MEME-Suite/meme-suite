@@ -255,6 +255,7 @@ static void dump_sequence_matches(FILE *out, int margin, int bin,
  * Caller is responsible for freeing memory
  **************************************************************************/
 static char* make_pattern_file_name(char *prefix, char *ext, MOTIF_T* primary, SECONDARY_MOTIF_T *secondary) {
+  int i;
   const char *fmt = "%s_%s_db%d_%s.%s";
   //char dummy[1];
   char *ret;
@@ -263,6 +264,26 @@ static char* make_pattern_file_name(char *prefix, char *ext, MOTIF_T* primary, S
   len = snprintf(NULL, 0, fmt, prefix, get_motif_id(primary), secondary->db->id, get_motif_id(secondary->motif), ext);
   ret = mm_malloc(sizeof(char) * (len+1));
   snprintf(ret, (len+1), fmt, prefix, get_motif_id(primary), secondary->db->id, get_motif_id(secondary->motif), ext);
+  // Replace illegal characters with '_'.
+  for (i=0; i<len; i++) {
+    if (ret[i] >= 0 && ret[i] <= 31) {
+        ret[i] = '_';
+    } else {
+      switch(ret[i]) {
+	case '(':
+	case ')':
+	case '<':
+	case '>':
+	case '/':
+	case '\\':
+	case '|':
+	case '?':
+	case '*':
+	case ':':
+	  ret[i] = '_';
+      }
+    }
+  }
   return ret;
 }
 
