@@ -276,10 +276,13 @@
             <td>Write TSV files describing the motif matches used to make the histograms
               to output files named 
               <code>seqs_&lt;primary_motif&gt;_&lt;secondary_db&gt;_&lt;secondary_motif&gt;.tsv</code>. 
-              The rows are sorted in sequence name order, but various command-line tools can
+              The rows of the TSV files are sorted in sequence name order, but various command-line tools can
               be used to sort them on other values.
 	      The format of the files is described in detail 
 	      in the <a href="spamo-output-format.html#tsv_dumpseqs">SpaMo output formats</a> documentation.
+              <br><b>Note:</b> When creating the TSV file names, the following special characters in the motif names
+              the ASCII characters 0 to 31 and the characters <code>()<>/\|?*:</code>
+	      will be replaced with underscores. 
             </td>
             <td>No specific match information is output.</td>
           </tr>
