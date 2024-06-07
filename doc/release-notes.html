@@ -41,17 +41,72 @@
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
-            <li></li>
+	    <li>MoMO:
+              <ul> 
+	        <li>Peptide modification values may now be free text, not just weights.</li>
+	        <li>Added test of PTM file containing text in peptide modifications.</li>
+              </ul>
+            </li>
           </ul>
         </li>
         <li><b>Documentation</b>
           <ul>
+	    <li>SpaMo: Documented the special characters in motif names
+    		that get replaced with underscores when forming
+    		the TSV file names for the output of <code>-dumpseqs</code> and 
+		<code>-dumpsigs</code>.
             <li>bed-format.html: Clarify that BED files for MEME Suite must be tab-delimited.</li>
+            <li>Tomtom: Clarified how <code>-min-overlap</code> behaves if either the
+		query or target motif is shorter than the minimum: the shorter motif's
+		width is used in place of the user-specified minimum for that query.</li>
           </ul>
         </li>
         <li><b>Bug Fixes</b>
           <ul>
-	    <li></li>
+	    <li>BED file input to MEME Suite servers:
+              <ul> 
+		<li>Fixed crashing caused by BED files resulting in FASTA
+		files that were too large for the server.
+		Added checking of expanded BED file size to webservers
+    		to prevent very large resulting FASTA files.  Total
+    		form size (including expanded BED file) is still the
+    		same: <code>80MB = 1024 * 1024 * 80</code> bytes.</li>
+                <li>Fixed bug causing BED files not to be remembered
+    		after hitting the browser "back" button.</li>
+	        <li>Header lines are now allowed in BED files.</li>
+              </ul>
+            </li>
+	    <li>MoMO:
+              <ul> 
+                <li>Fixed bug when a column name contains tabs in the PTM file, and
+    		documented that this is not allowed.</li>
+    		<li>Fix Handling of <code>\r</code> in DOS formatted files.</li>
+              </ul> 
+            </li>
+	    <li>SpaMo:
+              <ul> 
+                <li>Fixed bug when motif names contain special characters
+		that caused SpaMo to crash when the <code>-dumpseqs</code> or <code>-dumpsigs</code>
+		option was specified.  The following characters are now replaced
+		with undersores in the TSV output file names:
+		            ASCII 0 to 31, and
+    		and any charcters in the list: <code>()<>/\|?*:</code>
+              </ul> 
+            </li>
+	    <li>T-Gene:
+              <ul> 
+		<li>Fixed bug that caused inaccurate calculation of correlation <i>p</i>-values and <i>q</i>-values.
+		Correlation <i>p</i>-values are now computed correctly (as described in the
+		original T-Gene paper) by permuting the order the tissue-specific histone values for each locus.
+		For up to five tissues, the (null) correlation with the expression value at the TSS
+		is computed for each of the unique "derangements" (permutations with no "fixed points") of the tissues.
+		For six or more tissues, 256 null correlation values are computed using 256 derangments.
+		All null correlation values for all links for a given histone are combined to provide the null
+		distribution for correlations for that histone.</li>
+                <li>Fixed bug that caused crashing when the number of
+		loci in the BED file was small.</li>
+              </ul> 
+            </li>
           </ul>
 	</li>
       </ul>

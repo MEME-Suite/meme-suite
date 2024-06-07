@@ -83,6 +83,7 @@ UTILITIES = \
   compute-prior-dist \
   compute-uniform-priors \
   create-priors \
+  derangement \
   dtc \
   fasta-get-markov \
   fasta-holdout-set \
@@ -147,6 +148,7 @@ libcommon_la_SOURCES = \
   clustalw-io.c \
   data-block.c \
   data-block-reader.c \
+  derangement.c \
   dp.c \
   dreme-sax.c \
   eps2png.c \
@@ -319,6 +321,10 @@ draw_mhmm_SOURCES = draw-mhmm.c read-mhmm.c
 bed2fasta_CFLAGS = -DMAIN $(AM_CFLAGS)
 bed2fasta_LDADD = libcommon.la
 bed2fasta_SOURCES = bed2fasta.c
+
+derangement_CFLAGS = -DMAIN $(AM_CFLAGS)
+derangement_LDADD = libcommon.la
+derangement_SOURCES = derangement.c
 
 fasta_holdout_set_CFLAGS = -DMAIN $(AM_CFLAGS)
 fasta_holdout_set_LDADD = libcommon.la

@@ -37,14 +37,14 @@
   'results/tgene1'
 );
 
-&test('tgene2', 'tgene P300 chr21 with empty tissues',
+&test('tgene2', 'tgene P300 chr21 with re-ordered tissues',
   'tgene', '',
   [
     '-oc', 'results/tgene2', 
     make_test_src_path('tgene/P300.2x.bed'),
     make_test_src_path('tgene/gencode.v7.transcripts.chr21.gtf'),
     '-max-link-distances', '500000,1000',
-    '-tissues', 'A549,Ag04450,Bj,Gm12878,H1hesc,Helas3,Hepg2,Hmec,Hsmm,Huvec,K562,Mcf7,Nhek,Nhlf,Sknshra',
+    '-tissues', 'Sknshra,Nhek,Mcf7,K562,Huvec,Hepg2,Helas3,H1hesc,Gm12878,Bj,A549,Ag04450',
     '-histone-root', make_test_src_path('tgene/Histone'),
     '-histones', 'H3k27ac,H3k4me3',
     '-rna-source', 'Cage',
@@ -127,7 +127,7 @@
     '-max-link-distances', '500000',
     '-no-closest-locus',
     '-desc', 'Predicted links from P300 binding sites to genes on human chromosome 21 w/o tissue panel',
-    '-verbosity', 3
+    '-verbosity', 1
   ],
   [
     {

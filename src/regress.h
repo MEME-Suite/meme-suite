@@ -44,7 +44,9 @@ double pearson_correlation(
   double *mse,                  /* mean-squared error */
   double *log_pv,               /* log of Fisher transform p-value */
   bool two_tailed,              // p-value is for two-tailed test; 1-tailed otherwise
-  bool *valid_list              // true if point i is valid; ignore point i otherwise; or NULL
+  bool *valid_list,             // true if point i is valid; ignore point i otherwise; or NULL
+  int *permute_x                // permute the values in the x array using these indices
+                                // sets mse==null
 );
 
 #endif

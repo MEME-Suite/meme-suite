@@ -6,15 +6,15 @@
     <script type="text/javascript">
       //@JSON_VAR data
       var data = {
-        "version": "5.5.4",
-        "revision": "be1989929ecae212f5524b93c506a8bd084bec30",
-        "release": "Fri Jun 16 12:19:08 2023 -0700",
+        "version": "5.5.5",
+        "revision": "18049e03f33776c99e0013a8718512c16cfb8a90",
+        "release": "Thu Sep 14 08:48:04 2023 +1000",
         "program": "T-Gene",
         "cmd": [
           "tgene", "-oc", "results/tgene4", "-max-link-distances", "500000",
           "-no-closest-locus", "-desc",
           "'Predicted links from P300 binding sites to genes on human chromosome 21 w/o tissue panel'",
-          "-verbosity", "3",
+          "-verbosity", "1",
           "/Users/t.bailey/meme_git/meme/tests/tgene/P300.2x.bed",
           "/Users/t.bailey/meme_git/meme/tests/tgene/gencode.v7.transcripts.chr21.gtf"
         ],
@@ -38,7 +38,7 @@
         },
         "job_description": "Predicted links from P300 binding sites to genes on human chromosome 21 w/o tissue panel",
         "have_tss_info": true,
-        "n_perms": 10,
+        "n_perms": 0,
         "noise_fraction": 10,
         "regulatory_links": [
           {
@@ -5530,7 +5530,7 @@
       };
     </script>
     <script type="text/javascript">
-var site_url = "https://meme-suite.org/meme";
+var site_url = "http://localhost:8080/meme_5.5.5";
 
     </script>
     <script type="text/javascript">
@@ -6497,7 +6497,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
         (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
         then the coordinates are removed from the sequence ID to create the sequence name.
       `);
@@ -6505,7 +6505,7 @@ function get_shared_doc_text(doc_type, extra, extra2) {
       return(`
         The sequence IDs in the FASTA header lines are used as the source of sequence names. 
         The sequence ID is the string following the initial '>' up to the first white space character. 
-        If the sequence ID is in an accepted <a href="fasta-coordinates-format.html">FASTA Coordinates Format</a>
+        If the sequence ID is in an accepted <a href="` + site_url + `/doc/fasta-coordinates-format.html">FASTA Coordinates Format</a>
         (e.g., UCSC or Galaxy format), and you did NOT specify the <code>` + extra + `-no-pgc</code> option, 
         then the coordinates are removed from the sequence ID to create the sequence name,
 	and the starting coordinate given in the sequence ID will be used as the 
@@ -8442,7 +8442,7 @@ table.navigation * td
       </div>
       <p>
         For further information on how to interpret these results please access
-        <a href="https://meme-suite.org/meme/doc/tgene-output-format.html">https://meme-suite.org/meme/doc/tgene-output-format.html</a>.</br>
+        <a href="http://localhost:8080/meme_5.5.5/doc/tgene-output-format.html">http://localhost:8080/meme_5.5.5/doc/tgene-output-format.html</a>.</br>
         To get a copy of the MEME software please access 
         <a href="https://meme-suite.org">https://meme-suite.org</a>. 
       </p>

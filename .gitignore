@@ -199,6 +199,7 @@ src/clustalw2phylip
 src/compute-prior-dist
 src/compute-uniform-priors
 src/create-priors
+src/derangement
 src/dir.h
 src/dreme
 src/dtc

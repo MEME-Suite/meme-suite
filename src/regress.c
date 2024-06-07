@@ -122,7 +122,9 @@ double pearson_correlation(
   double *log_pv, 		// log of Fisher transform p-value; 
 				// if NULL, just compute correlation
   bool two_tailed,		// p-value is for two-tailed test; 1-tailed otherwise
-  bool *valid_list 		// true if point i is valid; ignore point i otherwise; or NULL
+  bool *valid_list, 		// true if point i is valid; ignore point i otherwise; or NULL
+  int *permute_x		// permute the values in the x array using these indices
+				// sets mse==null
 )
 {
   int i;
@@ -130,11 +132,12 @@ double pearson_correlation(
   double sx=0, sy=0, sxy=0, sxx=0, syy=0; 
   double r=0;		// correlation
   double z=0;		// Fisher transform of r
+  if (permute_x) mse = NULL;
 
   int n_valid = 0;
   for (i=0; i<n; i++) {
     if (valid_list && !valid_list[i]) continue;
-    x_i = x[i];
+    x_i = permute_x ? x[permute_x[i]] : x[i];
     y_i = y[i];
     sx += x_i;
     sy += y_i;
