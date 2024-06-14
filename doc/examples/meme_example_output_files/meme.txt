@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.3 (Release date: Sat Jun 10 16:19:38 2023 -0700)
+MEME version 5.5.6 (Release date: Thu Sep 14 08:48:04 2023 +1000)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -46,7 +46,7 @@ COMMAND LINE SUMMARY
 This information can also be useful in the event you wish to report a
 problem with the MEME software.
 
-command: meme lex0.fna -oc meme_example_output_files -p 4 -dna -mod zoops -nmotifs 3 -revcomp 
+command: meme lex0.fna -oc meme_example_output_files -p 1 -dna -mod zoops -nmotifs 3 -revcomp 
 
 model:  mod=         zoops    nmotifs=         3    evt=           inf
 objective function:           em=       E-value of product of p-values
@@ -219,7 +219,7 @@ TACTGTATA[TA][AG][ATC]A[ATC][AC]CA[GT]
 
 
 
-Time  0.48 secs.
+Time  0.86 secs.
 
 ********************************************************************************
 
@@ -398,7 +398,7 @@ TT[GT]C[CG][TAG][CA][AG][GA][AG]G[GT][AC]T[GA][AC][AG][AG]G[AC][GAC][AT][TAC][AC
 
 
 
-Time  0.98 secs.
+Time  1.66 secs.
 
 ********************************************************************************
 
@@ -573,7 +573,7 @@ letter-probability matrix: alength= 4 w= 40 nsites= 6 E= 7.4e+000
 
 
 
-Time  1.43 secs.
+Time  2.40 secs.
 
 ********************************************************************************
 

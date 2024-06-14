@@ -14,11 +14,10 @@
     <script src="simple-shared-doc.js"></script>
     <script src="discovery_doc.js"></script>
     <script src="submit_or_download_motif.js"></script>
-    <script src="https://meme-suite.org/meme-software/js/d3.v5.min.js"></script>
-    <script src="https://meme-suite.org/meme-software/js/jspdf.min.js"></script>
-<!-- This is an alternate source of jspdf
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
--->
+<!-- If d3 or jspdf fail to download, they will be downloaded from cloudflare.com in meme_template.js 
+	the first time a download PDF or download SVG button is pressed.  -->
+    <script src="https://meme-suite.org/meme-software/js/d3.v5.min.js" async></script>
+    <script src="https://meme-suite.org/meme-software/js/jspdf.min.js" async></script>
     <script src="meme_template.js"></script>
     <script src="template.js"></script>
     <script src="citation.js"></script>

@@ -7,7 +7,7 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.5.5",
+        "version": "5.5.6",
         "release": "Thu Sep 14 08:48:04 2023 +1000",
         "stop_reason": "Stopped because requested number of motifs (3) found.",
         "cmd": [
@@ -3397,7 +3397,7 @@
             "re": 13.6,
             "llr": 2936,
             "bt": 9.42762,
-            "time": 501.816387,
+            "time": 167.379814,
             "psm": [
               [77, -445, -137, 84], [-367, -827, 200, -827], 
               [-599, -455, 200, -514], [-827, -593, 202, -599], 
@@ -5930,7 +5930,7 @@
             "re": 11.7,
             "llr": 1392,
             "bt": 9.54627,
-            "time": 847.768875,
+            "time": 303.564338,
             "psm": [
               [-63, 43, 32, -35], [94, -238, -1406, 85], 
               [-1406, -1406, 203, -1406], [197, -1406, -1406, -1406], 
@@ -7329,7 +7329,7 @@
             "re": 17.4,
             "llr": 302,
             "bt": 11.6758,
-            "time": 1106.326623,
+            "time": 431.883872,
             "psm": [
               [-1129, 198, -1129, -267], [-1129, 185, -1129, -109], 
               [64, -102, -61, 32], [-1129, 148, -102, -36], 
@@ -18669,11 +18669,10 @@ function motif_minimal_meme(motif) {
   });
 }
 </script>
-    <script src="https://meme-suite.org/meme-software/js/d3.v5.min.js"></script>
-    <script src="https://meme-suite.org/meme-software/js/jspdf.min.js"></script>
-<!-- This is an alternate source of jspdf
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
--->
+<!-- If d3 or jspdf fail to download, they will be downloaded from cloudflare.com in meme_template.js 
+	the first time a download PDF or download SVG button is pressed.  -->
+    <script src="https://meme-suite.org/meme-software/js/d3.v5.min.js" async></script>
+    <script src="https://meme-suite.org/meme-software/js/jspdf.min.js" async></script>
     <script>
 var current_program = "MEME";
 var current_alphabet = new Alphabet(data.alphabet, data.background.freqs);
@@ -19249,12 +19248,47 @@ function download_SVG_block_diagram() {
   downloadBlockDiagram(false);
 }
 
+// Helper function to create a script element for downloading javascript.
+function CreateScriptElement(src, integrity)
+{
+  const script = document.createElement('script');
+  script.setAttribute('src', src);
+  if (integrity) script.setAttribute('integrity', integrity);
+  script.setAttribute('crossorigin', 'anonymous');
+  script.setAttribute('async', '');
+  document.head.appendChild(script);
+}
+
 // Helper function to download the motif block diagram as a PDF or SVG file.
 var downloadBlockDiagram = function(
   make_pdf
 ) {
-
   // Check that the required javascript was loaded.
+  if ( (make_pdf && typeof jsPDF === 'undefined') ||
+    (!make_pdf && typeof d3 === 'undefined') ) {
+    // Try the downloading from the backup URLs for jspdf.min.js and d3.min.js.
+    if (typeof d3 === 'undefined') {
+      CreateScriptElement('https://cdnjs.cloudflare.com/ajax/libs/d3/5.16.0/d3.min.js', 'sha512-FHsFVKQ/T1KWJDGSbrUhTJyS1ph3eRrxI228ND0EGaEp6v4a/vGwPWd3Dtd/+9cI7ccofZvl/wulICEurHN1pg==');
+      console.log('Downloading backup source for d3.min.js.');
+    }
+    if (typeof jsPDF === 'undefined') {
+      CreateScriptElement('https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js', 'sha512-ToRWKKOvhBSS8EtqSflysM/S7v9bB9V0X3B1+E7xo7XZBEZCPL3VX5SFIp8zxY19r7Sz0svqQVbAOx+QcLQSAQ==');
+      console.log('Downloading backup source for jspdf.min.js.');
+    }
+    // Wait 3 seconds and then try to create the diagram.
+    setTimeout(downloadBlockDiagram2, 3000, make_pdf);
+  } else {
+    // Try to create the diagram.
+    downloadBlockDiagram2(make_pdf);
+  }
+}
+
+// Second helper function to download the motif block diagram as a PDF or SVG file.
+var downloadBlockDiagram2 = function(
+  make_pdf
+) {
+
+  // Check that necessary javascript was downloaded.
   if ( (make_pdf && typeof jsPDF === 'undefined') ||
     (!make_pdf && typeof d3 === 'undefined') ) {
     var id = make_pdf ? $("pdfButton") : $("svgButton");
