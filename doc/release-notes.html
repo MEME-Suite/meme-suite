@@ -37,28 +37,61 @@
       </ul>
 -->
 <!-- START NEWS.TXT -->
-    <hr> <b>MEME version 5.5.6 (Month Day, Year)</b>
+    <hr> <b>MEME version 5.5.6 (June 16, 2024)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
+	    <li>MEME:
+              <ul> 
+                <li>In MEME HTML output, fetch alternate javascript needed for downloading PDF or SVG 
+                images of the motif location block diagrams if the MEME Suite webserver is not accessible.</li>
+		<li>In MEME HTML output, download the PDF and SVG javascript from the MEME Suite webserver
+		in asynchronous mode so that the HTML will display quickly even if the webserver is down.</li>
+              </ul> 
+            </li>
 	    <li>MoMO:
               <ul> 
 	        <li>Peptide modification values may now be free text, not just weights.</li>
 	        <li>Added test of PTM file containing text in peptide modifications.</li>
               </ul>
             </li>
+	    <li>MAST:
+              <ul> 
+                <li>Added the warning message that a motif is being skipped if its log-odds matrix
+		cannot be scaled (e.g, is all zeros).</li>
+	        <li>Improved the error message if all motifs are skipped.</li>
+              </ul>
           </ul>
         </li>
         <li><b>Documentation</b>
           <ul>
-	    <li>SpaMo: Documented the special characters in motif names
+	    <li>MoMO:
+              <ul> 
+                <li>Fixed bug when a column name contains tabs in the PTM file, and
+    		documented that this is not allowed.</li>
+    		<li>Fix Handling of <code>\r</code> in DOS formatted files.</li>
+              </ul> 
+            </li>
+	    <li>SpaMo: 
+	      <ul>
+		<li>Documented the special characters in motif names
     		that get replaced with underscores when forming
     		the TSV file names for the output of <code>-dumpseqs</code> and 
-		<code>-dumpsigs</code>.
-            <li>bed-format.html: Clarify that BED files for MEME Suite must be tab-delimited.</li>
-            <li>Tomtom: Clarified how <code>-min-overlap</code> behaves if either the
+		<code>-dumpsigs</code>.</li>
+              </ul>
+	    </li>
+            <li>Tomtom:
+	      <ul>
+		<li>Clarified how <code>-min-overlap</code> behaves if either the
 		query or target motif is shorter than the minimum: the shorter motif's
 		width is used in place of the user-specified minimum for that query.</li>
+	      </ul>
+	    </li>
+            <li>bed-format.html:
+	      <ul>
+		<li>Clarified that BED files for MEME Suite must be tab-delimited.</li>
+	      </ul>
+	    </li>
           </ul>
         </li>
         <li><b>Bug Fixes</b>
@@ -75,6 +108,13 @@
     		after hitting the browser "back" button.</li>
 	        <li>Header lines are now allowed in BED files.</li>
               </ul>
+            </li>
+	    <li>MEME:
+              <ul> 
+                <li>Fixed bug when the input sequences contain nothing but "N" or "X" 
+		characters.  The motif letter frequencies were being set to 0.  Now they
+		are set to <code>1/alen</code>, where <code>alen</code> is the length of the alphabet.</li>
+              </ul> 
             </li>
 	    <li>MoMO:
               <ul> 
@@ -93,6 +133,12 @@
     		and any charcters in the list: <code>()<>/\|?*:</code>
               </ul> 
             </li>
+	    <li>Tomtom:
+              <ul> 
+		<li>Fixed coding oversight thereby reducing memory usage by 50% when using <code>-incomplete-scores</code>
+		option.
+              </ul>
+            </li>
 	    <li>T-Gene:
               <ul> 
 		<li>Fixed bug that caused inaccurate calculation of correlation <i>p</i>-values and <i>q</i>-values.
@@ -102,7 +148,7 @@
 		is computed for each of the unique "derangements" (permutations with no "fixed points") of the tissues.
 		For six or more tissues, 256 null correlation values are computed using 256 derangments.
 		All null correlation values for all links for a given histone are combined to provide the null
-		distribution for correlations for that histone.</li>
+		distribution for correlations for that histone. </li>
                 <li>Fixed bug that caused crashing when the number of
 		loci in the BED file was small.</li>
               </ul> 
