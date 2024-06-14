@@ -210,7 +210,7 @@
               <th colspan="4">Scoring</th>
             </tr>
             <tr>
-              <td class="popt">--norc</td><td>&nbsp;</td>
+              <td class="popt">-norc</td><td>&nbsp;</td>
               <td>Do not score the reverse complements of target motifs.</td>
               <td>Given and reverse complement target motifs are scored if the alphabet is complementable.</td>
             </tr>
@@ -336,6 +336,24 @@
             <script>wropt("all-version");</script>
           </tbody>
         </table>
+      </div>
+      <h3>Tomtom algorithm overview</h3>
+      <div class="indent">
+        <h4>Running Time</h4>
+          <div class="indent">
+	  <p>
+	  The running time of Tomtom is <b>cubic</b> in the width of the query motif. 
+	  That is, if <code>W</code> is the width of the query motif, the running
+	  time of Tomtom is proportional to <code>W x W x W</code>. This means
+	  that Tomtom using wide query motifs can take an inordinate amount of time to return results.
+	  </p>
+	  <p>
+	  For example, if Tomtom requires 0.22 seconds to scan a target motif database with
+	  a query motif of width 10, it will take 27 seconds using a query motif of width 50.
+	  Tomtom would require more than 200 seconds to process a motif query of width
+          in this example.
+	  </p>
+        </div>
       </div>
 
     </div>
