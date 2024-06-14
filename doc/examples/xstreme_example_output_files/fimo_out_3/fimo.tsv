@@ -210,6 +210,6 @@ motif_id	motif_alt_id	sequence_name	start	stop	strand	score	p-value	q-value	matc
 5-AGATAAGG	STREME-5	3	183344743	183344750	-	10.2805	9.51e-05	0.176	AAATAAGC
 5-AGATAAGG	STREME-5	2	239148512	239148519	-	10.2805	9.51e-05	0.176	AAATAAGC
 
-# FIMO (Find Individual Motif Occurrences): Version 5.5.5 compiled on Nov 28 2023 at 18:23:13
+# FIMO (Find Individual Motif Occurrences): Version 5.5.6 compiled on Jun 13 2024 at 14:41:25
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html#tsv_results.
 # fimo --verbosity 1 --oc xstreme_example_output_files/fimo_out_3 --bgfile xstreme_example_output_files/background --motif 5-AGATAAGG xstreme_example_output_files/streme_out/streme.xml nrmix.nseqs.100.100bp.seed.1.fa

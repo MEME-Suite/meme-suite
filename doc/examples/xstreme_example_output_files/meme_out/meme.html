@@ -7,14 +7,14 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.5.5",
+        "version": "5.5.6",
         "release": "Thu Sep 14 08:48:04 2023 +1000",
         "stop_reason": "Stopped because the next motif E-value > 5.00e-02.",
         "cmd": [
           "meme", "-oc", "xstreme_example_output_files/meme_out", "-mod",
           "zoops", "-minw", "6", "-maxw", "15", "-bfile",
           "xstreme_example_output_files/background", "-markov_order", "2",
-          "-seed", "0", "-dna", "-revcomp", "-evt", "0.05", "-p", "4",
+          "-seed", "0", "-dna", "-revcomp", "-evt", "0.05", "-p", "1",
           "-nostatus", "nrmix.nseqs.100.100bp.seed.1.fa"
         ],
         "options": {
@@ -147,7 +147,7 @@
             "re": 15.6,
             "llr": 1662,
             "bt": 11.6444,
-            "time": 143.546687,
+            "time": 248.498912,
             "psm": [
               [-509, -78, -1391, 191], [-92, -1391, -103, 175], 
               [23, -542, -1391, 173], [-119, -142, -67, 149], 
@@ -187,7 +187,7 @@
             "re": 14.7,
             "llr": 2135,
             "bt": 12.0454,
-            "time": 262.431561,
+            "time": 477.878430,
             "psm": [
               [-2, -17, 38, -37], [152, -217, 11, -1436], 
               [-1436, -1436, -1436, 217], [-1436, -1436, 183, -396], 
@@ -219,7 +219,7 @@
             "re": 12.9,
             "llr": 2905,
             "bt": 11.2494,
-            "time": 415.362759,
+            "time": 695.430460,
             "psm": [
               [-178, 3, 86, -61], [-208, 140, -1498, -6], 
               [-1498, 152, -217, -68], [-192, 175, -1498, -616], 
@@ -253,7 +253,7 @@
             "re": 15.0,
             "llr": 2219,
             "bt": 11.366,
-            "time": 579.198950,
+            "time": 926.289210,
             "psm": [
               [-187, 167, -1439, -211], [-1439, 184, -1439, -557], 
               [159, -489, -73, -53], [-1439, 113, 50, -1439], 
@@ -293,7 +293,7 @@
             "re": 14.4,
             "llr": 1069,
             "bt": 12.4946,
-            "time": 750.844938,
+            "time": 1182.693817,
             "psm": [
               [-1339, 182, -389, -1339], [-1339, -1339, -1339, 217], 
               [-1339, -1339, -1339, 217], [217, -1339, -1339, -1339], 
@@ -321,7 +321,7 @@
             "re": 22.7,
             "llr": 363,
             "bt": 14.4989,
-            "time": 937.671554,
+            "time": 1624.638734,
             "psm": [
               [-3, -267, 141, -1117], [204, -168, -1117, -1117], 
               [-235, 178, -1117, -1117], [-1117, -68, -1117, 190], 
@@ -361,7 +361,7 @@
             "re": 26.3,
             "llr": 273,
             "bt": 14.2297,
-            "time": 1058.978105,
+            "time": 2060.125806,
             "psm": [
               [-1055, -1055, -206, 207], [-1055, -1055, 185, -1055], 
               [-1055, 185, -1055, -1055], [196, -1055, -206, -173], 
@@ -401,7 +401,7 @@
             "re": 14.9,
             "llr": 777,
             "bt": 12.7308,
-            "time": 1173.799247,
+            "time": 2409.695923,
             "psm": [
               [164, -138, -58, -405], [162, -92, -180, -125], 
               [140, -138, -206, 11], [-1287, 111, 26, -173], 
@@ -435,7 +435,7 @@
             "re": 15.3,
             "llr": 1093,
             "bt": 11.9979,
-            "time": 1287.570459,
+            "time": 2622.986519,
             "psm": [
               [-6, -1333, 145, -293], [-1333, 185, -1333, -1333], 
               [-1333, -1333, 185, -1333], [-1333, 164, -103, -1333], 
@@ -469,7 +469,7 @@
             "re": 21.8,
             "llr": 302,
             "bt": 13.3919,
-            "time": 1387.768803,
+            "time": 2781.491260,
             "psm": [
               [155, -1097, 33, -1097], [-1097, -1097, 185, -1097], 
               [-1097, 152, -48, -1097], [-1097, -1097, -1097, 217], 
@@ -6181,11 +6181,10 @@ function motif_minimal_meme(motif) {
   });
 }
 </script>
-    <script src="https://meme-suite.org/meme-software/js/d3.v5.min.js"></script>
-    <script src="https://meme-suite.org/meme-software/js/jspdf.min.js"></script>
-<!-- This is an alternate source of jspdf
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
--->
+<!-- If d3 or jspdf fail to download, they will be downloaded from cloudflare.com in meme_template.js 
+	the first time a download PDF or download SVG button is pressed.  -->
+    <script src="https://meme-suite.org/meme-software/js/d3.v5.min.js" async></script>
+    <script src="https://meme-suite.org/meme-software/js/jspdf.min.js" async></script>
     <script>
 var current_program = "MEME";
 var current_alphabet = new Alphabet(data.alphabet, data.background.freqs);
@@ -6761,12 +6760,47 @@ function download_SVG_block_diagram() {
   downloadBlockDiagram(false);
 }
 
+// Helper function to create a script element for downloading javascript.
+function CreateScriptElement(src, integrity)
+{
+  const script = document.createElement('script');
+  script.setAttribute('src', src);
+  if (integrity) script.setAttribute('integrity', integrity);
+  script.setAttribute('crossorigin', 'anonymous');
+  script.setAttribute('async', '');
+  document.head.appendChild(script);
+}
+
 // Helper function to download the motif block diagram as a PDF or SVG file.
 var downloadBlockDiagram = function(
   make_pdf
 ) {
-
   // Check that the required javascript was loaded.
+  if ( (make_pdf && typeof jsPDF === 'undefined') ||
+    (!make_pdf && typeof d3 === 'undefined') ) {
+    // Try the downloading from the backup URLs for jspdf.min.js and d3.min.js.
+    if (typeof d3 === 'undefined') {
+      CreateScriptElement('https://cdnjs.cloudflare.com/ajax/libs/d3/5.16.0/d3.min.js', 'sha512-FHsFVKQ/T1KWJDGSbrUhTJyS1ph3eRrxI228ND0EGaEp6v4a/vGwPWd3Dtd/+9cI7ccofZvl/wulICEurHN1pg==');
+      console.log('Downloading backup source for d3.min.js.');
+    }
+    if (typeof jsPDF === 'undefined') {
+      CreateScriptElement('https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js', 'sha512-ToRWKKOvhBSS8EtqSflysM/S7v9bB9V0X3B1+E7xo7XZBEZCPL3VX5SFIp8zxY19r7Sz0svqQVbAOx+QcLQSAQ==');
+      console.log('Downloading backup source for jspdf.min.js.');
+    }
+    // Wait 3 seconds and then try to create the diagram.
+    setTimeout(downloadBlockDiagram2, 3000, make_pdf);
+  } else {
+    // Try to create the diagram.
+    downloadBlockDiagram2(make_pdf);
+  }
+}
+
+// Second helper function to download the motif block diagram as a PDF or SVG file.
+var downloadBlockDiagram2 = function(
+  make_pdf
+) {
+
+  // Check that necessary javascript was downloaded.
   if ( (make_pdf && typeof jsPDF === 'undefined') ||
     (!make_pdf && typeof d3 === 'undefined') ) {
     var id = make_pdf ? $("pdfButton") : $("svgButton");
