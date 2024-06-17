@@ -704,6 +704,7 @@ EXTRA_DIST = \
   prior-dist.h \
   data-block.h \
   data-block-reader.h \
+  derangement.h \
   prealigned-io.h \
   prior-reader-from-psp.h \
   prior-reader-from-wig.h \

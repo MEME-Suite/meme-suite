@@ -133,6 +133,13 @@
     		and any charcters in the list: <code>()<>/\|?*:</code>
               </ul> 
             </li>
+	    <li>STREME:
+              <ul> 
+                <li>Fixed bug when the input sequences contain nothing but "N" or "X" 
+		characters.  The sequence_db frequencies in the XML file were being set to -NAN.  Now they
+		are set to <code>1/alen</code>, where <code>alen</code> is the length of the alphabet.</li>
+              </ul> 
+            </li>
 	    <li>Tomtom:
               <ul> 
 		<li>Fixed coding oversight thereby reducing memory usage by 50% when using <code>-incomplete-scores</code>

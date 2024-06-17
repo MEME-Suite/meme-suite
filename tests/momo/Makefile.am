@@ -75,6 +75,11 @@ DATAFILES = \
 	small-tide-mod-phospho.txt \
 	small-tide-mod.txt \
 	small-yeast-prealigned-no-unknowns.txt \
-	small-yeast.fasta 
+	small-yeast.fasta \
+        text-in-weights.html \
+        text-in-weights.ptm.txt \
+        text-in-weights.tsv \
+        text-in-weights.txt \
+	tiny_mouse.fasta
 
 EXTRA_DIST = $(DATAFILES)

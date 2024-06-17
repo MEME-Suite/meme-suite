@@ -329,7 +329,10 @@ sub parse_file_part {
   eval {
     # read until the state contains some data to compare
     while (scalar(@{$state->{events}}) == 0 && !$state->{error}) {
-      my $count = read($fh, $buffer, 100);
+      # When the buffer length is 100, an mcast and an ama test fail on Docker (meme 5.5.6).
+      # I suspect there is a bug somewhere in this module.
+      #my $count = read($fh, $buffer, 100);
+      my $count = read($fh, $buffer, 101);
       die("Error reading file") unless defined($count);
       if ($count == 0) {
         $state->{finished} = 1;
