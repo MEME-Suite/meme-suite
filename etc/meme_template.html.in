@@ -55,7 +55,7 @@
       <p>The statistical significance of the motif. MEME usually finds the most
       statistically significant (low E-value) motifs first. It is unusual to
       consider a motif with an E-value larger than 0.05 significant so, as an
-      additional indicator, MEME displays these partially transparent.</p> 
+      additional indicator, MEME displays these greyed out.</p> 
       <p>The E-value of a motif is based on its log likelihood ratio, width,
       sites, the background letter frequencies (given in the command line
       summary), and the size of the training set.</p>
@@ -173,7 +173,7 @@
       any additional sites detected using a motif scanning
       algorithm.</p>
       <p>These MEME sites are shown in solid color and 
-      additional scanned sites are shown in transparent color.
+      additional scanned sites are shown greyed out.
       Hovering the cursor over a site will reveal details about the site.
       Only sequences containing a predicted or scanned motif site are shown.</p>
       <p>The scanned sites are predicted using a

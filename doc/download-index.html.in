@@ -116,7 +116,7 @@
      and some of the genome sequence databases used on the MEME Suite website.
   </p>
   <ul>
-    <li><a href="Databases/motifs/motif_databases.12.23.tgz">Motif Databases</a> (updated 20 Mar 2022)</li>
+    <li><a href="Databases/motifs/motif_databases.12.24.tgz">Motif Databases</a> (updated 13 Jan 2024)</li>
     <li><a href="Databases/gomo/gomo_databases.3.2.tgz">GOMo Databases</a> (updated 17 Feb 2015)</li>
     <li><a href="Databases/tgene/tgene_databases.1.0.tgz">T-Gene Databases</a> (updated 12 Oct 2019)</li>
     <li id="seq_dbs"><button onclick="change_display('div_seq_dbs')">Show/Hide <b>Sequence Databases</b></button> (updated 15 Oct 2022)
@@ -165,6 +165,34 @@
       <th class="left">Patches</th>
     </tr>
     <tr class="highlight">
+      <td>5.5.6</td><td>June 20, 2024</td><td></td>
+      <td></td>
+      <td><a href="5.5.6/meme-5.5.6.tar.gz">meme-5.5.6.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>5.5.5</td><td>December 07, 2023</td><td></td>
+      <td></td>
+      <td><a href="5.5.5/meme-5.5.5.tar.gz">meme-5.5.5.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>5.5.4</td><td>August 28, 2023</td><td></td>
+      <td></td>
+      <td><a href="5.5.4/meme-5.5.4.tar.gz">meme-5.5.4.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <td>5.5.3</td><td>June 15, 2023</td><td></td>
+      <td></td>
+      <td><a href="5.5.3/meme-5.5.3.tar.gz">meme-5.5.3.tar.gz</a></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
       <td>5.5.2</td><td>April 9, 2023</td><td></td>
       <td></td>
       <td><a href="5.5.2/meme-5.5.2.tar.gz">meme-5.5.2.tar.gz</a></td>
@@ -755,5 +783,12 @@
       change_display('div_seq_dbs');
     }
   </script>
+  <br>
+  <br>
+  <h2>DEME Releases</h2>
+  <p>
+  The DEME software releases (executables only) are available
+  <a href="https://meme-suite.org/meme/meme-software/deme-releases">here.</a>
+  </p>
 </body>
 </html>
