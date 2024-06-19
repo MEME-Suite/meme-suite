@@ -3397,7 +3397,7 @@
             "re": 13.6,
             "llr": 2936,
             "bt": 9.42762,
-            "time": 167.379814,
+            "time": 177.383753,
             "psm": [
               [77, -445, -137, 84], [-367, -827, 200, -827], 
               [-599, -455, 200, -514], [-827, -593, 202, -599], 
@@ -5930,7 +5930,7 @@
             "re": 11.7,
             "llr": 1392,
             "bt": 9.54627,
-            "time": 303.564338,
+            "time": 311.519240,
             "psm": [
               [-63, 43, 32, -35], [94, -238, -1406, 85], 
               [-1406, -1406, 203, -1406], [197, -1406, -1406, -1406], 
@@ -7329,7 +7329,7 @@
             "re": 17.4,
             "llr": 302,
             "bt": 11.6758,
-            "time": 431.883872,
+            "time": 442.640464,
             "psm": [
               [-1129, 198, -1129, -267], [-1129, 185, -1129, -109], 
               [64, -102, -61, 32], [-1129, 148, -102, -36], 
@@ -18669,10 +18669,6 @@ function motif_minimal_meme(motif) {
   });
 }
 </script>
-<!-- If d3 or jspdf fail to download, they will be downloaded from cloudflare.com in meme_template.js 
-	the first time a download PDF or download SVG button is pressed.  -->
-    <script src="https://meme-suite.org/meme-software/js/d3.v5.min.js" async></script>
-    <script src="https://meme-suite.org/meme-software/js/jspdf.min.js" async></script>
     <script>
 var current_program = "MEME";
 var current_alphabet = new Alphabet(data.alphabet, data.background.freqs);
@@ -19242,17 +19238,18 @@ var MeasureText = function(font, text) {
 
 // Functions to download the motif block diagram as a PDF or SVG file.
 function download_PDF_block_diagram() {
-  downloadBlockDiagram(true);
+  downloadBlockDiagram(true, 'bitbucket');
 }
 function download_SVG_block_diagram() {
-  downloadBlockDiagram(false);
+  downloadBlockDiagram(false, 'bitbucket');
 }
 
 // Helper function to create a script element for downloading javascript.
-function CreateScriptElement(src, integrity)
+function createScriptElement(url, file, integrity)
 {
+  console.log('Downloading ' + file + ' from ' + url + '.');
   const script = document.createElement('script');
-  script.setAttribute('src', src);
+  script.setAttribute('src', url + '/' + file);
   if (integrity) script.setAttribute('integrity', integrity);
   script.setAttribute('crossorigin', 'anonymous');
   script.setAttribute('async', '');
@@ -19261,33 +19258,47 @@ function CreateScriptElement(src, integrity)
 
 // Helper function to download the motif block diagram as a PDF or SVG file.
 var downloadBlockDiagram = function(
-  make_pdf
+  make_pdf,
+  next_source
 ) {
-  // Check that the required javascript was loaded.
+  var script_file, integrity_key;
+  // Check if necessary javascript has been loaded.
   if ( (make_pdf && typeof jsPDF === 'undefined') ||
     (!make_pdf && typeof d3 === 'undefined') ) {
-    // Try the downloading from the backup URLs for jspdf.min.js and d3.min.js.
-    if (typeof d3 === 'undefined') {
-      CreateScriptElement('https://cdnjs.cloudflare.com/ajax/libs/d3/5.16.0/d3.min.js', 'sha512-FHsFVKQ/T1KWJDGSbrUhTJyS1ph3eRrxI228ND0EGaEp6v4a/vGwPWd3Dtd/+9cI7ccofZvl/wulICEurHN1pg==');
-      console.log('Downloading backup source for d3.min.js.');
+    if (next_source === 'bitbucket') {
+      if (make_pdf) {
+        script_file = 'jspdf.min.js';
+      } else {
+        script_file = 'd3.v5.min.js';
+      }
+      createScriptElement('https://memesuite.bitbucket.io/javascript', script_file);
+      // Wait 3 seconds and then try to create the diagram.
+      setTimeout(downloadBlockDiagram, 3000, make_pdf, 'cloudflare');
+    } else if (next_source === 'cloudflare') {
+      if (make_pdf) {
+        script_file = 'jspdf/1.5.3/jspdf.min.js';
+        integrity_key = 'sha512-ToRWKKOvhBSS8EtqSflysM/S7v9bB9V0X3B1+E7xo7XZBEZCPL3VX5SFIp8zxY19r7Sz0svqQVbAOx+QcLQSAQ=='
+      } else {
+        script_file = 'd3/5.16.0/d3.min.js';
+        integrity_key = 'sha512-FHsFVKQ/T1KWJDGSbrUhTJyS1ph3eRrxI228ND0EGaEp6v4a/vGwPWd3Dtd/+9cI7ccofZvl/wulICEurHN1pg==';
+      }
+      createScriptElement('https://cdnjs.cloudflare.com/ajax/libs', script_file, integrity_key);
+      // Wait 3 seconds and then try to create the diagram.
+      setTimeout(downloadBlockDiagram, 3000, make_pdf, 'none');
+    } else {
+      // No more sources for javascript.  Call so error message will be shown.
+      downloadBlockDiagramMain(make_pdf);
     }
-    if (typeof jsPDF === 'undefined') {
-      CreateScriptElement('https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.min.js', 'sha512-ToRWKKOvhBSS8EtqSflysM/S7v9bB9V0X3B1+E7xo7XZBEZCPL3VX5SFIp8zxY19r7Sz0svqQVbAOx+QcLQSAQ==');
-      console.log('Downloading backup source for jspdf.min.js.');
-    }
-    // Wait 3 seconds and then try to create the diagram.
-    setTimeout(downloadBlockDiagram2, 3000, make_pdf);
   } else {
-    // Try to create the diagram.
-    downloadBlockDiagram2(make_pdf);
+    // Create the diagram.
+    downloadBlockDiagramMain(make_pdf);
   }
 }
 
-// Second helper function to download the motif block diagram as a PDF or SVG file.
-var downloadBlockDiagram2 = function(
+// Main function to download the motif block diagram as a PDF or SVG file.
+var downloadBlockDiagramMain= function(
   make_pdf
 ) {
-
   // Check that necessary javascript was downloaded.
   if ( (make_pdf && typeof jsPDF === 'undefined') ||
     (!make_pdf && typeof d3 === 'undefined') ) {
@@ -21900,7 +21911,7 @@ td.on span.substring_on, td.off span.substring_off {
       <p>The statistical significance of the motif. MEME usually finds the most
       statistically significant (low E-value) motifs first. It is unusual to
       consider a motif with an E-value larger than 0.05 significant so, as an
-      additional indicator, MEME displays these partially transparent.</p> 
+      additional indicator, MEME displays these greyed out.</p> 
       <p>The E-value of a motif is based on its log likelihood ratio, width,
       sites, the background letter frequencies (given in the command line
       summary), and the size of the training set.</p>
@@ -22018,7 +22029,7 @@ td.on span.substring_on, td.off span.substring_off {
       any additional sites detected using a motif scanning
       algorithm.</p>
       <p>These MEME sites are shown in solid color and 
-      additional scanned sites are shown in transparent color.
+      additional scanned sites are shown greyed out.
       Hovering the cursor over a site will reveal details about the site.
       Only sequences containing a predicted or scanned motif site are shown.</p>
       <p>The scanned sites are predicted using a
