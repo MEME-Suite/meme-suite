@@ -1,7 +1,7 @@
 ********************************************************************************
 MEME - Motif discovery tool
 ********************************************************************************
-MEME version 5.5.5 (Release date: Thu Sep 14 08:48:04 2023 +1000)
+MEME version 5.5.6 (Release date: Wed Jun 19 13:59:04 2024 -0700)
 
 For further information on how to interpret these results please access https://meme-suite.org/meme.
 To get a copy of the MEME Suite software please access https://meme-suite.org.
@@ -294,7 +294,7 @@ KV[AV][LI][VI]TG[AG][ASG]SG[IL]G[KR]A[IT][AV]KX[LF]A
 
 
 
-Time  0.72 secs.
+Time  1.04 secs.
 
 ********************************************************************************
 
@@ -511,7 +511,7 @@ YSASK[AF][AG][VL]XG[LF][TS][RE][SA][LM][AR]L[ED]LAP
 
 
 
-Time  1.40 secs.
+Time  1.91 secs.
 
 ********************************************************************************
 

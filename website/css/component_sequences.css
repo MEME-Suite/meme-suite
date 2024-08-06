@@ -1,3 +1,6 @@
+div.alphabet_input span.custom_alphabet {
+  display: inline-block;
+}
 
 div.sequence_input:not(.text) div.sequence_text,
 div.sequence_input:not(.file) span.sequence_file,
@@ -232,6 +235,7 @@ div.sequence_input.dna div.alphainc.dna, div.sequence_input.protein div.alphainc
 div.sequence_input.dna div.alphainc.dna > div.mark, div.sequence_input.protein div.alphainc.protein > div.mark {
   opacity: 0.5;
 }
+
 /* the little indicator that shows the alphabet name */
 div.alph_info {
   position: relative;

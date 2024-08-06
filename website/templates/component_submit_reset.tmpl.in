@@ -27,12 +27,54 @@
           <p class="submit_limit_note">Note: if the combined form inputs exceed 80MB the job will be rejected.</p>
           <!-- Search and clear buttons -->
           <div class="submit_buttons">
-            <input id="submit_btn" type="submit" name="search" value="${submit_title}" data-wait="${submit_wait}" data-count="${quota_count}" data-duration="${quota_duration}">
+            <div style="display:none">
+              <input id="submit_btn" type="submit" name="search" value="${submit_title}" data-wait="${submit_wait}" data-count="${quota_count}" data-duration="${quota_duration}">
+            </div>
+            <input id="pseudo_submit_btn" type="button" onclick="check_queue_and_submit()" name="pseudo search" value="${submit_title}"> 
             &nbsp;&nbsp;&nbsp;
             <input type="reset" value="${reset_title}" >
           </div>
           <script>
+	    //
+	    // Submit the form if the queue is not full.
+	    //
             //
+	    async function check_queue_and_submit() {
+	      "use strict";
+	      // Check if the job queue is CLOSED if this is a production server and
+	      // we are not submitting to the short queue..
+              var instant_run = document.getElementById('instant_run');
+	      var short_queue = instant_run != null && instant_run.checked;
+	      if ( ! short_queue && ("@SITE_URL@" == "@SOURCE_URL@/meme" || "@SITE_URL@" == "@SOURCE_URL@") ) {
+		var url = "@SITE_URL@/../meme-software/job-queue.json";	
+	        try {
+		  const res = await fetch(url, {cache: "no-store"});
+                  if (res.status < 200 || res.status > 299) throw res.status;
+                  try {
+		    const data = await res.json();
+		    if (data.queue_status == "CLOSED") {
+		      alert("The job queue is currently CLOSED.  The queue will reopen when there are " + data.min_pending
+			+ " jobs or fewer waiting to run.  The number of waiting jobs is shown at the top of the menu on the left.");
+                      return;
+		    }
+                  } catch(err) {
+                    throw err;
+                  }
+                } catch(err) {
+                  // Error reading job-queue.json file. Allow job to run anyway.
+		  console.log('Unable to read "' + url + '".  Error is: "' + err + '".' +
+		    ' On production servers, file "job-queue.json" should contain text like: ' +
+                    ' {"running":"14", "pending":"50", "min_pending":"50", "max_pending":"100", "queue_status":"OPEN"}'
+                  );
+                }
+	      }
+	      // Check the form and submit for real.
+	      if (check()) {
+	        var form_id = document.getElementsByTagName('form')[0].id;
+		document.getElementById(form_id).requestSubmit(submit_btn);
+	      }
+            } // check_queue_status
+
             // delayText
             // Write out a delay (measured in seconds) as a time made up of
             // days, hours, minutes and seconds.

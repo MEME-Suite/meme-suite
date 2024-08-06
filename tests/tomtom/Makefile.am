@@ -12,7 +12,6 @@
 
 # These files should be included with the distribution.
 DATAFILES = \
-	dpinteract.meme \
 	tomtom.complete.out.allr.html \
 	tomtom.complete.out.allr.tsv \
 	tomtom.complete.out.blic1.html \
@@ -37,12 +36,10 @@ DATAFILES = \
 	tomtom.out.blic5.tsv \
 	tomtom.out.ed.html \
 	tomtom.out.ed.tsv \
-	tomtom.out.fish.tsv \
 	tomtom.out.kullback.html \
 	tomtom.out.kullback.tsv \
 	tomtom.out.pearson.html \
 	tomtom.out.pearson.tsv \
-	tomtom.out.rms.tsv \
 	tomtom.out.sandelin.html \
 	tomtom.out.sandelin.tsv
 EXTRA_DIST = $(DATAFILES)

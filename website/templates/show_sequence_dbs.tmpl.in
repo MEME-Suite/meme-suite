@@ -34,9 +34,14 @@
       <div class="subcontent" id="all_categories">
         <p><b>Let us know if the database or database version you are looking for is not here and we will try to
 	  to add it. Contact us at: <a href="mailto:${help_email}"><!--{help_email_enc}-->@DEV_CONTACT@<!--{/help_email_enc}--></a></b></p>
-        <input type="checkbox" value="1" id="filter_priors">
-        <label for="filter_priors">Show only sequence databases with tissue/cell-specific information available.</label>
-        <p>Click a category to show its available databases. Within a category click a database to see details.</p>
+        <!-- NOT CURRENTLY USED, so hide -->
+        <div style="display:none">
+	  <input type="checkbox" value="1" id="filter_priors">
+	  <label for="filter_priors">Show only sequence databases with tissue/cell-specific information available.</label>
+        </div>
+
+        <p><b>Click a category to show its available databases. Within a category click a database to see details.</b></p>
+
         <!--{category}-->
         <div class="category XXXXno_priorsXXXX" data-id="XXXXidXXXX">
           <div class="btn" tabindex="0">

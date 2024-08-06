@@ -1,4 +1,4 @@
-<STREME version="5.5.5" release="Thu Sep 14 08:48:04 2023 +1000">
+<STREME version="5.5.6" release="Wed Jun 19 13:59:04 2024 -0700">
   <model>
     <command_line>streme -p common/farntrans5.s -oc results/streme5 -objfun de -order 1 -nmotifs 2 -protein -maxw 25 -hofract 0.2 -verbosity 1 </command_line>
     <train_positives count="5" positions="1900" maxlen="437" file="common/farntrans5.s"/>
@@ -125,5 +125,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.21"/>
+  <run_time cpu="0.23"/>
 </STREME>

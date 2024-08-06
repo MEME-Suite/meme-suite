@@ -4,8 +4,10 @@
     <meta charset="utf-8">
     <title>Loci Input Template</title>
     <link href="../doc/css/style.css" rel="stylesheet" type="text/css">
+    <link href="../css/component_loci.css" rel="stylesheet" type="text/css">
     <script src="../doc/js/utilities.js"></script>
     <script src="../js/site.js"></script>
+    <script src="../js/locichecker.js"></script>
     <script src="../js/component_loci.js"></script>
   </head>
   <body>
@@ -31,17 +33,20 @@
       <div class="help" data-topic="pop_${prefix}"></div></h4>
       <div class="loci_input" id="${prefix}">
         <span class="loci_file">
+	  <span class="background"></span>
+	  <span class="indicator"></span>
           <input type="file" class="meme" name="${prefix}_file"/>
           <div class="popup"></div>
         </span>
-	   <script>
+	<script>
 	  (function() {
 	    "use strict";
+            var options = XXXXoptionsXXXX; // Filled in by ComponentLoci.java
 	    var element = document.getElementById("${prefix}");
-	    var controler = new LociInput(element);
+	    var controler = new LociInput(element, options);
 	    XXXXregister_componentXXXX("${prefix}", element, controler);
 	  })();
-    </script>
+        </script>
       </div>
     </div>
     <!--{/component}-->

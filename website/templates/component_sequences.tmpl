@@ -13,26 +13,6 @@
     <script src="../js/bedchecker.js"></script>
     <script src="../js/component_sequences.js"></script>
     <script>
-      var XXXXoptionsXXXX = {
-        "file_max": (1<<20) * 20, // 20 MB
-        "alph_type": "ANY_ALPHABET",
-        "short": false,
-        "weights": true,
-        "mask": true,
-        "ambigs": true,
-        "gaps": false,
-        "uppercase": false,
-        "max_name_len": 50,
-        "max_desc_len": 500,
-        "min_seq_len": 8,
-        "max_seq_len": null,
-        "max_seq_count": 1000,
-        "max_seq_total": 60000 
-      };
-
-      var XXXXoptions2XXXX = {
-        "alph_type": "ANY_ALPHABET"
-      };
 
       var alphabet_input = null;
       var sequence_input = null;
@@ -128,7 +108,7 @@
         has been created by the MEME Suite <a href="../doc/create-priors.html">create-priors</a>
         utility.  You can see a description of the sequence databases
 	for which we provide tissue/cell-specific priors 
-        <a href="../doc/FIXME.html">here</a>.</p>
+        <a href="../doc/FixMe.html">here</a>.</p>
       <p><b>Note that you cannot upload or type in your own sequences
       when tissue/cell-specific scanning is selected.</b></p>
       <div class="pop_close">[ <a href="javascript:help_popup()">close</a> ]</div>
@@ -147,7 +127,7 @@
         <label for="${prefix2}_custom_on">Custom</label>
         <span class="custom_alphabet fasta_debug">
           <span class="background"></span>
-          <span class="indicator" style="width: 100%"></span>
+          <span class="indicator"></span>
           <input type="file" class="meme" name="${prefix2}_file"/>
           <div class="popup"></div>
         </span>
@@ -156,9 +136,9 @@
     </div>
     <script>
     (function () {
-      var options = XXXXoptions2XXXX;
+      var options = XXXXoptions2XXXX;	// filled in by ComponentSequenceAlphabet.java
       var element = document.getElementById("${prefix2}");
-      var controler = new AlphabetInput(element);
+      var controler = new AlphabetInput(element, options);
       XXXXregister_componentXXXX("${prefix2}", element, controler);
     })();
     </script>
@@ -218,6 +198,9 @@
 	    <span class="sequence_alphabet_info"></span>
 	    <div class="help" id="help_input_sequences" data-topic="pop_input_sequences"></div>
             <!-- <img src="../doc/images/improved_icon.png" alt="improved" class="imtip2 bedfile_added"> --!>
+            <input type="hidden" class="meme" id="${prefix}_file_selected_db_category" value=0>
+            <input type="hidden" class="meme" id="${prefix}_file_selected_db_listing" value=0>
+            <input type="hidden" class="meme" id="${prefix}_file_selected_db_version" value=0>
 	  </div>
 
 	  <div class="sequence_text fasta_debug">
@@ -271,6 +254,10 @@
 	    <span class="background"></span>
 	    <span class="indicator"></span>
 	    <input type="file" class="meme" name="${prefix}_bedfile"/>
+            <input type="hidden" class="meme" id="${prefix}_bedfile_selected_db_category" value=0>
+            <input type="hidden" class="meme" id="${prefix}_bedfile_selected_db_listing" value=0>
+            <input type="hidden" class="meme" id="${prefix}_bedfile_selected_db_version" value=0>
+            <input type="hidden" class="meme" id="${prefix}_bedfile_selected_db_sequence_id" value=0>
             <input type="hidden" class="meme" id="${prefix}_bedfile_expanded_size" value=0>
             <input type="hidden" class="meme" id="${prefix}_bedfile_sequence_count" value=0>
 	    <div class="popup"></div>
@@ -317,7 +304,7 @@
 	  <script>
 	    (function() {
 	      "use strict";
-	      var options = XXXXoptionsXXXX;
+	      var options = XXXXoptionsXXXX;	// Filled in by ComponentSequences.java
 	      var element = document.getElementById("${prefix}");
 	      var controler = new SequenceInput(element, options);
 	      XXXXregister_componentXXXX("${prefix}", element, controler);

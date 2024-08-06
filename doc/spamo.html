@@ -156,7 +156,7 @@
     <div style='display:inline' id='man_usage'>
       <div class="usage">
         <h3>Usage:</h3>
-        <code>spamo [options] &lt;sequence file&gt; &lt;primary motif&gt; &lt;secondary motifs&gt;+</code>
+        <code>spamo [options] &lt;sequence file&gt; &lt;primary motif db&gt; &lt;secondary motif db&gt;+</code>
       </div>
     </div>
 
@@ -180,7 +180,7 @@
           length of the primary motif the sequence will always be discarded.</p>
         </div>
 
-        <span class='popt'><b>&lt;primary motif&gt;</b></span>
+        <span class='popt'><b>&lt;primary motif db&gt;</b></span>
         <div class="indent">
           <p>The name of a file containing at least one <a href="meme-format.html">MEME formatted motif</a>.
           Outputs from MEME, STREME and DREME are supported, as well as Minimal MEME
@@ -192,7 +192,7 @@
           or another can be selected using the <span class='popt'>-primary</span> or <span class='popt'>-primaryi</span> options.</p>
         </div>
 
-        <span class='popt'><b>&lt;secondary motifs&gt;+</b></span>
+        <span class='popt'><b>&lt;secondary motifs db&gt;+</b></span>
         <div class="indent">
           <p>The names of one or more 
           <a href="meme-format.html">MEME formatted</a>
@@ -275,7 +275,7 @@
             <td>&nbsp;</td>
             <td>Write TSV files describing the motif matches used to make the histograms
               to output files named 
-              <code>seqs_&lt;primary_motif&gt;_&lt;secondary_db&gt;_&lt;secondary_motif&gt;.tsv</code>. 
+              <code>seqs_&lt;primary_motif&gt;_&lt;secondary_motif_db&gt;_&lt;secondary_motif&gt;.tsv</code>. 
               The rows of the TSV files are sorted in sequence name order, but various command-line tools can
               be used to sort them on other values.
 	      The format of the files is described in detail 

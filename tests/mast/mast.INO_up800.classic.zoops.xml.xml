@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.0.2" release="Wed Aug 22 15:26:53 2018 -0700">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast5</arg><arg>-nostatus</arg><arg>meme/meme.INO_up800.classic.zoops.xml</arg><arg>common/INO_up800.s</arg></command_line>
+<mast version="5.5.6" release="Wed Jun 19 13:59:04 2024 -0700">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast5</arg><arg>-nostatus</arg><arg>/Users/t.bailey/meme_git/meme/tests/meme/meme.INO_up800.classic.zoops.xml</arg><arg>common/INO_up800.s</arg></command_line>
 	<settings strand_handling="combine" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="DNA" like="dna">
 		<letter id="A" symbol="A" complement="T" name="Adenine" colour="CC0000"/>
@@ -21,7 +21,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.274262" C="0.22521" G="0.22521" T="0.274262"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.INO_up800.classic.zoops.xml" last_mod_date="Fri Aug 24 16:52:29 2018">
+		<motif_db source="/Users/t.bailey/meme_git/meme/tests/meme/meme.INO_up800.classic.zoops.xml" last_mod_date="Thu Aug  1 12:09:34 2024">
 			<background A="0.324" C="0.176" G="0.176" T="0.324"/>
 		</motif_db>
 	</motif_dbs>
@@ -63,7 +63,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.22"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/INO_up800.s" last_mod_date="Tue Jun 20 11:02:46 2017" seq_count="7" residue_count="5600"/>
+		<sequence_db source="common/INO_up800.s" last_mod_date="Sat Nov 18 15:26:22 2023" seq_count="7" residue_count="5600"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="CHO2" comment="sequence of the region upstream from YGR157W" length="800">
@@ -186,5 +186,5 @@ GCTTAGCAAAATCCAACCATTTTTTTTTTATCTCCCGCGTTTTCACATGCTACCTCATTCGCCTCGTAACGTTAC
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Tue Nov 20 17:36:22 2018" cycles="7294" seconds="0.007"/>
+	<runtime host="Timothys-iMac.local" when="Thu Aug  1 16:41:16 2024" cycles="10008" seconds="0.010"/>
 </mast>

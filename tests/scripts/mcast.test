@@ -7,7 +7,7 @@
     '--no-pgc',
     '--max-gap', '60',
     '--seed', '3',
-    make_test_src_path('meme/meme.lex0.zoops.txt'), 
+    make_test_src_path('common/meme.lex0.zoops.txt'), 
     'common/lex0.s'
   ],
   [
@@ -63,8 +63,8 @@
     '--verbosity', '1',
     '--motif-pthresh', '0.01',
     '--output-pthresh', '0.5',
-    make_test_src_path('fimo/GCN4.meme.txt'), 
-    make_test_src_path('fimo/GCN4_YPD-genomic.fasta')
+    make_test_src_path('common/GCN4.meme.txt'), 
+    make_test_src_path('common/GCN4_YPD-genomic.fasta')
   ],
   [
     {
@@ -185,10 +185,10 @@ if (&is_comprehensive()) {
 	'--verbosity', '1',
         '--no-pgc',
 	'--motif-pthresh', '0.01',
-	'--psp', make_test_src_path("fimo/GCN4_YPD.$ext"),
-	'--prior-dist', make_test_src_path('fimo/prior.dist.txt'),
-	make_test_src_path('fimo/GCN4.meme.txt'),
-	make_test_src_path('fimo/GCN4_YPD.fasta')
+	'--psp', make_test_src_path("common/GCN4_YPD.$ext"),
+	'--prior-dist', make_test_src_path('common/prior.dist.txt'),
+	make_test_src_path('common/GCN4.meme.txt'),
+	make_test_src_path('common/GCN4_YPD.fasta')
       ],
       [
 	{

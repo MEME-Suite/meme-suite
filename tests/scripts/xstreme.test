@@ -33,7 +33,7 @@ my %alph = (
 );
 
 my %motif_db = (
-  'dna' => ['--m', 'meme-chip/JASPAR_CORE_2014_vertebrates.meme'],
+  'dna' => ['--m', 'common/JASPAR_CORE_2014_vertebrates.meme'],
   'rna' => [],
   'protein' => [],
   'custom' => ['--m', 'common/Jaspar-subset.meme', '--m', 'common/dna_with_covalent.meme']
@@ -43,7 +43,7 @@ my @valgrind = &is_valgrind() ? ("-valgrind") : ();
 
 my %xstreme_ignore = (
   'text' => [
-   '^#', 'MEME version', 'For further information'
+   '^#', 'MEME version', 'For further information', 'To get a copy'
   ],
   'json' => [
     'data:(revision|release|version)', 
@@ -72,7 +72,7 @@ for ($i_dset=0; $i_dset<@datasets; $i_dset++) {
       output => 'results/xstreme' . $counter . '/xstreme.tsv',
       reference => make_test_src_path($reference_root.'.tsv'),
       type => 'text',
-    ignore => $xstreme_ignore{'text'}
+      ignore => $xstreme_ignore{'text'}
     },
     {
       output => 'results/xstreme' . $counter . '/xstreme.txt',

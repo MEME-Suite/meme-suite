@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.0.1" release="Fri Sep 29 13:40:17 2017 -0700">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast11</arg><arg>-nostatus</arg><arg>meme/meme.lipocalin.classic.zoops.xml</arg><arg>common/lipocalin.s</arg></command_line>
+<mast version="5.5.6" release="Wed Jun 19 13:59:04 2024 -0700">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast11</arg><arg>-nostatus</arg><arg>/Users/t.bailey/meme_git/meme/tests/meme/meme.lipocalin.classic.zoops.xml</arg><arg>common/lipocalin.s</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
 		<letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -30,7 +30,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.lipocalin.classic.zoops.xml" last_mod_date="Wed Jan 24 18:36:49 2018">
+		<motif_db source="/Users/t.bailey/meme_git/meme/tests/meme/meme.lipocalin.classic.zoops.xml" last_mod_date="Thu Aug  1 12:09:44 2024">
 			<background A="0.0714998" C="0.0293002" D="0.0682998" E="0.0768997" F="0.0433001" G="0.0573999" H="0.0260002" I="0.0477" K="0.0855996" L="0.0866996" M="0.0184003" N="0.0531" P="0.0325002" Q="0.0293002" R="0.0314002" S="0.0584999" T="0.0477" V="0.0692998" W="0.0173003" Y="0.0498"/>
 		</motif_db>
 	</motif_dbs>
@@ -112,7 +112,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.21"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/lipocalin.s" last_mod_date="Tue Jun 20 11:02:46 2017" seq_count="5" residue_count="903"/>
+		<sequence_db source="common/lipocalin.s" last_mod_date="Sat Nov 18 15:26:22 2023" seq_count="5" residue_count="903"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="ICYA_MANSE" comment="" length="189">
@@ -173,5 +173,5 @@ MKMLLLLCLGLTLVCVHAEEASSTGRNFNVEKINGEWHTIILASDKREKIEDNGNFRLFLEQIHVLEKSLVLKFH
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Aug 17 17:09:00 2018" cycles="13887" seconds="0.014"/>
+	<runtime host="Timothys-iMac.local" when="Thu Aug  1 16:41:18 2024" cycles="16696" seconds="0.017"/>
 </mast>

@@ -7,8 +7,8 @@ $out_file = catfile($out_dir, 'fimo.tsv');
     '--oc', $out_dir, 
     '--thresh', 0.001, 
     '--norc',
-    make_test_src_path('fimo/MCM1.meme.html'), 
-    make_test_src_path('fimo/spiked.fasta')
+    make_test_src_path('common/MCM1.meme.html'), 
+    make_test_src_path('common/spiked.fasta')
   ],
   [
     {
@@ -34,7 +34,7 @@ $out_file = catfile($out_dir, 'fimo.tsv');
     '--motif-pseudo', 0.01, 
     '--thresh', 0.01, 
     'common/crp0.meme.xml', 
-    make_test_src_path('motiph/spiked.fasta')
+    make_test_src_path('common/spiked.fasta')
   ],
   [
     {
@@ -54,10 +54,10 @@ $out_file = catfile($out_dir, 'fimo.tsv');
   'fimo', '',
   [
     '--oc', $out_dir, 
-    '--psp', make_test_src_path('fimo/GCN4_YPD.psp'), 
-    '--prior-dist', make_test_src_path('fimo/prior.dist.txt'), 
-    make_test_src_path('fimo/GCN4.meme.txt'), 
-    make_test_src_path('fimo/GCN4_YPD.fasta')
+    '--psp', make_test_src_path('common/GCN4_YPD.psp'), 
+    '--prior-dist', make_test_src_path('common/prior.dist.txt'), 
+    make_test_src_path('common/GCN4.meme.txt'), 
+    make_test_src_path('common/GCN4_YPD.fasta')
   ],
   [
     {
@@ -78,10 +78,10 @@ $out_file = catfile($out_dir, 'fimo.tsv');
   'fimo', '',
   [
     '--oc', $out_dir, 
-    '--psp', make_test_src_path('fimo/GCN4_YPD-genomic.psp'), 
-    '--prior-dist', make_test_src_path('fimo/prior.dist.txt'), 
-    make_test_src_path('fimo/GCN4.meme.txt'), 
-    make_test_src_path('fimo/GCN4_YPD-genomic.fasta')
+    '--psp', make_test_src_path('common/GCN4_YPD-genomic.psp'), 
+    '--prior-dist', make_test_src_path('common/prior.dist.txt'), 
+    make_test_src_path('common/GCN4.meme.txt'), 
+    make_test_src_path('common/GCN4_YPD-genomic.fasta')
   ],
   [
     {
@@ -102,7 +102,7 @@ $out_file = catfile($out_dir, 'fimo.tsv');
   [
     '--oc', $out_dir,
     make_test_src_path('streme/streme.Klf1-200-100.de.xml'),
-    make_test_src_path('fimo/Klf1-200-100.fa')
+    make_test_src_path('common/Klf1-200-100_ucsc_galaxy.fa')
   ],
   [
     {
@@ -124,7 +124,7 @@ $out_file = catfile($out_dir, 'fimo.tsv');
     '--oc', $out_dir,
     '--no-pgc',
     make_test_src_path('streme/streme.Klf1-200-100.de.xml'),
-    make_test_src_path('fimo/Klf1-200-100.fa')
+    make_test_src_path('common/Klf1-200-100_ucsc_galaxy.fa')
   ],
   [
     {

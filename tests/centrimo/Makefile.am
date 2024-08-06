@@ -16,7 +16,6 @@ DATAFILES = \
 	dna_with_covalent_centrimo.html \
 	dna_with_covalent_centrimo.tsv \
 	dna_with_covalent_site_counts.txt \
-	dreme-Klf1.xml \
 	local_neg_centrimo.html \
 	local_neg_centrimo.tsv \
 	local_neg_site_counts.txt \

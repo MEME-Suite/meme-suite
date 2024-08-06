@@ -74,8 +74,8 @@ clusterid CDATA #IMPLIED
 >
 <program-name>mcast</program-name>
 <parameters>
-<pattern-file>/Users/t.bailey/meme_git/meme/tests/fimo/GCN4.meme.txt</pattern-file>
-<sequence-file>/Users/t.bailey/meme_git/meme/tests/fimo/GCN4_YPD.fasta</sequence-file>
+<pattern-file>/Users/t.bailey/meme_git/meme/tests/common/GCN4.meme.txt</pattern-file>
+<sequence-file>/Users/t.bailey/meme_git/meme/tests/common/GCN4_YPD.fasta</sequence-file>
 <pattern-pvalue-cutoff>0.01</pattern-pvalue-cutoff>
 <sequence-pvalue-cutoff>1</sequence-pvalue-cutoff>
 </parameters>

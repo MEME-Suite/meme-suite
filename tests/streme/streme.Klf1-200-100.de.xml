@@ -1,4 +1,4 @@
-<STREME version="5.5.5" release="Thu Sep 14 08:48:04 2023 +1000">
+<STREME version="5.5.6" release="Wed Jun 19 13:59:04 2024 -0700">
   <model>
     <command_line>streme -p common/Klf1-200-100.fa -oc results/streme3 -objfun de -order 1 -nmotifs 2 -dna -neval 20 -useer -hofract 0.2 -no-pgc -verbosity 1 </command_line>
     <train_positives count="136" positions="13600" maxlen="100" file="common/Klf1-200-100.fa"/>
@@ -70,7 +70,7 @@
       <pos A="0.000774503" C="0.997667" G="0.00078448" T="0.000774503"/>
       <pos A="0.000774503" C="0.997667" G="0.00078448" T="0.000774503"/>
     </motif>
-    <motif id="2-CTTATCTBCTC" alt="STREME-2" width="11" initial_width="9" seed="CTTATCTCCTC" score_threshold="10.1372" npassing="28" train_pos_count="26" train_neg_count="0" train_log_pvalue="-8.4004" train_pvalue="4.0e-009" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="2" test_neg_count="0" test_log_pvalue="-0.608793" test_pvalue="2.5e-001" test_log_evalue="-0.307763" test_evalue="4.9e-001" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="0.8" total_sites="26" site_distr=" 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 1 1 1 0 0 1 0 0 2 0 0 0 0 0 0 0 2 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 1 0 0 1 1 1 2 0 0 0 0 2 0 1 0 0 0 0 1 0 1" max_sites="1" site_hist=" 0 26">
+    <motif id="2-CTTATCTBCTC" alt="STREME-2" width="11" initial_width="9" seed="CTTATCTCCTC" score_threshold="10.1372" npassing="28" train_pos_count="26" train_neg_count="0" train_log_pvalue="-8.4004" train_pvalue="4.0e-009" train_dtc="-1.0" train_bernoulli="-1" test_pos_count="2" test_neg_count="0" test_log_pvalue="-0.608793" test_pvalue="2.5e-001" test_log_evalue="-0.307763" test_evalue="4.9e-001" test_dtc="-1.0" test_bernoulli="-1" is_palindromic="no" elapsed_time="1.0" total_sites="26" site_distr=" 0 0 0 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 1 1 1 0 0 1 0 0 2 0 0 0 0 0 0 0 2 0 0 0 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 1 0 0 1 1 1 2 0 0 0 0 2 0 1 0 0 0 0 1 0 1" max_sites="1" site_hist=" 0 26">
       <pos A="0.0381604" C="0.811821" G="0.148698" T="0.00132023"/>
       <pos A="0.00132023" C="0.148698" G="0.0750176" T="0.774964"/>
       <pos A="0.00132023" C="0.0750176" G="0.0381774" T="0.885485"/>
@@ -85,5 +85,5 @@
     </motif>
   </motifs>
   <reason_for_stopping>Stopped because maximum number of motifs (2) reached.</reason_for_stopping>
-  <run_time cpu="0.85"/>
+  <run_time cpu="1.00"/>
 </STREME>

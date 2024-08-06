@@ -5,7 +5,6 @@ var LociCheckerUtil = {};
 //******************************************************************************
 var LociChecker = function (handler) {
   "use strict";
-  var i;
   // store a reference to the handler
   this.handler = handler;
   // current parsing function
@@ -21,6 +20,7 @@ LociChecker.prototype._process_start = function (code, type) {
 
 // When we're done, call the approprate functions on the handler
 LociChecker.prototype._signal_stop = function() {
+  if (typeof this.handler.progress == "function") this.handler.progress(1.0);
   if (typeof this.handler.end == "function") this.handler.end();
 };
 
@@ -28,57 +28,140 @@ LociChecker.prototype._signal_stop = function() {
 // Public functions
 //******************************************************************************
 
-LociChecker.prototype.process_file = function (file_input) {
+LociChecker.prototype.process_file = function(file_input) {
   "use strict";
-  var err, message, num_comments, reader;
-  err = false;
-  num_comments = 0;
+  var me, message, comment_count, reader;
+  me = this;
+  var error = {};
+  comment_count = 0;
   if (this.give_up) return;
+
+  // file size error 
+  if (this.handler.max_file_size != null && file_input.size > this.handler.max_file_size) {
+    error = {
+      name: "Loci BED File is too large",
+      type: FileType.INVALID_BED,
+      message: "File size must be no larger than " + (this.handler.max_file_size/1000000) + "MB but is over " 
+       + (Math.trunc(file_input.size/1000000)) + "MB" + ". "
+    }
+    this.handler.error_format(error);
+    this._signal_stop();
+    return;
+  }
+
+  if (typeof this.handler.begin == "function")
+    this.handler.begin(file_input.name, file_input.size);
+
   reader = new FileReader();
   reader.onload = function(evt) {
     "use strict";
-     var lines = (this.result).trim().split('\n');
-     for(var line = 0; line < lines.length; line++) {
-        if (lines[line].charAt(0) != '#') {
-          var tabs = lines[line].split('\t');
-          if (tabs.length < 3 || tabs.length > 12) {
-            err = true;
-            message = "It has " + tabs.length + " tab delimited fields.\n"
-            message += "It should have between 3 and 9."
-            break;
-          }
-          var start = Number(tabs[1].trim());
-          var stop = Number(tabs[2].trim());
-            // The 2nd and 3rd fields thould be positive integers
-          if ( isNaN(start) || (Math.floor(start) != start) || start <= 0 || 
-               isNaN(stop) || (Math.floor(stop)  != stop) || stop <= 0) {
-            err = true;
-            message = "Fields 2 and 3 should be positive integers."
-            break;
-          }
-          if (start > stop) {
-            err = true;
-            message = "Fields 2 and 3 should be positive integers and\n"
-            message += "field 3 should be greater then field 2."
-            break;
-          }
+    // Check for BED file name too long.
+    if (file_input.name.length > me.handler.max_file_name_length) {
+      error = {
+        name: "Bad Loci BED file name",
+        type: FileType.INVALID_BED,
+        message: "The Loci BED file name is too long. "
+        + "It should be less than " + me.handler.max_file_name_length
+	+ " characters but is " + file_input.name.length + "."
+      };
+    }
+    var lines = (this.result).trim().split('\n');
+    for (var line = 0; error !== {} && line < lines.length; line++) {
+      if (typeof me.handler.progress == "function") {
+        me.handler.progress(line / lines.length);
+      }
+      // Skip blank lines, comment lines, browser lines and track lines.
+      if (lines[line].trimStart() == "" ||
+	lines[line].charAt(0) == '#' ||
+	lines[line].startsWith("browser") ||
+	lines[line].startsWith("track")) {
+        comment_count++;
       } else {
-        num_comments += 1;
+	var tabs = lines[line].split('\t');
+	if (tabs.length < 3 || tabs.length > 12) {
+	  error = {
+	    name: "Bad Loci BED file format",
+	    type: FileType.INVALID_BED,
+            message: "Invalid format found on line " + (line + 1) + ". "
+	      + "It has " + tabs.length + " tab delimited fields. "
+	      + "It should have from 3 to 12 fields."
+          };
+          break;
+	}
+        var chrom = tabs[0].trim();
+        // check for too long sequence name
+        if (me.handler.max_name_length != null && chrom.length > me.handler.max_name_length) {
+          error = {
+            name: "Bad BED file format",
+            type: FileType.INVALID_BED,
+            message: "Line " + (line+1) + ": sequence name is too long. It should be less than " +
+              me.handler.max_name_length + " characters but is " + chrom.length + "."
+          };
+          break;
+        }
+	// The 2nd field must be a non-negative integer.
+	var start = Number(tabs[1].trim());
+	if (isNaN(start)) {
+	  error = {
+	    name: "Bad BED file format",
+	    type: FileType.INVALID_BED,
+	    message: "Line " + (line+1) + ": field 2 (start) is not a valid number: '" + tabs[1].trim() + "'."
+          }
+	  break;
+        }
+	if ((Math.floor(start) != start) || start < 0) {
+	  error = {
+	    name: "Bad BED file format",
+	    type: FileType.INVALID_BED,
+	    message: "Line " + (line+1) + ": field 2 (start) is " + start + ". It must be a non-negative integer."
+          }
+	  break;
+	}
+	// The 3rd field must be a non-negative integer.
+	var stop = Number(tabs[2].trim());
+	if (isNaN(stop)) {
+	  error = {
+	    name: "Bad BED file format",
+	    type: FileType.INVALID_BED,
+	    message: "Line " + (line+1) + ": field 3 (stop) is not a valid number: '" + tabs[2].trim() + "'."
+          }
+	  break;
+        }
+	if ((Math.floor(stop) != stop) || stop < 0) {
+	  error = {
+	    name: "Bad BED file format",
+	    type: FileType.INVALID_BED,
+	    message: "Line " + (line+1) + ": field 3 (stop) is " + stop + ". It must be a non-negative integer."
+          }
+	  break;
+	}
+	if (start > stop) {
+	  error = {
+	    name: "Bad Loci BED file format",
+	    type: FileType.INVALID_BED,
+	    message: "Line " + (line+1) + ": field 2 (start) is " + start + ". It must be less than field 3 (stop), " + stop + "."
+          }
+	  break;
+	}
       }
     }
-    if (lines.length === 0 || num_comments === lines.length) {
-            err = true;
-            message = "The file doesn't contain any BED data.\n"
+
+    if (lines.length === 0 || comment_count === lines.length) {
+      error = {
+	name: "Empty Loci BED file",
+	type: FileType.INVALID_BED,
+        message: "The file doesn't contain any BED data."
+      }
     }
-    if (err) {
-      alert("The file " + file_input.files[0].name +" doesn't seem to be a valid BED file.\n" +
-       "Invalid format found on line " + (line + 1) + ".\n" + message);
-      file_input.value = "";
+    if (error !== {} && typeof me.handler.error_format == "function") {
+      me.handler.error_format(error);
+      me._signal_stop();
       return;
     }
   };
-  if (file_input.files[0]) {
-    reader.readAsText(file_input.files[0]);
+
+  if (file_input) {
+    reader.readAsText(file_input);
   }
 };
 
@@ -91,8 +174,32 @@ LociChecker.prototype.cancel = function () {
 //******************************************************************************
 // Loci Handler
 //******************************************************************************
-var LociHandler = function () {
+var LociHandler = function (options) {
+  this.configure(options);
   this.reset();
+};
+
+LociHandler.prototype.configure = function (options) {
+  "use strict";
+  if (typeof options != "object" || options == null) options = {};
+  // specify a maximum file size
+  if (typeof options.max_file_size == "number" && options.max_file_size >= 1) {
+    this.max_file_size = options.max_file_size;
+  } else {
+    this.max_file_size = null;
+  }
+  // specify a maximum sequence name length
+  if (typeof options.max_name_len == "number" && options.max_name_len >= 1) {
+    this.max_name_length = options.max_name_len;
+  } else {
+   this.max_name_length = null;
+  }
+  // specify a maximum file name length
+  if (typeof options.max_file_name_len == "number" && options.max_file_name_len >= 1) {
+    this.max_file_name_length = options.max_file_name_len;
+  } else {
+    this.max_file_name_length = null;
+  }
 };
 
 LociHandler.prototype.reset = function () {
@@ -103,8 +210,6 @@ LociHandler.prototype.reset = function () {
   // fasta details
   this.file_size = 0;
   this.file_symbols = "";
-  // keep track of problems found
-  //this.missing_name = new FileFaults();
 };
 
 LociHandler.prototype.summary = function () {
@@ -122,9 +227,12 @@ LociHandler.prototype.summary = function () {
     if (is_error) error = true;
     else warning = true;
   };
-  // file size warning
-  if (this.max_file_size != null && this.file_size > this.max_file_size) {
-    add(false, "Large file. ", ["File is " + (Math.round(this.file_size / (1<<20) )) + "MB"] + ". ")
+  if (this.error_name != null) {
+    switch(this.error_type) {
+      case FileType.INVALID_BED:
+        add(true, this.error_name + ": " + this.error_message);
+        break;
+    }
   }
   // clear updated state
   this.updated = false;
@@ -132,10 +240,17 @@ LociHandler.prototype.summary = function () {
   return {"error": error, "warning": warning, "messages": messages};
 };
 
+// tracks the progress of reading the file
+LociHandler.prototype.progress = function (fraction) {
+  "use strict";
+  this.fraction = fraction;
+};
+
 // Reading of the file has begun
-LociHandler.prototype.begin = function (file_size) {
+LociHandler.prototype.begin = function (file_name, file_size) {
   "use strict";
   this.reset();
+  this.file_name = file_name;
   this.file_size = file_size;
   this.updated = true;
 };
@@ -147,10 +262,10 @@ LociHandler.prototype.end = function () {
 };
 
 // Parsing has stopped due to an unreadable file format
-LociHandler.prototype.error_format = function (type, name) {
+LociHandler.prototype.error_format = function (error) {
   "use strict";
-  this.unusable_format_type = type;
-  this.unusable_format_name = name;
+  this.error_type = error.type;
+  this.error_name = error.name;
+  this.error_message = error.message
   this.updated = true;
 };
-

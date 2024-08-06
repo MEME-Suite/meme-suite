@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.5.3" release="Fri Jun 9 08:12:01 2023 -0700">
+<mast version="5.5.6" release="Wed Jun 19 13:59:04 2024 -0700">
 	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast9</arg><arg>-nostatus</arg><arg>/Users/t.bailey/meme_git/meme/tests/meme/meme.farntrans5.classic.oops.html</arg><arg>common/farntrans5.s</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
@@ -30,7 +30,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
-		<motif_db source="/Users/t.bailey/meme_git/meme/tests/meme/meme.farntrans5.classic.oops.html" last_mod_date="Wed Jun  7 16:13:15 2023">
+		<motif_db source="/Users/t.bailey/meme_git/meme/tests/meme/meme.farntrans5.classic.oops.html" last_mod_date="Wed Jul 31 10:52:12 2024">
 			<background A="0.0609182" C="0.0370112" D="0.0615183" E="0.060418" F="0.0437132" G="0.0750223" H="0.0302093" I="0.0526158" K="0.0505151" L="0.113033" M="0.0208065" N="0.0339103" P="0.0411124" Q="0.0385117" R="0.0406123" S="0.077623" T="0.0458138" V="0.0573171" W="0.0182058" Y="0.0411124"/>
 		</motif_db>
 	</motif_dbs>
@@ -93,7 +93,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.46"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/farntrans5.s" last_mod_date="Mon Aug 16 16:20:50 2021" seq_count="5" residue_count="1900"/>
+		<sequence_db source="common/farntrans5.s" last_mod_date="Sat Nov 18 15:26:22 2023" seq_count="5" residue_count="1900"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="RATRABGERB" comment="Rat rab geranylgeranyl transferase beta-subunit" length="331">
@@ -179,5 +179,5 @@ TKDWKMLCQTELVTNYLLDRTQKTLTGGFSKNDEEDADLYHSCLGSAALALIEGKFNGELCIPQEIFNDFSKRCC
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.local" when="Fri Jun  9 08:18:09 2023" cycles="11052" seconds="0.011"/>
+	<runtime host="Timothys-iMac.local" when="Thu Aug  1 12:06:54 2024" cycles="9599" seconds="0.010"/>
 </mast>

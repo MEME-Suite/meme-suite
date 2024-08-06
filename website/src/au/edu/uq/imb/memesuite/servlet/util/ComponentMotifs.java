@@ -34,6 +34,9 @@ public class ComponentMotifs extends PageComponent {
   private AlphType alphType;
   private String prefix;
   private String fieldName;
+  private Integer maxFileSize;
+  private Integer maxFileNameLen;
+  private int maxNameLen;
   private String registerFn;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
@@ -102,10 +105,16 @@ public class ComponentMotifs extends PageComponent {
 
   public ComponentMotifs(ServletContext context, HTMLTemplate info) throws ServletException {
     this.context = context;
+    // getText and getInfo values can be OVERRIDDEN in the servlet template (e.g., sea.tmpl)
+    // by placing tags inside the <!--{motifs}--> subtemplate such as;
+    //       <!--{max_file_size}-->1000<!--{/max_file_size}-->
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     tmplMotifs = cache.loadAndCache("/WEB-INF/templates/component_motifs.tmpl");
     prefix = getText(info, "prefix", "motifs");
     fieldName = getText(info, "description", "motifs");
+    maxFileSize = getInt(info, "max_file_size", 20000000);
+    maxFileNameLen = getInt(info, "max_file_name_len", 100);
+    maxNameLen = getInt(info, "max_name_len", 100);		// motif names
     registerFn = getText(info, "register", "nop");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
@@ -188,6 +197,9 @@ public class ComponentMotifs extends PageComponent {
     try {
       jsonWr.start();
       jsonWr.property("field", fieldName);
+      jsonWr.property("max_file_size", maxFileSize);
+      jsonWr.property("max_file_name_len", maxFileNameLen);
+      jsonWr.property("max_name_len", maxNameLen);
       jsonWr.property("alph_type", alphType.name());
       jsonWr.end();
     } catch (IOException e) {
@@ -217,7 +229,8 @@ public class ComponentMotifs extends PageComponent {
       if (source.equals("file")) {
         name.setOriginalName(getPartFilename(part));
       } else if (source.equals("embed")) {
-        name.setOriginalName(request.getParameter(prefix + "_name"));
+        // Create the file name from the description in the name input tag with ".txt" appended. 
+        name.setOriginalName(request.getParameter(prefix + "_name") + ".txt");
       }
       // check for a filter
       List<Selection> selections = new ArrayList<Selection>();

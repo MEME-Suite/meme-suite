@@ -37,7 +37,7 @@
       </ul>
 -->
 <!-- START NEWS.TXT -->
-    <hr> <b>MEME version 5.5.6 (June 20, 2024)</b>
+    <hr> <b>MEME version 5.5.6 (August 5, 2024)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
@@ -61,6 +61,54 @@
 		cannot be scaled (e.g, is all zeros).</li>
 	        <li>Improved the error message if all motifs are skipped.</li>
               </ul>
+            </li>
+	    <li>T-Gene:
+              <ul> 
+		<li>Allow BED files of Loci to start at position 0.</li>
+		<li>Ignore "track" and "browser" lines.</li>
+              </ul>
+            </li>
+	    <li>bed2fasta:
+              <ul> 
+		<li>Ignore "track" and "browser" lines and empty or all-space lines.</li>
+		<li>Warn and skip lines with fewer than 3 fields.</li>
+              </ul>
+            </li>
+	    <li>All webservers:
+	      <ul>
+		<li>On <code>submit</code>, the job queue is checked and
+		the form is only submitted if the job queue is OPEN.</li>
+		<li>The job queue is set to OPEN if there are <code>min_pending</code>
+		or fewer jobs waiting to run.  It is set to closed if there are <code>max_pending</code>
+		or more waiting jobs.  Otherwise, the job queue status is not changed.
+		Thus, there is hysteresis in the OPEN/CLOSED state. The values of <code>min_pending</code>
+		and <code>max_pending</code> are 250 and 500, respectively, and are set by the 
+		<code>job-queue.sh</code> script. This script runs on the production server once per
+		minute to update the queue status.</li>
+		<li>The job queue state does not affect Tomtom jobs submitted if the <code>Run immediately</code>
+		box is checked.</li>
+                <li>Side-bar Menu: The menu now shows the status of the job queue (OPEN or CLOSED) as well as the
+		number of jobs running and waiting. When the Queue Status  menu is clicked, cacheing is now 
+                prevented when fetching the queue information from the server for the "Jobs Running:" 
+		and "Jobs waiting to run:" fields so that they will correctly reflect the current state.</li> 
+	        <li>All input files are now checked for size and file name length immediately
+		upon entry.  This includes custom alphabet files, sequence files, BED files, loci files, 
+		background files, and motif files.  File name lengths are limited to 100 characters.
+		Motif names are limited to 100 characters.</li>
+		<li>Improved the error messages when parsing custom alphabet files.</li>
+	      </ul>
+	    </li>
+	    <li>Submitting a motif from MEME and STREME HTML files.
+	      <ul>
+		 <li>The destination web servers (Tomtom, FIMO, MAST, GOMo, SpaMo) now
+		   show the name of the source file of the motif (e.g., <code>my_meme.html</code>)
+		   and the motif number.</li>
+	      <li>The submitted motif is stored in a file with a descriptive name and with
+		  <code>.txt</code> appended.</li>
+	      <li>The maximum name length of the source file of the motif is 100 characters.</li>
+	      <li>The maximum length of the of the motif is 100 characters.</li>
+	      </ul>
+	    </li>
           </ul>
         </li>
         <li><b>Documentation</b>
@@ -78,6 +126,9 @@
     		that get replaced with underscores when forming
     		the TSV file names for the output of <code>-dumpseqs</code> and 
 		<code>-dumpsigs</code>.</li>
+		<li>The terminolgy in the USAGE message has been clarified
+		by renaming command-line input <code>primary motif</code> to <code>primary motif db</code> 
+		and <code>secondary motifs</code> to <code>secondary motif db</code>.</li>
               </ul>
 	    </li>
             <li>Tomtom:
@@ -89,14 +140,15 @@
 	    </li>
             <li>bed-format.html:
 	      <ul>
-		<li>Clarified that BED files for MEME Suite must be tab-delimited.</li>
+		<li>Clarified that BED files for MEME Suite must be tab-delimited and 
+		"track" and "browser" lines are ignored.</li>
 	      </ul>
 	    </li>
           </ul>
         </li>
         <li><b>Bug Fixes</b>
           <ul>
-	    <li>BED file input to MEME Suite servers:
+	    <li>BED and FASTA File input to MEME Suite servers:
               <ul> 
 		<li>Fixed crashing caused by BED files resulting in FASTA
 		files that were too large for the server.
@@ -106,7 +158,12 @@
     		same: <code>80MB = 1024 * 1024 * 80</code> bytes.</li>
                 <li>Fixed bug causing BED files not to be remembered
     		after hitting the browser "back" button.</li>
-	        <li>Header lines are now allowed in BED files.</li>
+	        <li>Allow header lines allowed in BED files (lines starting with "#", "track" or "browser").</li>
+		<li>Allow BED coordinates to start at 0.
+		<li>Persist category, genome, version and name of selected FASTA databases
+		and BED files in browser after REFRESH, BACK and FORWARD buttons are clicked.</li>
+		<li>Fix bug with BED files with <code>Other Genomes</code>.  This required enforcing DNA-only for 
+		  BED files in web servers in ComponentSequences.java.</li>
               </ul>
             </li>
 	    <li>MEME:
@@ -159,6 +216,25 @@
                 <li>Fixed bug that caused crashing when the number of
 		loci in the BED file was small.</li>
               </ul> 
+            </li>
+	    <li>update-sequence-db:
+              <ul>
+		<li>Fixed progelem with <code>--misc</code> option that caused DNA and Protein versions
+		of the same database no show up separately in MEME Suite menus.  The fix involved changing the
+		<code>edition</code> from the timestamp on the file to the current date.  Files
+		updated on the same day will now have the same <code>edition</code> and so will be
+		shown together in the MEME Suite menus even if they have different timestamps.</li>
+              </ul> 
+            </li>
+	    <li>Other:
+              <ul>
+	        <li>Removed built files from website.mk.  They were not being built previously
+		due to the built versions being present with more recent dates.</li>
+		<li>Added "ps" command to Docker container.</li>
+		<li>Fixed clearing of errors in Custom alphabet field when radio button is changed.</li>
+		<li>Removed tissue/cell-specific checkbox from Sequence Databases page because it is not
+		currently used.</li>
+              </ul>
             </li>
           </ul>
 	</li>
@@ -291,6 +367,12 @@
         </li>
         <li><b>Documentation</b>
           <ul>
+	    <li>AME: 
+              <ul>
+	 	<li>Fixed mismatch between the sample output for AME and the input files
+		used to generate it shown at the top-right of the AME web server input page.</li>
+              </ul>
+            </li>
 	    <li>T-GENE: 
               <ul>
 	 	<li>Fixed table describing GTF fields under <code>--rna-source</code> option.</li>

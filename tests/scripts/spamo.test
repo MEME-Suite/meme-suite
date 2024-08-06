@@ -20,9 +20,9 @@ my $spamo_json_ignore = [
     '-shared', 1, 
     '-bgfile', '--uniform--', 
     '-dumpsigs',
-    make_test_src_path('spamo/limits.fasta'), 
-    make_test_src_path('spamo/primary.meme'), 
-    make_test_src_path('spamo/secondary.meme')
+    make_test_src_path('common/limits.fasta'), 
+    make_test_src_path('common/primary.meme'), 
+    make_test_src_path('common/secondary.meme')
   ],
   [
     {
@@ -55,9 +55,9 @@ my $spamo_json_ignore = [
     '-margin', 20, 
     '-shared', 1, 
     '-bgfile', '--motif--',
-    make_test_src_path('spamo/random.fasta'), 
-    make_test_src_path('spamo/primary.meme'), 
-    make_test_src_path('spamo/secondary.meme')
+    make_test_src_path('common/random.fasta'), 
+    make_test_src_path('common/primary.meme'), 
+    make_test_src_path('common/secondary.meme')
   ],
   [
     {

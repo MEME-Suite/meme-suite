@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.5.5",
-        "release": "Thu Sep 14 08:48:04 2023 +1000",
+        "version": "5.5.6",
+        "release": "Wed Jun 19 13:59:04 2024 -0700",
         "cmd": [
           "streme", "-p", "common/dna_with_covalent.fa", "-oc",
           "results/streme8", "-objfun", "de", "-order", "1", "-nmotifs", "2",
@@ -222,7 +222,7 @@
             "test_evalue": "1.5e-010",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 15.5,
+            "elapsed_time": 18.9,
             "total_sites": 185,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 1, 0, 1, 0,
@@ -329,7 +329,7 @@
             "test_evalue": "8.3e-010",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 29.9,
+            "elapsed_time": 35.7,
             "total_sites": 835,
             "site_distr": [
               6, 7, 2, 2, 5, 4, 6, 2, 2, 5, 2, 1, 6, 4, 6, 2, 4, 1, 2, 2, 2,
@@ -406,7 +406,7 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-iMac.local",
-          "cpu": 30.58
+          "cpu": 36.55
         }
       };
     </script>
@@ -5870,6 +5870,13 @@ function action_outpop_submit(e) {
   input.setAttribute("type", "hidden");
   input.setAttribute("name", "motifs_embed");
   input.setAttribute("value", motifs);
+  form.appendChild(input);
+
+  var current_file = location.pathname.substring(location.pathname.lastIndexOf('/')+1);
+  input = document.createElement("input");
+  input.setAttribute("type", "hidden");
+  input.setAttribute("name", "motifs_name");
+  input.setAttribute("value", "motif number " + (current_motif+1) + " from " + current_file);
   form.appendChild(input);
 
   document.body.appendChild(form);

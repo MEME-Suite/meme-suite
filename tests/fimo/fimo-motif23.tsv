@@ -37,6 +37,6 @@ GCATCRGRBSAGA	MEME-3	Scer	8	20	-	-27.5843	0.00961	0	GAGTCTAATTAGA
 GCATCRGRBSAGA	MEME-3	Scer	1830	1842	-	-27.5843	0.00961	0	GTGTTTGATTAGA
 GCATCRGRBSAGA	MEME-3	Scer	2070	2082	+	-27.5843	0.00961	0	GCATCTCATAGCA
 
-# FIMO (Find Individual Motif Occurrences): Version 5.5.4 compiled on Jul 21 2023 at 12:04:27
+# FIMO (Find Individual Motif Occurrences): Version 5.5.6 compiled on Jul 30 2024 at 18:44:50
 # The format of this file is described at https://meme-suite.org/meme/doc/fimo-output-format.html#tsv_results.
-# fimo --oc results/fimo2 --motif CGGYGGGG --motif GCATCRGRBSAGA --no-qvalue --motif-pseudo 0.01 --thresh 0.01 common/crp0.meme.xml /Users/t.bailey/meme_git/meme/tests/motiph/spiked.fasta
+# fimo --oc results/fimo2 --motif CGGYGGGG --motif GCATCRGRBSAGA --no-qvalue --motif-pseudo 0.01 --thresh 0.01 common/crp0.meme.xml /Users/t.bailey/meme_git/meme/tests/common/spiked.fasta

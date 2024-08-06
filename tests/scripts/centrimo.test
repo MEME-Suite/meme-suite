@@ -2,7 +2,7 @@ my $motif_pseudo = 1;
 &test('centrimo1', 'centrimo with flip, sequence bg (default)',
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo1', '--flip',
-    'common/Klf1.fa', make_test_src_path('centrimo/dreme-Klf1.xml')
+    'common/Klf1.fa', make_test_src_path('common/dreme-Klf1.xml')
   ],
   [
     {
@@ -34,7 +34,7 @@ my $motif_pseudo = 1;
   [
     '--verbosity', 1, '--oc', 'results/centrimo2', '--flip',
     '--bfile', '--motif--', '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.fa', make_test_src_path('centrimo/dreme-Klf1.xml')
+    'common/Klf1.fa', make_test_src_path('common/dreme-Klf1.xml')
   ],
   [
     {
@@ -65,7 +65,7 @@ my $motif_pseudo = 1;
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo3', '--flip',
     '--bfile', '--uniform--', '--motif-pseudo', $motif_pseudo,
-    'common/Klf1.fa', make_test_src_path('centrimo/dreme-Klf1.xml')],
+    'common/Klf1.fa', make_test_src_path('common/dreme-Klf1.xml')],
   [
     {
       output => 'results/centrimo3/site_counts.txt', 
@@ -162,7 +162,7 @@ my $motif_pseudo = 1;
   'centrimo', '',
   ['--verbosity', 1, '--oc', 'results/centrimo6', '--cd', '-flip',
     '--motif-pseudo', $motif_pseudo, '--ethresh', 1e-43,
-    'common/Klf1.fa', make_test_src_path('centrimo/dreme-Klf1.xml')],
+    'common/Klf1.fa', make_test_src_path('common/dreme-Klf1.xml')],
   [
     {
       output => 'results/centrimo6/site_counts.txt', 

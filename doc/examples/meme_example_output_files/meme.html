@@ -8,7 +8,7 @@
       var data = {
         "program": "MEME",
         "version": "5.5.6",
-        "release": "Thu Sep 14 08:48:04 2023 +1000",
+        "release": "Wed Jun 19 13:59:04 2024 -0700",
         "stop_reason": "Stopped because requested number of motifs (3) found.",
         "cmd": [
           "meme", "lex0.fna", "-oc", "meme_example_output_files", "-p", "1",
@@ -210,7 +210,7 @@
             "re": 24.8,
             "llr": 241,
             "bt": 8.86057,
-            "time": 1.195303,
+            "time": 0.864650,
             "psm": [
               [-102, -1045, -1045, 156], [156, -1045, -156, -202], 
               [-1045, 225, -1045, -1045], [-1045, -1045, -1045, 179], 
@@ -368,7 +368,7 @@
             "re": 60.9,
             "llr": 169,
             "bt": 9.9419,
-            "time": 2.339255,
+            "time": 1.659882,
             "psm": [
               [-865, -865, -865, 178], [-865, -865, -865, 178], 
               [-865, -865, 125, 79], [-865, 225, -865, -865], 
@@ -486,7 +486,7 @@
             "re": 40.0,
             "llr": 166,
             "bt": 8.32394,
-            "time": 3.315269,
+            "time": 2.407200,
             "psm": [
               [-923, 166, -923, 20], [-80, -923, -923, 152], 
               [-80, -923, -33, 120], [-923, 125, 125, -923], 
@@ -6286,6 +6286,13 @@ function action_outpop_submit(e) {
   input.setAttribute("type", "hidden");
   input.setAttribute("name", "motifs_embed");
   input.setAttribute("value", motifs);
+  form.appendChild(input);
+
+  var current_file = location.pathname.substring(location.pathname.lastIndexOf('/')+1);
+  input = document.createElement("input");
+  input.setAttribute("type", "hidden");
+  input.setAttribute("name", "motifs_name");
+  input.setAttribute("value", "motif number " + (current_motif+1) + " from " + current_file);
   form.appendChild(input);
 
   document.body.appendChild(form);

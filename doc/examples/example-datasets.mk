@@ -15,4 +15,5 @@ EXAMPLE_DATASETS = \
   example-datasets/adh.faa \
   example-datasets/crp0.meme \
   example-datasets/At.glam2 \
-  example-datasets/STRGGTCAN.meme
+  example-datasets/STRGGTCAN.meme \
+  example-datasets/JASPAR2018_CORE_non-redundant.meme

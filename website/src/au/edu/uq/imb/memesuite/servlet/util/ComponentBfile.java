@@ -28,6 +28,8 @@ public class ComponentBfile extends PageComponent {
   private HTMLTemplate tmplBgFile;
   private String prefix;
   private String fieldName; // for feedback
+  private Integer maxFileSize;
+  private Integer maxFileNameLen;
   private String registerFn;
   private String align;
   private boolean showNewIcon;
@@ -43,10 +45,15 @@ public class ComponentBfile extends PageComponent {
   private String bg_selected;
 
   public ComponentBfile(ServletContext context, HTMLTemplate info) throws ServletException {
+    // getText and getInfo values can be OVERRIDDEN in the servlet template (e.g., streme.tmpl)
+    // by placing tags inside the <!--{bfile}--> subtemplate such as;
+    //       <!--{max_file_size}-->1000<!--{/max_file_size}-->
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     tmplBgFile = cache.loadAndCache("/WEB-INF/templates/component_bfile.tmpl");
     prefix = getText(info, "prefix", "bfile");
     fieldName = getText(info, "description", "background");
+    maxFileSize = getInt(info, "max_file_size", 1000000);
+    maxFileNameLen = getInt(info, "max_file_name_len", 100);
     registerFn = getText(info, "register", "nop");
     align = getText(info, "align", "");
     showNewIcon = info.containsSubtemplate("new_icon");
@@ -136,7 +143,8 @@ public class ComponentBfile extends PageComponent {
     try {
       jsonWr.start();
       jsonWr.property("field", fieldName);
-      jsonWr.property("file_max", 1 << 20);
+      jsonWr.property("max_file_size", maxFileSize);
+      jsonWr.property("max_file_name_len", maxFileNameLen);
       jsonWr.end();
     } catch (IOException e) {
       // no IO exceptions should occur as this uses a StringBuffer

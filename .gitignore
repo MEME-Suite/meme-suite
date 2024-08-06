@@ -267,6 +267,7 @@ website/src/au/edu/uq/imb/memesuite/*/*.class
 website/src/au/edu/uq/imb/memesuite/*/*/*.class
 website/templates/centrimo.tmpl
 website/templates/component_footer.tmpl
+website/templates/component_submit_reset.tmpl
 website/templates/dreme.tmpl
 website/templates/glam2.tmpl
 website/templates/meme-chip.tmpl

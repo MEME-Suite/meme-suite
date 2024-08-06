@@ -10,7 +10,7 @@
     '--append', 
     '--column', 2, 
     '--seed', 7718, 
-    make_test_src_path('qvalue/uniform.txt')
+    make_test_src_path('common/uniform.txt')
   ],
   [
     {
@@ -29,8 +29,8 @@
   '',
   [
     '--null', 
-    make_test_src_path('qvalue/null.txt'), 
-    make_test_src_path('qvalue/observed.txt')
+    make_test_src_path('common/null.txt'), 
+    make_test_src_path('common/observed.txt')
   ],
   [
     {

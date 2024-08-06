@@ -501,7 +501,13 @@ public class FtpFileListUpdater extends SequenceUpdater {
 
     @Override
     public long getSequenceEdition() {
-      return timestamp.getTimeInMillis();
+      //return timestamp.getTimeInMillis();
+      Date date = new Date(System.currentTimeMillis());
+      Calendar calendar = Calendar.getInstance();
+      calendar.setTime(date);
+      long edition = calendar.get(Calendar.DATE) + (100 * calendar.get(Calendar.MONTH)) + (100 * 100 * calendar.get(Calendar.YEAR));
+      System.out.println(entry.name + " (" + this.alphabet + ") edition: " + edition);
+      return(edition);
     }
 
     @Override

@@ -26,6 +26,7 @@ function check() {
   var alphs = null;
   if (motifs != null) {
     alphs = motifs.get_alphabets();
+    if (!motifs.check(alphs)) return false;
   }
   if (sequences != null) {
     if (!sequences.check(alphs)) return false;

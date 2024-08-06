@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.5.4" release="Fri Jun 16 12:19:08 2023 -0700">
+<mcast version="5.5.6" release="Wed Jun 19 13:59:04 2024 -0700">
 <command-line>mcast --oc results/mcast3 --verbosity 1 --no-pgc --motif-pthresh 1e-3 --max-gap 60 --hardmask /Users/t.bailey/meme_git/meme/tests/common/mcast_motifs.meme common/mcast_seqs.fa</command-line>
 <sequence-data num-sequences="11" num-residues="10089" />
 <alphabet>nucleotide</alphabet>

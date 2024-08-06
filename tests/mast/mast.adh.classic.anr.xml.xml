@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8' standalone='yes'?>
-<mast version="5.0.1" release="Fri Sep 29 13:40:17 2017 -0700">
-	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast17</arg><arg>-nostatus</arg><arg>meme/meme.adh.classic.anr.xml</arg><arg>common/adh.s</arg></command_line>
+<mast version="5.5.6" release="Wed Jun 19 13:59:04 2024 -0700">
+	<command_line><arg>mast</arg><arg>-oc</arg><arg>results/mast17</arg><arg>-nostatus</arg><arg>/Users/t.bailey/meme_git/meme/tests/meme/meme.adh.classic.anr.xml</arg><arg>common/adh.s</arg></command_line>
 	<settings strand_handling="unstranded" max_correlation="0.60" remove_correlated="n" max_seq_evalue="10" adjust_hit="n" max_hit_pvalue="0.0001" max_weak_pvalue="0.0001"/>
 	<alphabet name="Protein" like="protein">
 		<letter id="A" symbol="A" name="Alanine" colour="0000CC"/>
@@ -30,7 +30,7 @@
 	</alphabet>
 	<background source="--nrdb--" A="0.0730919" C="0.0181455" D="0.051688" E="0.0622785" F="0.0402434" G="0.0692596" H="0.0224055" I="0.056227" K="0.058435" L="0.0916218" M="0.0230443" N="0.0460321" P="0.0506238" Q="0.0407153" R="0.0518462" S="0.073729" T="0.0593523" V="0.0642985" W="0.0133282" Y="0.0326497"/>
 	<motif_dbs>
-		<motif_db source="meme/meme.adh.classic.anr.xml" last_mod_date="Fri Aug 17 14:48:06 2018">
+		<motif_db source="/Users/t.bailey/meme_git/meme/tests/meme/meme.adh.classic.anr.xml" last_mod_date="Thu Aug  1 12:09:14 2024">
 			<background A="0.110989" C="0.0121993" D="0.0501955" E="0.055295" F="0.0358969" G="0.0897915" H="0.0182987" I="0.0565948" K="0.0517953" L="0.0918913" M="0.0272978" N="0.0404965" P="0.0404965" Q="0.0294976" R="0.0493956" S="0.0636941" T="0.0564949" V="0.0829922" W="0.00958954" Y="0.0270978"/>
 		</motif_db>
 	</motif_dbs>
@@ -113,7 +113,7 @@
 		<correlation idx_a="0" idx_b="1" value="0.34"/>
 	</correlations>
 	<sequence_dbs>
-		<sequence_db source="common/adh.s" last_mod_date="Tue Jun 20 11:02:46 2017" seq_count="33" residue_count="9996"/>
+		<sequence_db source="common/adh.s" last_mod_date="Sat Nov 18 15:26:22 2023" seq_count="33" residue_count="9996"/>
 	</sequence_dbs>
 	<sequences>
 		<sequence db="0" name="BUDC_KLETE" comment="ACETOIN(DIACETYL) REDUCTASE (EC 1.1.1.5) (ACETOIN DEHYDROGENASE)" length="241">
@@ -620,5 +620,5 @@ DLFTETTPYAPSSPYSASKAAADHLVRAWQRTYRLPSIVSNCSNNYGPRQFPEKLIPLMILNALSGKPLPVYGDG
 			</seg>
 		</sequence>
 	</sequences>
-	<runtime host="Timothys-iMac.rd.unr.edu" when="Fri Aug 17 17:09:02 2018" cycles="27219" seconds="0.027"/>
+	<runtime host="Timothys-iMac.local" when="Thu Aug  1 16:41:20 2024" cycles="29747" seconds="0.030"/>
 </mast>

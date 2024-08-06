@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.5.5",
-        "release": "Thu Sep 14 08:48:04 2023 +1000",
+        "version": "5.5.6",
+        "release": "Wed Jun 19 13:59:04 2024 -0700",
         "cmd": [
           "streme", "-p", "common/farntrans5.s", "-oc", "results/streme5",
           "-objfun", "de", "-order", "1", "-nmotifs", "2", "-protein",
@@ -479,7 +479,7 @@
         "stop_reason": "Stopped because maximum number of motifs (2) reached.",
         "runtime": {
           "host": "Timothys-iMac.local",
-          "cpu": 0.21
+          "cpu": 0.23
         }
       };
     </script>
@@ -5943,6 +5943,13 @@ function action_outpop_submit(e) {
   input.setAttribute("type", "hidden");
   input.setAttribute("name", "motifs_embed");
   input.setAttribute("value", motifs);
+  form.appendChild(input);
+
+  var current_file = location.pathname.substring(location.pathname.lastIndexOf('/')+1);
+  input = document.createElement("input");
+  input.setAttribute("type", "hidden");
+  input.setAttribute("name", "motifs_name");
+  input.setAttribute("value", "motif number " + (current_motif+1) + " from " + current_file);
   form.appendChild(input);
 
   document.body.appendChild(form);

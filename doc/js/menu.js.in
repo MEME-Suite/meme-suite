@@ -16,19 +16,17 @@ var is_index_html = 0;
 // on the MEME Suite web server.  Checks that the SITE_URL is the
 // same as the SOURCE_URL.
 async function get_job_queue_status() {
-
-  if ("@SITE_URL@" == "@SOURCE_URL@/meme") {
-    const response = await fetch("@SOURCE_URL@/meme-software/job-queue.json");
+  if (!("@SITE_URL@" == "@SOURCE_URL@/meme" || "@SITE_URL@" == "@SOURCE_URL@")) { 
+    const message = "This is not a production server.";
+    throw new Error(message);
+  } else {
+    const response = await fetch("@SITE_URL@/../meme-software/job-queue.json", {cache: "no-store"});
     if (!response.ok) {
       const message = `Unable to read job queue status: ${response.status}`;
       throw new Error(message);
     }
     return await response.json()
-  } else {
-    const message = "This is not a production server.";
-    throw new Error(message);
   }
-
 }
 
 var MemeMenu = function() {
@@ -313,6 +311,23 @@ MemeMenu.make_clear_jobs = function() {
   return clear_jobs_btn;
 };
 
+//
+// Set the job queue status menu field and mouseover message.
+//
+MemeMenu.job_queue_message = function(job_queue_status, data_topic) {
+  data_topic["info"] = "Status of job queue. Click to update.";
+  if (job_queue_status.queue_status == "CLOSED") {
+    data_topic["info"] += "<br><br>The job queue is currently <b>CLOSED</b> to new submissions." +
+      " The job queue will reopen when the number of jobs waiting to run" +
+      " drops to <b>" + job_queue_status.min_pending + "</b> or fewer.";
+  }
+  data_topic["title"] = "Queue status: " + job_queue_status.queue_status;
+  data_topic["title"] += "<br>" ;
+  data_topic["title"] += "Jobs running: " + job_queue_status.running;
+  data_topic["title"] += "<br>" ;
+  data_topic["title"] += "Jobs waiting to run: " + job_queue_status.pending;
+};
+
 MemeMenu.make_menu = async function () {
   "use strict";
   var i, j, allow_server, open_topic, is_open;
@@ -399,19 +414,16 @@ MemeMenu.make_menu = async function () {
     data_topic = data_topics[i];
     if (data_topic["server"] && !allow_server) continue;
     if (data_topic["local"] && MemeMenu.is_server) continue;
-    // Get data for job queue if available
+    // Get data for job queue if available.
     if (data_topic["title"] === "jobqueue") {
       try {
-        let job_queue_status;
-        job_queue_status = await get_job_queue_status();
-        data_topic["title"] = "Jobs running: " + job_queue_status.running;
-        data_topic["title"] += "<br>" ;
-        data_topic["title"] += "Jobs waiting to run: " + job_queue_status.pending;
+	let job_queue_status = await get_job_queue_status();
+        MemeMenu.job_queue_message(job_queue_status, data_topic);
       }
       catch {
-        // We couldn't retrieve the job queue status.
-        // Skip further processing of the jobqueue topic.
-        continue;
+	// We couldn't retrieve the job queue status.
+	// Skip further processing of the jobqueue topic.
+	continue;
       }
     }
     // Get subtopics
@@ -527,12 +539,11 @@ MemeMenu.update_job_queue_status = async function(e) {
     let topic = document.getElementsByClassName("menu_topic_jobqueue")[0];
     let job_queue_status;
     job_queue_status = await get_job_queue_status();
-    let title= "Jobs running: " + job_queue_status.running;
-    title += "<br>" ;
-    title += "Jobs waiting to run: " + job_queue_status.pending;
-    topic.innerHTML = title;
-  }
-  catch {
+    MemeMenu.job_queue_message(job_queue_status, topic);
+    topic.setAttribute("data-info", topic["info"]);
+    topic.innerHTML = topic["title"];
+    MemeMenu.show_info(topic);
+  } catch {
     // We couldn't retrieve the job queue status.
   }
 }
@@ -564,18 +575,21 @@ MemeMenu.show_info = function (e) {
   var popup, rect, myX, myY;
   var program, date_when, date_expiry, description;
   var table, row, cell;
+  // Set "me" in case "e" is not an event but an element..
+  var me;
+  if (e.target) { me = this; } else { me = e; }
   popup = document.getElementById("menu_info");
   if (!popup) return;
   popup.innerHTML = "";
-  if (this.hasAttribute("data-info")) {
-    popup.innerHTML = this.getAttribute("data-info");
-  } else if (this.hasAttribute("data-program") && this.hasAttribute("data-when") && this.hasAttribute("data-expiry")) {
-    program = this.getAttribute("data-program"); 
-    date_when = new Date(parseInt(this.getAttribute("data-when"), 10));
-    date_expiry = new Date(parseInt(this.getAttribute("data-expiry"), 10));
+  if (me.hasAttribute("data-info")) {
+    popup.innerHTML = me.getAttribute("data-info");
+  } else if (me.hasAttribute("data-program") && me.hasAttribute("data-when") && me.hasAttribute("data-expiry")) {
+    program = me.getAttribute("data-program"); 
+    date_when = new Date(parseInt(me.getAttribute("data-when"), 10));
+    date_expiry = new Date(parseInt(me.getAttribute("data-expiry"), 10));
     description = null;
-    if (this.hasAttribute("data-description")) {
-      description = this.getAttribute("data-description");
+    if (me.hasAttribute("data-description")) {
+      description = me.getAttribute("data-description");
     }
     table = document.createElement("table");
     // add program row
@@ -616,7 +630,7 @@ MemeMenu.show_info = function (e) {
   } else {
     return;
   }
-  rect = this.getBoundingClientRect();
+  rect = me.getBoundingClientRect();
   // see below for the explaination of the -5.
   myX = rect.left + ((typeof window.pageXOffset !== "undefined") ?
       window.pageXOffset : document.body.scrollLeft) - 5;
@@ -628,9 +642,9 @@ MemeMenu.show_info = function (e) {
       window.pageYOffset : document.body.scrollTop) - 80;
 
   popup.style.top = myY + "px";
-  popup.style.left = (myX + this.clientWidth + 5) + "px";
+  popup.style.left = (myX + me.clientWidth + 5) + "px";
   popup.style.visibility = "visible";
-};
+}; // show_info
 
 MemeMenu.hide_info = function(e) {
   popup = document.getElementById("menu_info");
@@ -820,7 +834,6 @@ MemeMenu.check_notices = function(sources) {
   url = a_url.protocol + "//" + a_url.host + "/messages/" + source["url"];
   cookie_name = source["cookie"];
   important = source["important"];
-//FIXME do we need these?
   //console.log(url);
   //console.log(cookie_name);
   //console.log(important);

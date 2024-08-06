@@ -8,14 +8,14 @@
       var data = {
         "program": "MEME",
         "version": "5.5.6",
-        "release": "Thu Sep 14 08:48:04 2023 +1000",
+        "release": "Wed Jun 19 13:59:04 2024 -0700",
         "stop_reason": "Stopped because requested number of motifs (3) found.",
         "cmd": [
           "meme", "memechip_example_output_files/seqs-centered", "-oc",
           "memechip_example_output_files/meme_out", "-mod", "zoops",
           "-nmotifs", "3", "-minw", "6", "-maxw", "15", "-bfile",
           "memechip_example_output_files/background", "-dna", "-seed", "0",
-          "-p", "1", "-revcomp", "-nostatus"
+          "-p", "8", "-revcomp", "-nostatus"
         ],
         "options": {
           "mod": "zoops",
@@ -3397,7 +3397,7 @@
             "re": 13.6,
             "llr": 2936,
             "bt": 9.42762,
-            "time": 177.383753,
+            "time": 246.988307,
             "psm": [
               [77, -445, -137, 84], [-367, -827, 200, -827], 
               [-599, -455, 200, -514], [-827, -593, 202, -599], 
@@ -5930,7 +5930,7 @@
             "re": 11.7,
             "llr": 1392,
             "bt": 9.54627,
-            "time": 311.519240,
+            "time": 445.888684,
             "psm": [
               [-63, 43, 32, -35], [94, -238, -1406, 85], 
               [-1406, -1406, 203, -1406], [197, -1406, -1406, -1406], 
@@ -7329,7 +7329,7 @@
             "re": 17.4,
             "llr": 302,
             "bt": 11.6758,
-            "time": 442.640464,
+            "time": 635.732628,
             "psm": [
               [-1129, 198, -1129, -267], [-1129, 185, -1129, -109], 
               [64, -102, -61, 32], [-1129, 148, -102, -36], 
@@ -18447,6 +18447,13 @@ function action_outpop_submit(e) {
   input.setAttribute("type", "hidden");
   input.setAttribute("name", "motifs_embed");
   input.setAttribute("value", motifs);
+  form.appendChild(input);
+
+  var current_file = location.pathname.substring(location.pathname.lastIndexOf('/')+1);
+  input = document.createElement("input");
+  input.setAttribute("type", "hidden");
+  input.setAttribute("name", "motifs_name");
+  input.setAttribute("value", "motif number " + (current_motif+1) + " from " + current_file);
   form.appendChild(input);
 
   document.body.appendChild(form);

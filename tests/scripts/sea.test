@@ -2,7 +2,7 @@ my $verbose = 1;
 my @controls = ('no', 'yes', 'noseqs');
 my $primary_only = 'common/Klf1-200-100.combined.fa';
 my $primary = 'common/Klf1-200-100.fa';
-my $control = 'sea/Klf1-200-100-shuffled.fa';
+my $control = 'common/Klf1-200-100-shuffled.fa';
 my @motifs = ('common/Jaspar-subset.meme', 'common/Jaspar-subset2.meme');
 
 my $counter = 1;

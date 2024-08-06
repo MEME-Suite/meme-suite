@@ -30,6 +30,8 @@ public class ComponentSequenceAlphabet extends PageComponent {
   private HTMLTemplate template;
   private String prefix;
   private String fieldName;
+  private Integer maxFileSize;
+  private Integer maxFileNameLen;
   private String registerFn;
   private HTMLTemplate title;
   private HTMLTemplate subtitle;
@@ -38,10 +40,15 @@ public class ComponentSequenceAlphabet extends PageComponent {
   private static Logger logger = Logger.getLogger("au.edu.uq.imb.memesuite.component.alphabet");
 
   public ComponentSequenceAlphabet(ServletContext context, HTMLTemplate info) throws ServletException {
+    // getText and getInfo values can be OVERRIDDEN in the servlet template (e.g., streme.tmpl)
+    // by placing tags inside the <!--{alphabet}--> subtemplate such as;
+    //       <!--{max_file_size}-->1000<!--{/max_file_size}-->
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     template = cache.loadAndCache("/WEB-INF/templates/component_sequences.tmpl");
     prefix = getText(info, "prefix", "sequences");
     fieldName = getText(info, "description", "sequences");
+    maxFileSize = getInt(info, "max_file_size", 10000);
+    maxFileNameLen = getInt(info, "max_file_name_len", 100);
     registerFn = getText(info, "register", "nop");
     title = getTemplate(info, "title", null);
     subtitle = getTemplate(info, "subtitle", null);
@@ -61,6 +68,8 @@ public class ComponentSequenceAlphabet extends PageComponent {
     try {
       jsonWr.start();
       jsonWr.property("field", fieldName);
+      jsonWr.property("max_file_size", maxFileSize);
+      jsonWr.property("max_file_name_len", maxFileNameLen);
       jsonWr.property("alph_type", type.name());
       jsonWr.end();
     } catch (IOException e) {

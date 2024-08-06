@@ -555,7 +555,6 @@ void set_database_freq_and_entropy(
   }
   /* convert counts to frequencies */
   for (i=0; i < alph_size_core(alph); i++) {
-//FIXME
     if (dataset->wgt_total_res != 0) {
       dataset->res_freq[i] /= dataset->wgt_total_res;
     } else {

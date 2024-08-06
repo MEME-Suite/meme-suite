@@ -5,8 +5,6 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 DATAFILES = \
-	JASPAR_CORE_2014_vertebrates.meme \
-	Klf1.100.fa \
 	combined.meme \
 	meme-chip.html \
 	meme-chip_dna_with_covalent.html \

@@ -17,15 +17,11 @@ DATAFILES = \
 	dumpseqs.seqs_MA0039.2_db1_MA0140.1.tsv \
 	dumpseqs.tsv \
 	dumpsigs.tsv \
-	limits.fasta \
 	limits.html \
 	limits.tsv \
-	primary.meme \
-	random.fasta \
 	random.html \
 	random.tsv \
 	rna.html \
-	rna.tsv \
-	secondary.meme
+	rna.tsv
 
 EXTRA_DIST = $(DATAFILES)

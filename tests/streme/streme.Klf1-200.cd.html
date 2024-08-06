@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.5.5",
-        "release": "Thu Sep 14 08:48:04 2023 +1000",
+        "version": "5.5.6",
+        "release": "Wed Jun 19 13:59:04 2024 -0700",
         "cmd": [
           "streme", "-p", "common/Klf1-200.fa", "-oc", "results/streme9",
           "-objfun", "cd", "-minw", "6", "-maxw", "10", "-pvt", "0.001",
@@ -169,7 +169,7 @@
             "test_evalue": "1.0e-001",
             "test_dtc": 99.7,
             "test_bernoulli": -1,
-            "elapsed_time": 1.2,
+            "elapsed_time": 1.8,
             "total_sites": 120,
             "site_distr": [
               0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0,
@@ -237,7 +237,7 @@
             "test_evalue": "2.8e-001",
             "test_dtc": 107.9,
             "test_bernoulli": -1,
-            "elapsed_time": 0.6,
+            "elapsed_time": 0.8,
             "total_sites": 101,
             "site_distr": [
               1, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0,
@@ -287,7 +287,7 @@
         "stop_reason": "Stopped because 2 consecutive motifs exceeded the p-value threshold (0.001).",
         "runtime": {
           "host": "Timothys-iMac.local",
-          "cpu": 1.25
+          "cpu": 1.80
         }
       };
     </script>
@@ -5751,6 +5751,13 @@ function action_outpop_submit(e) {
   input.setAttribute("type", "hidden");
   input.setAttribute("name", "motifs_embed");
   input.setAttribute("value", motifs);
+  form.appendChild(input);
+
+  var current_file = location.pathname.substring(location.pathname.lastIndexOf('/')+1);
+  input = document.createElement("input");
+  input.setAttribute("type", "hidden");
+  input.setAttribute("name", "motifs_name");
+  input.setAttribute("value", "motif number " + (current_motif+1) + " from " + current_file);
   form.appendChild(input);
 
   document.body.appendChild(form);

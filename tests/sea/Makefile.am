@@ -5,7 +5,6 @@ AUTOMAKE_OPTIONS = no-dependencies
 # These files should be included with the distribution.
 
 DATAFILES = \
-  Klf1-200-100-shuffled.fa \
   sea.control.html \
   sea.control.sequences.tsv \
   sea.control.tsv \

@@ -26,6 +26,6 @@ Y79.9	Ixx_Y79.9_xxx	I..Y...	1.75	5	34	2	44	3.2	1.2e-001	111	1.0e+000
 Y79.9	xxx_Y79.9_Exx	...YE..	1.51	3	29	1	42	4.3	1.8e-001	101	1.0e+000
 Y79.9	xLx_Y79.9_xxx	.L.Y...	1.98	7	26	4	41	2.8	6.7e-002	112	1.0e+000
 
-# MoMo (Modification Motifs): Version 5.5.3 compiled on Jun  9 2023 at 08:15:21
+# MoMo (Modification Motifs): Version 5.5.6 compiled on Jul 30 2024 at 18:44:20
 # The format of this file is described at https://meme-suite.org/meme/doc/momo-output-format.html.
-# momo motifx --oc results/momo11 --psm-type tide --protein-database /Users/t.bailey/meme_git/meme/tests/momo/small-yeast.fasta --score-threshold 0.05 --min-occurrences 1 --harvard --seed 273 /Users/t.bailey/meme_git/meme/tests/momo/small-tide-mod.txt
+# momo motifx --oc results/momo11 --psm-type tide --protein-database /Users/t.bailey/meme_git/meme/tests/common/small-yeast.fasta --score-threshold 0.05 --min-occurrences 1 --harvard --seed 273 /Users/t.bailey/meme_git/meme/tests/common/small-tide-mod.txt

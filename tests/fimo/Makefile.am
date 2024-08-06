@@ -15,25 +15,14 @@ CLEANFILES =
 
 # These files should be included with the distribution.
 DATAFILES = \
-	GCN4.meme.txt \
-	GCN4_YPD-genomic.fasta \
-	GCN4_YPD-genomic.psp \
-	GCN4_YPD.fasta \
-	GCN4_YPD.psp \
-	GCN4_YPD.wig \
-	Klf1-200-100.fa \
-	MCM1.meme.html \
 	Makefile \
 	Makefile.am \
 	Makefile.in \
 	fimo-motif23.tsv \
-	fimo-motif23.xml \
 	fimo-priors-genomic.tsv \
 	fimo-priors.tsv \
 	fimo.tsv \
-	fimo.xml \
 	fimo5.tsv \
-	fimo6.tsv \
-	prior.dist.txt \
-	spiked.fasta
+	fimo6.tsv
+
 EXTRA_DIST = $(DATAFILES)

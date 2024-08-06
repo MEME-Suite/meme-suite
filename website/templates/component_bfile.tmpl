@@ -11,13 +11,7 @@
     <script src="../js/bg_parser.js"></script>
     <script src="../js/component_bfile.js"></script>
     <script>
-      var XXXXoptionsXXXX = {
-        "file_max": (1<<20) * 1, // 1 MB
-        "alphabet": AlphStd.DNA
-      };
-      function XXXXregister_componentXXXX(id, element, controler) {
-
-      }
+      function XXXXregister_componentXXXX(id, element, controler) { }
     </script>
   </head>
   <body>
@@ -75,7 +69,7 @@
               <script>
                 (function() {
                   "use strict";
-                  var options = XXXXoptionsXXXX;
+                  var options = XXXXoptionsXXXX;  // Filled in by ComponentBfile.java
                   var element = document.getElementById("${prefix}");
                   var controler = new BfileInput(element, options);
                   XXXXregister_componentXXXX("${prefix}", element, controler);

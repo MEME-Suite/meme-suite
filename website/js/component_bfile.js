@@ -143,13 +143,17 @@ BfileInput.prototype.check = function(restrict_alphabets) {
   var source, summary, i;
   // find out what source we're using.
   source = this.source.value;
+  summary = this.file_handler.summary();
   if (source == "file") {
     if (this.file_input.value.length == 0) {
       alert("Please input " + this.options.field + ".");
       return false;
     }
+    if (summary.error) {
+      alert("Please correct errors in the " + this.options.field + ".");
+      return false;
+    }
     if (restrict_alphabets != null && restrict_alphabets.length > 0) {
-      summary = this.file_handler.summary();
       var any_ok = false;
       var info;
       for (i = 0; i < restrict_alphabets.length; i++) {

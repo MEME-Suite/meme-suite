@@ -5,10 +5,7 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 DATAFILES = \
-	null.txt \
 	observed.out \
-	observed.txt \
-	uniform.out \
-	uniform.txt
+	uniform.out
 
 EXTRA_DIST = $(DATAFILES)

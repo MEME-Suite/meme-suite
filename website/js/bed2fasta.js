@@ -53,6 +53,7 @@ function on_load() {
 // add a load
 (function() {
   "use strict";
+  // add listener to the form to check the fields before submit
   window.addEventListener("load", function load(evt) {
     "use strict";
     window.removeEventListener("load", load, false);

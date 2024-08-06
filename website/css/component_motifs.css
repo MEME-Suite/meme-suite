@@ -25,7 +25,7 @@ div.motif_input > select.motif_text_alphabet,
 div.motif_input > span.motif_text_alphabet_file,
 div.motif_input > div.motif_text,
 div.motif_input > span.motif_file, 
-div.motif_input > div.motif_embed,
+div.motif_input > span.motif_embed,
 div.motif_input > div.motif_db,
 div.motif_input > div.motif_filter {
   /* hide until active */
@@ -46,6 +46,11 @@ div.motif_input.text > div.motif_text {
 
 div.motif_input.file > span.motif_file {
   display: inline-block;
+}
+
+div.motif_input.embed > span.motif_embed{
+  display: block;
+  width: 300px;
 }
 
 div.motif_input.file > div.motif_filter {
@@ -246,12 +251,25 @@ div.motif_input div.motif_text > div > pre div.motif_box span.token > div.indica
   background-color: transparent;
 }
 
+.motif_debug.motif_embed input[type="text"] {
+  font-size: 11px;
+  width: 300px;
+  height: 18px;
+}
+
+.motif_debug.motif_embed.good input[type="text"],
+.motif_debug.motif_embed.warning input[type="text"],
+.motif_debug.motif_embed.error input[type="text"] {
+  border: none;
+  background-color: transparent;
+}
+
 .motif_debug.good span.indicator {
   background-color: #00c800;
 }
 
 .motif_debug.warning span.indicator {
-  background-color: #d1bf00; 
+  background-color: #d1bf00;
 }
 
 .motif_debug.error span.indicator {

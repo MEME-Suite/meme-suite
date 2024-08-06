@@ -143,7 +143,6 @@ DATAFILES = \
 	meme.farntrans5.classic.zoops.html \
 	meme.farntrans5.classic.zoops.txt \
 	meme.farntrans5.classic.zoops.xml \
-	meme.lex0.zoops.txt \
 	meme.lipocalin.classic.anr.html \
 	meme.lipocalin.classic.anr.txt \
 	meme.lipocalin.classic.anr.xml \

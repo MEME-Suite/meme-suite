@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "streme",
-        "version": "5.5.5",
-        "release": "Thu Sep 14 08:48:04 2023 +1000",
+        "version": "5.5.6",
+        "release": "Wed Jun 19 13:59:04 2024 -0700",
         "cmd": ["streme", "--oc", "streme_example_output_files", "--p", "Klf1.fna"],
         "options": {
           "strands": "both",
@@ -164,7 +164,7 @@
             "test_evalue": "1.6e-008",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 5.2,
+            "elapsed_time": 5.7,
             "total_sites": 291,
             "site_distr": [
               1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0,
@@ -237,7 +237,7 @@
             "test_evalue": "2.1e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 28.0,
+            "elapsed_time": 22.2,
             "total_sites": 38,
             "site_distr": [
               0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -305,7 +305,7 @@
             "test_evalue": "3.1e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 13.5,
+            "elapsed_time": 12.0,
             "total_sites": 307,
             "site_distr": [
               0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0,
@@ -375,7 +375,7 @@
             "test_evalue": "3.3e-001",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 21.2,
+            "elapsed_time": 17.5,
             "total_sites": 348,
             "site_distr": [
               2, 2, 0, 1, 1, 0, 0, 0, 0, 1, 0, 2, 0, 0, 1, 0, 0, 1, 0, 1, 0,
@@ -443,7 +443,7 @@
             "test_evalue": "1.5e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 34.4,
+            "elapsed_time": 27.3,
             "total_sites": 327,
             "site_distr": [
               0, 1, 1, 3, 2, 2, 0, 2, 2, 1, 0, 0, 0, 2, 1, 0, 2, 0, 0, 0, 1,
@@ -514,7 +514,7 @@
             "test_evalue": "4.2e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 41.3,
+            "elapsed_time": 31.5,
             "total_sites": 156,
             "site_distr": [
               0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 2, 0, 1, 0, 1, 0, 0, 3, 0, 1,
@@ -581,7 +581,7 @@
             "test_evalue": "7.0e+000",
             "test_dtc": -1.0,
             "test_bernoulli": -1,
-            "elapsed_time": 48.4,
+            "elapsed_time": 35.8,
             "total_sites": 34,
             "site_distr": [
               0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -634,7 +634,7 @@
         "stop_reason": "Stopped because 3 consecutive motifs exceeded the p-value threshold (0.05).",
         "runtime": {
           "host": "Timothys-iMac.local",
-          "cpu": 48.76
+          "cpu": 36.07
         }
       };
     </script>
@@ -6098,6 +6098,13 @@ function action_outpop_submit(e) {
   input.setAttribute("type", "hidden");
   input.setAttribute("name", "motifs_embed");
   input.setAttribute("value", motifs);
+  form.appendChild(input);
+
+  var current_file = location.pathname.substring(location.pathname.lastIndexOf('/')+1);
+  input = document.createElement("input");
+  input.setAttribute("type", "hidden");
+  input.setAttribute("name", "motifs_name");
+  input.setAttribute("value", "motif number " + (current_motif+1) + " from " + current_file);
   form.appendChild(input);
 
   document.body.appendChild(form);

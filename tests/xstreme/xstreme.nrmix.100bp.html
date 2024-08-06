@@ -6,13 +6,13 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.5",
-        "revision": "18049e03f33776c99e0013a8718512c16cfb8a90",
-        "release": "Thu Sep 14 08:48:04 2023 +1000",
+        "version": "5.5.6",
+        "revision": "9fa8133a755a380d7225b9ced39574bbc3315d31",
+        "release": "Wed Jun 19 13:59:04 2024 -0700",
         "cmd": [
           "xstreme", "--p", "common/nrmix.100bp.fa", "--oc",
           "results/xstreme7", "--verbosity", "0", "--m",
-          "meme-chip/JASPAR_CORE_2014_vertebrates.meme", "-evt", "0.5",
+          "common/JASPAR_CORE_2014_vertebrates.meme", "-evt", "0.5",
           "--meme-nmotifs", "4", "--meme-searchsize", "50000", "--meme-p",
           "4"
         ],
@@ -26,14 +26,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.012632,
+            "time": 0.017542,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme7/background",
             "status": 0,
             "oot": false,
-            "time": 0.010065,
+            "time": 0.0144,
             "outputs": [
               {
                 "name": "Background",
@@ -45,7 +45,7 @@
             "cmd": "streme --verbosity 1 --oc results/xstreme7/streme_out -dna --minw 6 --maxw 15 --order 2 --bfile results/xstreme7/background --seed 0 --align center --evalue --thresh 0.5 --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 7.498291,
+            "time": 7.535651,
             "outputs": [
               {
                 "name": "STREME HTML",
@@ -69,7 +69,7 @@
             "cmd": "meme -oc results/xstreme7/meme_out -mod zoops -minw 6 -maxw 15 -bfile results/xstreme7/background -markov_order 2 -seed 0 -dna -revcomp -nmotifs 4 -p 4 -nostatus -searchsize 50000 common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 107.15532,
+            "time": 102.673181,
             "outputs": [
               {
                 "name": "MEME HTML",
@@ -87,7 +87,7 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/sea_disc_out --qvalue --thresh 1 --order 2 --bfile results/xstreme7/background --seed 0 --align center --motif-pseudo 0.01 --noseqs --m results/xstreme7/meme_out/meme.xml --m results/xstreme7/streme_out/streme.xml --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.223457,
+            "time": 0.197839,
             "outputs": [
               {
                 "name": "SEA DISCOVERED HTML",
@@ -99,10 +99,10 @@
             ]
           }, {
             "name": "sea",
-            "cmd": "sea --verbosity 1 --oc results/xstreme7/sea_out --thresh 0.5 --order 2 --bfile results/xstreme7/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme7/meme_out/meme.xml --m results/xstreme7/streme_out/streme.xml --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
+            "cmd": "sea --verbosity 1 --oc results/xstreme7/sea_out --thresh 0.5 --order 2 --bfile results/xstreme7/background --seed 0 --align center --motif-pseudo 0.01 --m results/xstreme7/meme_out/meme.xml --m results/xstreme7/streme_out/streme.xml --m common/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 2.668261,
+            "time": 2.039972,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -123,14 +123,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme7/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme7/background --seed 0 --motif-pseudo 0.01 --no-pgc --p common/nrmix.100bp.fa --m results/xstreme7/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.732432,
+            "time": 0.562665,
             "outputs": []
           }, {
             "name": "streme_tomtom",
-            "cmd": "tomtom -verbosity 1 -oc results/xstreme7/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme7/streme_out/streme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
+            "cmd": "tomtom -verbosity 1 -oc results/xstreme7/streme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme7/streme_out/streme.xml common/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.141413,
+            "time": 0.85108,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -145,10 +145,10 @@
             ]
           }, {
             "name": "meme_tomtom",
-            "cmd": "tomtom -verbosity 1 -oc results/xstreme7/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme7/meme_out/meme.xml meme-chip/JASPAR_CORE_2014_vertebrates.meme",
+            "cmd": "tomtom -verbosity 1 -oc results/xstreme7/meme_tomtom_out -min-overlap 5 -dist ed -evalue -thresh 1 -no-ssc results/xstreme7/meme_out/meme.xml common/JASPAR_CORE_2014_vertebrates.meme",
             "status": 0,
             "oot": false,
-            "time": 1.206535,
+            "time": 0.917964,
             "outputs": [
               {
                 "name": "Tomtom HTML",
@@ -166,7 +166,7 @@
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme7/combined.meme results/xstreme7/combined.meme 1> results/xstreme7/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.949982,
+            "time": 0.691344,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -178,7 +178,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme7/fimo_out_1 --bgfile results/xstreme7/background --motif 6-GCCACCAGRGGGCRG results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.079438,
+            "time": 0.061099,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -196,7 +196,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme7/fimo_out_2 --bgfile results/xstreme7/background --motif DHWTGCTGAGTCAT results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.157927,
+            "time": 0.109402,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -214,7 +214,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme7/fimo_out_3 --bgfile results/xstreme7/background --motif 2-CCCCTCCCCT results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.093422,
+            "time": 0.059446,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -232,7 +232,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme7/fimo_out_4 --bgfile results/xstreme7/background --motif 1-VTTATC results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.062057,
+            "time": 0.048667,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -250,7 +250,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme7/fimo_out_5 --bgfile results/xstreme7/background --motif CCDCYYCC results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.15911,
+            "time": 0.107447,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -268,7 +268,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme7/fimo_out_6 --bgfile results/xstreme7/background --motif 4-CAACCACA results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.084104,
+            "time": 0.060225,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -286,7 +286,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme7/fimo_out_7 --bgfile results/xstreme7/background --motif 5-GACTACAK results/xstreme7/streme_out/streme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.076709,
+            "time": 0.060243,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -304,7 +304,7 @@
             "cmd": "fimo --verbosity 1 --oc results/xstreme7/fimo_out_8 --bgfile results/xstreme7/background --motif WAAAAAAAAAAAVAA results/xstreme7/meme_out/meme.xml common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 0.158267,
+            "time": 0.109548,
             "outputs": [
               {
                 "name": "FIMO GFF",
@@ -411,7 +411,7 @@
         },
         "motif_dbs": [
           {
-            "source": "meme-chip/JASPAR_CORE_2014_vertebrates.meme",
+            "source": "common/JASPAR_CORE_2014_vertebrates.meme",
             "count": 205
           }
         ],

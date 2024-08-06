@@ -168,6 +168,7 @@ AC_CONFIG_LINKS([ \
  tests/common/yeast.nc.1.freq:tests/common/yeast.nc.1.freq \
  tests/common/yeast.nc.3.freq:tests/common/yeast.nc.3.freq \
  tests/common/yeast.nc.6.freq:tests/common/yeast.nc.6.freq \
+ tests/common/yeast.tree:tests/common/yeast.tree \
  tests/common/motif.Puf3p/dreme.html:tests/common/motif.Puf3p/dreme.html \
  tests/common/motif.Puf3p/dreme.txt:tests/common/motif.Puf3p/dreme.txt \
  tests/common/motif.Puf3p/dreme.xml:tests/common/motif.Puf3p/dreme.xml \
@@ -180,12 +181,11 @@ AC_CONFIG_LINKS([ \
  tests/common/motif.crp0/meme.html:tests/common/motif.crp0/meme.html \
  tests/common/motif.crp0/meme.txt:tests/common/motif.crp0/meme.txt \
  tests/common/motif.crp0/meme.xml:tests/common/motif.crp0/meme.xml \
- tests/meme-chip/JASPAR_CORE_2014_vertebrates.meme:tests/meme-chip/JASPAR_CORE_2014_vertebrates.meme \
- tests/meme-chip/Klf1.100.fa:tests/meme-chip/Klf1.100.fa \
- tests/motiph/MCM1.meme.html:tests/motiph/MCM1.meme.html \
- tests/motiph/spiked.aln:tests/motiph/spiked.aln \
- tests/motiph/spiked.fasta:tests/motiph/spiked.fasta \
- tests/motiph/yeast.tree:tests/motiph/yeast.tree \
+ tests/common/MCM1.meme.html:tests/common/MCM1.meme.html \
+ tests/common/spiked.aln:tests/common/spiked.aln \
+ tests/common/spiked.fasta:tests/common/spiked.fasta \
+ tests/common/JASPAR_CORE_2014_vertebrates.meme:tests/common/JASPAR_CORE_2014_vertebrates.meme \
+ tests/common/Klf1.100.fa:tests/common/Klf1.100.fa
 ])
 AM_INIT_AUTOMAKE([1.13 subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES])
@@ -877,6 +877,7 @@ AC_CONFIG_FILES([Makefile \
     src/libxslt/Makefile \
     src/parallel/Makefile \
     tests/Makefile \
+    tests/ama/Makefile \
     tests/ame/Makefile \
     tests/bed2fasta/Makefile \
     tests/centrimo/Makefile \

@@ -6,13 +6,13 @@
     <script>
       // @JSON_VAR data
       var data = {
-        "version": "5.5.5",
-        "revision": "18049e03f33776c99e0013a8718512c16cfb8a90",
-        "release": "Thu Sep 14 08:48:04 2023 +1000",
+        "version": "5.5.6",
+        "revision": "9fa8133a755a380d7225b9ced39574bbc3315d31",
+        "release": "Wed Jun 19 13:59:04 2024 -0700",
         "cmd": [
           "xstreme", "--p", "common/nrmix.100bp.fa", "--oc",
           "results/xstreme5", "--verbosity", "0", "--m",
-          "meme-chip/JASPAR_CORE_2014_vertebrates.meme", "--mea-only",
+          "common/JASPAR_CORE_2014_vertebrates.meme", "--mea-only",
           "--meme-p", "4"
         ],
         "evt": "0.05",
@@ -25,14 +25,14 @@
             "cmd": "getsize common/nrmix.100bp.fa 1> $metrics",
             "status": 0,
             "oot": false,
-            "time": 0.013191,
+            "time": 0.018977,
             "outputs": []
           }, {
             "name": "bg",
             "cmd": "fasta-get-markov -nostatus -nosummary -dna -m 2 -pseudo 1 common/nrmix.100bp.fa results/xstreme5/background",
             "status": 0,
             "oot": false,
-            "time": 0.010975,
+            "time": 0.016048,
             "outputs": [
               {
                 "name": "Background",
@@ -41,10 +41,10 @@
             ]
           }, {
             "name": "sea",
-            "cmd": "sea --verbosity 1 --oc results/xstreme5/sea_out --thresh 0.05 --order 2 --bfile results/xstreme5/background --seed 0 --align center --motif-pseudo 0.01 --m meme-chip/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
+            "cmd": "sea --verbosity 1 --oc results/xstreme5/sea_out --thresh 0.05 --order 2 --bfile results/xstreme5/background --seed 0 --align center --motif-pseudo 0.01 --m common/JASPAR_CORE_2014_vertebrates.meme --p common/nrmix.100bp.fa",
             "status": 0,
             "oot": false,
-            "time": 1.646306,
+            "time": 1.654796,
             "outputs": [
               {
                 "name": "SEA HTML",
@@ -65,14 +65,14 @@
             "cmd": "sea --verbosity 1 --oc results/xstreme5/distr_out --pvalue --thresh 1 --hofract 0 --order 2 --bfile results/xstreme5/background --seed 0 --motif-pseudo 0.01 --no-pgc --p common/nrmix.100bp.fa --m results/xstreme5/combined.meme",
             "status": 0,
             "oot": false,
-            "time": 0.18829,
+            "time": 0.189274,
             "outputs": []
           }, {
             "name": "align_tomtom",
             "cmd": "tomtom -verbosity 1 -text -thresh 0.1 results/xstreme5/combined.meme results/xstreme5/combined.meme 1> results/xstreme5/motif_alignment.txt",
             "status": 0,
             "oot": false,
-            "time": 0.078934,
+            "time": 0.083266,
             "outputs": [
               {
                 "name": "Motif Alignment",
@@ -173,7 +173,7 @@
         },
         "motif_dbs": [
           {
-            "source": "meme-chip/JASPAR_CORE_2014_vertebrates.meme",
+            "source": "common/JASPAR_CORE_2014_vertebrates.meme",
             "count": 205
           }
         ],

@@ -12,11 +12,7 @@
     <script src="../js/motif_parser.js"></script>
     <script src="../js/component_motifs.js"></script>
     <script>
-      var XXXXoptionsXXXX = {
-        "alph_type": "ANY_ALPHABET"
-      };
-      function XXXXregister_componentXXXX(id, element, controler) {
-      }
+      function XXXXregister_componentXXXX(id, element, controler) {}
     </script>
   </head>
   <body>
@@ -327,7 +323,7 @@ TAGGTCACA</textarea>
                   <option value="file" XXXXselectedXXXX>Upload motifs</option>
                   <!--{/file_option}-->
                   <!--{embed_option}-->
-                  <option value="embed" XXXXselectedXXXX>Submitted motifs</option>
+                    <option value="embed" XXXXselectedXXXX>Submitted motifs</option>
                   <!--{/embed_option}-->
                 </optgroup>
                 <!--{cat_options}-->
@@ -357,12 +353,6 @@ TAGGTCACA</textarea>
                 <div class="popup"></div>
               </span>
               <span class="motif_alphabet_info"></span>
-              <!--{embed_section}-->
-              <span class="motif_embed">
-                <input type="hidden" class="name" name="${prefix}_name" value="${name}">
-                <input type="hidden" class="data" name="${prefix}_embed" value="${data}">
-              </span>
-              <!--{/embed_section}-->
               <div class="help" data-topic="pop_input_motifs"></div>
               <div class="motif_text">
                 <input type="hidden" name="${prefix}_text">
@@ -371,6 +361,15 @@ TAGGTCACA</textarea>
                   <textarea spellcheck="false" wrap="off"></textarea>
                 </div>
               </div>
+              <!--{embed_section}-->
+              <span class="motif_embed motif_debug">
+                <span class="background"></span>
+                <span class="indicator"></span>
+                <input type="text" class="name meme" name="${prefix}_name" value="${name}" readonly>
+                <input type="hidden" class="data" name="${prefix}_embed" value="${data}">
+                <div class="popup"></div>
+              </span>
+              <!--{/embed_section}-->
               <!--{db_section}-->
               <div class="motif_db">
                 <select class="listing meme" name="${prefix}_db_listing" disabled>
@@ -399,7 +398,7 @@ TAGGTCACA</textarea>
               <script>
                 (function() {
                   "use strict";
-                  var options = XXXXoptionsXXXX;
+                  var options = XXXXoptionsXXXX;	// Filled in by ComponentMotifs.java
                   var element = document.getElementById("${prefix}");
                   var controler = new MotifInput(element, options);
                   XXXXregister_componentXXXX("${prefix}", element, controler);

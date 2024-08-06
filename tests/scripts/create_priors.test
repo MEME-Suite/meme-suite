@@ -2,8 +2,8 @@
   'create-priors', '',
   [ 
     '-oc', 'results/create-priors1', '-no-pgc',
-    make_test_src_path('create-priors/chrX.fa'), 
-    make_test_src_path('create-priors/DNaseHS_gm12878.wig')
+    make_test_src_path('common/chrX.fa'), 
+    make_test_src_path('common/DNaseHS_gm12878.wig')
   ],
   [
     {
@@ -19,8 +19,8 @@
   'create-priors', '',
   [ 
     '-oc', 'results/create-priors2',
-    make_test_src_path('create-priors/chrX.fa'), 
-    make_test_src_path('create-priors/DNaseHS_gm12878.wig')
+    make_test_src_path('common/chrX.fa'), 
+    make_test_src_path('common/DNaseHS_gm12878.wig')
   ],
   [
     {

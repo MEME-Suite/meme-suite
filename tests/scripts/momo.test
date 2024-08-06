@@ -28,7 +28,7 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--oc', $out_dir, 
     '--sequence-column', 
     'sequence', 
-    make_test_src_path('momo/small-tide-mod.txt')
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [ 
     { 
@@ -64,9 +64,9 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     'simple', 
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
-    '--protein-database', make_test_src_path('momo/small-yeast.fasta'), 
+    '--protein-database', make_test_src_path('common/small-yeast.fasta'), 
     '--width', '11', 
-    make_test_src_path('momo/small-tide-mod.txt')
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [
     { 
@@ -103,7 +103,7 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
     '--single-motif-per-mass', 
-    make_test_src_path('momo/small-tide-mod.txt')
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [
     { 
@@ -139,10 +139,10 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     'simple', 
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
-    '--protein-database', make_test_src_path('momo/small-yeast.fasta'),
+    '--protein-database', make_test_src_path('common/small-yeast.fasta'),
     '--width', '11', 
     '--hash-fasta', '0', 
-    make_test_src_path('momo/small-tide-mod.txt')
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [
     { 
@@ -180,8 +180,8 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
     '--eliminate-repeats', '3', 
-    '--protein-database', make_test_src_path('momo/small-yeast.fasta'), 
-    make_test_src_path('momo/small-tide-mod.txt')
+    '--protein-database', make_test_src_path('common/small-yeast.fasta'), 
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [
     { 
@@ -219,7 +219,7 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
     '--eliminate-repeats', '0', 
-    make_test_src_path('momo/small-tide-mod.txt')
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [
     { 
@@ -259,7 +259,7 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
     '--filter', "xcorr rank,le,3", 
-    make_test_src_path('momo/small-tide-mod.txt')
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [
     { 
@@ -297,8 +297,8 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
   [
     'simple', 
     '--oc', $out_dir,
-    '--protein-database', make_test_src_path('momo/small-yeast.fasta'), 
-    make_test_src_path('momo/small-tide-mod-phospho.txt')
+    '--protein-database', make_test_src_path('common/small-yeast.fasta'), 
+    make_test_src_path('common/small-tide-mod-phospho.txt')
   ],
   [
     { 
@@ -336,8 +336,8 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
   [
     'simple', 
     '--oc', $out_dir, 
-    '--protein-database', make_test_src_path('momo/small-yeast.fasta'), 
-    make_test_src_path('momo/small-tide-mod-phospho.fasta')
+    '--protein-database', make_test_src_path('common/small-yeast.fasta'), 
+    make_test_src_path('common/small-tide-mod-phospho.fasta')
   ],
   [
     { 
@@ -376,8 +376,8 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     'simple', 
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
-    make_test_src_path('momo/small-tide-mod-1-out-of-2.txt'), 
-    make_test_src_path('momo/small-tide-mod-2-out-of-2.txt')
+    make_test_src_path('common/small-tide-mod-1-out-of-2.txt'), 
+    make_test_src_path('common/small-tide-mod-2-out-of-2.txt')
   ],
   [
     { 
@@ -415,12 +415,12 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     'motifx', 
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
-    '--protein-database', make_test_src_path('momo/small-yeast.fasta'),
+    '--protein-database', make_test_src_path('common/small-yeast.fasta'),
     '--score-threshold', "0.05", 
     '--min-occurrences', "1", 
     '--harvard', 
     '--seed', '273', 
-    make_test_src_path('momo/small-tide-mod.txt')
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [
     { 
@@ -460,12 +460,12 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
     '--db-background', 
-    '--protein-database', make_test_src_path('momo/small-yeast.fasta'), 
+    '--protein-database', make_test_src_path('common/small-yeast.fasta'), 
     '--score-threshold', "0.05", 
     '--min-occurrences', "1", 
     '--single-motif-per-mass', 
     '--harvard', 
-    make_test_src_path('momo/small-tide-mod.txt')
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [
     { 
@@ -504,10 +504,10 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     'motifx', 
     '--oc', $out_dir, 
     '--db-background', 
-    '--protein-database', make_test_src_path('momo/small-yeast.fasta'), 
+    '--protein-database', make_test_src_path('common/small-yeast.fasta'), 
     '--score-threshold', "0.05", 
     '--min-occurrences', "1", 
-    make_test_src_path('momo/small-tide-mod-phospho.txt')
+    make_test_src_path('common/small-tide-mod-phospho.txt')
   ],
   [
     { 
@@ -546,10 +546,10 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     'motifx', 
     '--oc', $out_dir, 
     '--db-background', 
-    '--protein-database', make_test_src_path('momo/small-yeast-prealigned-no-unknowns.txt'), 
+    '--protein-database', make_test_src_path('common/small-yeast-prealigned-no-unknowns.txt'), 
     '--score-threshold', "0.05", 
     '--min-occurrences', "1", 
-    make_test_src_path('momo/small-tide-mod-phospho.txt')
+    make_test_src_path('common/small-tide-mod-phospho.txt')
   ],
   [
     { 
@@ -589,7 +589,7 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--oc', $out_dir, 
     '--psm-type', 'ms-gf+', 
     '--sequence-column', 'Peptide', 
-    make_test_src_path('momo/small-msgf-mod.txt')
+    make_test_src_path('common/small-msgf-mod.txt')
   ],
   [
     { 
@@ -629,7 +629,7 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--oc', $out_dir, 
     '--psm-type', 'comet', 
     '--sequence-column', 'modified sequence', 
-    make_test_src_path('momo/small-comet-mod.txt')
+    make_test_src_path('common/small-comet-mod.txt')
   ],
   [
     { 
@@ -668,8 +668,8 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     'modl', 
     '--oc', $out_dir, 
     '--psm-type', 'tide', 
-    '--protein-database', make_test_src_path('momo/small-yeast.fasta'), 
-    make_test_src_path('momo/small-tide-mod.txt')
+    '--protein-database', make_test_src_path('common/small-yeast.fasta'), 
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [
     { 
@@ -710,8 +710,8 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--psm-type', 'tide', 
     '--db-background', 
     '--remove-unknowns', 'T',
-    '--protein-database', make_test_src_path('momo/small-yeast.fasta'), 
-    make_test_src_path('momo/small-tide-mod.txt')
+    '--protein-database', make_test_src_path('common/small-yeast.fasta'), 
+    make_test_src_path('common/small-tide-mod.txt')
   ],
   [
     { 
@@ -750,11 +750,11 @@ my($txt_out, $html_out, $tsv_out, $txt_ref, $html_ref, $tsv_ref) = &get_files($o
     '--oc', $out_dir, 
     '--sequence-column', 'Modified sequence',
     '--width', '13',
-    '--protein-database', make_test_src_path('momo/tiny_mouse.fasta'),
+    '--protein-database', make_test_src_path('common/tiny_mouse.fasta'),
     '--eliminate-repeats', '13', 
     '--min-occurrences', '20',
     '--score-threshold', '1.0E-6',
-    make_test_src_path('momo/text-in-weights.ptm.txt')
+    make_test_src_path('common/text-in-weights.ptm.txt')
   ],
   [
     { 

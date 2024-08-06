@@ -5,9 +5,6 @@
 AUTOMAKE_OPTIONS = no-dependencies
 
 DATAFILES = \
-	all-A.fasta \
-	one-peak-dna.fasta \
-	one-peak-protein.fasta \
 	README \
 	one-peak-dna-revcomp.psp \
 	one-peak-protein.psp

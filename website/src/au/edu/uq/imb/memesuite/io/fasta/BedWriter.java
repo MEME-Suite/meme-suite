@@ -70,7 +70,6 @@ public class BedWriter {
       (length >= 7 && line.substring(0, 7).equals("browser")) ||
       (length >= 5 && line.substring(0, 5).equals("track"))
     ) {
-      System.out.println("skipping '" + line + "'");
       return(-1);
     }
     String[] fields = line.split("\t");

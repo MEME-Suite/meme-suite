@@ -8,11 +8,7 @@ EXAMPLE_OUTPUT_FILES = \
   centrimo_example_output_files/centrimo.tsv \
   dreme_example_output_files/m08nc_TTTAAAWW.png \
   dreme_example_output_files/m16rc_VCGTGT.png \
-  dreme_example_output_files/m11nc_CATYTCC.png \
-  dreme_example_output_files/m10rc_DTATTT.png \
   dreme_example_output_files/m06rc_TTTCTSTY.png \
-  dreme_example_output_files/m04rc_TTTCYTY.png \
-  dreme_example_output_files/m09nc_TTAAAAW.png \
   dreme_example_output_files/m07rc_RGGCGKG.png \
   dreme_example_output_files/m08rc_WWTTTAAA.png \
   dreme_example_output_files/m12rc_BTTCCT.png \
@@ -20,55 +16,31 @@ EXAMPLE_OUTPUT_FILES = \
   dreme_example_output_files/m10rc_DGAAATG.png \
   dreme_example_output_files/m06nc_RASAGAAA.png \
   dreme_example_output_files/m04nc_TTTMTW.png \
-  dreme_example_output_files/m07rc_MCGCCCT.png \
   dreme_example_output_files/m16nc_ACACGB.png \
-  dreme_example_output_files/m05rc_KTTTMT.png \
   dreme_example_output_files/m12nc_AGGAAV.png \
   dreme_example_output_files/m11rc_CTSTGT.png \
-  dreme_example_output_files/m13rc_RCTGTG.png \
-  dreme_example_output_files/m15nc_SACGTGA.png \
   dreme_example_output_files/m02nc_TTATCW.png \
   dreme_example_output_files/m13nc_CSTCCCAG.png \
-  dreme_example_output_files/m02rc_WGATAAV.png \
-  dreme_example_output_files/m07nc_AGGGCGK.png \
-  dreme_example_output_files/m09rc_WTTTTAA.png \
   dreme_example_output_files/m15nc_AGAGRCAG.png \
-  dreme_example_output_files/m02nc_BTTATCW.png \
-  dreme_example_output_files/m10nc_AAATAH.png \
-  dreme_example_output_files/m08rc_RGGMAGG.png \
-  dreme_example_output_files/m06nc_CTGTSTS.png \
   dreme_example_output_files/m09nc_RCAGASA.png \
-  dreme_example_output_files/m12rc_GTGKCTG.png \
-  dreme_example_output_files/m14nc_CTGGRGA.png \
-  dreme_example_output_files/m08nc_CCTKCCY.png \
   dreme_example_output_files/dreme.xml \
   dreme_example_output_files/dreme.html \
-  dreme_example_output_files/m13nc_CACAGY.png \
-  dreme_example_output_files/m06rc_SASACAG.png \
   dreme_example_output_files/m10nc_CATTTCH.png \
   dreme_example_output_files/m11nc_ACASAG.png \
   dreme_example_output_files/m07nc_CMCGCCY.png \
   dreme_example_output_files/m14nc_AHATACA.png \
-  dreme_example_output_files/m12nc_CAGMCAC.png \
   dreme_example_output_files/m03nc_ACRCCCW.png \
   dreme_example_output_files/m15rc_CTGYCTCT.png \
   dreme_example_output_files/m14rc_TGTATDT.png \
-  dreme_example_output_files/m04nc_RARGAAA.png \
   dreme_example_output_files/m05rc_GGGYGGWG.png \
-  dreme_example_output_files/m11rc_GGARATG.png \
   dreme_example_output_files/m04rc_WAKAAA.png \
   dreme_example_output_files/m01rc_GGGYGKGG.png \
   dreme_example_output_files/m03rc_WGGGYGT.png \
-  dreme_example_output_files/m03rc_TGGGYGK.png \
   dreme_example_output_files/dreme.txt \
   dreme_example_output_files/m09rc_TSTCTGY.png \
-  dreme_example_output_files/m05nc_AKAAAM.png \
-  dreme_example_output_files/m14rc_TCYCCAG.png \
   dreme_example_output_files/m13rc_CTGGGASG.png \
   dreme_example_output_files/m01nc_CCMCRCCC.png \
-  dreme_example_output_files/m03nc_MCRCCCA.png \
   dreme_example_output_files/m02rc_WGATAA.png \
-  dreme_example_output_files/m15rc_TCACGTS.png \
   fimo_example_output_files/fimo.tsv \
   fimo_example_output_files/fimo.xml \
   fimo_example_output_files/fimo.gff \

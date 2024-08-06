@@ -23,12 +23,7 @@ CLEANFILES =
 
 # These files should be included with the distribution.
 DATAFILES = \
-  MCM1.meme.html \
   motiph.gff \
-  motiph-motif23.gff \
-  shadow.gff \
-  spiked.aln \
-  spiked.fasta \
-  yeast.tree
+  motiph-motif23.gff
 
 EXTRA_DIST = $(DATAFILES)

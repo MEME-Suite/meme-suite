@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.5.4" release="Fri Jun 16 12:19:08 2023 -0700">
-<command-line>mcast --oc results/mcast2 --verbosity 1 --motif-pthresh 0.01 --output-pthresh 0.5 /Users/t.bailey/meme_git/meme/tests/fimo/GCN4.meme.txt /Users/t.bailey/meme_git/meme/tests/fimo/GCN4_YPD-genomic.fasta</command-line>
+<mcast version="5.5.6" release="Wed Jun 19 13:59:04 2024 -0700">
+<command-line>mcast --oc results/mcast2 --verbosity 1 --motif-pthresh 0.01 --output-pthresh 0.5 /Users/t.bailey/meme_git/meme/tests/common/GCN4.meme.txt /Users/t.bailey/meme_git/meme/tests/common/GCN4_YPD-genomic.fasta</command-line>
 <sequence-data num-sequences="58" num-residues="32765" />
 <alphabet>nucleotide</alphabet>
 <motif name="MA0303.1" width="21" best-possible-match="CAAGGGATGAGTCATACTTCA" best-possible-rc-match="TGAAGTATGACTCATCCCTTG"/>

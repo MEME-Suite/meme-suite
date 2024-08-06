@@ -53,7 +53,7 @@ int read_bed_file(
   while ((line = getline2(bed_file)) != NULL) {
 
     // Skip lines with an initial '#'. These are comments.
-    if (line[0] == '#') {
+    if (line[0] == '#' || !strncmp(line, "browser", 7) || !strncmp(line, "track", 5)) {
       continue;
     }
 

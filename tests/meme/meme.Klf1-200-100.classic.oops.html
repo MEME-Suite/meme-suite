@@ -7,8 +7,8 @@
       // @JSON_VAR data
       var data = {
         "program": "MEME",
-        "version": "5.5.5",
-        "release": "Thu Sep 14 08:48:04 2023 +1000",
+        "version": "5.5.6",
+        "release": "Wed Jun 19 13:59:04 2024 -0700",
         "stop_reason": "Stopped because requested number of motifs (2) found.",
         "cmd": [
           "meme", "-p", "4", "-csites", "30", "common/Klf1-200-100.fa", "-oc",
@@ -144,7 +144,7 @@
             "re": 6.6,
             "llr": 772,
             "bt": 7.83298,
-            "time": 0.607283,
+            "time": 0.840827,
             "psm": [
               [56, 29, 15, -239], [165, -340, -260, -69], 
               [-135, -112, 155, -231], [110, 15, -54, -423], 
@@ -178,7 +178,7 @@
             "re": 6.5,
             "llr": 757,
             "bt": 7.88744,
-            "time": 1.088334,
+            "time": 1.439283,
             "psm": [
               [123, 39, -350, -197], [-154, 175, -323, -249], 
               [162, -271, -92, -200], [-264, 174, -212, -197], 
@@ -5659,6 +5659,13 @@ function action_outpop_submit(e) {
   input.setAttribute("value", motifs);
   form.appendChild(input);
 
+  var current_file = location.pathname.substring(location.pathname.lastIndexOf('/')+1);
+  input = document.createElement("input");
+  input.setAttribute("type", "hidden");
+  input.setAttribute("name", "motifs_name");
+  input.setAttribute("value", "motif number " + (current_motif+1) + " from " + current_file);
+  form.appendChild(input);
+
   document.body.appendChild(form);
   form.submit();
   document.body.removeChild(form);
@@ -5879,11 +5886,6 @@ function motif_minimal_meme(motif) {
   });
 }
 </script>
-    <script src="https://meme-suite.org/meme-software/js/d3.v5.min.js"></script>
-    <script src="https://meme-suite.org/meme-software/js/jspdf.min.js"></script>
-<!-- This is an alternate source of jspdf
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/1.5.3/jspdf.debug.js" integrity="sha384-NaWTHo/8YCBYJ59830LTz/P4aQZK1sS0SneOgAvhsIl3zBu8r9RevNg5lHCHAuQ/" crossorigin="anonymous"></script>
--->
     <script>
 var current_program = "MEME";
 var current_alphabet = new Alphabet(data.alphabet, data.background.freqs);
@@ -6453,18 +6455,68 @@ var MeasureText = function(font, text) {
 
 // Functions to download the motif block diagram as a PDF or SVG file.
 function download_PDF_block_diagram() {
-  downloadBlockDiagram(true);
+  downloadBlockDiagram(true, 'bitbucket');
 }
 function download_SVG_block_diagram() {
-  downloadBlockDiagram(false);
+  downloadBlockDiagram(false, 'bitbucket');
+}
+
+// Helper function to create a script element for downloading javascript.
+function createScriptElement(url, file, integrity)
+{
+  console.log('Downloading ' + file + ' from ' + url + '.');
+  const script = document.createElement('script');
+  script.setAttribute('src', url + '/' + file);
+  if (integrity) script.setAttribute('integrity', integrity);
+  script.setAttribute('crossorigin', 'anonymous');
+  script.setAttribute('async', '');
+  document.head.appendChild(script);
 }
 
 // Helper function to download the motif block diagram as a PDF or SVG file.
 var downloadBlockDiagram = function(
+  make_pdf,
+  next_source
+) {
+  var script_file, integrity_key;
+  // Check if necessary javascript has been loaded.
+  if ( (make_pdf && typeof jsPDF === 'undefined') ||
+    (!make_pdf && typeof d3 === 'undefined') ) {
+    if (next_source === 'bitbucket') {
+      if (make_pdf) {
+        script_file = 'jspdf.min.js';
+      } else {
+        script_file = 'd3.v5.min.js';
+      }
+      createScriptElement('https://memesuite.bitbucket.io/javascript', script_file);
+      // Wait 3 seconds and then try to create the diagram.
+      setTimeout(downloadBlockDiagram, 3000, make_pdf, 'cloudflare');
+    } else if (next_source === 'cloudflare') {
+      if (make_pdf) {
+        script_file = 'jspdf/1.5.3/jspdf.min.js';
+        integrity_key = 'sha512-ToRWKKOvhBSS8EtqSflysM/S7v9bB9V0X3B1+E7xo7XZBEZCPL3VX5SFIp8zxY19r7Sz0svqQVbAOx+QcLQSAQ=='
+      } else {
+        script_file = 'd3/5.16.0/d3.min.js';
+        integrity_key = 'sha512-FHsFVKQ/T1KWJDGSbrUhTJyS1ph3eRrxI228ND0EGaEp6v4a/vGwPWd3Dtd/+9cI7ccofZvl/wulICEurHN1pg==';
+      }
+      createScriptElement('https://cdnjs.cloudflare.com/ajax/libs', script_file, integrity_key);
+      // Wait 3 seconds and then try to create the diagram.
+      setTimeout(downloadBlockDiagram, 3000, make_pdf, 'none');
+    } else {
+      // No more sources for javascript.  Call so error message will be shown.
+      downloadBlockDiagramMain(make_pdf);
+    }
+  } else {
+    // Create the diagram.
+    downloadBlockDiagramMain(make_pdf);
+  }
+}
+
+// Main function to download the motif block diagram as a PDF or SVG file.
+var downloadBlockDiagramMain= function(
   make_pdf
 ) {
-
-  // Check that the required javascript was loaded.
+  // Check that necessary javascript was downloaded.
   if ( (make_pdf && typeof jsPDF === 'undefined') ||
     (!make_pdf && typeof d3 === 'undefined') ) {
     var id = make_pdf ? $("pdfButton") : $("svgButton");
@@ -9076,7 +9128,7 @@ td.on span.substring_on, td.off span.substring_off {
       <p>The statistical significance of the motif. MEME usually finds the most
       statistically significant (low E-value) motifs first. It is unusual to
       consider a motif with an E-value larger than 0.05 significant so, as an
-      additional indicator, MEME displays these partially transparent.</p> 
+      additional indicator, MEME displays these greyed out.</p> 
       <p>The E-value of a motif is based on its log likelihood ratio, width,
       sites, the background letter frequencies (given in the command line
       summary), and the size of the training set.</p>
@@ -9194,7 +9246,7 @@ td.on span.substring_on, td.off span.substring_off {
       any additional sites detected using a motif scanning
       algorithm.</p>
       <p>These MEME sites are shown in solid color and 
-      additional scanned sites are shown in transparent color.
+      additional scanned sites are shown greyed out.
       Hovering the cursor over a site will reveal details about the site.
       Only sequences containing a predicted or scanned motif site are shown.</p>
       <p>The scanned sites are predicted using a

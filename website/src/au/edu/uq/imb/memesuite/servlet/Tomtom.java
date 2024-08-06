@@ -227,7 +227,7 @@ public class Tomtom extends SubmitJob<Tomtom.Data> {
         jobDetails.getHelp(), advBtn.getHelp(),
         submitReset.getHelp(), footer.getHelp()});
     main.set("header", header.getComponent());
-    main.set("query_motifs", query.getComponent(request.getParameter("motifs_embed")));
+    main.set("query_motifs", query.getComponent(request.getParameter("motifs_embed"), request.getParameter("motifs_name")));
     main.set("target_motifs", target.getComponent());
     main.set("job_details", jobDetails.getComponent());
     main.set("advanced_options", advBtn.getComponent());

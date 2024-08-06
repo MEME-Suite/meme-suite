@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- Begin document body -->
-<mcast version="5.5.4" release="Fri Jun 16 12:19:08 2023 -0700">
-<command-line>mcast --oc results/mcast1 --verbosity 1 --no-pgc --max-gap 60 --seed 3 /Users/t.bailey/meme_git/meme/tests/meme/meme.lex0.zoops.txt common/lex0.s</command-line>
+<mcast version="5.5.6" release="Wed Jun 19 13:59:04 2024 -0700">
+<command-line>mcast --oc results/mcast1 --verbosity 1 --no-pgc --max-gap 60 --seed 3 /Users/t.bailey/meme_git/meme/tests/common/meme.lex0.zoops.txt common/lex0.s</command-line>
 <sequence-data num-sequences="16" num-residues="3067" />
 <alphabet>nucleotide</alphabet>
 <motif name="WACTGTATATATATACAGTW" width="20" best-possible-match="TACTGTATATATATACAGTA" best-possible-rc-match="TACTGTATATATATACAGTA"/>
