@@ -87,6 +87,9 @@ The MEME Suite web server will then be available on your computer at URL:
 
 [http://localhost:8080/meme_@ARCHIVE_VERSION@](http://localhost:8080/meme_@ARCHIVE_VERSION@)
 
+**Note:** The web server in the MEME Suite Docker package is not configured to be a secure web server! It should only be used as a personal instance and not exposed to other computers, and certainly not to the broader Internet. In the provided  example starting command the web server will communicate on port 8080 which is generally not exposed by firewalls. **If your computer does pass port 8080 through the firewall you should either close the firewall for that port, or choose another port that is hidden by the firewall.**
+
+
 (You can also download earlier versions of the MEME Suite and run Docker
 appending the appropriate tag after `memesuite/memesuite`, e.g., `memesuite/memesuite:5.5.3`.
 You will then access MEME at a URL that includes the appropriate version number.)

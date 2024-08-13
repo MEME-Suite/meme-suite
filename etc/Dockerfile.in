@@ -66,23 +66,6 @@ RUN mkdir ${CATALINA_HOME} && \
     mkdir ${CATALINA_HOME}/webapps/opal-jobs && \
     rm tomcat.tar.gz
 #
-# Install Opal.
-#RUN wget -O opal.tar.gz "https://downloads.sourceforge.net/project/opaltoolkit/opal2-core-java/2.5/opal-ws-2.5.tar.gz" && \
-RUN mkdir opal-src && \
-    wget -O opal.tar.gz "https://meme-suite.org/meme/meme-software/opal/opal2.tgz" && \
-    tar xf opal.tar.gz  -C opal-src --strip-components=1 && \
-    rm opal.tar.gz && \
-    cd  opal-src && \
-    ./configure && \
-    ant install && \
-    cd .. && \
-#ifdef DEVEL
-    cd ..       # noop
-#else
-     cd .. && \
-     rm -r opal-src
-#endif
-#
 # Install additional Perl modules for "make check".
 #ifdef DEVEL
 RUN cpan \
@@ -111,6 +94,30 @@ RUN mkdir openmpi-src && \
   rm -r /openmpi-src
 # Set variable to prevent "Read -1, expected [some number], error = 1" messages from MPI.
 ENV OMPI_MCA_btl_vader_single_copy_mechanism none
+#
+# Install Opal.
+#ifdef LOCAL_OPAL
+ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
+COPY opal2.tgz opal.tar.gz
+ARG local_opal=true
+#endif
+RUN mkdir opal-src && \
+    if [ "$local_opal" = "false" ] ; then \
+      wget -O opal.tar.gz "https://meme-suite.org/meme/meme-software/opal/opal2.tgz" \
+      ; \
+    fi && \
+    tar xf opal.tar.gz -C opal-src --strip-components=1 && \
+    rm opal.tar.gz && \
+    cd  opal-src && \
+    ./configure && \
+    ant install && \
+    cd .. && \
+#ifdef DEVEL
+    cd ..       # noop
+#else
+     cd .. && \
+     rm -r opal-src
+#endif
 #
 # Install the MEME Suite.
 # Prevent using cache from here on.

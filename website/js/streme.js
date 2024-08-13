@@ -72,6 +72,7 @@ function options_reset(evt) {
   $("order_enable").checked = false;
   $("order").value = 0;
   $("order").disabled = true;
+  if (background != null) background.reset();
   $("align_center").checked = true;
   $("pgc").checked = true;
 }

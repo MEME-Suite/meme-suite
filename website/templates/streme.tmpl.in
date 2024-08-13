@@ -179,7 +179,7 @@
     </div>
 
     <div class="pop_content" style="display:none" id="pop_srch_limit">
-      <p>STREME stops looking for motifs when one of these limits is met. There
+      <p>STREME stops looking for motifs when one of the limits below is met. There
       is an additional time limit which is set by the server operator.</p>
       <dl>
         <dt><i>p</i>-value threshold</dt>
@@ -187,7 +187,8 @@
 	the primary sequences from the control sequences at least as well,
 	assuming that the letters in the primary sequences were randomly shuffled.
         STREME stops when 3 motifs have been found whose <i>p</i>-values exceed
-        this threshold.</dd>
+        this threshold.  If STREME is unable to estimate the <i>p</i>-values of motifs, it will
+	stop when 5 motifs have been found.</dd>
         <dt>Number of motifs</dt>
         <dd>Check this box and set the (maximum) number of motifs 
 	you want STREME to find before it stops.  STREME will ignore
