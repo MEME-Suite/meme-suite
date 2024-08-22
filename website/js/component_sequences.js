@@ -649,8 +649,10 @@ var SequenceInput = function(container, options) {
   // detect BED file version changes
   if (this.bed_file_db_version != null) {
     me.bed_file_db_version.addEventListener('change', function() {
-      // Save the new BED file version in a hidden field for BACK and REFRESH.
+      // Save the new BED file version and sequence_id in hidden fields for BACK and REFRESH.
       document.getElementById(me.bed_file_input.name + "_selected_db_version").value = me.bed_file_db_version.selectedIndex;
+      var sequence_id = JSON.parse(me.bed_file_db_version.options[me.bed_file_db_version.selectedIndex].getAttribute("data-sequences"))['DNA'].id;
+      document.getElementById(me.bed_file_input.name + "_selected_db_sequence_id").value = sequence_id;
       // Validate the BED file.
       me.bed_file_validate();
     }, false);
