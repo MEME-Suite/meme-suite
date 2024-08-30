@@ -189,4 +189,4 @@ BUILT_SOURCES = copyright.html news.txt
 
 CLEANFILES = $(BUILT_HTML_FILES) copyright.html news.txt
 
-EXTRA_DIST = news.txt copyright.html.in $(NORMAL_FILES) $(SOURCE_HTML_FILES)
+EXTRA_DIST = generate_news_txt.pl news.txt copyright.html.in $(NORMAL_FILES) $(SOURCE_HTML_FILES)

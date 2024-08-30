@@ -37,7 +37,7 @@
       </ul>
 -->
 <!-- START NEWS.TXT -->
-    <hr> <b>MEME version 5.5.7 (Month Day, Year)</b>
+    <hr> <b>MEME version x.x.x (Month Day, Year)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
@@ -51,12 +51,23 @@
         </li>
         <li><b>Bug Fixes</b>
           <ul>
+	    <li>Fix missing generate_news_txt.pl file bug.</li>
+          </ul>
+	</li>
+      </ul>
+
+    <hr> <b>MEME version 5.5.7 (August 27, 2024)</b>
+      <ul>
+        <li><b>Bug Fixes</b>
+          <ul>
 	    <li>Fixed bug in BED input to MEME Suite servers that caused
-		the default version of databases to be used for verification
+		valid BED files to be rejected.  This bug caused
+		the default version of databases to always be used for verification
 		of BED file input.</li>
 	    <li>MEME-ChIP: Fixed description of the default behavior of the <code>-neg</code> option.
 		It now says that control sequences will preserve statistics of the order
 		specified by the <code>-order</code> option.</li>
+	    <li>tests/Makefile.am: fixed problem with removal of an input FASTA file.</li>
           </ul>
 	</li>
       </ul>

@@ -137,4 +137,3 @@ endif
 check_SCRIPTS = Klf1-200-100-shuffled.fa
 
 EXTRA_DIST = $(DATAFILES)
-CLEANFILES = Klf1-200-100-shuffled.fa
