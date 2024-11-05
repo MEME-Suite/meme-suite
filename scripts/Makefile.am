@@ -269,7 +269,7 @@ dreme: dreme_py3.py.in alphabet_py3.py sequence_py3.py hypergeometric_py3.py ../
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 	rm -f ../src/$@
-	ln $@ ../src/$@ # Copy to src for testing purposes
+	ln -s `pwd`/$@ ../src/$@ # Copy to src for testing purposes
 fasta-dinucleotide-shuffle: fasta-dinucleotide-shuffle-py3.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
@@ -286,23 +286,23 @@ glam2html: glam2html-py3.in ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 	rm -f ../src/$@
-	ln $@ ../src/$@ # Copy to src for testing purposes
+	ln -s `pwd`/$@ ../src/$@ # Copy to src for testing purposes
 glam2psfm: glam2psfm-py3.in ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 	rm -f ../src/$@
-	ln $@ ../src/$@ # Copy to src for testing purposes
+	ln -s `pwd`/$@ ../src/$@ # Copy to src for testing purposes
 glam2scan2html: glam2scan2html-py3.in ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 	rm -f ../src/$@
-	ln $@ ../src/$@ # Copy to src for testing purposes
+	ln -s `pwd`/$@ ../src/$@ # Copy to src for testing purposes
 else
 dreme: dreme.py.in alphabet.py sequence.py hypergeometric.py ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 	rm -f ../src/$@
-	ln $@ ../src/$@ # Copy to src for testing purposes
+	ln -s `pwd`/$@ ../src/$@ # Copy to src for testing purposes
 # Need to allow use as a Python library or for command line
 # Python modules assume a file suffix of .py.
 fasta-dinucleotide-shuffle: fasta-dinucleotide-shuffle.py.in  ../ARCHIVE_DATE ../ARCHIVE_REVISION
@@ -319,17 +319,17 @@ glam2html: glam2html.py.in ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 	rm -f ../src/$@
-	ln $@ ../src/$@ # Copy to src for testing purposes
+	ln -s `pwd`/$@ ../src/$@ # Copy to src for testing purposes
 glam2psfm: glam2psfm.py.in ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 	rm -f ../src/$@
-	ln $@ ../src/$@ # Copy to src for testing purposes
+	ln -s `pwd`/$@ ../src/$@ # Copy to src for testing purposes
 glam2scan2html: glam2scan2html.py.in ../ARCHIVE_DATE ../ARCHIVE_REVISION
 	$(SED) $(SEDSPEC) $< > $@; \
   chmod +x $@
 	rm -f ../src/$@
-	ln $@ ../src/$@ # Copy to src for testing purposes
+	ln -s `pwd`/$@ ../src/$@ # Copy to src for testing purposes
 endif
 
 # Set automake targets
