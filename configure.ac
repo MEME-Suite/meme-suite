@@ -440,7 +440,7 @@ AC_ARG_WITH(
     mpidir,
     [AS_HELP_STRING(
       [--with-mpidir=MPIDIR],
-      [Set MPI installation path. Default is path of found mpicc.]
+      [Set path to MPI installation /bin directory (leave of the /bin). Default is path of found mpicc.]
     )],
     [mpidir="$withval";
        MPICC="";

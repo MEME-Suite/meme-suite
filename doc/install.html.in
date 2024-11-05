@@ -921,7 +921,12 @@
       <p>
       If your MPI is installed in non-standard place, use 
       <code>--with-mpidir=<span class="pdat">MPI directory</span></code> option when
-      running 'configure' to specify the MPI installation directory.
+      running 'configure' to specify the MPI installation directory. Configure
+      will look for <code>mpicc</code>, <code>mpirun</code>, ... etc. in a directory named
+      <br>
+        &nbsp;&nbsp;&nbsp; <span class="pdat">MPI directory</span>/bin</code>
+      <br>
+      so leave off the '<code>/bin</code>' from the path when you specify the location of MPI.
       </p>
       <p>
       The parallel version of MEME is compiled and installed automatically via
