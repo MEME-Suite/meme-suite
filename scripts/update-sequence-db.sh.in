@@ -7,9 +7,9 @@ update="false"
 for arg in $@ ; do
   if [ $arg == "--help" ] ; then help="true" ; fi
   if [ $arg == "--list_rel" ] ; then list_rel="true" ; fi
-  if [[ $arg == "--db_regexp" ]] || [[ $arg == "--db_all" ]] ; then update="true" ; fi
+  if [ $arg == "--db_regexp" ] || [ $arg == "--db_all" ] ; then update="true" ; fi
 done
-if [[ $help == "true" ]] || [[ $list_rel == "true" ]] ; then update="false" ; fi
+if [ $help == "true" ] || [ $list_rel == "true" ] ; then update="false" ; fi
 
 # Run index-sequence-db if Signal and we did an update.
 run_index_sequence_db() {
