@@ -1,6 +1,6 @@
 FROM registry.access.redhat.com/ubi9
 #
-ENV meme_version @ARCHIVE_VERSION@
+ENV meme_version=@ARCHIVE_VERSION@
 #
 # Default is to pull source tarball from memesuite repository.
 ARG local=false
@@ -34,7 +34,7 @@ RUN dnf clean packages && \
 #
 # Install required Perl modules.
 #ADD "https://www.random.org/cgi-bin/randbyte?nbytes=10&format=h" skipcache
-ENV PERL5LIB ${PERL5LIB}:/opt/meme/lib/meme-@ARCHIVE_VERSION@/perl
+ENV PERL5LIB=/opt/meme/lib/meme-@ARCHIVE_VERSION@/perl
 RUN cpan \
   HTML::Template \
   HTML::TreeBuilder \
@@ -46,18 +46,18 @@ RUN cpan \
   XML::Simple
 #
 # Install Ant.
-ENV ANT_HOME /opt/ant
+ENV ANT_HOME=/opt/ant
 RUN mkdir ${ANT_HOME} && \
   ( wget -O ant.tar.gz "https://downloads.apache.org/ant/binaries/apache-ant-1.10.14-bin.tar.gz" || \
     wget -O ant.tar.gz "https://archive.apache.org/dist/ant/binaries/binaries/apache-ant-1.10.14-bin.tar.gz" \
   ) && \
   tar xf ant.tar.gz -C ${ANT_HOME} --strip-components=1 && \
   rm ant.tar.gz
-ENV PATH ${PATH}:${ANT_HOME}/bin
+ENV PATH=${PATH}:${ANT_HOME}/bin
 #
 # Install Tomcat.
-ENV CATALINA_BASE /opt/tomcat9
-ENV CATALINA_HOME /opt/tomcat9
+ENV CATALINA_BASE=/opt/tomcat9
+ENV CATALINA_HOME=/opt/tomcat9
 RUN mkdir ${CATALINA_HOME} && \
     ( wget -O tomcat.tar.gz "https://downloads.apache.org/tomcat/tomcat-9/v9.0.55/bin/apache-tomcat-9.0.55.tar.gz" || \
       wget -O tomcat.tar.gz "https://archive.apache.org/dist/tomcat/tomcat-9/v9.0.55/bin/apache-tomcat-9.0.55.tar.gz" \
@@ -93,7 +93,7 @@ RUN mkdir openmpi-src && \
   cd ..	&& \
   rm -r /openmpi-src
 # Set variable to prevent "Read -1, expected [some number], error = 1" messages from MPI.
-ENV OMPI_MCA_btl_vader_single_copy_mechanism none
+ENV OMPI_MCA_btl_vader_single_copy_mechanism=none
 #
 # Install Opal.
 #ifdef LOCAL_OPAL
@@ -134,6 +134,9 @@ RUN mkdir meme-src && \
     cd meme-src && \
     tar xf /meme.tar.gz -C . --strip-components=1 && \
     rm /meme.tar.gz && \
+    ls src && \
+    ls src/libxml2 && \
+    ls src/libxml2/include && \
     ./configure --prefix=/opt/meme \
                 --enable-build-libxml2 \
                 --enable-build-libxslt \
@@ -149,7 +152,7 @@ RUN mkdir meme-src && \
     rm -r /meme-src
 #endif
 #
-ENV PATH "/opt/meme/bin:/opt/meme/libexec/meme-${meme_version}:$PATH"
+ENV PATH="/opt/meme/bin:/opt/meme/libexec/meme-${meme_version}:$PATH"
 #
 # Install the motif and GOMO databases.
 ENV MEME_DB=/opt/meme/share/meme-${meme_version}/db
@@ -172,8 +175,8 @@ RUN dnf remove -y gcc
 #
 #ifdef DEVEL
 # Define variables needed to comprehensive testing.
-ENV OLD_MEME_BIN_DIR /opt/meme/bin
-ENV OLD_MEME_LIBEXEC_DIR /opt/meme/libexec/meme-${meme_version}
+ENV OLD_MEME_BIN_DIR=/opt/meme/bin
+ENV OLD_MEME_LIBEXEC_DIR=/opt/meme/libexec/meme-${meme_version}
 #endif
 # Make directories accessible.
 # Make meme-src accessible in development version.

@@ -830,7 +830,7 @@ MotifInput.prototype._cust_alphabet_update = function() {
       me._cust_data(alphabet_data);
     }
   });
-  parser.process_blob(file);
+  parser.process_blob(file, this);
 };
 
 /******************************************************************************

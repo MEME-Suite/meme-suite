@@ -39,7 +39,7 @@
         href="javascript:help_popup(help_popup.activator, 'pop_input_motifs_text_sites')"
         >sequence sites</a> or <a
         href="javascript:help_popup(help_popup.activator, 'pop_input_motifs_text_sites')"
-        >regular expressions</a>.&ensp;
+        >fixed-length regular expressions</a>.&ensp;
         You can enter multiple motifs by typing an empty line after each motif.&ensp;
         Individual motifs will be shown in square brackets, and errors in your
         motifs will be highlighted in red while warnings will be highlighted in
@@ -126,7 +126,8 @@
       >protein</a> alphabets include additional codes that represent
       multiple possible bases. For example the DNA alphabet includes W (for weak)
       which represents that the given position could be either a A (for adenosine)
-      or a T (for thymidine).</p>
+      or a T (for thymidine). Note that MEME Suite regular expressions must be <b>fixed-length</b>,
+      so they may not include the Kleene star character <code>*</code>.</p>
       <h4>Bracket Expressions</h4>
       <p>Bracket expressions also group together multiple codes so they share 
       a single position.&ensp; Their syntax is a opening square bracket '[' followed
