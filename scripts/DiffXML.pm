@@ -71,7 +71,7 @@ sub diff_xml {
   my ($s2, $p2) = &make_parser(@ignore_regex);
 
   my $message = '';
-  while (!$message && &has_more($s1) && &has_more($s2)) {
+  while (!$message && (&has_more($s1) || &has_more($s2))) {
     $message = &load_more_events($s1, $p1, $fh1, $s2, $p2, $fh2);
     last if $message;
     my ($e1, $e2);
@@ -329,10 +329,7 @@ sub parse_file_part {
   eval {
     # read until the state contains some data to compare
     while (scalar(@{$state->{events}}) == 0 && !$state->{error}) {
-      # When the buffer length is 100, an mcast and an ama test fail on Docker (meme 5.5.6).
-      # I suspect there is a bug somewhere in this module.
-      #my $count = read($fh, $buffer, 100);
-      my $count = read($fh, $buffer, 101);
+      my $count = read($fh, $buffer, 100);
       die("Error reading file") unless defined($count);
       if ($count == 0) {
         $state->{finished} = 1;
