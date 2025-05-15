@@ -43,11 +43,11 @@ if (-e "/.dockerenv") {
 
 =head1 NAME
 
-test_driver - Custom test driver for MEME Suite
+docker_test_driver - Custom test driver for MEME Suite
 
 =head1 SYNOPSIS
 
-test_driver [options] <TEST>+
+docker_test_driver [options] <TEST>+
 
   Options:
     --test=NAME
