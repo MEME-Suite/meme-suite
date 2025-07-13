@@ -601,7 +601,7 @@ public class UpdateSequenceDB {
    * @param binDir the directory containing the fasta_get_markov program.
    * @param dbDir the directory containing the fasta databases.
    * @param dbRegexp a JAVA regular expression to limit which databases are downloaded.
-   * @param dbRel a string specifying the desired release of the databases to download.
+   * @param dbRel a string specifying the desired release of the databases to download; =0, most recent available
    * @param updaters a list of classes to run to update the database.
    * @param status access to the command line to display status messages.
    */

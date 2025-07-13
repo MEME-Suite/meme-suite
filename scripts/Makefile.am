@@ -199,14 +199,15 @@ WEBSITE_BUILT_WEBUTILS = \
   index-sequence-db \
   logfile-stats \
   lrun \
-  make-usage-reports \
+  plot-usage \
   texit \
   update-plot-usage \
   update-sequence-db
 
 WEBSITE_WEBUTILS = \
   combine-meme-logs \
-  plot-usage \
+  make-usage-reports \
+  ncbi_genomes_tsv_to_csv \
   plotgen \
   $(WEBSITE_BUILT_WEBUTILS)
 

@@ -36,7 +36,101 @@
 	</li>
       </ul>
 -->
+
+    <hr> <b>MEME version 5.5.9 (Month Day, Year)</b>
+      <ul>
+        <li><b>New Features and Enhancements</b>
+          <ul>
+            <li></li>
+          </ul>
+        </li>
+        <li><b>Documentation</b>
+          <ul>
+            <li>update-sequence-db.html: Added missing argument to <code>--db_rel</code> command documentation.</li>
+          </ul>
+        </li>
+        <li><b>Bug Fixes</b>
+          <ul>
+	    <li><code>update-sequence-db</code>: Changed code to avoid file name collisions and deadlocks:
+	      <ul>
+		<li>SQL.java: Fixed typo in <code>MARK_SEQUENCE_FILE</code> definition.</li>
+		<li>FtpFileListUpdater.java:
+		  <ul>
+		    <li>Changed file extensions from <code>.fa.gz</code> or <code>.fasta.gz</code> to the appropriate
+		    extension based on file type in <code>getRemoteExt()</code>.</li>
+		    <li>Changed the <code>SequenceEdition</code> from the current date to the timestamp on the downloaded
+		    database file.</li>
+		    <li> Changed the <code>getNamePrefix()</code> to include the Version in the new file name.  This insures
+		    that the name will either have a version or the timestamp of the remote file to make it unique.</li>
+		  </ul>
+                </li>
+                <li>SequenceUpdater.java:
+                  <ul>
+                    <li>Set flag to avoid deadlocks and check before closing stream.</li>
+                    <li>Added missing call to <code>executeUpdate()</code>.</li>
+                    <li>Modified check on the downloaded size and remote size being equal. If remote file size
+			is -1, no check is made because the remote size was not available.</li>
+                  </ul>
+              </ul>
+              </li>
+          </ul>
+        </li>
+      </ul>
+
 <!-- START NEWS.TXT -->
+<p><hr></p>
+    <b>[July 2, 2025]</b> Several new sequence databases are now available for searching on the MEME Suite website.
+        <ul>
+          <li><b>Other Genomes</b>: Genomes and proteins for the following two fish species have been added:
+            <br/>
+                Annual killifish (Austrofundulus <b>limnaeus</b>),
+                Rio pearlfish (Nematolebias <b>whitei</b>)
+          </li>
+          <li><b>Ensembl Vertebrates Genomes and Proteins</b>: The following thirty new species have been added:
+            <br/>
+                Atlantic cod - Celtic sea,
+                Atlantic salmon - European origin ALTA,
+                Atlantic salmon - North American Atlantic Salmon,
+                Atlantic salmon - North American origin Brian,
+                Cat - Abyssinian,
+                Goat - Saanen Dairy,
+                Goat - Xinong Saanen Dairy,
+                Mouse JF1/MsJ,
+                Ovis aries (Texel sheep) - GCA_022416775.1,
+                Pig - Bama miniature,
+                Pig - Duroc,
+                Pig - Meishan (GCA_017957985.1),
+                Pig - NIHS-2020,
+                Pig - Ningxiang,
+                Pig - Ossabaw miniature,
+                Pig - PB115,
+                Pig - euw1 (european wild boar),
+                Sheep - Chinese merino,
+                Sheep - East friesian,
+                Sheep - Hu,
+                Sheep - Kermani,
+                Sheep - Polled Dorset,
+                Sheep - Qiaoke,
+                Sheep - Romanov,
+                Sheep - Ujimqin,
+                Sheep - White dorper,
+                Three-spined sticklebacki - Freshwater BOT,
+                Three-spined sticklebacki - Marine BAM,
+                Three-spined sticklebacki - Marine SYL,
+                Turquoise killifish
+          </li>
+        </ul>
+
+<p><hr></p>
+      <b>[June 28, 2025]</b> An updated version of the JASPAR 2024 databases has been installed on the MEME Suite website.
+        <ul>
+	  It is identical to the old version except that the motif URLs now correctly point to the
+	  new home of the JASPAR database: https://jaspar2024.elixir.no
+	  <br/>
+	  You can now download this database in MEME motif format
+	  <a href="https://meme-suite.org/meme/meme-software/Databases/motifs/motif_databases.12.27.tgz">here</a>.
+	</ul>
+
     <hr> <b>MEME version 5.5.8 (May 15, 2025)</b>
       <ul>
 	<!--
@@ -71,6 +165,21 @@
 	</li>
       </ul>
 
+<p><hr></p>
+  <b>[May 8, 2025]</b> Added a the latest version of the JASPAR motif database: JASPAR CORE 2024.
+
+<p><hr></p>
+  <b>[October 6, 2024]</b> Added a new database of <b>plant DNA motifs</b>.
+      <ul>
+        <li>The new motif database is to be found under the motif database category <code>Eukaryote DNA</code>.</li>
+        <li>The new database is named <b><code>JASPAR CORE Plants and ARABIDOPSIS</code></b>.</li>
+        <li>The database combines the JASPAR CORE plants motif database with
+        two ARABIDOPSIS motif databases.  The new motif database is available
+        for use online with the MEME Suite tools that provide motif databases.</li>
+        <li>You can also download the updated complete set of motif databases for use
+        on your own computer <a href="https://meme-suite.org/meme/doc/download.html">here</a>.</li>
+      </ul>
+
     <hr> <b>MEME version 5.5.7 (August 27, 2024)</b>
       <ul>
         <li><b>Bug Fixes</b>
@@ -86,6 +195,12 @@
           </ul>
 	</li>
       </ul>
+
+<p><hr></p>
+  <b>[August 22, 2024]</b> New sequence database added: Aiptasia diaphana v1.1
+  <ul>
+    The new sequence database is available under "Other Genomes".
+  </ul>
 
     <hr> <b>MEME version 5.5.6 (August 5, 2024)</b>
       <ul>
@@ -290,6 +405,13 @@
 	</li>
       </ul>
 
+<p><hr></p>
+  <b>[May 22, 2024]</b> Version v5.0 of the sea urchin genome and protein databases (Stongylocentrotus Purpuratus v5.0)
+        is now available in the online MEME Suite databases under the
+        heading <a href="https://meme-suite.org/meme/db/sequences">"Other Genomes"</a>.
+	<ul>
+	</ul>
+
     <hr> <b>MEME version 5.5.5 (December 7, 2023)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
@@ -470,6 +592,17 @@
              </li>
           </ul>
 	</li>
+      </ul>
+
+<p><hr></b>
+  <b>[August 21, 2023]</b> Update of Sequence Databases
+      <ul>
+        <li>The MEME Suite Ensembl Sequence Databases have now been updated to
+        Ensembl Release 110 (Ensembl Vertebrates) and Ensembl Genomes Release 57 (all other categories).</li>
+        <li>The Ensembl Mouse Release 102 sequence databases (DNA and Protein) have been
+        added.  This release is equivalent to genome assembly GRCm38.</li>
+        <li>Let us know about any other DNA and Protein databases that you would like to
+        see added to the MEME Suite Sequence database collection.</li>
       </ul>
 
     <hr> <b>MEME version 5.5.3 (June 15, 2023)</b>
