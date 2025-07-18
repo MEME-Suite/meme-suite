@@ -23,14 +23,21 @@
 
     <h3>Description</h3>
     <div class="indent">
-      <p>Creates a CSV file suitable to input to <code>update-sequence-db</code>
-	from a TSV file specifying NCBI species.</p>
+      <p>Creates a CSV file suitable as input to <code>update-sequence-db</code>
+	from a TSV file specifying NCBI specie(s).</p>
     </div>
 
     <h3>Input</h3>
     <div class="indent">
-      <p>Reads TSV file where each line specifies an NCBI database species entry.</p>
-      <p>By default the output is read from standard output.</p>
+      <p>Reads a TSV file where each line specifies an NCBI database species entry.
+	The first field is the NCBI RefSeq assembly for the species of interest.  
+	The following fields can be filled in from the entry in the NCBI database.  
+	For example, the information in the first entry line in the Sample Input below 
+	can be gotten from the following URL: 
+        <a href="https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002234675.1">https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_002234675.1</a>. 
+	The value of the FTP field is obtained by clicking on the <code>FTP</code> tab at that URL and
+	copy-pasting from the browser address bar starting at the word "<code>/genomes</code>".</p>
+      <p>By default the input is read from standard input.</p>
 
       <h5>Sample Input</h5>
       <pre class="indent">
@@ -50,7 +57,7 @@ GCF_043380555.1	Nothobranchius furzeri	GRZ-AD	turquoise killifish	/genomes/all/G
 
     <h3>Output</h3>
     <div class="indent">
-      <p>Outputs a CSV file suitable for use with <code>update-sequence-db</db>.
+      <p>Outputs a CSV file suitable for use with <code>update-sequence-db</code>.
 	The CSV file creates a database category titled "NCBI Genomes and Proteins".</p>
       <p>By default the output is written to standard output.</p>
     </div>
