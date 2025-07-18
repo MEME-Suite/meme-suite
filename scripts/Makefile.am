@@ -207,7 +207,7 @@ WEBSITE_BUILT_WEBUTILS = \
 WEBSITE_WEBUTILS = \
   combine-meme-logs \
   make-usage-reports \
-  ncbi_genomes_tsv_to_csv \
+  ncbi-genomes-tsv-to-csv \
   plotgen \
   $(WEBSITE_BUILT_WEBUTILS)
 
