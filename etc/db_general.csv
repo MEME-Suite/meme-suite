@@ -9,4 +9,4 @@ epd,no,yes,yes,EPD,The <a href="https://epd.expasy.org/epd">Eukaryotic Promoter 
 
 pdb,yes,no,yes,Protein Data Bank,PDB protein sequence databases from ftp.ncbi.nih.gov/blast/db/FASTA/pdbaa.gz,ftp.ncbi.nih.gov/blast/db/FASTA/pdbaa.gz,
 
-swissprot,yes,no,yes,Swissprot,<a href="http://ca.expasy.org/sprot/sprot_details.html">Swissprot</a> protein sequence database; last major update when this file was downloaded.,ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.fasta.gz,
+swissprot,yes,no,yes,Swissprot,<a href="https://ftp.uniprot.org/pub/databases/uniprot/relnotes.txt">Swissprot</a> protein sequence database; last major update when this file was downloaded.,ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.fasta.gz,
