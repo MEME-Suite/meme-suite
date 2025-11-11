@@ -12,6 +12,7 @@ window.onload = function() {
   if (! num_psms || num_psms==0) {
     sessionStorage.setItem("num_psms", 1);
     sessionStorage.setItem("psm_1_format", "unknown");
+    sessionStorage.setItem("psm_1_sequence_length", "0");
     num_psms = 1;
   }
   for (i = 1; i <= num_psms; i++) {
@@ -130,6 +131,42 @@ function trim_whitespace(string) {
   return string;
 } // trim_whitespace
 
+function check_raw_and_fasta_files(psm_name, filename, format, lines) {
+  var i;
+  const iupac = /^[ABCDEFGHIJKLMNPQRSTVWXYZ\*\.]*$/i;
+  var sequence_length = 0;
+  if (format == "Raw") {
+    for (i=0; i<lines.length; i++) {
+      var sequence = lines[i].replace(/\s+/g, ''); 	// Remove whitespace.
+      if (sequence.length == 0) continue;		// Skip empty lines.
+      // Check that all lines have the same length.
+      if (sequence_length > 0 && sequence.length != sequence_length) {
+	alert("All sequences in RAW file '" + filename + "' must have the same length as the first one: " + 
+	  sequence_length + ".\nLine " + (i+1) + " has length " + sequence.length + ".");
+	return false;
+      }
+      sequence_length = sequence.length;
+      // Check that only IUPAC characters are in the sequence.
+      if (! iupac.test(sequence)) {
+	alert("Illegal characters in RAW file '" + filename + "' line " + (i+1) + ": " + lines[i]);
+	return false;
+      }
+    }
+  } else {
+  }
+  // Check that this file has the same sequence length as psm_1.
+sessionStorage.getItem("psm_1_sequence_length");
+  if (psm_name == "psm_1") {
+    sessionStorage.setItem("psm_1_sequence_length", sequence_length);
+  } else if (sequence_length != sessionStorage.getItem("psm_1_sequence_length")) {
+    alert("All sequences in RAW files must have the same length as the first RAW file: " + 
+	sessionStorage.getItem("psm_1_sequence_length") + ".\nFile "+ filename + " has sequence length " + sequence_length + ".");
+    return false;
+  }
+
+  return true;
+}
+
 function check_column_name(psm_column_name) {
 
   // Trim whitespace from the column name before checking.
@@ -153,7 +190,7 @@ function check_column_name(psm_column_name) {
     if (psm_column_name == '') {				// name is blank
       var format = sessionStorage.getItem(psm_name + "_format");
       if (! (format == "FASTA" || format == "Raw")) {
-        if (i==1) {		// First file must be prealigned if column name is blank.
+        if (i==1) {		// First file must be FASTA or Raw if column name is blank.
 	 alert("You cannot specify a blank 'Modified Peptide Column Name' with '" + format + "' PTM files.");
 	 return false;
         } else {
@@ -230,11 +267,15 @@ function on_filter_field_change() {
 } // on_filter_field_change
 
 function on_file_change(psm_name) {
+//FIXME
+console.log("on_file_change");
   var filter_enable = $("filter_enable");
   var filter_field = $("filter_field");
   
   // Retrieve the first file from the FileList object
   var f = $(psm_name).files[0];
+//FIXME
+console.log("f: ", f);
 
   if (f) {
     var r = new FileReader();
@@ -268,18 +309,28 @@ function on_file_change(psm_name) {
 
       // Guess the file format.
       var filetype = guess_ptm_file_type(psm_name);
+console.log("filetype: ", filetype)
       sessionStorage.setItem(psm_name + "_format", filetype.format);
       $(psm_name + "_format").innerHTML = filetype.format;
+console.log("psm_name: ", psm_name)
+console.log("filetype.format: ", filetype.format)
+
+      // Check FASTA and Raw syntax.
+      if (filetype.format == "Raw") {
+        if (! check_raw_and_fasta_files(psm_name, f.name, filetype.format, lines)) { 
+          remove_ptm(true);			// Remove the PTM line.
+          return false;
+        }
+      } else if (filetype.format == "FASTA") {
+      }
    
       // Set the probable modified peptide column name and update the
       // filter menu if this is the first PTM file.
       if (psm_name == "psm_1") { 
-        //if (filetype.format == "unknown PSM format" && filetype.psm_column_name == "") {
         if (filetype.format == "unknown PSM format") {
           // new first file of unknown PSM format.
 	  updateColumnName(filetype.format);	// Update the modified peptide column name
 	  $("psm_column_name").value = filetype.psm_column_name;
-	  //$("psm_column_name").value = "";
 	  updateFilterMenu();			// Update the filter menu.
         } else {
 	  if (check_column_name(filetype.psm_column_name)) {
@@ -493,6 +544,8 @@ function on_pageshow() {
 }
 
 function on_load() {
+//FIXME
+console.log("on_load");
   $("sequences").addEventListener("click", on_sequences_change, false);
   $("alg_simp").addEventListener("click", on_alg_change, false);
   $("alg_mtfx").addEventListener("click", on_alg_change, false);
