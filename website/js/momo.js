@@ -131,36 +131,52 @@ function trim_whitespace(string) {
   return string;
 } // trim_whitespace
 
-function check_raw_and_fasta_files(psm_name, filename, format, lines) {
+function check_prealigned_file(psm_name, filename, format, lines) {
   var i;
   const iupac = /^[ABCDEFGHIJKLMNPQRSTVWXYZ\*\.]*$/i;
   var sequence_length = 0;
-  if (format == "Raw") {
+  var expect_seqid = (format == "FASTA") ? true : false;
+  if (format == "Raw" || format == "FASTA") {
     for (i=0; i<lines.length; i++) {
+      if (lines[i].match(/^\s*$/)) continue;	// Skip empty lines.
+      // Check and skip sequence ID lines if format is FASTA.
+      if (expect_seqid) {
+        if (! lines[i].match(/^>[^\s]+/)) {
+	  alert("Expected sequence ID line in FASTA file at line " + (i+1) + 
+            " but found': " + lines[i] + "'.");
+	  return false;
+        } else {
+          expect_seqid = false;
+          continue;
+        }
+      } else {
+        expect_seqid = (format == "FASTA") ? true : false;
+      }
       var sequence = lines[i].replace(/\s+/g, ''); 	// Remove whitespace.
-      if (sequence.length == 0) continue;		// Skip empty lines.
+      // Check that only IUPAC characters are in the sequence.
+      if (! iupac.test(sequence)) {
+	alert("Illegal characters in " + format + " file '" + filename + "' line " + (i+1) +
+         ": '" + lines[i]) + "'";
+	return false;
+      }
       // Check that all lines have the same length.
       if (sequence_length > 0 && sequence.length != sequence_length) {
-	alert("All sequences in RAW file '" + filename + "' must have the same length as the first one: " + 
+	alert("All sequences in " + format + " file '" + filename + 
+          "' must have the same length as the first one: " + 
 	  sequence_length + ".\nLine " + (i+1) + " has length " + sequence.length + ".");
 	return false;
       }
       sequence_length = sequence.length;
-      // Check that only IUPAC characters are in the sequence.
-      if (! iupac.test(sequence)) {
-	alert("Illegal characters in RAW file '" + filename + "' line " + (i+1) + ": " + lines[i]);
-	return false;
-      }
     }
   } else {
   }
   // Check that this file has the same sequence length as psm_1.
-sessionStorage.getItem("psm_1_sequence_length");
   if (psm_name == "psm_1") {
     sessionStorage.setItem("psm_1_sequence_length", sequence_length);
   } else if (sequence_length != sessionStorage.getItem("psm_1_sequence_length")) {
-    alert("All sequences in RAW files must have the same length as the first RAW file: " + 
-	sessionStorage.getItem("psm_1_sequence_length") + ".\nFile "+ filename + " has sequence length " + sequence_length + ".");
+    alert("All sequences in " + format + " files must have the same length as in the first file: " + 
+      sessionStorage.getItem("psm_1_sequence_length") + ".\nFile "+ filename + " has sequence length " + 
+      sequence_length + ".");
     return false;
   }
 
@@ -316,14 +332,13 @@ console.log("psm_name: ", psm_name)
 console.log("filetype.format: ", filetype.format)
 
       // Check FASTA and Raw syntax.
-      if (filetype.format == "Raw") {
-        if (! check_raw_and_fasta_files(psm_name, f.name, filetype.format, lines)) { 
+      if (filetype.format == "Raw" || filetype.format == "FASTA") {
+        if (! check_prealigned_file(psm_name, f.name, filetype.format, lines)) { 
           remove_ptm(true);			// Remove the PTM line.
           return false;
         }
-      } else if (filetype.format == "FASTA") {
       }
-   
+ 
       // Set the probable modified peptide column name and update the
       // filter menu if this is the first PTM file.
       if (psm_name == "psm_1") { 
