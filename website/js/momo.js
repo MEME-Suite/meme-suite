@@ -1,5 +1,8 @@
 var sequences = null;
 
+// Forbidden file extensions
+const forbidden = new Set(["jsp", "jspx", "war", "exe", "bat", "sh", "php", "pl", "py", "dll", "class", "xml"]);
+
 window.onpageshow = function(event) {
   if (event.persisted) {
     window.location.reload() 
@@ -313,35 +316,34 @@ function on_file_change(psm_name) {
   var f = $(psm_name).files[0];
 
   if (f) {
+
+    // Block certain filename extensions.
+    var extension = f.name.split('.').pop();
+    if (forbidden.has(extension)) {
+      alert("Illegal filename: '" + f.name + "'.\n" +
+        "You may not upload a file with extension '" + extension + "'.");
+      remove_ptm(true);			// Remove the PTM line.
+      return false;
+    }
+    
     var r = new FileReader();
     r.onload = function(e) {
       var contents = e.target.result;
       var lines = contents.split('\n');
-      var line0 = '';
-      var line1 = '';
 
-      // Find the first non-empty line (header).
-      for (i=0; i<lines.length; i++) {
-        var tmp = lines[i].replace(/\s+/g, '');
-        if (tmp.length != 0) break;
-      }
-      if (i < lines.length) {		// in case file is empty
-        line0 = lines[i];
-      }
-
-      // Find the next non-empty line (fields).
-      for (++i; i<lines.length; i++) {
-        var tmp = lines[i].replace(/\s+/g, '');
-        if (tmp.length != 0) break;
-      }
-      if (i < lines.length) {		// in case file only has one line
-        line1 = lines[i];
+      // Find the first two non-empty lines (header and first entry)
+      // and save them in sessionStorage.
+      var idx_nonempty = 0;
+      for (i=0; i<lines.length && idx_nonempty < 2; i++) {
+        if (lines[i].match(/^\s*$/)) continue;	// Skip empty lines.
+        if (idx_nonempty == 0) {
+          sessionStorage.setItem(psm_name + "_line0", lines[i]);
+        } else {
+          sessionStorage.setItem(psm_name + "_line1", lines[i]);
+        }
+        idx_nonempty++;
       }
       
-      // Save the first two (non-blank) lines of the file in session storage.
-      sessionStorage.setItem(psm_name + "_line0", line0);
-      sessionStorage.setItem(psm_name + "_line1", line1);
-
       // Guess the file format.
       var filetype = guess_ptm_file_type(psm_name);
       sessionStorage.setItem(psm_name + "_format", filetype.format);
