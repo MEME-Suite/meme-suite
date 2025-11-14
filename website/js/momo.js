@@ -61,7 +61,7 @@ function add_ptm() {
     return false;
   }
 
-  // Check that previous row has an uploaded PSM.
+  // Check that previous row has an uploaded PTM.
   var previousFile = $("psm_" + old_num);
   if (! previousFile.files[0]) {
     alert("Please select a file using the previous Browse button first.");
@@ -251,11 +251,12 @@ function check_column_name(psm_column_name) {
       alert("The PSM " + file + ":" + bad_files + 
 	"\n" + does + " not contain a column named:\n\t\t" +
 	"'" + psm_column_name + "'." +
-	"\nPlease enter a new Modified Peptide Column Name or remove/change the PSM " + file + ".");
+	"\nPlease enter a new Modified Peptide Column Name or remove/change the PTM " + file + ".");
     } else {
       alert("The PTM " + file + ":" + bad_files + 
 	"\n" + is + " not in 'FASTA' or 'Raw' format but the first file is." +
 	"\nPlease enter a new first file or remove/change the listed PTM " + file + ".");
+      $("psm_column_name").style.display = 'none';
     }
   }
 
@@ -322,7 +323,7 @@ function on_file_change(psm_name) {
     if (forbidden.has(extension)) {
       alert("Illegal filename: '" + f.name + "'.\n" +
         "You may not upload a file with extension '" + extension + "'.");
-      remove_ptm(true);			// Remove the PTM line.
+      remove_ptm(psm_name);	// Remove PTM line and ones after it.
       return false;
     }
     
@@ -349,22 +350,40 @@ function on_file_change(psm_name) {
       sessionStorage.setItem(psm_name + "_format", filetype.format);
       $(psm_name + "_format").innerHTML = filetype.format;
 
+      // Get the minimum number of fields in each line in PTM file.
+      // Check for illegal character combinations "<%" and "%>".
+      var max_field, min_field = 1e6;
+      for (i=0; i<lines.length; i++) {
+	if (lines[i].match(/^\s*$/)) continue;	// Skip empty lines.
+	// Disallow JSP.
+	if (lines[i].match(/<%|%>/)) {
+	  alert("Illegal File: The file:\n" + f.name +
+            "\ncontains the illegal character combinations '<%' and/or '%>'.");
+          remove_ptm(psm_name);	// Remove PTM line and ones after it.
+	  return false;
+	}
+	var matches = lines[i].match(/\t/g);
+        max_field = matches ? matches.length : 0;
+	if (max_field < min_field) min_field = max_field;
+      }
+
       // Check FASTA and Raw syntax.
       if (filetype.format == "Raw" || filetype.format == "FASTA") {
-//FIXME Add check that you can't mix prealigned and PSM files.
+        // Check that you can't mix prealigned and PSM files.
+        if (psm_name != "psm_1") {
+          var format1 = sessionStorage.getItem("psm_1_format");
+          if (format1 != "Raw" && format1 != "FASTA") {
+            alert("File '" + f.name + "' is a prealigned file but needs to be a PSM file.");
+            remove_ptm(psm_name);	// Remove PTM line and ones after it.
+	    return false;
+          }
+        }
         if (! check_prealigned_file(psm_name, f.name, filetype.format, lines)) { 
-          remove_ptm(true);			// Remove the PTM line.
+          remove_ptm(psm_name);	// Remove PTM line and ones after it.
           return false;
         }
       } else {
-        // Get the minimum number of fields in each line in PTM file.
-        var min_field = 1e6;
-        for (i=0; i<lines.length; i++) {
-          if (lines[i].match(/^\s*$/)) continue;	// Skip empty lines.
-          var fields = lines[i].split('\t');
-          var max_field = fields.length - 1;
-          if (max_field < min_field) min_field = max_field;
-        }
+        // Save the index of the last field in the shortest entry.
         sessionStorage.setItem(psm_name + "_min_field", min_field);
       }
  
@@ -390,7 +409,6 @@ function on_file_change(psm_name) {
         }
       } else {
         if (! check_column_name($("psm_column_name").value)) {
-          remove_ptm(true);			// Remove the PTM line.
           return false;
         }
       }
@@ -452,13 +470,14 @@ function updateFilterMenu() {
 
 } // updateFilterMenu
 
-// Clear all or just the last PTM input rows (if evt != null).
+// Clear given PTM row and all rows after it, or all rows if evt is null.
 function remove_ptm(evt) {
   "use strict";
   var num_rows = sessionStorage.getItem("num_psms");
   while (num_rows >= 1) {
     // Clear the filename and format, and turn off row display.
     $("psm_" + num_rows).value = $("psm_" + num_rows).defaultValue;
+    var psm_name = "psm_" + num_rows;
     var psm_format = "psm_" + num_rows + "_format";
     $(psm_format).innerHTML = '';
     sessionStorage.setItem(psm_format, '');
@@ -468,7 +487,7 @@ function remove_ptm(evt) {
       $("psm_row_" + num_rows).style.display = "none"
     }
     num_rows--;
-    if (evt) break;	// clear last row only
+    if (evt == psm_name) 	break;	// clear row psm_name and rows after it
   }
   if (num_rows < 1) num_rows = 1;
   sessionStorage.setItem("num_psms", num_rows);
@@ -522,7 +541,6 @@ function check() {
       return false;
     }
   }
-  
   if ((! $('alg_mtfx').checked) && $('harvard').checked) {
     $('harvard').checked = false;
   }
@@ -591,6 +609,7 @@ function on_form_reset(evt) {
     remove_ptm(null);
     fix_reset();
     sessionStorage.clear();     // reset all storage
+    window.onload();		// makes sure num_psms = 1
   }, 50);
 }
 
