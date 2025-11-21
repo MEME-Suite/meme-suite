@@ -157,6 +157,7 @@ PROGS = dreme \
   xstreme
 
 UTILS = \
+  add-security-constraint \
   fasta-grep \
   plotgen \
   sd \
@@ -199,6 +200,7 @@ WEBSITE_BUILT_WEBUTILS = \
   index-sequence-db \
   logfile-stats \
   lrun \
+  make-usage-reports \
   plot-usage \
   texit \
   update-plot-usage \
@@ -206,7 +208,6 @@ WEBSITE_BUILT_WEBUTILS = \
 
 WEBSITE_WEBUTILS = \
   combine-meme-logs \
-  make-usage-reports \
   ncbi-genomes-tsv-to-csv \
   plotgen \
   $(WEBSITE_BUILT_WEBUTILS)
@@ -359,6 +360,7 @@ EXTRA_DIST = \
   combine-meme-logs \
   dependencies.pl \
   fasta-grep \
+  ncbi-genomes-tsv-to-csv \
   obo2dag.jar \
   plotgen \
   sd \
