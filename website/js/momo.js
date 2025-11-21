@@ -1,8 +1,5 @@
 var sequences = null;
 
-// Forbidden file extensions
-const forbidden = new Set(["jsp", "jspx", "war", "exe", "bat", "sh", "php", "pl", "py", "dll", "class", "xml"]);
-
 window.onpageshow = function(event) {
   if (event.persisted) {
     window.location.reload() 
