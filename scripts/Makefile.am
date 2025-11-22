@@ -357,6 +357,7 @@ EXTRA_DIST = \
   $(OTHER_PERL_MOD) \
   $(PYTHON_LIB) \
   $(PYTHON3_LIB) \
+  add-security-constraint \
   combine-meme-logs \
   dependencies.pl \
   fasta-grep \

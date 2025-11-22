@@ -37,20 +37,28 @@
       </ul>
 -->
 
-    <hr> <b>MEME version 5.5.9 (Month Day, Year)</b>
+    <hr> <b>MEME version 5.5.9 (November 22, 2025)</b>
       <ul>
         <li><b>New Features and Enhancements</b>
           <ul>
-            <li></li>
+            <li>Added validation of file extensions to all web servers.</li>
+            <li>Added validation of file content to MOMo web server.</li>
+            <li>Updated Tomcat version to v9.0.107 in new Docker Image.</li>
+	    <li>Added new security constraint to Tomcat in Docker Image.</li>
+            <li><code>ncbi-genomes-tsv-to-csv</code>: New convenience utility for creating 
+	      an <code>update-sequence-db</code> CSV file specifying a list of NCBI species DNA 
+	      and protein databases</li>
           </ul>
         </li>
         <li><b>Documentation</b>
           <ul>
             <li>update-sequence-db.html: Added missing argument to <code>--db_rel</code> command documentation.</li>
+	    <li>Updated the Copyright date in COPYING.</li>
           </ul>
         </li>
         <li><b>Bug Fixes</b>
           <ul>
+	    <li>Fixed too small numeric input fields in various web server input pages.</li>
 	    <li><code>update-sequence-db</code>: Changed code to avoid file name collisions and deadlocks:
 	      <ul>
 		<li>SQL.java: Fixed typo in <code>MARK_SEQUENCE_FILE</code> definition.</li>
@@ -79,7 +87,7 @@
 
 <!-- START NEWS.TXT -->
 <p><hr></p>
-* <b>[July 20, 2025]</b> A new category of sequence databases--<b>NCBI Genomes and Proteins</b>--is
+<b>[July 20, 2025]</b> A new category of sequence databases--<b>NCBI Genomes and Proteins</b>--is
         now available for searching on the MEME Suite website, and the <b>Other Genomes</b> category
         has been renamed to <b>Other Genomes and Proteins</b>.  The sequences for annual killifish and
         Rio pearlfish have been moved to <b>NCBI Genomes and Proteins</b>.
@@ -406,7 +414,7 @@
             </li>
 	    <li>update-sequence-db:
               <ul>
-		<li>Fixed progelem with <code>--misc</code> option that caused DNA and Protein versions
+		<li>Fixed problem with <code>--misc</code> option that caused DNA and Protein versions
 		of the same database no show up separately in MEME Suite menus.  The fix involved changing the
 		<code>edition</code> from the timestamp on the file to the current date.  Files
 		updated on the same day will now have the same <code>edition</code> and so will be
