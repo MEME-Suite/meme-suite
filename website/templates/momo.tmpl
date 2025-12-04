@@ -343,7 +343,7 @@
 		<label for="width">&nbsp;&nbsp;Width:</label>
 		<input class="meme intonly sz2" type="number" name="width" value="13"
 		onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
-		step="2" min="1" max="300" size="2" id="width">
+		step="2" min="1" max="51" size="2" id="width">
 		<div class="help" data-topic="pop_width"></div>
 	      </div>
 
@@ -392,18 +392,18 @@
 	      <div class="enabopt">
 		&nbsp;&nbsp;<input type="checkbox" value="1" name="eliminate_enable" id="eliminate_enable" checked>
 		<label for="eliminate_width">Eliminate peptides whose central regions are identical for width: </label>
-		<input class="meme intonly sz2" type="number" name="eliminate_width" value="13"
+		<input class="meme intonly sz3" type="number" name="eliminate_width" value="13"
 		  onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
-		  step="2" min="1" max="300" size="2" id="eliminate_width">
+		  step="2" min="1" max="301" size="3" id="eliminate_width">
 		<div class="help" data-topic="pop_eliminate_repeats"></div>
 	      </div>
 
 	      <div id="occurrences">
 		<h3 class="meme">How many occurrences are required for a motif?</h3>
 		<label for="occurs">&nbsp;&nbsp;Mininum number of occurrences:</label>
-		<input class="meme intonly sz2" type="number" name="occurs" value="5"
+		<input class="meme intonly sz3" type="number" name="occurs" value="5"
 		onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
-		step="1" min="1" size="2" id="occurs">
+		step="1" min="1" size="3" id="occurs">
 		<div class="help" data-topic="pop_occurs"></div>
 	      </div>
 
@@ -430,19 +430,19 @@
 	      <div id="modl_thresholds" style="display:none">
 		<h3 class="meme">Thresholds for MoDL?</h3>
 		<label for="max_motifs">&nbsp;&nbsp;Maximum number of motifs to find:</label>
-		<input class="meme intonly sz2" type="number" name="max_motifs" value="100"
+		<input class="meme intonly sz4" type="number" name="max_motifs" value="100"
 		  onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
 		  step="1" min="1" size="4" id="max_motifs">
 		<div class="help" data-topic="pop_max_motifs"></div>
 		<br>
 		<label for="max_iterations">&nbsp;&nbsp;Maximum number of iterations:</label>
-		<input class="meme intonly sz2" type="number" name="max_iterations" value="50"
+		<input class="meme intonly sz4" type="number" name="max_iterations" value="50"
 		  onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
 		  step="1" min="1" size="4" id="max_iterations">
 		<div class="help" data-topic="pop_max_iterations"></div>
                 <br>
 		<label for="max_no_decrease">&nbsp;&nbsp;Maximum number of iterations with no decrease in MDL:</label>
-		<input class="meme intonly sz2" type="number" name="max_no_decrease" value="10"
+		<input class="meme intonly sz4" type="number" name="max_no_decrease" value="10"
 		  onkeydown="if (event.keyCode == 13 || event.which == 13) event.preventDefault();"
 		  step="1" min="1" size="4" id="max_no_decrease">
 		<div class="help" data-topic="pop_max_no_decrease"></div>
