@@ -43,7 +43,6 @@ function on_alg_change(partial) {
     ? 'block' : 'none');
   $("motifx_thresholds").style.display = ($('alg_mtfx').checked ? 'block' : 'none');
   $("modl_thresholds").style.display = ($('alg_modl').checked ? 'block' : 'none');
-//FIXME (TLB) I don't understand why this is needed or desireable.  Should be 5, always?
   if (partial != 1) {$("occurs").value = ($('alg_mtfx').checked ? 20 : 5);}
 }
 
