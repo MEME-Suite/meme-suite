@@ -84,7 +84,7 @@ cat << "END" > $gawk
 
 # Output the header for update-sequence-db.
 echo "# <db_root>,<prot?>,<nuc?>,<short_seqs?>,<db_menu_name>,<db_long_name>,<protein_url>,<nuc_url>"
-echo ",,,,----NCBI Genomes----,,,"
+echo ",,,,----NCBI Genomes and Proteins----,,,"
 echo ""
 
 # Sort entries by Taxon name and convert to CSV format.
