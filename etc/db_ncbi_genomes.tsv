@@ -1,4 +1,4 @@
-# GCF	Taxon	Strain_or_Isolate	Common_Name	FTP
+# GCF	Taxon	Strain_or_Isolate	Common_Name	FTP	Protein?
 GCF_002234675.1	Oryzias latipes	Hd-rR	Japanese medaka	/genomes/all/GCF/002/234/675/GCF_002234675.1_ASM223467v1
 GCF_001266775.1	Austrofundulus limnaeus	Quisiro	annual killifish	/genomes/all/GCF/001/266/775/GCF_001266775.1_Austrofundulus_limnaeus-1.0
 GCF_014622745.1	Bacillus amyloliquefaciens	T-5		/genomes/all/GCF/014/622/745/GCF_014622745.1_ASM1462274v1
@@ -9,4 +9,6 @@ GCF_011125445.2	Fundulus hetroclitus	Isolate FHET01	mummichog	/genomes/all/GCF/0
 GCF_001649575.2	Kryptolebias marmoratus	Isolate JLee-2015	mangrove rivulus	/genomes/all/GCF/001/649/575/GCF_001649575.2_ASM164957v2
 GCF_014905685.2	Nematolebias whitei	Nwh7	Rio pearlfish	/genomes/all/GCF/014/905/685/GCF_014905685.2_NemWhi1
 GCF_043380555.1	Nothobranchius furzeri	GRZ-AD	turquoise killifish	/genomes/all/GCF/043/380/555/GCF_043380555.1_NfurGRZ-RIMD1
-GCA_900303285.2	Rhinella marina	genome	Cane toad	/genomes/all/GCA/900/303/285/GCA_900303285.2_aRhiMar1.3
+GCA_900303285.2	Rhinella marina	genome	Cane toad	/genomes/all/GCA/900/303/285/GCA_900303285.2_aRhiMar1.3	F
+GCF_000864765.1_ViralProj15476	Human immunodeficiency virus 1		HIV-1	/genomes/all/GCF/000/864/765/GCF_000864765.1_ViralProj15476
+GCF_000856385.1_ViralProj15476	Human immunodeficiency virus 2	BEN	HIV-2	/genomes/all/GCF/000/856/385/GCF_000856385.1_ViralProj14991

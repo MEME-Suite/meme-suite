@@ -17,7 +17,7 @@ if ($#argv < 0) then
 	update-sequence-db format.
 
 	The input format is TSV with the following columns:
-		# GCF	Taxon	Strain_or_Isolate	Common_Name	FTP
+		# GCF	Taxon	Strain_or_Isolate	Common_Name	FTP	[Protein?]
 
 	And example input file is given in etc/db_ncbi_genomes.tsv.
 	To convert it to CSV format for use with update-sequence-db do:
@@ -66,16 +66,18 @@ cat << "END" > $gawk
     common_name = $4;
     if (common_name != "") { common_name = " (" common_name ")";}
     dir = $5;
+    protein = NF >= 6 ? $6 : "T";
     split(dir, fields, "/"); 
     file = fields[8];
     db_root = tolower(taxon) "_" gcf;
     gsub(" ", "_", db_root) 
-    prot = "yes";
     nuc = "yes";
-    short_seqs = "yes";
+    prot = (protein == "T") ? "yes" : "no";
+    short_seqs = prot;
     db_menu_name = taxon " " strain common_name;
-    db_long_name = "Genome and proteins for <i>" db_menu_name "</i> from <a href=" ncbi_url gcf">NCBI</a>";
-    protein_url = ftp dir "/" file "_protein.faa.gz";
+    #db_long_name = "Genome and proteins for <i>" db_menu_name "</i> from <a href=" ncbi_url gcf">NCBI</a>";
+    db_long_name = "Genome" ((protein == "T") ? " and proteins" : "") " for <i>" db_menu_name "</i> from <a href=" ncbi_url gcf">NCBI</a>";
+    protein_url = (protein == "T") ? ftp dir "/" file "_protein.faa.gz" : "";
     nuc_url = ftp dir "/" file "_genomic.fna.gz";
     printf("%s,%s,%s,%s,%s,%s,%s,%s\n", db_root, prot, nuc, short_seqs, db_menu_name, db_long_name, protein_url, nuc_url);
     printf("\n");
