@@ -92,9 +92,23 @@ public class FtpFileListUpdater extends SequenceUpdater {
       // Use HTTPS.
       Reader reader = null; 
       String output = null;
+      URL url = null;
+      HttpURLConnection connection = null;
+      String urlPath = host + path + name;
+
       try {
-	URL url = new URL(host + path + name);
-	URLConnection connection = url.openConnection();
+	try {
+	  url = new URL(urlPath);
+	} catch(IOException e) {
+	  System.out.println("Invalid URL: " + e.getMessage());
+	}
+        connection = (HttpURLConnection) url.openConnection();
+        int responseCode = connection.getResponseCode();
+        if (responseCode != HttpURLConnection.HTTP_OK) {
+          throw new IOException("HTTP request failed: " + responseCode + " " + 
+            connection.getResponseMessage() + ": " + urlPath);
+	  //System.out.println("Connection failed with responseCode: " + responseCode);
+        }
 	long lastModified = connection.getLastModified();
 	long sourceSize = connection.getContentLengthLong();
 	Calendar timestamp = Calendar.getInstance();
@@ -117,7 +131,10 @@ public class FtpFileListUpdater extends SequenceUpdater {
           }
 	}
       } catch (IOException e) {
-       logger.log(Level.SEVERE, "URL exception: " + e.getMessage());
+       System.out.println("URL exception: " + e.getClass().getName() + ": " + e.getMessage() + "\nURL path: " + urlPath);
+       logger.log(Level.SEVERE, "URL exception: " + e.getClass().getName() + e.getMessage() + "\nURL path: " + urlPath);
+      } finally {
+        if (connection != null) { connection.disconnect(); }
       }
 
     } else {
