@@ -8,8 +8,7 @@ AUTOMAKE_OPTIONS = no-dependencies
 
 
 SUBDIRS = \
-  compute_prior_dist_example_output_files \
-  sample_opal_scripts
+  compute_prior_dist_example_output_files
 
 SEDSPEC = \
   -e 's%@WHICHPERL@%$(PERL)%'

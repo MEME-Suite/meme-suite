@@ -1,35 +1,29 @@
 package au.edu.uq.imb.memesuite.servlet;
 
 import au.edu.uq.imb.memesuite.data.MemeSuiteProperties;
-import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.template.HTMLSub;
 import au.edu.uq.imb.memesuite.template.HTMLTemplate;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 
-import edu.sdsc.nbcr.opal.AppServicePortType;
-import edu.sdsc.nbcr.opal.StatusOutputType;
-import org.globus.gram.GramJob;
-import org.globus.gram.internal.GRAMConstants;
+import edu.sdsc.nbcr.opal2.JobStatusCode;
+import edu.sdsc.nbcr.opal2.OpalJobService;
 
 import javax.servlet.ServletContext;
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URLConnection;
-import java.rmi.RemoteException;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CONFIG_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.OPAL_KEY;
 
 /**
  * Displays the status of a job
@@ -37,6 +31,7 @@ import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 public class JobStatus extends HttpServlet {
   private HTMLTemplate tmplStatus;
   private MemeSuiteProperties msp;
+  private OpalJobService opal;
   private Map<String, HTMLTemplate> reports;
   private RateLimit statusQueryLimiter;
 
@@ -145,6 +140,8 @@ public class JobStatus extends HttpServlet {
     ServletContext context = this.getServletContext();
     msp = (MemeSuiteProperties)context.getAttribute(CONFIG_KEY);
     if (msp == null) throw new ServletException("Failed to get MEME Suite properties");
+    opal = (OpalJobService)context.getAttribute(OPAL_KEY);
+    if (opal == null) throw new ServletException("Failed to get Opal job service");
     HTMLTemplateCache cache = (HTMLTemplateCache)context.getAttribute(CACHE_KEY);
     tmplStatus = cache.loadAndCache("/WEB-INF/templates/status.tmpl");
     reports = new TreeMap<String, HTMLTemplate>();
@@ -170,50 +167,39 @@ public class JobStatus extends HttpServlet {
     statusQueryLimiter = new RateLimit(10, 2);
   }
 
-  protected static boolean urlExists(String url) {
-    logger.log(Level.INFO, "Checking URL \"" + url + "\"");
-    // url = url.replaceFirst("https", "http");
-    try {
-      URLConnection connection = new URL(url).openConnection();
-      if (connection instanceof HttpURLConnection) {
-        HttpURLConnection http = (HttpURLConnection)connection;
-        http.setRequestMethod("HEAD");
-        int responseCode = http.getResponseCode();
-        logger.log(Level.INFO, "Got response code " + responseCode + " for URL \"" + url + "\"");
-        return responseCode == 200;
-      } else {
-        logger.log(Level.WARNING, "Unable to cast URLConnection to HttpURLConnection!");
-        return false;
-      }
-    } catch (IOException e) {
-      logger.log(Level.WARNING, "Failed to check URL \"" + url + "\"", e);
-      return false;
-    }
+  /**
+   * Checks directly on disk whether a job's output index page exists yet,
+   * now that job output lives in a directory this process can read directly
+   * instead of being served by a separate Opal server.
+   */
+  private boolean outputIndexExists(String jobId) {
+    File workingDir = opal.getWorkingDir(jobId);
+    return workingDir != null && new File(workingDir, "index.html").isFile();
   }
 
-  private static String jobStatus(StatusOutputType status) {
-    switch (status.getCode()) {
-      case GRAMConstants.STATUS_UNSUBMITTED:
-      case GRAMConstants.STATUS_PENDING:
-      case GRAMConstants.STATUS_STAGE_IN:
+  private static String jobStatus(JobStatusCode status) {
+    if (status == null) return "unknown";
+    switch (status) {
+      case UNSUBMITTED:
+      case PENDING:
+      case STAGE_IN:
         return "pending";
-      case GRAMConstants.STATUS_ACTIVE:
-      case GRAMConstants.STATUS_STAGE_OUT:
+      case ACTIVE:
+      case STAGE_OUT:
         return "active";
-      case GRAMConstants.STATUS_SUSPENDED:
+      case SUSPENDED:
         return "suspended";
-      case GRAMConstants.STATUS_FAILED:
+      case FAILED:
         return "failed";
-      case GRAMConstants.STATUS_DONE:
+      case DONE:
         return "done";
       default:
         return "unknown";
     }
   }
 
-  private static String jobUrl(StatusOutputType status) {
-    String baseURL = status.getBaseURL().toString();
-    return baseURL + (baseURL.endsWith("/") ? "" : "/") + "index.html";
+  private String jobUrl(String jobId) {
+    return msp.getSiteURL() + "jobs/" + jobId + "/index.html";
   }
 
   @Override
@@ -232,17 +218,14 @@ public class JobStatus extends HttpServlet {
 
   protected void generateXml(String serviceName, String jobId, Long interval, HttpServletResponse resp) throws ServletException, IOException {
     RateLoad limiter = statusQueryLimiter.check(jobId, interval);
-    StatusOutputType status = null;
+    JobStatusCode status = null;
     if (limiter.accepted && reports.containsKey(serviceName) && jobId != null) {
-      try {
-        AppServicePortType app = WebUtils.getOpal(msp, serviceName);
-        status = app.queryStatus(jobId);
-      } catch (RemoteException e) { /* ignore */  }
+      status = opal.queryStatus(jobId);
     }
     resp.setContentType("application/xml; charset=UTF-8");
     PrintWriter out = resp.getWriter();
     if (status != null) {
-      String url = jobUrl(status);
+      String url = jobUrl(jobId);
       out.println("<job>");
       out.printf("<load>%.2f</load>\n", limiter.load);
       if (limiter.interval != null) {
@@ -251,7 +234,7 @@ public class JobStatus extends HttpServlet {
       out.print("<status>");
       out.print(jobStatus(status));
       out.println("</status>");
-      if (urlExists(url)) {
+      if (outputIndexExists(jobId)) {
         out.print("<url>");
         out.print(url);
         out.println("</url>");
@@ -294,12 +277,9 @@ public class JobStatus extends HttpServlet {
       page.set("service", serviceName);
 
       // see if we can discover information about the job
-      StatusOutputType status = null;
+      JobStatusCode status = null;
       if (jobId != null) {
-        try {
-          AppServicePortType app = WebUtils.getOpal(msp, serviceName);
-          status = app.queryStatus(jobId);
-        } catch (RemoteException e) { /* ignore */  }
+        status = opal.queryStatus(jobId);
       }
       if (status != null) {
         // Yay, I know about this job!
@@ -308,8 +288,8 @@ public class JobStatus extends HttpServlet {
         page.set("status", jobStatus(status));
         page.set("title", serviceInfo.getSubtemplate("title"));
         // display the output index if it has been created
-        String fullURL = jobUrl(status);
-        if (urlExists(fullURL)) {
+        String fullURL = jobUrl(jobId);
+        if (outputIndexExists(jobId)) {
           // note we randomize the ID so safari doesn't cache the content
           page.getSub("preview").set("url", fullURL).set("id", "IF_" + System.currentTimeMillis());
         } else {

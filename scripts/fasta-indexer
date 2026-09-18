@@ -1,0 +1,2 @@
+#!/bin/sh
+java -jar /Users/cegrant/meme-5.5.3/lib/meme-5.5.3/java/fasta-indexer.jar $@

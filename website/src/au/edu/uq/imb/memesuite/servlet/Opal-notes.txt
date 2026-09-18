@@ -1,0 +1,28 @@
+Opal2 is a Java library that uses the Axis java library.
+It is designed to run Linux command line applications on a cluster via
+a web interface. The original intent was to allow any command line application
+and its arguments to be described by an XML file and to support multiple 
+job managment schemes. 
+
+As it turned out in practice, we only needed to support the DRMMA interface to Grid
+Engine style job managers. It also turned out that we only needed to support a limited
+number of command line tools, and it was easier to simply specify the commands and
+required arguments in a custom Java servlet.
+
+Opal2 was written in Java version 8. We would now like to migrate to a current version
+of java and eliminate Axis and the reading of the XML files specifying the commands and
+their arguments. 
+
+The chain to run the job is:
+doPost()
+    submitOpalJob()
+        this.appserviceport.launchjob(in)
+
+The command line and arguments are read from the HTTP POST data in doPost,
+bundled into an object, then passed to submitOpalJob() where they are copied into
+a JobInputType object and passed to launchJob().
+
+We want to eliminate the dependency on Axis, eliminate support for other job managers besides DRMMA
+and Fork, and update to a more current version of Java. Merge the remaining Opal 2 files into Meme Suite
+
+Do you have any questions or need clarifications?

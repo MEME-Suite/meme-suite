@@ -1,0 +1,23 @@
+{
+	"folders": [
+		{
+			"path": "../../../../../../../.."
+		},
+		{
+			"path": "../../../../../../../../../opal2"
+		}
+	],
+	"settings": {
+		"java.debug.settings.forceBuildBeforeLaunch": false,
+		"java.autobuild.enabled": false,
+		"java.project.referencedLibraries": [
+			"website/lib/**/*.jar",
+			"/Users/cegrant/tomcat/lib/servlet-api.jar",
+			"/Users/cegrant/tomcat/lib/catalina.jar"
+		],
+		"java.project.sourcePaths": [
+			"website/src"
+		],
+		"git.ignoreLimitWarning": true
+	}
+}

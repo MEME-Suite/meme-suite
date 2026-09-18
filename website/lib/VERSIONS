@@ -1,14 +1,9 @@
-The following jars have been extracted from the Globus Toolkit 4.0.6
-distribution: 
-  - cog-axis.jar, cog-jglobus.jar
-Other Jars:
 sqlite-jdbc-3.7.2.jar sourced from https://bitbucket.org/xerial/sqlite-jdbc/downloads/sqlite-jdbc-3.7.2.jar on 2 May 2013
 JSAP-2.1.jar sourced from http://www.martiansoftware.com/jsap/ on 2 July 2013
 jtar-1.1.jar sourced from http://code.google.com/p/jtar/ on 9 July 2013
-RSATWS.jar sourced from http://rsat.ulb.ac.be/rsat/web_services/RSATWS_clients.tar.gz on 23 July 2013
 jsoup-1.7.3.jar sourced from http://jsoup.org/packages/jsoup-1.7.3.jar on 6 March 2014
-commons-discovery-0.5.jar sourced from http://commons.apache.org/proper/commons-discovery/
 commons-io-2.4.jar sourced from http://commons.apache.org/proper/commons-io/
 commons-net-3.3.jar sourced from http://commons.apache.org/proper/commons-net/
-wsdl4j-1.6.3.jar sourced from http://sourceforge.net/projects/wsdl4j/
 json-simple-1.1.1.jar sourced from https://mvnrepository.com/artifact/com.googlecode.json-simple/json-simple
+drmaa.jar the org.ggf.drmaa Java DRMAA binding, used by the edu.sdsc.nbcr.opal2
+  package in website/src (job submission code, formerly a separate opal2 library)

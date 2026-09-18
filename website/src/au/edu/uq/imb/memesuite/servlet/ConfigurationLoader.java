@@ -7,11 +7,15 @@ import au.edu.uq.imb.memesuite.db.GomoDBList;
 import au.edu.uq.imb.memesuite.db.MotifDBList;
 import au.edu.uq.imb.memesuite.db.SequenceDBList;
 import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
+import edu.sdsc.nbcr.opal2.JobBackend;
+import edu.sdsc.nbcr.opal2.OpalJobService;
+import edu.sdsc.nbcr.opal2.ServerConfig;
 
 import javax.servlet.ServletContextListener;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContext;
 import java.io.File;
+import java.util.Collections;
 import java.util.Queue;
 import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -34,6 +38,7 @@ public class ConfigurationLoader implements ServletContextListener {
   public static final String TGENE_DB_KEY = "au.edu.uq.imb.memesuite.tgenedb";
   public static final String GOMO_DB_KEY = "au.edu.uq.imb.memesuite.gomodb";
   public static final String JOB_TABLE_KEY = "au.edu.uq.imb.memesuite.jobs";
+  public static final String OPAL_KEY = "au.edu.uq.imb.memesuite.opal";
 
   public ConfigurationLoader() {
     delayedCleanup = new LinkedBlockingQueue<DBList>();
@@ -41,6 +46,21 @@ public class ConfigurationLoader implements ServletContextListener {
 
   private SubmitJob.TimeLimitedJobTable getJobTable(MemeSuiteProperties config) {
     return new SubmitJob.TimeLimitedJobTable(config.getQuotaDuration(), config.getQuotaCount());
+  }
+
+  private OpalJobService getOpalJobService(MemeSuiteProperties config) {
+    JobBackend backend = config.getJobBackend().equals("fork") ? JobBackend.FORK : JobBackend.DRMAA;
+    ServerConfig serverConfig = new ServerConfig(
+        config.getJobsDir(),
+        /* numProcs */ null,
+        /* mpiRun */ null,
+        /* defaultDrmaaPE */ null,
+        config.getDrmaaQueue(),
+        /* hardLimitSeconds */ 0,
+        Collections.emptyList(),
+        /* nativeSpecExtra */ null,
+        backend);
+    return new OpalJobService(serverConfig);
   }
 
   private SequenceDBList getSequenceDB(MemeSuiteProperties config) {
@@ -95,6 +115,7 @@ public void contextInitialized(ServletContextEvent sce) {
       }
       context.setAttribute(CONFIG_KEY, config);
       context.setAttribute(JOB_TABLE_KEY, getJobTable(config));
+      context.setAttribute(OPAL_KEY, getOpalJobService(config));
       context.setAttribute(SEQUENCE_DB_KEY, getSequenceDB(config));
       CsvWatcher watcher = new CsvWatcher(context, config);
       watcher.run();
