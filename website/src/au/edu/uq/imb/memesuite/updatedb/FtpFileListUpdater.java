@@ -92,14 +92,14 @@ public class FtpFileListUpdater extends SequenceUpdater {
       // Use HTTPS.
       Reader reader = null; 
       String output = null;
+      URL url = null;
+      HttpURLConnection connection = null;
 
       try {
-        URL url = new URL(host + path + name);
+        url = new URL(host + path + name);
 
 	int maxRetries = 5;
 	int retryCount = 0;
-
-	HttpURLConnection connection = null;
 
 	while (true) {
 	  try {
@@ -178,7 +178,10 @@ public class FtpFileListUpdater extends SequenceUpdater {
         } // while (TRUE)
 
       } catch (IOException e) {
-       logger.log(Level.SEVERE, "URL exception: " + e.getMessage());
+       System.out.println("URL exception: " + e.getClass().getName() + ": " + e.getMessage() + "\nURL path: " + url);
+       logger.log(Level.SEVERE, "URL exception: " + e.getClass().getName() + e.getMessage() + "\nURL path: " + url);
+      } finally {
+        if (connection != null) { connection.disconnect(); }
       }
 
     } else {
