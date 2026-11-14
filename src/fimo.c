@@ -433,6 +433,39 @@ bool fimo_record_score(
 }
 
 /*************************************************************************
+ * Rounded raw score and p-value for each integer scaled score of one PSSM,
+ * filled on first use by the same code as the direct path.
+ *************************************************************************/
+typedef struct {
+  int n;
+  char *filled;
+  double *score;
+  double *pvalue;
+} SITE_CACHE_T;
+
+static SITE_CACHE_T *new_site_cache(PSSM_T *pssm) {
+  SITE_CACHE_T *cache = NULL;
+  if (pssm != NULL) {
+    int n = get_array_length(pssm->pv);
+    cache = (SITE_CACHE_T *) mm_malloc(sizeof(SITE_CACHE_T));
+    cache->n = n;
+    cache->filled = (char *) mm_calloc(n, sizeof(char));
+    cache->score = (double *) mm_malloc(n * sizeof(double));
+    cache->pvalue = (double *) mm_malloc(n * sizeof(double));
+  }
+  return cache;
+}
+
+static void free_site_cache(SITE_CACHE_T *cache) {
+  if (cache != NULL) {
+    myfree(cache->filled);
+    myfree(cache->score);
+    myfree(cache->pvalue);
+    myfree(cache);
+  }
+}
+
+/*************************************************************************
  * Calculate the log odds score for a single motif-sized window.
  *************************************************************************/
 static inline bool fimo_score_site(
@@ -440,6 +473,7 @@ static inline bool fimo_score_site(
   char *seq,
   double prior,
   PSSM_T *pssm,
+  SITE_CACHE_T *cache,
   double *pvalue, // OUT
   double *score // OUT
 ) {
@@ -495,10 +529,23 @@ static inline bool fimo_score_site(
     }
     // Round scores and pvalues to 10 significant digits so they will be consistent across platforms
     // (especially cross-compiled Docker).
-    *score = scaled_to_raw(scaled_log_odds, w, pssm->scale, pssm->offset);
-    RND(*score, 10, *score);
-    *pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
-    RND(*pvalue, 10, *pvalue);
+    // Without a prior the scaled score is an integer, so both results depend only on it.
+    int index = (int) scaled_log_odds;
+    bool use_cache = isnan(prior) && cache != NULL && (double) index == scaled_log_odds;
+    if (use_cache && cache->filled[index]) {
+      *score = cache->score[index];
+      *pvalue = cache->pvalue[index];
+    } else {
+      *score = scaled_to_raw(scaled_log_odds, w, pssm->scale, pssm->offset);
+      RND(*score, 10, *score);
+      *pvalue = get_array_item(index, pv_lookup);
+      RND(*pvalue, 10, *pvalue);
+      if (use_cache) {
+        cache->score[index] = *score;
+        cache->pvalue[index] = *pvalue;
+        cache->filled[index] = 1;
+      }
+    }
 
   } // scorable_site
 
@@ -521,6 +568,8 @@ static long fimo_score_sequence(
   ARRAY_T* bg_freqs,
   PSSM_T*  pssm,
   PSSM_T*  rev_pssm,
+  SITE_CACHE_T *pos_cache,
+  SITE_CACHE_T *rev_cache,
   PATTERN_T* pattern
 )
 {
@@ -657,14 +706,14 @@ static long fimo_score_sequence(
     double rev_pvalue = NAN;
 
     // Always score forward strand
-    scoreable_site = fimo_score_site(options, raw_seq, prior, pssm, &fwd_pvalue, &fwd_score);
+    scoreable_site = fimo_score_site(options, raw_seq, prior, pssm, pos_cache, &fwd_pvalue, &fwd_score);
     if (scoreable_site) {
       set_matched_element_score(fwd_match, fwd_score);
       set_matched_element_pvalue(fwd_match, fwd_pvalue);
     }
     if (scoreable_site && rev_pssm != NULL) {
       // Score reverse strand if reverse PSSM available.
-      scoreable_site = fimo_score_site(options, raw_seq, prior, rev_pssm, &rev_pvalue, &rev_score);
+      scoreable_site = fimo_score_site(options, raw_seq, prior, rev_pssm, rev_cache, &rev_pvalue, &rev_score);
       if (scoreable_site) {
         set_matched_element_score(rev_match, rev_score);
         set_matched_element_pvalue(rev_match, rev_pvalue);
@@ -873,6 +922,9 @@ static void fimo_score_each_motif(
     PSSM_T* rev_pssm = NULL;
     fimo_build_pssms(motif, rev_motif, options, bg_freqs, prior_dist, &pos_pssm, &rev_pssm);
 
+    SITE_CACHE_T *pos_cache = new_site_cache(pos_pssm);
+    SITE_CACHE_T *rev_cache = new_site_cache(rev_pssm);
+
     //if (first_motif) *num_scanned_sequences = 0;
 
     // Create cisml pattern for this motif.
@@ -898,6 +950,8 @@ static void fimo_score_each_motif(
         bg_freqs,
         pos_pssm,
         rev_pssm,
+        pos_cache,
+        rev_cache,
         pattern
       );
       if (first_motif) {
@@ -926,6 +980,8 @@ static void fimo_score_each_motif(
     }
 
     // Free memory associated with this motif.
+    free_site_cache(pos_cache);
+    free_site_cache(rev_cache);
     free_pssm(pos_pssm);
     free_pssm(rev_pssm);
 
