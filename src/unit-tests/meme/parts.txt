@@ -1,0 +1,9 @@
+driver	meme.c init.c io.c utils.c logs.c banner.c mtwist.c string-list.c parser-message.c
+alphabet_bg	alph-in.c alphabet.c fasta-get-markov.c hash_table.c regex-utils.c
+seqio_psp	read_seq_file.c read_sequence.c seq.c psp.c prior.c ushuffle.c string-builder.c
+datastructs_a	array.c matrix.c array-list.c linked-list.c heap.c red-black-tree.c
+datastructs_b	motif.c meme_util.c seed.c seed_diffs.c sp_matrix.c partition.c
+startpoints	starts.c subseq7.c branching_search.c calculate_p_y.c dpalign.c seq2theta.c
+em_stats	em.c oops.c tcm.c likelihood.c llr.c pssm-distr.c log_erfc.c fisher_exact.c binomial.c ranksum_test.c bates.c logodds.c
+discretize_objfun	discretize.c
+output	display.c ceqlogo.c eps2png.c mast-util.c xml-out.c

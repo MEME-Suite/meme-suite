@@ -564,6 +564,19 @@ EXTRA_PROGRAMS = $(OBSOLETE_PROGS) $(USELESS_PROGS)
 
 # all the header files
 EXTRA_DIST = \
+  unit-tests/meme/gcov.sh \
+  unit-tests/meme/meme-ut.h \
+  unit-tests/meme/parts.txt \
+  unit-tests/meme/run.sh \
+  unit-tests/meme/test_alphabet_bg.c \
+  unit-tests/meme/test_datastructs_a.c \
+  unit-tests/meme/test_datastructs_b.c \
+  unit-tests/meme/test_discretize_objfun.c \
+  unit-tests/meme/test_driver.c \
+  unit-tests/meme/test_em_stats.c \
+  unit-tests/meme/test_output.c \
+  unit-tests/meme/test_seqio_psp.c \
+  unit-tests/meme/test_startpoints.c \
   aa.h \
   align.h \
   alignment.h \
@@ -777,3 +790,15 @@ EXTRA_DIST = \
   xml-out.h \
   xml-util.h \
   zscore.h 
+
+# C unit tests of meme (libcheck): one binary per part, src/unit-tests/meme.
+# Run `make` first.  PARTS="em_stats output" selects parts and
+# CHECK_PREFIX=<dir> points at a libcheck install; without libcheck the
+# target prints a message and skips.
+.PHONY: unit-test-meme
+unit-test-meme:
+	$(MAKE) libcommon.la
+	$(MAKE) -C parallel meme
+	SRCDIR="$(abs_srcdir)" BUILD="$(abs_builddir)" CC="$(CC)" CFLAGS="$(CFLAGS)" DEFS="$(DEFS)" \
+		LIBXML2_CFLAGS="$(LIBXML2_CFLAGS)" LIBXML2_LIBS="$(LIBXML2_LIBS)" \
+		sh "$(srcdir)/unit-tests/meme/run.sh"
