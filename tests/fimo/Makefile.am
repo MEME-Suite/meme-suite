@@ -15,6 +15,7 @@ CLEANFILES =
 
 # These files should be included with the distribution.
 DATAFILES = \
+	FimoUnit.pm \
 	Makefile \
 	Makefile.am \
 	Makefile.in \

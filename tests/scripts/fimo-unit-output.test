@@ -1,0 +1,365 @@
+# Unit tests for fimo's output files: fimo.tsv, fimo.gff, cisml.xml, fimo.xml,
+# fimo.html and best_site.narrowPeak.  Expected rows come from the Perl model
+# in tests/fimo/FimoUnit.pm.
+BEGIN { unshift(@INC, make_test_src_path('fimo')); }
+use FimoUnit;
+
+my @DY2 = ([0.5, 0.25, 0.125, 0.125], [0.125, 0.125, 0.25, 0.5]);
+my $M2 = {id => 'TA1', alt => 'alt', probs => \@DY2};
+my @DY3 = ([0.5, 0.25, 0.125, 0.125], [0.25, 0.25, 0.25, 0.25], [0.125, 0.5, 0.25, 0.125]);
+my $M3 = {id => 'M3', alt => 'three', probs => \@DY3};
+my $M1 = {id => 'W1', probs => [[0.5, 0.25, 0.125, 0.125]]};
+my @DY4 = ([0.5, 0.25, 0.125, 0.125], [0.125, 0.5, 0.25, 0.125], [0.125, 0.125, 0.5, 0.25], [0.25, 0.125, 0.125, 0.5]);
+my $M4 = {id => 'W4', alt => 'four', probs => \@DY4};
+my @SEQS = (['s1', 'ACGTACGTTAGCAT'], ['s2', 'TAGG']);
+
+# Run fimo on the given motifs and sequences; returns the output directory.
+sub run_out {
+	my (%a) = @_;
+	my $m = fu_write('m.meme', fu_meme(motifs => $a{motifs}, alphabet => $a{alphabet}));
+	my $f = fu_write('s.fa', fu_fasta($a{seqs}));
+	my $out = fu_dir() . '/out';
+	my $r = fu_run(['--oc', $out, '--bfile', '--motif--', '--motif-pseudo', 0, @{$a{opts} || ['--thresh', 1]}, $m, $f]);
+	fu_is($r->{exit}, 0, 'fimo exit');
+	return $out;
+}
+
+fu_test('output_tsv_header_columns_and_trailer', sub {
+	my $out = run_out(motifs => [$M2], seqs => \@SEQS);
+	my @lines = split(/\n/, fu_read("$out/fimo.tsv"), -1);
+	fu_is($lines[0], "motif_id\tmotif_alt_id\tsequence_name\tstart\tstop\tstrand\tscore\tp-value\tq-value\tmatched_sequence", 'header');
+	my @data = grep { !/^#/ && length($_) && $_ ne $lines[0] } @lines;
+	fu_is(scalar(@data), 32, '16 windows on two strands');
+	foreach my $l (@data) { fu_is(scalar(split(/\t/, $l, -1)), 10, "ten columns in '$l'"); }
+	my @comments = grep { /^#/ } @lines;
+	fu_is(scalar(@comments), 3, 'three trailing comment lines');
+	fu_like($comments[0], qr/^# FIMO \(Find Individual Motif Occurrences\): Version \d+\.\d+\.\d+ compiled on /, 'version comment');
+	fu_like($comments[1], qr{^# The format of this file is described at https?://\S+/doc/fimo-output-format\.html#tsv_results\.$}, 'format comment');
+	fu_like($comments[2], qr/^# fimo --oc \Q$out\E /, 'command line comment');
+	my $first_comment = (grep { $lines[$_] =~ /^#/ } 0 .. $#lines)[0];
+	fu_is($lines[$first_comment - 1], '', 'blank line before the comments');
+});
+
+fu_test('output_tsv_number_formats', sub {
+	my $out = run_out(motifs => [$M2], seqs => \@SEQS);
+	foreach my $r (fu_tsv("$out/fimo.tsv")) {
+		fu_like($r->{score}, qr/^-?\d+(\.\d{1,5})?$/, "score '$r->{score}' has at most 6 significant digits");
+		fu_is(sprintf('%.3g', $r->{'p-value'}), $r->{'p-value'}, "p-value '$r->{'p-value'}' has at most 3 significant digits");
+		fu_is(sprintf('%.3g', $r->{'q-value'}), $r->{'q-value'}, "q-value '$r->{'q-value'}' has at most 3 significant digits");
+	}
+});
+
+fu_test('output_tsv_matches_model_for_two_motifs', sub {
+	my $out = run_out(motifs => [$M3, $M4], seqs => \@SEQS, opts => ['--thresh', 0.4]);
+	my @exp = fu_oracle(motifs => [$M3, $M4], seqs => \@SEQS, thresh => 0.4);
+	fu_compare_rows('tsv', [fu_tsv("$out/fimo.tsv")], \@exp, thresh => 0.4, q => 1);
+});
+
+# Collect GFF rows keyed like the TSV rows.
+sub gff_as_rows {
+	my ($path) = @_;
+	my @rows;
+	foreach my $f (fu_gff($path)) {
+		my %attr = map { /^([^=]+)=(.*)$/ ? ($1 => $2) : () } split(/;/, $f->[8]);
+		push(@rows, {
+			motif_id => (split(/_/, $attr{Name}))[0], sequence_name => $f->[0], start => $f->[3], stop => $f->[4],
+			strand => $f->[6], score => undef, 'p-value' => $attr{pvalue}, 'q-value' => $attr{qvalue},
+			matched_sequence => $attr{sequence}, motif_alt_id => $attr{Alias}, gffscore => $f->[5], attr => \%attr, raw => $f,
+		});
+	}
+	return @rows;
+}
+
+fu_test('output_gff_records', sub {
+	my $out = run_out(motifs => [$M3], seqs => \@SEQS, opts => ['--thresh', 0.5]);
+	my $text = fu_read("$out/fimo.gff");
+	fu_like($text, qr/^##gff-version 3\n/, 'gff version header');
+	my @exp = fu_oracle(motifs => [$M3], seqs => \@SEQS, thresh => 0.5);
+	my %e = map { join('|', $_->{seq}, $_->{start}, $_->{stop}, $_->{strand}) => $_ } grep { $_->{p} <= 0.5 } @exp;
+	my @g = gff_as_rows("$out/fimo.gff");
+	fu_is(scalar(@g), scalar(keys %e), 'number of records');
+	foreach my $g (@g) {
+		my $k = join('|', $g->{sequence_name}, $g->{start}, $g->{stop}, $g->{strand});
+		my $x = $e{$k};
+		if (!$x) { fu_ok(0, "unexpected gff record $k"); next; }
+		$g->{gffscore} =~ s/^\s+//;    # the score is printed with %3.3g, padded to width 3
+		fu_is($g->{raw}[1], 'fimo', 'source');
+		fu_is($g->{raw}[2], 'nucleotide_motif', 'feature type');
+		fu_is($g->{raw}[7], '.', 'frame');
+		fu_ok($g->{start} <= $g->{stop}, 'start <= stop');
+		fu_num($g->{gffscore}, -10 * log($x->{p}) / log(10), 0.01 * (-10 * log($x->{p}) / log(10)) + 0.05, "score is -10 log10 p at $k");
+		fu_is($g->{attr}{Name}, "M3_$g->{sequence_name}$g->{strand}", "Name attribute at $k");
+		fu_is($g->{attr}{Alias}, 'three', 'Alias attribute');
+		fu_like($g->{attr}{ID}, qr/^M3-three-\d+-\Q$g->{sequence_name}\E$/, 'ID attribute');
+		fu_is($g->{attr}{pvalue}, sprintf('%.3g', $x->{p}), "pvalue attribute at $k");
+		fu_num($g->{attr}{qvalue}, $x->{q}, 0.006 * $x->{q}, "qvalue attribute at $k");
+		fu_is(uc($g->{attr}{sequence}), uc($x->{site}), "sequence attribute at $k");
+	}
+});
+
+fu_test('output_gff_ids_count_up_within_each_sequence', sub {
+	my $out = run_out(motifs => [$M3], seqs => \@SEQS, opts => ['--thresh', 1]);
+	my %last;
+	foreach my $g (gff_as_rows("$out/fimo.gff")) {
+		my ($n) = $g->{attr}{ID} =~ /-(\d+)-[^-]+$/;
+		my $prev = $last{$g->{sequence_name}} || 0;
+		fu_is($n, $prev + 1, "ID number after $prev in $g->{sequence_name}");
+		$last{$g->{sequence_name}} = $n;
+	}
+	fu_is(join(',', map { "$_=$last{$_}" } sort keys %last), 's1=24,s2=4', 'matches per sequence');
+});
+
+fu_test('output_gff_motif_without_alt_name', sub {
+	my $out = run_out(motifs => [$M1], seqs => [['x', 'AC']], opts => ['--thresh', 1]);
+	my @g = gff_as_rows("$out/fimo.gff");
+	fu_ok(@g > 0, 'records');
+	fu_like($g[0]{raw}[8], qr/^Name=W1_x[+-];Alias=;ID=W1-1-x;/, 'attributes with empty alias');
+});
+
+fu_test('output_gff_protein_alphabet_uses_sequence_motif_term', sub {
+	my @col = map { 1 / 20 } 1 .. 20;
+	my $m = {id => 'P1', probs => [[@col], [@col]]};
+	my $out = run_out(motifs => [$m], alphabet => 'ACDEFGHIKLMNPQRSTVWY', seqs => [['p', 'MKAAG']]);
+	my @g = gff_as_rows("$out/fimo.gff");
+	fu_is(scalar(@g), 4, 'four windows');
+	fu_is(scalar(grep { $_->{raw}[2] eq 'sequence_motif' } @g), 4, 'sequence_motif term');
+});
+
+fu_test('output_cisml_matched_elements', sub {
+	my $out = run_out(motifs => [$M3], seqs => \@SEQS, opts => ['--thresh', 0.5]);
+	my $root = fu_xml("$out/cisml.xml");
+	return unless ($root);
+	fu_is($root->{name}, 'cis-element-search', 'root element');
+	fu_is(fu_xml_text((fu_xml_find($root, 'program-name'))[0]), 'fimo', 'program name');
+	fu_like(fu_xml_text((fu_xml_find($root, 'pattern-file'))[0]), qr/m\.meme$/, 'pattern file');
+	fu_like(fu_xml_text((fu_xml_find($root, 'sequence-file'))[0]), qr/s\.fa$/, 'sequence file');
+	fu_is(fu_xml_text((fu_xml_find($root, 'site-pvalue-cutoff'))[0]), '0.5', 'p-value cutoff');
+	my @pat = fu_xml_find($root, 'pattern');
+	fu_is(scalar(@pat), 1, 'one pattern');
+	fu_is($pat[0]{attrs}{accession}, 'M3', 'accession');
+	fu_is($pat[0]{attrs}{name}, 'three', 'name');
+	my @exp = grep { $_->{p} <= 0.5 } fu_oracle(motifs => [$M3], seqs => \@SEQS, thresh => 0.5);
+	my %e = map { join('|', $_->{seq}, $_->{start}, $_->{stop}, $_->{strand}) => $_ } @exp;
+	my $count = 0;
+	foreach my $ss (fu_xml_find($root, 'scanned-sequence')) {
+		fu_is($ss->{attrs}{accession}, $ss->{attrs}{name}, 'accession equals name');
+		foreach my $me (fu_xml_find($ss, 'matched-element')) {
+			my ($a, $b) = ($me->{attrs}{start}, $me->{attrs}{stop});
+			# A reverse-strand match has start > stop.
+			my $strand = $a > $b ? '-' : '+';
+			($a, $b) = ($b, $a) if ($a > $b);
+			my $x = $e{join('|', $ss->{attrs}{name}, $a, $b, $strand)};
+			if (!$x) { fu_ok(0, "unexpected matched-element $ss->{attrs}{name} $a $b $strand"); next; }
+			$count++;
+			fu_num($me->{attrs}{score}, $x->{score}, 1e-5, 'score');
+			fu_is($me->{attrs}{pvalue}, sprintf('%.3g', $x->{p}), 'pvalue');
+			fu_is(uc(fu_xml_text((fu_xml_find($me, 'sequence'))[0])), uc($x->{site}), 'sequence');
+			my $q = fu_xml_text((fu_xml_find($me, 'mem:qvalue'))[0]);
+			fu_num($q, $x->{q}, 0.006 * $x->{q}, 'qvalue');
+		}
+	}
+	fu_is($count, scalar(keys %e), 'number of matched elements');
+});
+
+fu_test('output_cisml_lists_every_scanned_sequence_even_without_matches', sub {
+	my $out = run_out(motifs => [$M4], seqs => [['hit', 'ACGT'], ['miss', 'TTTTTTT']], opts => ['--thresh', 0.01]);
+	my $root = fu_xml("$out/cisml.xml");
+	return unless ($root);
+	my %n = map { $_->{attrs}{name} => scalar(fu_xml_find($_, 'matched-element')) } fu_xml_find($root, 'scanned-sequence');
+	fu_is(join(',', map { "$_=$n{$_}" } sort keys %n), 'hit=2,miss=0', 'scanned sequences and match counts');
+});
+
+# This test pins the current output: with --qv-thresh cisml.xml has no cutoff element.
+fu_test('output_cisml_qvalue_cutoff_parameter', sub {
+	my $out = run_out(motifs => [$M4], seqs => [['x', 'ACGTAGCTAGCATCGATTACG']], opts => ['--thresh', 0.5, '--qv-thresh']);
+	my $text = fu_read("$out/cisml.xml");
+	fu_unlike($text, qr/<site-pvalue-cutoff>/, 'no p-value cutoff element when thresholding on q-values');
+});
+
+fu_test('output_fimo_xml_settings_and_motif_summary', sub {
+	my $out = run_out(motifs => [$M3, $M4], seqs => \@SEQS, opts => ['--thresh', 0.25, '--norc', '--motif', 'M3', '--max-stored-scores', 500]);
+	my $root = fu_xml("$out/fimo.xml");
+	return unless ($root);
+	fu_is($root->{name}, 'fimo', 'root');
+	fu_like($root->{attrs}{version}, qr/^\d+\.\d+\.\d+$/, 'version attribute');
+	my %set = map { $_->{attrs}{name} => fu_xml_text($_) } fu_xml_find($root, 'setting');
+	fu_is($set{'compute q-values'}, 'true', 'compute q-values');
+	fu_is($set{'scan both strands'}, 'false', 'scan both strands');
+	fu_is($set{'text only'}, 'false', 'text only');
+	fu_is($set{'allow clobber'}, 'true', 'allow clobber with --oc');
+	fu_is($set{'parse genomic coord.'}, 'true', 'parse genomic coord');
+	fu_is($set{'output threshold'}, '0.25', 'threshold');
+	fu_is($set{'threshold type'}, 'p-value', 'threshold type');
+	fu_is($set{'max stored scores'}, '500', 'max stored scores');
+	fu_is($set{'selected motif'}, 'M3', 'selected motif');
+	fu_is($set{'background file name'}, '--motif--', 'background');
+	fu_is($set{'pseudocount'}, '0', 'pseudocount');
+	fu_is($set{'verbosity'}, '2', 'verbosity');
+	my ($sd) = fu_xml_find($root, 'sequence-data');
+	fu_is($sd->{attrs}{'num-sequences'}, 2, 'sequences');
+	fu_is($sd->{attrs}{'num-residues'}, 18, 'residues: 14 + 4');
+	my @mot = fu_xml_find($root, 'motif');
+	fu_is(join(',', map { "$_->{attrs}{name}:$_->{attrs}{alt}:$_->{attrs}{width}" } @mot), 'M3:three:3,W4:four:4', 'motifs');
+	my ($alph) = fu_xml_find($root, 'alphabet');
+	fu_is($alph->{attrs}{name}, 'DNA', 'alphabet');
+	my %bg = map { $_->{attrs}{letter} => fu_xml_text($_) } fu_xml_find((fu_xml_find($root, 'background'))[0], 'value');
+	fu_is(join(',', map { "$_=$bg{$_}" } sort keys %bg), 'A=0.250,C=0.250,G=0.250,T=0.250', 'background values');
+	fu_is(fu_xml_text((fu_xml_find($root, 'cisml-file'))[0]), 'cisml.xml', 'cisml file name');
+});
+
+fu_test('output_fimo_xml_best_possible_match', sub {
+	my $out = run_out(motifs => [$M4], seqs => [['x', 'ACGT']]);
+	my $root = fu_xml("$out/fimo.xml");
+	return unless ($root);
+	my ($mot) = fu_xml_find($root, 'motif');
+	# Column maxima: A (0.5), C (0.5), G (0.5), T (0.5).
+	fu_is($mot->{attrs}{'best-possible-match'}, 'ACGT', 'consensus of W4');
+});
+
+fu_test('output_fimo_xml_records_qvalue_threshold_type', sub {
+	my $out = run_out(motifs => [$M4], seqs => [['x', 'ACGT']], opts => ['--thresh', 0.5, '--qv-thresh']);
+	my $root = fu_xml("$out/fimo.xml");
+	return unless ($root);
+	my %set = map { $_->{attrs}{name} => fu_xml_text($_) } fu_xml_find($root, 'setting');
+	fu_is($set{'threshold type'}, 'q-value', 'threshold type');
+});
+
+fu_test('output_fimo_xml_no_qvalue_and_no_pgc_settings', sub {
+	my $out = run_out(motifs => [$M4], seqs => [['x', 'ACGT']], opts => ['--thresh', 1, '--no-qvalue', '--no-pgc']);
+	my $root = fu_xml("$out/fimo.xml");
+	return unless ($root);
+	my %set = map { $_->{attrs}{name} => fu_xml_text($_) } fu_xml_find($root, 'setting');
+	fu_is($set{'compute q-values'}, 'false', 'q-values off');
+	fu_is($set{'parse genomic coord.'}, 'false', 'pgc off');
+});
+
+fu_test('output_html_summary_sections', sub {
+	my $out = run_out(motifs => [$M3, $M4], seqs => \@SEQS, opts => ['--thresh', 0.4]);
+	my $h = fu_read("$out/fimo.html");
+	fu_like($h, qr/Database contains 2 sequences, 18 residues/, 'database counts');
+	fu_like($h, qr/MOTIFS .*m\.meme \(DNA\)/, 'motif file and alphabet');
+	fu_like($h, qr{<td style="text-align:right;">M3</td>\s*<td style="text-align:right;padding-left: 1em;">3</td>}, 'M3 row with width');
+	fu_like($h, qr{<td style="text-align:right;">W4</td>\s*<td style="text-align:right;padding-left: 1em;">4</td>\s*<td style="text-align:left;padding-left: 1em;">ACGT</td>}, 'W4 row with best match');
+	fu_like($h, qr/Random model letter frequencies \(--motif--\)/, 'background source');
+	fu_like($h, qr/A 0\.250 C 0\.250 G 0\.250 T 0\.250/, 'background values');
+	my @exp = fu_oracle(motifs => [$M3, $M4], seqs => \@SEQS, thresh => 0.4);
+	my $n = scalar(grep { $_->{p} <= 0.4 } @exp);
+	fu_like($h, qr/There were $n motif occurences with a p-value less than 0\.4\./, 'match count sentence');
+});
+
+fu_test('output_html_match_table_rows', sub {
+	my $out = run_out(motifs => [$M3], seqs => \@SEQS, opts => ['--thresh', 0.4]);
+	my $h = fu_read("$out/fimo.html");
+	fu_like($h, qr{<th>Motif ID</th>\s*<th>Alt ID</th>\s*<th>Sequence Name</th>\s*<th>Strand</th>\s*<th>Start</th>\s*<th>End</th>\s*<th>p-value</th>\s*<th>q-value</th>\s*<th>Matched Sequence</th>}, 'column headers');
+	my @rows;
+	while ($h =~ m{<tr>\s*((?:<td[^>]*>[^<]*</td>\s*)+)</tr>}g) {
+		my $cells = $1;
+		my @c = $cells =~ m{<td[^>]*>([^<]*)</td>}g;
+		push(@rows, \@c) if (@c == 9);
+	}
+	my @exp = grep { $_->{p} <= 0.4 } fu_oracle(motifs => [$M3], seqs => \@SEQS, thresh => 0.4);
+	fu_is(scalar(@rows), scalar(@exp), 'table rows');
+	my %e = map { join('|', $_->{seq}, $_->{start}, $_->{stop}, $_->{strand}) => $_ } @exp;
+	foreach my $c (@rows) {
+		my $x = $e{join('|', $c->[2], $c->[4], $c->[5], $c->[3])};
+		if (!$x) { fu_ok(0, "unexpected html row @$c"); next; }
+		fu_is($c->[0], 'M3', 'motif id');
+		fu_is($c->[1], 'three', 'alt id');
+		fu_is($c->[6], sprintf('%.3g', $x->{p}), 'p-value');
+		fu_is(uc($c->[8]), uc($x->{site}), 'matched sequence');
+	}
+});
+
+fu_test('output_html_without_qvalues_has_seven_columns', sub {
+	my $out = run_out(motifs => [$M3], seqs => \@SEQS, opts => ['--thresh', 0.4, '--no-qvalue']);
+	my $h = fu_read("$out/fimo.html");
+	fu_like($h, qr{<th>Motif</th>\s*<th>Sequence Name</th>\s*<th>Strand</th>\s*<th>Start</th>\s*<th>End</th>\s*<th>p-value</th>\s*<th>Matched Sequence</th>}, 'column headers');
+	fu_unlike($h, qr{<th>q-value</th>}, 'no q-value column');
+});
+
+fu_test('output_html_match_table_is_capped_at_1000_rows', sub {
+	my $seq = fu_random_seq(700, 5);
+	my $out = run_out(motifs => [$M2], seqs => [['r', $seq]], opts => ['--thresh', 1]);
+	my $h = fu_read("$out/fimo.html");
+	my $total = 2 * (700 - 1);
+	fu_like($h, qr/There were $total motif occurences with a p-value less than 1\./, 'all matches counted');
+	fu_like($h, qr/Only the most significant 1000 matches are shown here\./, 'cap notice');
+	my $rows = () = $h =~ m{<td style="text-align:left;font-size:x-large;font-family:monospace;">}g;
+	fu_is($rows, 1000, 'rows shown');
+	fu_is(scalar(fu_tsv("$out/fimo.tsv")), $total, 'tsv has every match');
+});
+
+fu_test('output_narrowpeak_file_matches_best_site_stdout', sub {
+	my $m = fu_write('m.meme', fu_meme(motifs => [$M3]));
+	my $f = fu_write('s.fa', fu_fasta([['x', fu_random_seq(12, 3)], ['y', fu_random_seq(12, 9)]]));
+	my @a = ('--bfile', '--motif--', '--motif-pseudo', 0, '--thresh', 1);
+	my $r1 = fu_run(['--best-site', @a, $m, $f]);
+	fu_run(['--oc', fu_dir() . '/out', @a, $m, $f]);
+	my $file = fu_read(fu_dir() . '/out/best_site.narrowPeak');
+	fu_ok(length($file) > 0, 'file not empty');
+	fu_is(join("\n", sort split(/\n/, $file)), join("\n", sort split(/\n/, $r1->{stdout})), 'same lines');
+});
+
+fu_test('output_narrowpeak_best_site_is_the_most_significant', sub {
+	my $s = fu_random_seq(14, 11);
+	my $out = run_out(motifs => [$M4], seqs => [['x', $s]], opts => ['--thresh', 1]);
+	my @np = split(/\n/, fu_read("$out/best_site.narrowPeak"));
+	fu_is(scalar(@np), 1, 'one line');
+	my @f = split(/\t/, $np[0]);
+	my @exp = sort { $a->{p} <=> $b->{p} } fu_oracle(motifs => [$M4], seqs => [['x', $s]]);
+	fu_is($f[7], sprintf('%.3g', $exp[0]{p}), 'p-value of the best site');
+	fu_num($f[6], $exp[0]{score}, 1e-5, 'score of the best site');
+});
+
+fu_test('output_files_are_replaced_on_rerun', sub {
+	my $out = run_out(motifs => [$M2], seqs => \@SEQS);
+	my $before = fu_read("$out/fimo.tsv");
+	my $m = fu_read(fu_dir() . '/m.meme');
+	$out = run_out(motifs => [$M2], seqs => [['only', 'AG']]);
+	my @r = fu_tsv("$out/fimo.tsv");
+	fu_is(scalar(grep { $_->{sequence_name} ne 'only' } @r), 0, 'no rows from the first run');
+});
+
+fu_test('output_matched_sequence_for_reverse_strand_is_reverse_complemented', sub {
+	my $out = run_out(motifs => [$M3], seqs => [['x', 'AAACCCGGGTTT']], opts => ['--thresh', 1]);
+	my %by;
+	$by{"$_->{start}$_->{strand}"} = $_ foreach (fu_tsv("$out/fimo.tsv"));
+	foreach my $s (1 .. 10) {
+		my $win = substr('AAACCCGGGTTT', $s - 1, 3);
+		fu_is($by{"$s+"}{matched_sequence}, $win, "forward site at $s");
+		fu_is($by{"$s-"}{matched_sequence}, fu_revcomp($win), "reverse site at $s");
+	}
+});
+
+# XML-significant characters in a sequence name are escaped in cisml.xml, so
+# the file parses and the name comes back unchanged.
+fu_test('output_cisml_escapes_special_characters_in_sequence_names', sub {
+	my $name = 'a&b<c>d"e';
+	my $out = run_out(motifs => [$M2], seqs => [[$name, 'AGAC']]);
+	my $text = fu_read("$out/cisml.xml");
+	fu_like($text, qr/accession="a&amp;b&lt;c&gt;d&quot;e"/, 'escaped in the file');
+	my $root = fu_xml("$out/cisml.xml");
+	return unless ($root);
+	my ($ss) = fu_xml_find($root, 'scanned-sequence');
+	fu_is($ss->{attrs}{name}, $name, 'name after parsing');
+	fu_ok(fu_xml("$out/fimo.xml"), 'fimo.xml parses');
+});
+
+fu_test('output_tsv_and_gff_carry_the_sequence_name_verbatim', sub {
+	my $name = 'seq_1|x=y';
+	my $out = run_out(motifs => [$M2], seqs => [[$name, 'AGAC']]);
+	fu_is(scalar(grep { $_->{sequence_name} eq $name } fu_tsv("$out/fimo.tsv")), 6, 'tsv rows');
+	fu_is(scalar(grep { $_->[0] eq $name } fu_gff("$out/fimo.gff")), 6, 'gff rows');
+});
+
+fu_test('output_zero_matches_still_writes_every_file', sub {
+	my $out = run_out(motifs => [$M4], seqs => [['x', 'TTTTTTTT']], opts => ['--thresh', 0.0001]);
+	foreach my $f (qw(cisml.xml fimo.gff fimo.html fimo.tsv fimo.xml best_site.narrowPeak)) { fu_ok(-e "$out/$f", "$f exists"); }
+	fu_is(scalar(fu_tsv("$out/fimo.tsv")), 0, 'no tsv rows');
+	fu_is(scalar(fu_gff("$out/fimo.gff")), 0, 'no gff records');
+	fu_like(fu_read("$out/fimo.gff"), qr/^##gff-version 3\n/, 'gff header present');
+	fu_like(fu_read("$out/fimo.html"), qr/There were 0 motif occurences with a p-value less than 0\.0001\./, 'html count');
+	fu_is(-s "$out/best_site.narrowPeak", 0, 'empty narrowPeak');
+	my $root = fu_xml("$out/cisml.xml");
+	fu_is(scalar(fu_xml_find($root, 'matched-element')), 0, 'no matched elements') if ($root);
+});

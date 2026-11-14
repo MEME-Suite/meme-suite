@@ -53,7 +53,8 @@ fasta-dinucleotide-shuffle.test: fasta-dinucleotide-shuffle.test.in
 
 TEST_FILES = bed2fasta.test motif-in.test ama.test ame.test centrimo.test tgene.test \
   create_priors.test dreme.test fasta-center.test \
-  fimo.test glam2.test \
+  fimo.test fimo-unit-scan.test fimo-unit-cli.test fimo-unit-output.test \
+  fimo-unit-inputs.test glam2.test \
   glam2scan.test gomo.test mast.test \
   mcast.test meme.test meme-chip.test momo.test \
   motiph.test pspgen.test qvalue.test sea.test spamo.test streme.test \
