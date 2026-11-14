@@ -433,6 +433,51 @@ bool fimo_record_score(
 }
 
 /*************************************************************************
+ * Count one scored site and sample its p-value; build and store a matched
+ * element only for a site that can be kept (p-value <= output threshold).
+ *************************************************************************/
+static void fimo_record_site(
+  const FIMO_OPTIONS_T options,
+  PATTERN_T *pattern,
+  SCANNED_SEQUENCE_T *scanned_seq,
+  RESERVOIR_SAMPLER_T *reservoir,
+  int start,
+  int stop,
+  char strand,
+  char *raw_seq,
+  int width,
+  double score,
+  double pvalue
+) {
+  add_scanned_sequence_scanned_position(scanned_seq);
+  reservoir_sample(reservoir, pvalue);
+  if (!(pvalue <= options.output_threshold)) {
+    return;
+  }
+  MATCHED_ELEMENT_T *match = allocate_matched_element(start, stop, scanned_seq);
+  if (!options.skip_matched_sequence) {
+    if (strand == '+') {
+      set_matched_element_sequence(match, raw_seq);
+    }
+    else {
+      char *rc_seq = strdup(raw_seq);
+      if (!rc_seq) {
+        die("Unable to allocate memory for RC sequence string.\n");
+      }
+      invcomp_seq(options.alphabet, rc_seq, width, false);
+      set_matched_element_sequence(match, rc_seq);
+      myfree(rc_seq);
+    }
+  }
+  set_matched_element_strand(match, strand);
+  set_matched_element_score(match, score);
+  set_matched_element_pvalue(match, pvalue);
+  if (!add_pattern_matched_element(pattern, match)) {
+    free_matched_element(match);
+  }
+}
+
+/*************************************************************************
  * Rounded raw score and p-value for each integer scaled score of one PSSM,
  * filled on first use by the same code as the direct path.
  *************************************************************************/
@@ -660,32 +705,27 @@ static long fimo_score_sequence(
         set_matched_element_stop(rev_match, rev_stop);
       }
     }
-    else {
-      fwd_match = allocate_matched_element(fwd_start, fwd_stop, scanned_seq);
-      if (rev_pssm) {
-        rev_match = allocate_matched_element(rev_start, rev_stop, scanned_seq);
-      }
-    }
-
     // Get sequence data
     char *raw_seq = get_sequence_from_data_block(seq_block);
-    if (!options.skip_matched_sequence) {
-      set_matched_element_sequence(fwd_match, raw_seq);
-    }
-    set_matched_element_strand(fwd_match, '+');
     char *rc_seq = NULL;
-    if (rev_pssm) {
-      // Since we're using the reverse complemment motif
-      // convert sequence to reverse complment for output.
+    if (options.text_only) {
       if (!options.skip_matched_sequence) {
-        rc_seq = strdup(raw_seq);
-        if (!rc_seq) {
-          die("Unable to allocate memory for RC sequence string.\n");
-        }
-        invcomp_seq(options.alphabet, rc_seq, get_motif_length(motif), false);
-        set_matched_element_sequence(rev_match, rc_seq);
+        set_matched_element_sequence(fwd_match, raw_seq);
       }
-      set_matched_element_strand(rev_match, '-');
+      set_matched_element_strand(fwd_match, '+');
+      if (rev_pssm) {
+        // Since we're using the reverse complemment motif
+        // convert sequence to reverse complment for output.
+        if (!options.skip_matched_sequence) {
+          rc_seq = strdup(raw_seq);
+          if (!rc_seq) {
+            die("Unable to allocate memory for RC sequence string.\n");
+          }
+          invcomp_seq(options.alphabet, rc_seq, get_motif_length(motif), false);
+          set_matched_element_sequence(rev_match, rc_seq);
+        }
+        set_matched_element_strand(rev_match, '-');
+      }
     }
 
     // Get corresponding priors.
@@ -707,53 +747,62 @@ static long fimo_score_sequence(
 
     // Always score forward strand
     scoreable_site = fimo_score_site(options, raw_seq, prior, pssm, pos_cache, &fwd_pvalue, &fwd_score);
-    if (scoreable_site) {
+    if (scoreable_site && options.text_only) {
       set_matched_element_score(fwd_match, fwd_score);
       set_matched_element_pvalue(fwd_match, fwd_pvalue);
     }
     if (scoreable_site && rev_pssm != NULL) {
       // Score reverse strand if reverse PSSM available.
       scoreable_site = fimo_score_site(options, raw_seq, prior, rev_pssm, rev_cache, &rev_pvalue, &rev_score);
-      if (scoreable_site) {
+      if (scoreable_site && options.text_only) {
         set_matched_element_score(rev_match, rev_score);
         set_matched_element_pvalue(rev_match, rev_pvalue);
       }
     }
 
-    bool fwd_match_recorded = false;
-    bool rev_match_recorded = false;
     if (scoreable_site) {
-      if (rev_match && options.max_strand) {
-        // Report the larger of the two scores for this site or choose 
-        // randomly if tied..
-        if (rev_score > fwd_score || (rev_score == fwd_score && drand_mt()>0.5)) {
-          rev_match_recorded = 
+      if (options.text_only) {
+        if (rev_match && options.max_strand) {
+          if (rev_score > fwd_score || (rev_score == fwd_score && drand_mt()>0.5)) {
             fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
+          }
+          else {
+            fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
+          }
         }
         else {
-          fwd_match_recorded = 
-            fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
+          fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
+          if (rev_match) {
+            fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
+          }
         }
       }
       else {
-        // Certainly record the forward score
-        fwd_match_recorded = 
-          fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
-        if (rev_match) {
-          // Record the rev. score too
-          rev_match_recorded =
-            fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
+        int w = get_motif_length(motif);
+        if (rev_pssm != NULL && options.max_strand) {
+          // Report the larger of the two scores for this site or choose 
+          // randomly if tied..
+          if (rev_score > fwd_score || (rev_score == fwd_score && drand_mt()>0.5)) {
+            fimo_record_site(options, pattern, scanned_seq, reservoir,
+              rev_start, rev_stop, '-', raw_seq, w, rev_score, rev_pvalue);
+          }
+          else {
+            fimo_record_site(options, pattern, scanned_seq, reservoir,
+              fwd_start, fwd_stop, '+', raw_seq, w, fwd_score, fwd_pvalue);
+          }
+        }
+        else {
+          fimo_record_site(options, pattern, scanned_seq, reservoir,
+            fwd_start, fwd_stop, '+', raw_seq, w, fwd_score, fwd_pvalue);
+          if (rev_pssm != NULL) {
+            fimo_record_site(options, pattern, scanned_seq, reservoir,
+              rev_start, rev_stop, '-', raw_seq, w, rev_score, rev_pvalue);
+          }
         }
       }
     }
 
-    if (!options.text_only && !fwd_match_recorded) {
-      free_matched_element(fwd_match);
-    }
     if (rev_pssm != NULL) {
-      if (!options.text_only && !rev_match_recorded) {
-          free_matched_element(rev_match);
-      }
       myfree(rc_seq);
     }
   }
