@@ -22,6 +22,7 @@
 #include "sp_matrix.h"
 #include "macros.h"
 #include <assert.h>
+#include <string.h>
 #include <math.h> // For the "log" function; temporary.
 
 /* minimum probability of NOT overlapping a previous site for starting points */
@@ -49,6 +50,13 @@ static void init_theta_1(
   LOG_THETAG_TYPE(theta_1),	/* theta_1 */
   int lmap[MAXALPH][MAXALPH] 	/* matrix of frequency vectors */ 
 );
+static bool count_mode_ok(MOTYPE mtype, DATASET *primary, DATASET *control, bool ic, int w,
+  int lmap[MAXALPH][MAXALPH], int *lm_m, int *lm_n);
+static void count_get(DATASET *dataset, uint8_t **cnt, uint8_t *seed, int w);
+static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w,
+  const uint8_t *seed, uint8_t prev_first);
+static int count_global_max(DATASET *dataset, uint8_t **cnt, int w, int lm_m, int lm_n,
+  P_PROB maxima, int *positions);
 static int global_max(
   DATASET *dataset,	/* the dataset */
   bool negative,	// control dataset?
@@ -149,6 +157,28 @@ void subseq7(
     add_psp_to_log_not_o(primary, w, model->invcomp, model->mtype);
   }
 
+  // Count mode: pY kept as the number of letters matching the seed, as bytes.
+  int lm_m = 0, lm_n = 0;
+  bool count_mode = count_mode_ok(mtype, primary, control, ic, w, lmap, &lm_m, &lm_n);
+  uint8_t **cnt = NULL, **cnt_new = NULL;
+  uint8_t *cnt_block = NULL;
+  int *cnt_positions = NULL;
+  if (count_mode) {
+    long total = 0;
+    int ci;
+    for (ci = 0; ci < n_samples; ci++) total += 2 * (samples[ci]->length + 1);
+    cnt_block = (uint8_t *) mm_malloc(total);
+    memset(cnt_block, 0, total);
+    cnt = (uint8_t **) mm_malloc(n_samples * sizeof(uint8_t *));
+    cnt_new = (uint8_t **) mm_malloc(n_samples * sizeof(uint8_t *));
+    uint8_t *q = cnt_block;
+    for (ci = 0; ci < n_samples; ci++) {
+      cnt[ci] = q; q += samples[ci]->length + 1;
+      cnt_new[ci] = q; q += samples[ci]->length + 1;
+    }
+    Resize(cnt_positions, primary->max_slength, int);
+  }
+
   /* score all the sampled positions in the primary sequences, 
     saving the best position for each value of NSITES0 */
 #ifdef PARALLEL
@@ -212,7 +242,9 @@ void subseq7(
       if (new_seq) { 			/* new sequence */
 
         /* Compute p(Y_ij | theta_1^0) */
-        if (!ic) {
+        if (count_mode) {
+          count_get(primary, cnt, res+ioff, w);
+        } else if (!ic) {
           get_pY(primary, &ltheta[1][0], w, 0);
           if (control) get_pY(control, &ltheta[1][0], w, 0);
         } else {
@@ -231,7 +263,10 @@ void subseq7(
         init_theta_1(1, res+ioff-1, &ltheta[0][0], lmap);
 
         /* compute p(Y_ij | theta_1^k) */
-        if (!ic) {
+        if (count_mode) {
+          count_next(primary, cnt, cnt_new, w, res+ioff, res[ioff-1]);
+          uint8_t **tmp = cnt; cnt = cnt_new; cnt_new = tmp;
+        } else if (!ic) {
           next_pY(primary, &ltheta[1][0], w, &ltheta[0][0][0], 0);
           if (control) next_pY(control, &ltheta[1][0], w, &ltheta[0][0][0], 0);
         } else {
@@ -256,7 +291,10 @@ void subseq7(
       }
 
       /* get a sorted list of the maxima of pY */
-      if (! control) {
+      if (count_mode) {
+        n_pos_maxima = count_global_max(primary, cnt, w, lm_m, lm_n, model->maxima, cnt_positions);
+        qsort((char *) model->maxima, n_pos_maxima, sizeof(p_prob), pY_compare);
+      } else if (! control) {
         n_pos_maxima = get_max(mtype, primary, false, w, 0, model->maxima, ic, true);
       } else {
         set_seq_groups_to_include(control, primary->control_groups.em);
@@ -325,6 +363,10 @@ void subseq7(
     } /* subsequence */
   } /* sequence */
 
+  if (count_mode) {
+    myfree(cnt_block); myfree(cnt); myfree(cnt_new); myfree(cnt_positions);
+  }
+
 #ifdef PARALLEL
   reduce_across_heaps(s_points, n_nsites0);
 #endif // PARALLEL 
@@ -364,6 +406,132 @@ void subseq7(
 
 } // subseq7
 
+
+/**********************************************************************/
+/*
+	Count mode: when the integer log map is two-valued over the core
+	letters (m on the diagonal, n < m elsewhere), pY of a site is
+	n*w + (m-n)*c, where c is the number of letters equal to the seed's.
+	Valid for one strand, no control, no wildcard in the sequences and
+	log_not_o == 0 everywhere, so the maxima are those of c.
+*/
+/**********************************************************************/
+static bool count_mode_ok(
+  MOTYPE mtype, DATASET *primary, DATASET *control, bool ic, int w,
+  int lmap[MAXALPH][MAXALPH], int *lm_m, int *lm_n
+) {
+  int i, j, ncore = alph_size_core(primary->alph);
+  if (mtype != Oops && mtype != Zoops) return false;
+  if (ic || control || w > 255 || ncore < 2) return false;
+  int m = lmap[0][0], n = lmap[0][1];
+  if (m <= n) return false;
+  for (i = 0; i < ncore; i++) {
+    for (j = 0; j < ncore; j++) {
+      if (lmap[i][j] != (i == j ? m : n)) return false;
+    }
+  }
+  for (i = 0; i < primary->n_samples; i++) {
+    SAMPLE *s = primary->samples[i];
+    long lseq = s->length;
+    if (lseq < w) continue;
+    skip_group_if_required(primary, s, i);
+    for (j = 0; j < lseq; j++) if (s->res[j] >= ncore) return false;
+    for (j = 0; j <= lseq - w; j++) if (s->log_not_o[j] != 0) return false;
+  }
+  *lm_m = m; *lm_n = n;
+  return true;
+}
+
+// Number of letters of each site equal to the seed's letter, all positions.
+static void count_get(DATASET *dataset, uint8_t **cnt, uint8_t *seed, int w) {
+  int i, j, k;
+  for (i = 0; i < dataset->n_samples; i++) {
+    SAMPLE *s = dataset->samples[i];
+    int lseq = s->length;
+    uint8_t *c = cnt[i];
+    const uint8_t *res = s->res;
+    if (lseq < w) continue;
+    skip_group_if_required(dataset, s, i);
+    int n = lseq - w + 1;
+    for (j = 0; j < n; j++) c[j] = 0;
+    for (k = 0; k < w; k++) {
+      uint8_t sk = seed[k];
+      const uint8_t *r = res + k;
+      for (j = 0; j < n; j++) c[j] += (uint8_t) (r[j] == sk);
+    }
+  }
+}
+
+// Shift to the next seed: new[j] = old[j-1] + (last match) - (old first match).
+static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w,
+  const uint8_t *seed, uint8_t prev_first
+) {
+  uint8_t seed_last = seed[w-1];
+  int i, j, k;
+  for (i = 0; i < dataset->n_samples; i++) {
+    SAMPLE *s = dataset->samples[i];
+    int lseq = s->length;
+    const uint8_t *res = s->res;
+    const uint8_t *__restrict src = cnt[i];
+    uint8_t *__restrict dst = cnt_new[i];
+    if (lseq < w) continue;
+    skip_group_if_required(dataset, s, i);
+    int last_j = lseq - w;
+    const uint8_t *rl = res + w - 1;
+    for (j = 1; j <= last_j; j++) {
+      dst[j] = (uint8_t) (src[j-1] + (rl[j] == seed_last) - (res[j-1] == prev_first));
+    }
+    // the first site is counted directly against the new seed
+    int c0 = 0;
+    for (k = 0; k < w; k++) c0 += (res[k] == seed[k]);
+    dst[0] = (uint8_t) c0;
+  }
+}
+
+
+// global_max on counts: same maxima, ties and random draws as global_max.
+static int count_global_max(
+  DATASET *dataset, uint8_t **cnt, int w, int lm_m, int lm_n,
+  P_PROB maxima, int *positions
+) {
+  int i, j;
+  int n_maxima = 0;
+  srand_mt(dataset->seed);
+  for (i = 0; i < dataset->n_samples; i++) {
+    SAMPLE *s = dataset->samples[i];
+    int lseq = s->length;
+    int last_j = lseq - w;
+    const uint8_t *c = cnt[i];
+    if (lseq < w) continue;
+    skip_group_if_required(dataset, s, i);
+
+    uint8_t mx = c[0];
+    for (j = 1; j <= last_j; j++) mx = (c[j] > mx) ? c[j] : mx;
+
+    // First maximum, then later ties; j=0 is a tie of itself as in global_max.
+    int p = (int) ((const uint8_t *) memchr(c, mx, last_j + 1) - c);
+    int n_ties = 0;
+    positions[0] = p;
+    if (p == 0) positions[++n_ties] = 0;
+    const uint8_t *q = c + p + 1;
+    const uint8_t *end = c + last_j + 1;
+    while (q < end) {
+      q = (const uint8_t *) memchr(q, mx, end - q);
+      if (!q) break;
+      positions[++n_ties] = (int) (q - c);
+      q++;
+    }
+    int max_j = n_ties==0 ? positions[0] : positions[rand_int(n_ties+1)];
+    maxima[n_maxima].x = i;
+    maxima[n_maxima].y = max_j;
+    maxima[n_maxima].ic = false;
+    maxima[n_maxima].negative = false;
+    maxima[n_maxima].rank = -1;
+    maxima[n_maxima].prob = lm_n * w + (lm_m - lm_n) * (int) mx;
+    n_maxima++;
+  }
+  return n_maxima;
+}
 
 /**********************************************************************/
 /*
