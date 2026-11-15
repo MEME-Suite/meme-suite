@@ -952,6 +952,7 @@ int align_top_subsequences(
   double wN;				/* weighted number of sites */
   double score;				/* score for start */
   OBJTYPE objfun = dataset->objfun;	// objective function
+  const double delog0 = INT_DELOG(0);	// value for log_not_o == 0
 
   /* initialize letter counts to 0 */
   wN = 0;				/* weighted number of sites */
@@ -1004,7 +1005,7 @@ int align_top_subsequences(
       // double esw = sw * s->not_o[y];		// Pr(site not overlapped)
       //
       // TODO: We are assuming that priors are always symmetrical here.
-      double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
+      double esw = sw * (s->log_not_o[y] == 0 ? delog0 : INT_DELOG(s->log_not_o[y]));	// Pr(site not overlapped) * Pr(site) 
       wN += esw;				/* total sequence wgt */
 
       // For CE/CD objfun:
