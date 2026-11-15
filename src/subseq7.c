@@ -56,6 +56,7 @@ static bool count_mode_ok(MOTYPE mtype, DATASET *primary, DATASET *control, bool
 static void count_get(DATASET *dataset, uint8_t **cnt, uint8_t *seed, int w);
 static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w,
   const uint8_t *seed, uint8_t prev_first);
+static void sort_count_maxima(P_PROB maxima, int n, int w, int lm_m, int lm_n);
 static int count_global_max(DATASET *dataset, uint8_t **cnt, int w, int lm_m, int lm_n,
   P_PROB maxima, int *positions);
 static int global_max(
@@ -294,7 +295,7 @@ void subseq7(
       /* get a sorted list of the maxima of pY */
       if (count_mode) {
         n_pos_maxima = count_global_max(primary, cnt, w, lm_m, lm_n, model->maxima, cnt_positions);
-        qsort((char *) model->maxima, n_pos_maxima, sizeof(p_prob), pY_compare);
+        sort_count_maxima(model->maxima, n_pos_maxima, w, lm_m, lm_n);
       } else if (! control) {
         n_pos_maxima = get_max(mtype, primary, false, w, 0, model->maxima, ic, true);
       } else {
@@ -489,6 +490,39 @@ static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w
   }
 }
 
+
+// Sort count-mode maxima as pY_compare does: prob descending, then x descending.
+// prob is affine in the byte count and x is distinct, so a counting sort on the
+// count (walking x from last to first) gives the same array.
+static void sort_count_maxima(P_PROB maxima, int n, int w, int lm_m, int lm_n) {
+  static struct p_prob *scratch = NULL;
+  static int scratch_n = 0;
+  int start[258];
+  int i, c;
+  if (n < 2) return;
+  if (lm_m <= lm_n || w > 255) {
+    qsort((char *) maxima, n, sizeof(p_prob), pY_compare);
+    return;
+  }
+  if (scratch_n < n) {
+    scratch = (struct p_prob *) realloc(scratch, n * sizeof(struct p_prob));
+    if (!scratch) { qsort((char *) maxima, n, sizeof(p_prob), pY_compare); scratch_n = 0; return; }
+    scratch_n = n;
+  }
+  for (c = 0; c <= w + 1; c++) start[c] = 0;
+  for (i = 0; i < n; i++) {
+    c = (maxima[i].prob - lm_n * w) / (lm_m - lm_n);
+    start[c]++;
+  }
+  // descending count: bucket c starts after all buckets above it
+  int pos = 0;
+  for (c = w; c >= 0; c--) { int k = start[c]; start[c] = pos; pos += k; }
+  for (i = n - 1; i >= 0; i--) {
+    c = (maxima[i].prob - lm_n * w) / (lm_m - lm_n);
+    scratch[start[c]++] = maxima[i];
+  }
+  memcpy(maxima, scratch, n * sizeof(struct p_prob));
+}
 
 // global_max on counts: same maxima, ties and random draws as global_max.
 static int count_global_max(
