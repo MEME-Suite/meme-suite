@@ -454,7 +454,7 @@ static void fimo_record_hit(
       set_matched_element_sequence(match, raw_seq);
     }
     else {
-      char *rc_seq = strdup(raw_seq);
+      char *rc_seq = strndup(raw_seq, width);
       if (!rc_seq) {
         die("Unable to allocate memory for RC sequence string.\n");
       }
@@ -729,6 +729,7 @@ static long fimo_score_sequence(
   const FIMO_OPTIONS_T options,
   RESERVOIR_SAMPLER_T *reservoir,
   DATA_BLOCK_READER_T *fasta_reader,
+  const FASTA_RECORD_T *record,   // when not NULL, the record to score instead of reading
   DATA_BLOCK_READER_T *psp_reader,
   MOTIF_T* motif,
   MOTIF_T* rev_motif,
@@ -748,8 +749,16 @@ static long fimo_score_sequence(
 
   char strand = (!alph_has_complement(options.alphabet) ? '.' : '+');
   char *fasta_seq_name = NULL;
-  bool fasta_result 
-    = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
+  bool fasta_result = true;
+  if (record != NULL) {
+    fasta_seq_name = strdup(record->name);
+    if (fasta_seq_name == NULL) {
+      die("Unable to allocate memory for the sequence name.\n");
+    }
+  }
+  else {
+    fasta_result = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
+  }
 
   if (psp_reader != NULL) {
 
@@ -795,7 +804,7 @@ static long fimo_score_sequence(
   // Score and record each possible motif site in the sequence
 
   // Reserve memory for incoming sequence and prior data
-  DATA_BLOCK_T *seq_block = new_sequence_block(pssm->w);
+  DATA_BLOCK_T *seq_block = (record != NULL) ? NULL : new_sequence_block(pssm->w);
   DATA_BLOCK_T  *prior_block = NULL;
 
   MATCHED_ELEMENT_T *fwd_match = NULL;
@@ -817,7 +826,12 @@ static long fimo_score_sequence(
     int nsym = alph_size_core(options.alphabet);
     COLUMN_TABLE_T *fwd_table = new_column_table(pssm, nsym);
     COLUMN_TABLE_T *rev_table = (rev_pssm != NULL) ? new_column_table(rev_pssm, nsym) : NULL;
-    char *chunk = (char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
+    char *chunk = (record != NULL) ? NULL : (char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
+    long windows_done = 0;
+    long total_windows = 0;
+    if (record != NULL) {
+      total_windows = (record->length >= w) ? record->length - w + 1 : 0;
+    }
     unsigned char *codes = (unsigned char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
     unsigned char *code4 = (unsigned char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
     int *bad = (int *) mm_malloc((FIMO_CHUNK_POSITIONS + w + 1) * sizeof(int));
@@ -831,7 +845,16 @@ static long fimo_score_sequence(
     while (more) {
       int n = 0;
       int first_start = 0;
-      while (n < FIMO_CHUNK_POSITIONS) {
+      if (record != NULL) {
+        // The chunk is a window into the stored residues.
+        long left = total_windows - windows_done;
+        n = (left < FIMO_CHUNK_POSITIONS) ? (int) left : FIMO_CHUNK_POSITIONS;
+        chunk = (char *) record->seq + windows_done;
+        first_start = record->start + 1 + (int) windows_done;
+        windows_done += n;
+        more = (windows_done < total_windows);
+      }
+      while (record == NULL && n < FIMO_CHUNK_POSITIONS) {
         if (!fasta_reader->get_next_block(fasta_reader, seq_block)) {
           more = false;
           break;
@@ -948,7 +971,7 @@ static long fimo_score_sequence(
         }
       }
     }
-    myfree(chunk);
+    if (record == NULL) myfree(chunk);
     myfree(codes);
     myfree(code4);
     myfree(bad);
@@ -962,7 +985,7 @@ static long fimo_score_sequence(
     free_column_table(rev_table);
   }
 
-  while (!by_column && fasta_reader->get_next_block(fasta_reader, seq_block) != false) {
+  while (!by_column && record == NULL && fasta_reader->get_next_block(fasta_reader, seq_block) != false) {
 
     double prior = NAN;
     ++num_positions;
@@ -1090,9 +1113,15 @@ static long fimo_score_sequence(
   }
 
   // Count remaining positions in the sequence.
-  num_positions += get_num_read_into_data_block(seq_block);
-
-  free_data_block(seq_block);
+  if (record != NULL) {
+    // What the reader's last, short block would have counted.
+    int w = pssm->w;
+    num_positions += (record->length >= w) ? w - 1 : record->length;
+  }
+  else {
+    num_positions += get_num_read_into_data_block(seq_block);
+    free_data_block(seq_block);
+  }
   if (prior_block) free_data_block(prior_block);
   myfree(fasta_seq_name);
 
@@ -1186,6 +1215,8 @@ static void fimo_score_each_motif(
   // Iterate over all motifs (including rev. comp).
   bool first_motif = true;
   bool need_reset = false;
+  bool store_tried = false;
+  FASTA_STORE_T *store = NULL;
   int num_motifs = arraylst_size(motifs);
   int num_selected_motifs = get_num_strings(options.selected_motifs);
   int motif_index = 0;
@@ -1228,11 +1259,18 @@ static void fimo_score_each_motif(
       }
     }
 
+    // Without priors or text output, every motif scores the same FASTA
+    // records, parsed once into a store.
+    if (!store_tried && psp_reader == NULL && !options.text_only) {
+      store_tried = true;
+      store = fasta_reader_load_store(fasta_reader);
+    }
+
     // Only do this if we have more than one motif so users can
     // actually use "-" for sequences with one motif
     if (need_reset) {
       // Reset to start of sequence data. 
-      fasta_reader->reset(fasta_reader);
+      if (store == NULL) fasta_reader->reset(fasta_reader);
       if (psp_reader) {
          psp_reader->reset(psp_reader);
       }
@@ -1260,14 +1298,18 @@ static void fimo_score_each_motif(
     }
 
     // Read the FASTA file one sequence at a time.
+    long record_index = 0;
     while (
-      fasta_reader->go_to_next_sequence(fasta_reader) != false
+      store != NULL
+        ? record_index < store->count
+        : fasta_reader->go_to_next_sequence(fasta_reader) != false
     ) {
 
       long scanned_positions = fimo_score_sequence(
         options,
         reservoir,
         fasta_reader,
+        (store != NULL) ? store->records + record_index : NULL,
         psp_reader,
         motif,
         rev_motif,
@@ -1278,6 +1320,7 @@ static void fimo_score_each_motif(
         rev_cache,
         pattern
       );
+      record_index++;
       if (first_motif) {
         ++(*num_scanned_sequences);
         *num_scanned_positions += scanned_positions;
@@ -1316,6 +1359,7 @@ static void fimo_score_each_motif(
   if (reservoir != NULL) {
     free_reservoir(reservoir);
   }
+  free_fasta_store(store);
 
 }
 

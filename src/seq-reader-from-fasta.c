@@ -22,6 +22,10 @@
 
 const size_t SEQ_BUFFER_SIZE = 5000;
 
+// While a store is being built, warnings are counted instead of printed.
+static int fasta_warnings_quiet = 0;
+static int fasta_warnings_seen = 0;
+
 // One remembered result of parse_genomic_coordinates_helper for a header.
 typedef struct header_memo {
   char *header;
@@ -425,7 +429,8 @@ bool parse_genomic_coordinates_helper(
     int chr_name_len = matches[1].rm_eo - matches[1].rm_so;
     if (chr_name_len >= CN_BUFFER_SIZE) {
       chr_name_len = CN_BUFFER_SIZE-1;
-      fprintf(stderr,
+      ++fasta_warnings_seen;
+      if (!fasta_warnings_quiet) fprintf(stderr,
         "Warning: truncating chromosome name to %d characters. \n"
         "  Old: %s\n"
         "  New: %*.*s\n",
@@ -539,7 +544,8 @@ static bool parse_seq_name(
     int name_len = matches[1].rm_eo - matches[1].rm_so;
     if (name_len >= SN_BUFFER_SIZE) {
       name_len = SN_BUFFER_SIZE-1;
-      fprintf(stderr,
+      ++fasta_warnings_seen;
+      if (!fasta_warnings_quiet) fprintf(stderr,
         "Warning: truncating FASTA sequence ID to %d characters. \n"
         "  Old: %s\n"
         "  New: %*.*s\n",
@@ -999,7 +1005,8 @@ bool get_next_data_block_from_seq_reader_from_fasta(
         else{
           fasta_reader->seq_buffer[fasta_reader->seq_buffer_last] 
             = alph_wildcard(fasta_reader->alphabet);
-          fprintf(
+          ++fasta_warnings_seen;
+          if (!fasta_warnings_quiet) fprintf(
             stderr, 
             "Warning: %c is not a valid character in %s alphabet.\n"
             "         Converting %c to %c.\n",
@@ -1159,6 +1166,93 @@ bool get_next_data_block_from_seq_reader_from_fasta_old(
   set_num_read_into_data_block(data_block, num_read);
   return result;
 
+}
+
+/******************************************************************************
+ * Parse the whole file once into records (see fasta_reader_load_store in the
+ * header). The residues come from the reader itself, one per block of width
+ * one, so they match what a block of any width would see.
+ *****************************************************************************/
+#define FASTA_STORE_MAX_BYTES (256L * 1024L * 1024L)
+
+FASTA_STORE_T *fasta_reader_load_store(DATA_BLOCK_READER_T *reader) {
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
+  if (fasta_reader->fasta_file == stdin) return NULL;
+  if (fseek(fasta_reader->fasta_file, 0, SEEK_END) != 0) {
+    clearerr(fasta_reader->fasta_file);
+    return NULL;
+  }
+  long size = ftell(fasta_reader->fasta_file);
+  rewind(fasta_reader->fasta_file);
+  if (size < 0 || size > FASTA_STORE_MAX_BYTES) return NULL;
+
+  FASTA_STORE_T *store = (FASTA_STORE_T *) mm_malloc(sizeof(FASTA_STORE_T));
+  store->count = 0;
+  store->records = NULL;
+  // Residues plus one NUL per record never exceed the file's bytes: each
+  // record also has a '>' in the file.
+  store->residues = (char *) mm_malloc(size + 1);
+  long pos = 0;
+  long cap = 0;
+  bool ok = true;
+  DATA_BLOCK_T *block = new_sequence_block(1);
+
+  fasta_warnings_quiet = 1;
+  fasta_warnings_seen = 0;
+  while (ok && reader->go_to_next_sequence(reader)) {
+    char *name = NULL;
+    if (!reader->get_seq_name(reader, &name)) {
+      ok = false;
+      break;
+    }
+    if (store->count == cap) {
+      cap = cap ? 2 * cap : 1024;
+      store->records = (FASTA_RECORD_T *) mm_realloc(store->records, cap * sizeof(FASTA_RECORD_T));
+    }
+    FASTA_RECORD_T *rec = store->records + store->count;
+    rec->name = name;
+    rec->start = fasta_reader->current_position;
+    long first = pos;
+    while (reader->get_next_block(reader, block)) {
+      if (pos >= size) {
+        ok = false;
+        break;
+      }
+      store->residues[pos++] = get_sequence_from_data_block(block)[0];
+    }
+    store->residues[pos++] = '\0';
+    rec->length = pos - 1 - first;
+    rec->offset = first;
+    rec->seq = NULL;
+    store->count++;
+  }
+  fasta_warnings_quiet = 0;
+  free_data_block(block);
+  if (fasta_warnings_seen > 0) ok = false;
+  reset_seq_reader_from_fasta(reader);
+  if (!ok) {
+    free_fasta_store(store);
+    return NULL;
+  }
+  {
+    long i;
+    for (i = 0; i < store->count; i++) {
+      store->records[i].seq = store->residues + store->records[i].offset;
+    }
+  }
+  return store;
+}
+
+void free_fasta_store(FASTA_STORE_T *store) {
+  long i;
+  if (store == NULL) return;
+  for (i = 0; i < store->count; i++) {
+    myfree(store->records[i].name);
+  }
+  myfree(store->records);
+  myfree(store->residues);
+  myfree(store);
 }
 
 /******************************************************************************
