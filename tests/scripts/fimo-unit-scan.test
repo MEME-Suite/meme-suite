@@ -1,9 +1,9 @@
 # Unit tests for fimo scanning: scores, p-values, q-values, strands, thresholds,
 # motif and sequence edge cases.  Each expected value comes from the independent
-# Perl model in tests/fimo/FimoUnit.pm (log-odds of the motif frequencies against
+# Perl model in tests/scripts/FimoUnit.pm (log-odds of the motif frequencies against
 # the background, exact tail probability for the p-value, p*N/rank for the
 # q-value), or is worked out by hand in the test and written in as a literal.
-BEGIN { unshift(@INC, make_test_src_path('fimo')); }
+BEGIN { unshift(@INC, make_test_src_path('scripts')); }
 use FimoUnit;
 
 # 2-column motif with power-of-two frequencies: against a uniform background

@@ -74,7 +74,7 @@ check_SCRIPTS = test_driver
 TEST_LOG_DRIVER = $(PERL) -I $(abs_top_srcdir)/scripts $(top_builddir)/tests/scripts/test_driver $(TFLAGS)
 
 TESTS = $(TEST_FILES) $(BUILT_TEST_FILES)
-EXTRA_DIST = $(TEST_FILES) $(OBSOLETE_TEST_FILES) \
+EXTRA_DIST = $(TEST_FILES) $(OBSOLETE_TEST_FILES) FimoUnit.pm \
   docker_test_driver.pl.in docker_test.sh.in test_driver.pl.in fasta-dinucleotide-shuffle.test.in
 
 CLEANFILES = test_driver docker_test_driver docker_test $(BUILT_TEST_FILES) 
