@@ -1209,10 +1209,48 @@ static void llr_scores(
 }
 
 /**************************************************************************
- * Compare scores and sort ascending.
+ * Compare scores and sort ascending (used only by the selection fallback).
  **************************************************************************/
 static int score_compare(const double *score1, const double *score2) {
   return ((*score1 < *score2) ? -1 : ((*score1 == *score2) ? 0 : 1));
+}
+
+/**************************************************************************
+ * Rearranges a[0..n-1] so that a[k] holds the value a full ascending sort
+ * would put there, everything before it is <= a[k] and everything after it
+ * is >= a[k]. Quickselect with a median-of-3 pivot and a three-way
+ * partition (many equal scores are common); after a bounded number of
+ * rounds the remaining range is sorted instead, so the worst case stays
+ * O(n log n).
+ **************************************************************************/
+static void select_kth(double *a, int n, int k) {
+  int lo = 0, hi = n - 1, rounds = 0;
+  while (lo < hi) {
+    int mid, i, lt, gt;
+    double x, y, z, pivot, tmp;
+    if (++rounds > 64) {
+      qsort(a + lo, hi - lo + 1, sizeof(double), (void *)score_compare);
+      return;
+    }
+    mid = lo + (hi - lo) / 2;
+    x = a[lo]; y = a[mid]; z = a[hi];
+    pivot = (x < y) ? ((y < z) ? y : ((x < z) ? z : x))
+                    : ((x < z) ? x : ((y < z) ? z : y));
+    // three-way partition: [lo,lt) < pivot, [lt,i) == pivot, (gt,hi] > pivot
+    lt = lo; i = lo; gt = hi;
+    while (i <= gt) {
+      if (a[i] < pivot) {
+        tmp = a[lt]; a[lt] = a[i]; a[i] = tmp; ++lt; ++i;
+      } else if (a[i] > pivot) {
+        tmp = a[gt]; a[gt] = a[i]; a[i] = tmp; --gt;
+      } else {
+        ++i;
+      }
+    }
+    if (k < lt) hi = lt - 1;
+    else if (k > gt) lo = gt + 1;
+    else return;
+  }
 }
 
 /**************************************************************************
@@ -1272,9 +1310,18 @@ static void shift_all_pairwise_scores(MATRIX_T* scores,
     for (t = 0; t < targets_len; ++t) {
       one_col[t] = get_matrix_cell(q, t, scores);
     }
-    // There are probably faster ways to find the scores at the indexes, see:
-    // http://en.wikipedia.org/wiki/Selection_algorithm
-    qsort(one_col, targets_len, sizeof(double), (void *)score_compare);
+    // Only the values at index_1 and index_2 (index_2 is index_1 or the
+    // next one up) are needed, not the whole sorted column.
+    select_kth(one_col, targets_len, index_1);
+    if (index_2 > index_1) {
+      // index_2 == index_1 + 1: the next order statistic is the smallest
+      // value after index_1
+      double nxt = one_col[index_2];
+      for (t = index_2 + 1; t < targets_len; ++t) {
+        if (one_col[t] < nxt) nxt = one_col[t];
+      }
+      one_col[index_2] = nxt;
+    }
     quantile = (one_col[index_1] + one_col[index_2]) / 2.0;
     // shift the column
     for (t = 0; t < targets_len; ++t) {
