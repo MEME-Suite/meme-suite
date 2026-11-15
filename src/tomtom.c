@@ -13,6 +13,7 @@
 #include <assert.h>
 #include <ctype.h>
 #include <errno.h>
+#include <float.h>
 #include <getopt.h>
 #include <math.h>
 #include <pthread.h>
@@ -138,6 +139,20 @@ typedef struct {
  * Create a new query-target alignment object.
  * Initially, there is no q-value.
  **************************************************************************/
+static TOMTOM_MATCH_T* init_tomtom_match (TOMTOM_MATCH_T *match,
+    MOTIF_DB_T *target_db, MOTIF_T *target, MOTIF_T *original, int offset,
+    int overlap, double pvalue, double evalue) {
+  match->db = target_db;
+  match->target = target;
+  match->original = original;
+  match->offset = offset;
+  match->overlap = overlap;
+  match->pvalue = pvalue;
+  match->evalue = evalue;
+  match->qvalue = 1.0;
+  return match;
+}
+
 TOMTOM_MATCH_T* new_tomtom_match (MOTIF_DB_T *target_db, MOTIF_T *target,
     MOTIF_T *original, int offset, int overlap, double pvalue, double evalue) {
   TOMTOM_MATCH_T *match;
@@ -257,12 +272,12 @@ static void create_logo(MOTIF_DB_T *target_db, MOTIF_T *target,
  * TODO: document what this really does!
  *
  **************************************************************************/
-#define PV_BLOCK 256
+#define PV_BLOCK 512
 
 void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int range,
     MATRIX_T* reference_matrix, MATRIX_T* pv_lookup_matrix, MATRIX_T* pmf_matrix) {
   int i, j, k, s, ii, size, start, address_index, max, mb, in_range;
-  int *svec;
+  int *svec, *gmn, *gmx;
   double *pad, *ppbuf, *pp;
   double uniform_bg, old, new, p;
   ARRAY_T *pdf_old, *pdf_new, *pv;
@@ -272,6 +287,8 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
   pdf_old = allocate_array(size);
   pdf_new = allocate_array(size);
   svec = (int*) mm_malloc(sizeof(int) * (targets_len > 0 ? targets_len : 1));
+  gmn = (int*) mm_malloc(sizeof(int) * (targets_len > 0 ? targets_len : 1));
+  gmx = (int*) mm_malloc(sizeof(int) * (targets_len > 0 ? targets_len : 1));
   pad = (double*) mm_malloc(sizeof(double) * (size + 2 * range));
   for (k = 0; k < size + 2 * range; k++) pad[k] = 0.0;
   ppbuf = (double*) mm_malloc(sizeof(double) * (size + 2 * range));
@@ -320,6 +337,18 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
         }
         mlo = lo + smin;
         mhi = hi + smax;
+        // Per-group extremes of s, shared by every block of this level.
+        for (j = 0; j + 4 <= targets_len; ) {
+          int w = (j + 16 <= targets_len) ? 16 : (j + 8 <= targets_len) ? 8 : 4;
+          int gm = svec[j], gx = svec[j];
+          for (k = 1; k < w; k++) {
+            if (svec[j+k] < gm) gm = svec[j+k];
+            if (svec[j+k] > gx) gx = svec[j+k];
+          }
+          gmn[j] = lo + gm;
+          gmx[j] = hi + gx + 1;
+          j += w;
+        }
         // The products old*bg are rounded once per cell here instead of once
         // per (j, cell); the rounded value is the one every add used.
         for (k = -range; k <= mtop; k++) pp[k] = po[k] * uniform_bg;
@@ -348,8 +377,8 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
             int s13 = svec[j+13];
             int s14 = svec[j+14];
             int s15 = svec[j+15];
-            int klo = lo + MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(s0, s1), s2), s3), s4), s5), s6), s7), s8), s9), s10), s11), s12), s13), s14), s15) - mb;
-            int khi = hi + MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(s0, s1), s2), s3), s4), s5), s6), s7), s8), s9), s10), s11), s12), s13), s14), s15) - mb + 1;
+            int klo = gmn[j] - mb;
+            int khi = gmx[j] - mb;
             const double *p0 = pp + (mb - s0);
             const double *p1 = pp + (mb - s1);
             const double *p2 = pp + (mb - s2);
@@ -399,8 +428,8 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
             int s5 = svec[j+5];
             int s6 = svec[j+6];
             int s7 = svec[j+7];
-            int klo = lo + MIN(MIN(MIN(MIN(MIN(MIN(MIN(s0, s1), s2), s3), s4), s5), s6), s7) - mb;
-            int khi = hi + MAX(MAX(MAX(MAX(MAX(MAX(MAX(s0, s1), s2), s3), s4), s5), s6), s7) - mb + 1;
+            int klo = gmn[j] - mb;
+            int khi = gmx[j] - mb;
             const double *p0 = pp + (mb - s0);
             const double *p1 = pp + (mb - s1);
             const double *p2 = pp + (mb - s2);
@@ -430,8 +459,8 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
             int s1 = svec[j+1];
             int s2 = svec[j+2];
             int s3 = svec[j+3];
-            int klo = lo + MIN(MIN(MIN(s0, s1), s2), s3) - mb;
-            int khi = hi + MAX(MAX(MAX(s0, s1), s2), s3) - mb + 1;
+            int klo = gmn[j] - mb;
+            int khi = gmx[j] - mb;
             const double *p0 = pp + (mb - s0);
             const double *p1 = pp + (mb - s1);
             const double *p2 = pp + (mb - s2);
@@ -496,6 +525,8 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
   free_array(pdf_new);
   free_array(pdf_old);
   myfree(svec);
+  myfree(gmn);
+  myfree(gmx);
   myfree(pad);
   myfree(ppbuf);
 }
@@ -769,29 +800,36 @@ void ed_scores(
     MATRIX_T** score
     ) {
 
-  /*   Recurse pairwise over the columns */
-  int index_query;
-  int index_target;
-  for (index_query = 0; index_query < get_motif_length(query_motif); index_query++) {
-    for (index_target = 0; index_target < get_motif_length(target_motif); index_target++) {
+	int qlen = get_motif_length(query_motif);
+	int tlen = get_motif_length(target_motif);
+	int asize = get_motif_alph_size(query_motif);
+	int index_query, index_target, index;
+	double *tf = (double *) mm_malloc(sizeof(double) * (size_t) tlen * asize);
+	double *qf = (double *) mm_malloc(sizeof(double) * asize);
+	double *row = (double *) mm_malloc(sizeof(double) * (size_t) tlen);
 
-      double SCORE_T = 0;
+	for (index_target = 0; index_target < tlen; index_target++)
+		for (index = 0; index < asize; index++)
+			tf[(size_t) index_target * asize + index] = get_matrix_cell(index_target, index, get_motif_freqs(target_motif));
 
-      int index; /* Index corresponds to the alphabets. */
-      for (index = 0; index < get_motif_alph_size(query_motif); index++) {
-
-        double query_freq = get_matrix_cell(index_query, index, get_motif_freqs(query_motif));
-        double target_freq = get_matrix_cell(index_target, index, get_motif_freqs(target_motif));
-        /* Euclidean distance */
-        double sq;
-        sq = pow((query_freq - target_freq), 2);
-        SCORE_T = SCORE_T + sq;
-      }
-      double SCORE_F;
-      SCORE_F = - sqrt(SCORE_T);
-      set_matrix_cell(index_query, offset + index_target, SCORE_F, *score);
-    } /* Target motif */
-  } /* Query motif */
+	for (index_query = 0; index_query < qlen; index_query++) {
+		for (index = 0; index < asize; index++)
+			qf[index] = get_matrix_cell(index_query, index, get_motif_freqs(query_motif));
+		for (index_target = 0; index_target < tlen; index_target++) {
+			const double *t = tf + (size_t) index_target * asize;
+			double SCORE_T = 0;
+			for (index = 0; index < asize; index++) {
+				double d = qf[index] - t[index];
+				SCORE_T = SCORE_T + d * d;
+			}
+			row[index_target] = - sqrt(SCORE_T);
+		}
+		for (index_target = 0; index_target < tlen; index_target++)
+			set_matrix_cell(index_query, offset + index_target, row[index_target], *score);
+	}
+	free(tf);
+	free(qf);
+	free(row);
 } /* Function ed_scores */
 
 /**************************************************************************
@@ -1415,6 +1453,69 @@ static void select_kth(double *a, int n, int k) {
  * to add scores for each unaligned column by making the score to be added
  * (aka the median score for the column) equal to zero.
  **************************************************************************/
+#define SHIFT_BUCKETS 4096
+
+/**************************************************************************
+ * Returns the mean of the order statistics k1 and k2 (k2 is k1 or k1+1) of
+ * a[0..n-1] without reordering a. The values are bucketed linearly between
+ * their minimum and maximum (monotone in the value, so the bucket holding a
+ * rank is found from counts); only the one or two buckets holding the ranks
+ * are copied to buf and selected from. Returns the same value as selecting
+ * from a full copy. Falls back to that on NaN or an infinite range.
+ **************************************************************************/
+static double order_stat_mean(const double *a, int n, int k1, int k2,
+    double *buf) {
+  int t, b1, b2, cum, m, r1, r2, hist[SHIFT_BUCKETS];
+  int has_nan = 0;
+  double mn = a[0], mx = a[0], range, s, v1, v2;
+  for (t = 0; t < n; ++t) {
+    double x = a[t];
+    has_nan |= (x != x);
+    mn = (x < mn) ? x : mn;
+    mx = (x > mx) ? x : mx;
+  }
+  range = mx - mn;
+  if (!has_nan && range == 0) return (mn + mn) / 2.0;
+  if (has_nan || !(range < DBL_MAX)) {
+    memcpy(buf, a, n * sizeof(double));
+    select_kth(buf, n, k1);
+    if (k2 > k1) {
+      double nxt = buf[k2];
+      for (t = k2 + 1; t < n; ++t) if (buf[t] < nxt) nxt = buf[t];
+      buf[k2] = nxt;
+    }
+    return (buf[k1] + buf[k2]) / 2.0;
+  }
+  s = (SHIFT_BUCKETS - 1) / range;
+  memset(hist, 0, sizeof(hist));
+  for (t = 0; t < n; ++t) {
+    int b = (int)((a[t] - mn) * s);
+    if (b > SHIFT_BUCKETS - 1) b = SHIFT_BUCKETS - 1;
+    ++hist[b];
+  }
+  b1 = 0; cum = 0;
+  while (cum + hist[b1] <= k1) { cum += hist[b1]; ++b1; }
+  b2 = b1;
+  if (k2 > k1) {
+    int cum2 = cum;
+    while (cum2 + hist[b2] <= k2) { cum2 += hist[b2]; ++b2; }
+  }
+  m = 0;
+  for (t = 0; t < n; ++t) {
+    int b = (int)((a[t] - mn) * s);
+    if (b > SHIFT_BUCKETS - 1) b = SHIFT_BUCKETS - 1;
+    if (b >= b1 && b <= b2) buf[m++] = a[t];
+  }
+  r1 = k1 - cum; r2 = k2 - cum;
+  select_kth(buf, m, r1);
+  v1 = v2 = buf[r1];
+  if (r2 > r1) {
+    v2 = buf[r2];
+    for (t = r2 + 1; t < m; ++t) if (buf[t] < v2) v2 = buf[t];
+  }
+  return (v1 + v2) / 2.0;
+}
+
 static void shift_all_pairwise_scores(MATRIX_T* scores,
     int query_len, int targets_len, double shift_quant) {
   int t, q, index_1, index_2;
@@ -1432,23 +1533,10 @@ static void shift_all_pairwise_scores(MATRIX_T* scores,
   if (index_2 < index_1) index_2 = index_1;
   // loop over each query column adjusting scores
   for (q = 0; q < query_len; ++q) {
-    // copy the scores into a sortable form
-    for (t = 0; t < targets_len; ++t) {
-      one_col[t] = get_matrix_cell(q, t, scores);
-    }
     // Only the values at index_1 and index_2 (index_2 is index_1 or the
     // next one up) are needed, not the whole sorted column.
-    select_kth(one_col, targets_len, index_1);
-    if (index_2 > index_1) {
-      // index_2 == index_1 + 1: the next order statistic is the smallest
-      // value after index_1
-      double nxt = one_col[index_2];
-      for (t = index_2 + 1; t < targets_len; ++t) {
-        if (one_col[t] < nxt) nxt = one_col[t];
-      }
-      one_col[index_2] = nxt;
-    }
-    quantile = (one_col[index_1] + one_col[index_2]) / 2.0;
+    quantile = order_stat_mean(scores->rows[q]->items, targets_len, index_1,
+        index_2, one_col);
     // shift the column
     for (t = 0; t < targets_len; ++t) {
       incr_matrix_cell(q, t, -quantile, scores);
@@ -2423,7 +2511,11 @@ static TOMTOM_MATCH_T** compute_query(QUERY_CTX_T *ctx, int i) {
   MOTIF_T *query_motif, *target_motif, *original_motif;
   MATRIX_T* all_columnwise_scores, *reference_matrix, *pv_lookup_matrix, *pmf_matrix;
   TOMTOM_MATCH_T **match_list;
-  match_list = mm_malloc(target_count * sizeof(TOMTOM_MATCH_T*));
+  TOMTOM_MATCH_T *match_block;
+  // slot target_count holds the block of records, freed once by the caller
+  match_list = mm_malloc((target_count + 1) * sizeof(TOMTOM_MATCH_T*));
+  match_block = mm_malloc((target_count + 1) * sizeof(TOMTOM_MATCH_T));
+  match_list[target_count] = match_block;
   // get the query motif
   query_motif = (MOTIF_T*)arraylst_get(i, ctx->query_motifs); 
   query_len = get_motif_length(query_motif);
@@ -2513,8 +2605,8 @@ static TOMTOM_MATCH_T** compute_query(QUERY_CTX_T *ctx, int i) {
       motif_evalue = motif_pvalue * (opts->rc ? target_count / 2 : target_count);
     }
     // Store this match.
-    match_list[j] = new_tomtom_match(target_db, target_motif, original_motif,
-        optimal_offset, optimal_overlap, motif_pvalue, motif_evalue);
+    match_list[j] = init_tomtom_match(match_block + j, target_db, target_motif,
+        original_motif, optimal_offset, optimal_overlap, motif_pvalue, motif_evalue);
     // update the column offset so we look at the right scores
     col_offset += get_motif_length(target_motif);
   }
@@ -2857,7 +2949,7 @@ int main(int argc, char *argv[]) {
     // record that the query motif was used
     rbtree_put(query_db->matched_motifs, get_motif_id(query_motif), query_motif);
     // clean up match list items
-    for (j = 0; j < target_count; j++) free(match_list[j]);
+    free(match_list[target_count]);
     free(match_list);
   }
   // clean up
