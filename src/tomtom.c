@@ -263,7 +263,7 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
     MATRIX_T* reference_matrix, MATRIX_T* pv_lookup_matrix, MATRIX_T* pmf_matrix) {
   int i, j, k, s, ii, size, start, address_index, max, mb, in_range;
   int *svec;
-  double *pad;
+  double *pad, *ppbuf, *pp;
   double uniform_bg, old, new, p;
   ARRAY_T *pdf_old, *pdf_new, *pv;
 
@@ -274,6 +274,8 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
   svec = (int*) mm_malloc(sizeof(int) * (targets_len > 0 ? targets_len : 1));
   pad = (double*) mm_malloc(sizeof(double) * (size + 2 * range));
   for (k = 0; k < size + 2 * range; k++) pad[k] = 0.0;
+  ppbuf = (double*) mm_malloc(sizeof(double) * (size + 2 * range));
+  pp = ppbuf + range;
   // Uniform background for the infinite alphabet
   uniform_bg = 1.0 / targets_len;
 
@@ -318,18 +320,43 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
         }
         mlo = lo + smin;
         mhi = hi + smax;
+        // The products old*bg are rounded once per cell here instead of once
+        // per (j, cell); the rounded value is the one every add used.
+        for (k = -range; k <= mtop; k++) pp[k] = po[k] * uniform_bg;
         for (mb = mlo; mb <= mhi; mb += PV_BLOCK) {
           double acc[PV_BLOCK];
           int len = MIN(PV_BLOCK, mhi + 1 - mb);
           for (k = 0; k < len; k++) acc[k] = 0.0;
-          for (j = 0; j < targets_len; j++) {
-            const double *src = po + (mb - svec[j]);
-            int klo = lo + svec[j] - mb;
-            int khi = hi + svec[j] - mb + 1;
+          // Four consecutive j per pass over the block: each cell still gets
+          // its adds in j order, but acc is loaded and stored once per four.
+          // Cells outside a j's nonzero range add +0.0, which is exact.
+          for (j = 0; j + 4 <= targets_len; j += 4) {
+            int s0 = svec[j], s1 = svec[j+1], s2 = svec[j+2], s3 = svec[j+3];
+            int klo = lo + MIN(MIN(s0, s1), MIN(s2, s3)) - mb;
+            int khi = hi + MAX(MAX(s0, s1), MAX(s2, s3)) - mb + 1;
+            const double *p0 = pp + (mb - s0);
+            const double *p1 = pp + (mb - s1);
+            const double *p2 = pp + (mb - s2);
+            const double *p3 = pp + (mb - s3);
             if (mb == mlo) check_running_time_limit();
             if (klo < 0) klo = 0;
             if (khi > len) khi = len;
-            for (k = klo; k < khi; k++) acc[k] += src[k] * uniform_bg;
+            for (k = klo; k < khi; k++) {
+              double a = acc[k];
+              a += p0[k];
+              a += p1[k];
+              a += p2[k];
+              a += p3[k];
+              acc[k] = a;
+            }
+          }
+          for (; j < targets_len; j++) {
+            const double *src = pp + (mb - svec[j]);
+            int klo = lo + svec[j] - mb;
+            int khi = hi + svec[j] - mb + 1;
+            if (klo < 0) klo = 0;
+            if (khi > len) khi = len;
+            for (k = klo; k < khi; k++) acc[k] += src[k];
           }
           for (k = 0; k < len; k++) pn[mb + k] = acc[k];
         }
@@ -372,6 +399,7 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
   free_array(pdf_old);
   myfree(svec);
   myfree(pad);
+  myfree(ppbuf);
 }
 
 /**************************************************************************
