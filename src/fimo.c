@@ -738,7 +738,9 @@ static long fimo_score_sequence(
   PSSM_T*  rev_pssm,
   SITE_CACHE_T *pos_cache,
   SITE_CACHE_T *rev_cache,
-  PATTERN_T* pattern
+  PATTERN_T* pattern,
+  const COLUMN_TABLE_T *fwd_table,   // per-motif tables, used when scoring by column
+  const COLUMN_TABLE_T *rev_table
 )
 {
   assert(motif != NULL);
@@ -824,8 +826,7 @@ static long fimo_score_sequence(
   if (by_column) {
     int w = pssm->w;
     int nsym = alph_size_core(options.alphabet);
-    COLUMN_TABLE_T *fwd_table = new_column_table(pssm, nsym);
-    COLUMN_TABLE_T *rev_table = (rev_pssm != NULL) ? new_column_table(rev_pssm, nsym) : NULL;
+    assert(fwd_table != NULL);
     char *chunk = (record != NULL) ? NULL : (char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
     long windows_done = 0;
     long total_windows = 0;
@@ -981,8 +982,6 @@ static long fimo_score_sequence(
     myfree(hit_pvalue);
     myfree(fwd_sums);
     if (rev_sums != NULL) myfree(rev_sums);
-    free_column_table(fwd_table);
-    free_column_table(rev_table);
   }
 
   while (!by_column && record == NULL && fasta_reader->get_next_block(fasta_reader, seq_block) != false) {
@@ -1297,6 +1296,14 @@ static void fimo_score_each_motif(
       set_pattern_max_pvalue_retained(pattern, options.output_threshold);
     }
 
+    COLUMN_TABLE_T *fwd_table = NULL;
+    COLUMN_TABLE_T *rev_table = NULL;
+    if (psp_reader == NULL && !options.text_only) {
+      int table_nsym = alph_size_core(options.alphabet);
+      fwd_table = new_column_table(pos_pssm, table_nsym);
+      if (rev_pssm != NULL) rev_table = new_column_table(rev_pssm, table_nsym);
+    }
+
     // Read the FASTA file one sequence at a time.
     long record_index = 0;
     while (
@@ -1318,7 +1325,9 @@ static void fimo_score_each_motif(
         rev_pssm,
         pos_cache,
         rev_cache,
-        pattern
+        pattern,
+        fwd_table,
+        rev_table
       );
       record_index++;
       if (first_motif) {
@@ -1327,6 +1336,9 @@ static void fimo_score_each_motif(
       }
 
     }  // All sequences parsed
+
+    free_column_table(fwd_table);
+    free_column_table(rev_table);
 
     // The pattern is complete.
     if (!options.text_only) {
