@@ -15,6 +15,7 @@
 #include <errno.h>
 #include <getopt.h>
 #include <math.h>
+#include <pthread.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -2095,6 +2096,246 @@ static void cleanup_arguments(TOMTOM_T *config) {
 /*****************************************************************************
  * MAIN
  *****************************************************************************/
+/**************************************************************************
+ * Everything the per-query computation reads. None of it is written while
+ * queries run.
+ **************************************************************************/
+typedef struct {
+  TOMTOM_T *opts;
+  ARRAYLST_T *query_motifs, *target_motifs, *target_dbs;
+  ARRAY_T *bg;
+  MLEN_T *t_mlen;
+  int query_count, target_count, targets_len;
+} QUERY_CTX_T;
+
+/**************************************************************************
+ * Compute the sorted matches (p-values final, q-values not yet computed) of
+ * query i against all targets. Touches no shared mutable state, so any number
+ * of queries may run at once. The caller owns the returned list and its items.
+ **************************************************************************/
+static TOMTOM_MATCH_T** compute_query(QUERY_CTX_T *ctx, int i) {
+  TOMTOM_T *opts = ctx->opts;
+  ARRAYLST_T *target_motifs = ctx->target_motifs, *target_dbs = ctx->target_dbs;
+  ARRAY_T *bg = ctx->bg;
+  MLEN_T *t_mlen = ctx->t_mlen;
+  int target_count = ctx->target_count, targets_len = ctx->targets_len;
+  int j, query_len, target_len, col_offset, tdb_remain, tdb_i;
+  int num_pv_lookup_array, num_array_lookups;
+  double pssm_offset, pssm_scale;
+  MOTIF_T *query_motif, *target_motif, *original_motif;
+  MATRIX_T* all_columnwise_scores, *reference_matrix, *pv_lookup_matrix, *pmf_matrix;
+  TOMTOM_MATCH_T **match_list;
+  match_list = mm_malloc(target_count * sizeof(TOMTOM_MATCH_T*));
+  // get the query motif
+  query_motif = (MOTIF_T*)arraylst_get(i, ctx->query_motifs); 
+  query_len = get_motif_length(query_motif);
+
+  // Initialize an array to store the columnwise scores.
+  all_columnwise_scores = allocate_matrix(query_len, targets_len);
+  // ********************************************
+  // Apply the distance function to each target
+  // ********************************************
+  col_offset = 0;
+  for (j = 0; j < target_count; j++) {
+    target_motif = (MOTIF_T*)arraylst_get(j, target_motifs);
+    // Scores of query motif columns (the rows) vs all target columns.
+    // Each row of the frequency array contains the scores of a single query
+    // column vs. all possible target columns.
+    opts->dist_func(query_motif, target_motif, bg, col_offset, &all_columnwise_scores);
+    col_offset += get_motif_length(target_motif);
+  }
+  // If requested, store the columnwise scores in an external file.
+  if (opts->cs_file != NULL) print_columnwise_scores(opts->cs_file, all_columnwise_scores);
+  // UK: shift all column similarity scores
+  if (opts->complete_scores) shift_all_pairwise_scores(all_columnwise_scores,
+      query_len, targets_len, SHIFT_QUANTILE);
+  // scale the columnwise scores
+  scale_score_matrix(all_columnwise_scores, query_len, targets_len, NULL, 1.0,
+      BINS, &pssm_offset, &pssm_scale);
+
+  // ********************************************
+  // Compute the pvalue distributions
+  // ********************************************
+  num_pv_lookup_array = (query_len * (query_len + 1))/2; // w * (w+1) / 2
+  num_array_lookups = (BINS * query_len) + 1;
+  // setup reference matrix
+  reference_matrix = allocate_matrix(query_len, query_len);
+  init_matrix(-1, reference_matrix);
+  // setup pv lookup matrix; Notice that the size of this array is cubic in the query length!
+  pv_lookup_matrix = allocate_matrix(num_pv_lookup_array, num_array_lookups);
+  init_matrix(0, pv_lookup_matrix);
+  // setup pmf matrix; Notice that the size of this array is cubic in the query length!
+  pmf_matrix = opts->complete_scores ? allocate_matrix(num_pv_lookup_array, num_array_lookups) : NULL;   // UK
+  if (pmf_matrix) init_matrix(0, pmf_matrix);
+  // calculate pvalues
+  get_pv_lookup_new(all_columnwise_scores, query_len, targets_len, BINS,
+      reference_matrix, pv_lookup_matrix, pmf_matrix);
+
+  // ********************************************
+  // Extract the scaled scores for each target
+  // and compute the optimal offset for the
+  // best p-value
+  // ********************************************
+  tdb_i = -1; tdb_remain = 0; col_offset = 0;
+  MOTIF_DB_T *target_db;
+  target_db = NULL;
+  for (j = 0; j < target_count; ++j, --tdb_remain) {
+    int optimal_offset, optimal_overlap, total_configurations;
+    double optimal_pvalue, motif_pvalue, motif_evalue;
+    // get the target database
+    while (tdb_remain <= 0) {
+      target_db = arraylst_get(++tdb_i, target_dbs);
+      tdb_remain = target_db->list_entries;
+    }
+    // get the target motif
+    target_motif = (MOTIF_T *) arraylst_get(j, target_motifs);
+    // if we check reverse complements then get the normal motif
+    if (!opts->rc || j % 2 == 0) {
+      original_motif = target_motif;
+    } else {
+      original_motif = (MOTIF_T*)arraylst_get(j-1, target_motifs);
+    }
+    // get the target len
+    target_len = get_motif_length(target_motif);
+
+    // Compute the score and offset wrt the minimum pvalue CORRECTED.
+    compare_motifs(all_columnwise_scores, query_len, target_len, col_offset,
+        reference_matrix, pv_lookup_matrix,
+        opts->internal, opts->min_overlap, opts->complete_scores, 
+        pssm_scale, pssm_offset, &total_configurations,
+        &optimal_offset, &optimal_pvalue, &optimal_overlap);
+
+    if (opts->complete_scores) {
+      motif_pvalue = optimal_pvalue; // UK: this is in fact the best shifted score
+      motif_evalue = 0.0;
+    } else {
+      // Calculates p-values and e-values of unshfited scores.
+      motif_pvalue = EV(optimal_pvalue, (opts->rc ? total_configurations * 2 : total_configurations));
+      // we've already corrected for 2 strands in the p-value so don't correct twice!
+      motif_evalue = motif_pvalue * (opts->rc ? target_count / 2 : target_count);
+    }
+    // Store this match.
+    match_list[j] = new_tomtom_match(target_db, target_motif, original_motif,
+        optimal_offset, optimal_overlap, motif_pvalue, motif_evalue);
+    // update the column offset so we look at the right scores
+    col_offset += get_motif_length(target_motif);
+  }
+  // ********************************************
+  // Post process the matches to calculate the
+  // p-values (in complete scoring mode) and q-values
+  // ********************************************
+  if (opts->complete_scores && target_count > 0) {
+    calc_shifted_scores_pvalues_per_query(opts->rc, query_len, t_mlen, 
+        target_count, reference_matrix, pmf_matrix, pssm_offset, 
+        pssm_scale, match_list);
+  }
+  // Sort the match list
+  qsort(match_list, target_count, sizeof(TOMTOM_MATCH_T*), (void*)tomtom_match_compare);
+  // cleanup
+  free_matrix(reference_matrix);
+  free_matrix(pv_lookup_matrix);
+  free_matrix(pmf_matrix);
+  free_matrix(all_columnwise_scores);
+  return match_list;
+}
+
+/**************************************************************************
+ * A pool of threads that compute queries ahead of the serial output stage.
+ * A query is not started until it is within `window` of the oldest query
+ * not yet consumed, which bounds the match lists held in memory.
+ **************************************************************************/
+typedef struct {
+  QUERY_CTX_T *ctx;
+  pthread_mutex_t mu;
+  pthread_cond_t cv_work, cv_done;
+  int next, consumed, window, nthreads;
+  TOMTOM_MATCH_T ***results;
+  char *done;
+  pthread_t *tids;
+} POOL_T;
+
+static void* pool_worker(void *arg) {
+  POOL_T *p = (POOL_T*)arg;
+  for (;;) {
+    int i;
+    TOMTOM_MATCH_T **r;
+    pthread_mutex_lock(&p->mu);
+    while (p->next < p->ctx->query_count && p->next >= p->consumed + p->window) {
+      pthread_cond_wait(&p->cv_work, &p->mu);
+    }
+    if (p->next >= p->ctx->query_count) {
+      pthread_mutex_unlock(&p->mu);
+      return NULL;
+    }
+    i = p->next++;
+    pthread_mutex_unlock(&p->mu);
+    r = compute_query(p->ctx, i);
+    pthread_mutex_lock(&p->mu);
+    p->results[i] = r;
+    p->done[i] = 1;
+    pthread_cond_broadcast(&p->cv_done);
+    pthread_mutex_unlock(&p->mu);
+  }
+}
+
+/**************************************************************************
+ * Number of threads for the query loop: the environment variable
+ * TOMTOM_THREADS, default 1. Options that make the loop write shared state
+ * (column score file, running time limit) keep it serial.
+ **************************************************************************/
+static int get_thread_count(TOMTOM_T *opts, int query_count) {
+  long n = 1;
+  char *s = getenv("TOMTOM_THREADS"), *end;
+  if (s != NULL && *s != '\0') {
+    n = strtol(s, &end, 10);
+    if (*end != '\0' || n < 1) n = 1;
+  }
+  if (opts->cs_file != NULL || max_time) n = 1;
+  if (n > query_count) n = query_count;
+  if (n > 1024) n = 1024;
+  return (int)n;
+}
+
+static POOL_T* pool_start(QUERY_CTX_T *ctx, int nthreads) {
+  int t;
+  POOL_T *p = mm_malloc(sizeof(POOL_T));
+  p->ctx = ctx;
+  pthread_mutex_init(&p->mu, NULL);
+  pthread_cond_init(&p->cv_work, NULL);
+  pthread_cond_init(&p->cv_done, NULL);
+  p->next = 0; p->consumed = 0; p->window = 4 * nthreads; p->nthreads = 0;
+  p->results = mm_malloc(ctx->query_count * sizeof(TOMTOM_MATCH_T**));
+  p->done = mm_malloc(ctx->query_count);
+  for (t = 0; t < ctx->query_count; t++) { p->results[t] = NULL; p->done[t] = 0; }
+  p->tids = mm_malloc(nthreads * sizeof(pthread_t));
+  for (t = 0; t < nthreads; t++) {
+    if (pthread_create(&p->tids[t], NULL, pool_worker, p) != 0) break;
+    p->nthreads++;
+  }
+  if (p->nthreads == 0) die("Unable to create worker threads.\n");
+  return p;
+}
+
+// Block until query i is computed, then hand over its match list.
+static TOMTOM_MATCH_T** pool_take(POOL_T *p, int i) {
+  TOMTOM_MATCH_T **r;
+  pthread_mutex_lock(&p->mu);
+  while (!p->done[i]) pthread_cond_wait(&p->cv_done, &p->mu);
+  r = p->results[i];
+  p->results[i] = NULL;
+  p->consumed = i + 1;
+  pthread_cond_broadcast(&p->cv_work);
+  pthread_mutex_unlock(&p->mu);
+  return r;
+}
+
+static void pool_finish(POOL_T *p) {
+  int t;
+  for (t = 0; t < p->nthreads; t++) pthread_join(p->tids[t], NULL);
+  free(p->tids); free(p->results); free(p->done);
+  free(p);
+}
+
 int main(int argc, char *argv[]) {
   TOMTOM_T opts;
   ARRAYLST_T *query_dbs, *target_dbs, *query_motifs, *target_motifs;
@@ -2221,20 +2462,23 @@ int main(int argc, char *argv[]) {
   target_count = arraylst_size(target_motifs);
   targets_len = t_mlen->total;
   seen = rbtree_create(compare_tomtom_id, copy_tomtom_id, free, NULL, NULL);
-  match_list = mm_malloc(target_count * sizeof(TOMTOM_MATCH_T*));
   qdb_i = -1; qdb_remain = 0;
   MOTIF_DB_T *query_db;
   query_db = NULL;
+  QUERY_CTX_T qctx;
+  qctx.opts = &opts; qctx.query_motifs = query_motifs;
+  qctx.target_motifs = target_motifs; qctx.target_dbs = target_dbs;
+  qctx.bg = bg; qctx.t_mlen = t_mlen; qctx.query_count = query_count;
+  qctx.target_count = target_count; qctx.targets_len = targets_len;
+  POOL_T *pool = NULL;
+  int nthreads = get_thread_count(&opts, query_count);
+  if (nthreads > 1) pool = pool_start(&qctx, nthreads);
   // ********************************************
   // Loop over queries
   // ********************************************
   for (i = 0; i < query_count; i++, qdb_remain--) {
-    double pssm_offset, pssm_scale;
-    int query_len, target_len, col_offset, tdb_remain, tdb_i;
-    int num_pv_lookup_array, num_array_lookups;
-    MOTIF_T *query_motif, *target_motif, *original_motif;
-    MATRIX_T* all_columnwise_scores, *reference_matrix, *pv_lookup_matrix, *pmf_matrix;
-    // report progress
+    MOTIF_T *query_motif;
+    // report progress (here, not in the workers, so stderr keeps its order)
     DEBUG_FMT(NORMAL_VERBOSE, "Processing query %d out of %d \n", i + 1, query_count);
     // get the query database
     while (qdb_remain <= 0) {
@@ -2243,116 +2487,11 @@ int main(int argc, char *argv[]) {
     }
     // get the query motif
     query_motif = (MOTIF_T*)arraylst_get(i, query_motifs); 
-    query_len = get_motif_length(query_motif);
-
-    // Initialize an array to store the columnwise scores.
-    all_columnwise_scores = allocate_matrix(query_len, targets_len);
-    // ********************************************
-    // Apply the distance function to each target
-    // ********************************************
-    col_offset = 0;
-    for (j = 0; j < target_count; j++) {
-      target_motif = (MOTIF_T*)arraylst_get(j, target_motifs);
-      // Scores of query motif columns (the rows) vs all target columns.
-      // Each row of the frequency array contains the scores of a single query
-      // column vs. all possible target columns.
-      opts.dist_func(query_motif, target_motif, bg, col_offset, &all_columnwise_scores);
-      col_offset += get_motif_length(target_motif);
-    }
-    // If requested, store the columnwise scores in an external file.
-    if (opts.cs_file != NULL) print_columnwise_scores(opts.cs_file, all_columnwise_scores);
-    // UK: shift all column similarity scores
-    if (opts.complete_scores) shift_all_pairwise_scores(all_columnwise_scores,
-        query_len, targets_len, SHIFT_QUANTILE);
-    // scale the columnwise scores
-    scale_score_matrix(all_columnwise_scores, query_len, targets_len, NULL, 1.0,
-        BINS, &pssm_offset, &pssm_scale);
-
-    // ********************************************
-    // Compute the pvalue distributions
-    // ********************************************
-    num_pv_lookup_array = (query_len * (query_len + 1))/2; // w * (w+1) / 2
-    num_array_lookups = (BINS * query_len) + 1;
-    // setup reference matrix
-    reference_matrix = allocate_matrix(query_len, query_len);
-    init_matrix(-1, reference_matrix);
-    // setup pv lookup matrix; Notice that the size of this array is cubic in the query length!
-    pv_lookup_matrix = allocate_matrix(num_pv_lookup_array, num_array_lookups);
-    init_matrix(0, pv_lookup_matrix);
-    // setup pmf matrix; Notice that the size of this array is cubic in the query length!
-    pmf_matrix = opts.complete_scores ? allocate_matrix(num_pv_lookup_array, num_array_lookups) : NULL;   // UK
-    if (pmf_matrix) init_matrix(0, pmf_matrix);
-    // calculate pvalues
-    get_pv_lookup_new(all_columnwise_scores, query_len, targets_len, BINS,
-        reference_matrix, pv_lookup_matrix, pmf_matrix);
-
-    // ********************************************
-    // Extract the scaled scores for each target
-    // and compute the optimal offset for the
-    // best p-value
-    // ********************************************
-    tdb_i = -1; tdb_remain = 0; col_offset = 0;
-    MOTIF_DB_T *target_db;
-    target_db = NULL;
-    for (j = 0; j < target_count; ++j, --tdb_remain) {
-      int optimal_offset, optimal_overlap, total_configurations;
-      double optimal_pvalue, motif_pvalue, motif_evalue;
-      // get the target database
-      while (tdb_remain <= 0) {
-        target_db = arraylst_get(++tdb_i, target_dbs);
-        tdb_remain = target_db->list_entries;
-      }
-      // get the target motif
-      target_motif = (MOTIF_T *) arraylst_get(j, target_motifs);
-      // if we check reverse complements then get the normal motif
-      if (!opts.rc || j % 2 == 0) {
-        original_motif = target_motif;
-      } else {
-        original_motif = (MOTIF_T*)arraylst_get(j-1, target_motifs);
-      }
-      // get the target len
-      target_len = get_motif_length(target_motif);
-
-      // Compute the score and offset wrt the minimum pvalue CORRECTED.
-      compare_motifs(all_columnwise_scores, query_len, target_len, col_offset,
-          reference_matrix, pv_lookup_matrix,
-          opts.internal, opts.min_overlap, opts.complete_scores, 
-          pssm_scale, pssm_offset, &total_configurations,
-          &optimal_offset, &optimal_pvalue, &optimal_overlap);
-
-      if (opts.complete_scores) {
-        motif_pvalue = optimal_pvalue; // UK: this is in fact the best shifted score
-        motif_evalue = 0.0;
-      } else {
-        // Calculates p-values and e-values of unshfited scores.
-        motif_pvalue = EV(optimal_pvalue, (opts.rc ? total_configurations * 2 : total_configurations));
-        // we've already corrected for 2 strands in the p-value so don't correct twice!
-        motif_evalue = motif_pvalue * (opts.rc ? target_count / 2 : target_count);
-      }
-      // Store this match.
-      match_list[j] = new_tomtom_match(target_db, target_motif, original_motif,
-          optimal_offset, optimal_overlap, motif_pvalue, motif_evalue);
-      // update the column offset so we look at the right scores
-      col_offset += get_motif_length(target_motif);
-    }
-    // ********************************************
-    // Post process the matches to calculate the
-    // p-values (in complete scoring mode) and q-values
-    // ********************************************
-    if (opts.complete_scores && target_count > 0) {
-      calc_shifted_scores_pvalues_per_query(opts.rc, query_len, t_mlen, 
-          target_count, reference_matrix, pmf_matrix, pssm_offset, 
-          pssm_scale, match_list);
-    }
-    // Sort the match list
-    qsort(match_list, target_count, sizeof(TOMTOM_MATCH_T*), (void*)tomtom_match_compare);
-    // Compute q-values.
+    // the matches of this query, computed here or by the worker threads
+    match_list = pool ? pool_take(pool, i) : compute_query(&qctx, i);
+    // Compute q-values (serial and in query order: they draw from one
+    // random number stream).
     convert_tomtom_p_to_q(target_count, match_list);
-    // cleanup
-    free_matrix(reference_matrix);
-    free_matrix(pv_lookup_matrix);
-    free_matrix(pmf_matrix);
-    free_matrix(all_columnwise_scores);
     // ********************************************
     // Write out the results for a query motif
     // ********************************************
@@ -2419,15 +2558,13 @@ int main(int argc, char *argv[]) {
     free(query_consensus);
     // record that the query motif was used
     rbtree_put(query_db->matched_motifs, get_motif_id(query_motif), query_motif);
-    // clean up match list items but keep the list for reuse
-    for (j = 0; j < target_count; j++) {
-      free(match_list[j]);
-      match_list[j] = NULL;
-    }
+    // clean up match list items
+    for (j = 0; j < target_count; j++) free(match_list[j]);
+    free(match_list);
   }
   // clean up
+  if (pool) pool_finish(pool);
   rbtree_destroy(seen);
-  free(match_list);
 
   // ********************************************
   // Finish the TSV results
