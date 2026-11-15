@@ -17,8 +17,27 @@ my $trim_re = qr/^\s*(.*?)\s*$/;
 my $text_re = qr/^(.*\S.*)$/;
 my $nospace_re = qr/^(\S+)$/;
 
+# Check the common form of a target's attributes in one pass: the same values
+# the full checks accept and return, otherwise undef (full checks then run).
+my $fast_yn = {y => 1, n => 0};
+sub _fast_target {
+  my ($attrs) = @_;
+  my ($idx, $rc, $off, $pv, $ev, $qv) = @{$attrs}{qw(idx rc off pv ev qv)};
+  return undef unless (defined($idx) && defined($off) && defined($pv) && defined($ev) && defined($qv));
+  return undef unless ($idx =~ /^[0-9]+\z/ && $off =~ /^-?[0-9]+\z/);
+  my $rcv;
+  if (defined($rc)) {
+    $rcv = $fast_yn->{$rc};
+    return undef unless (defined($rcv));
+  }
+  my $sci = qr/[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?\z/;
+  return undef unless ($pv =~ /^$sci/ && $ev =~ /^$sci/ && $qv =~ /^$sci/);
+  return undef if ($pv + 0 > 1 || $qv + 0 > 1);
+  return [$idx, $rcv, $off, $pv, $ev, $qv];
+}
+
 my $ST_IN_QUERY = [
-  {ELE => 'target', RPT => $RPT_ANY, ATRS => [
+  {ELE => 'target', RPT => $RPT_ANY, FAST => \&_fast_target, ATRS => [
       {ATR => 'idx', VAL => $int_re},
       {ATR => 'rc', OPT => \&_value_yn},
       {ATR => 'off', VAL => qr/^(-?\d+)$/},
