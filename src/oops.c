@@ -201,6 +201,8 @@ void m_step(
         See notes 9/13/94
 */
 /**********************************************************************/
+#define E_GROUP 4
+
 double e_step(
   MODEL *model, // the model 
   DATASET *dataset // the dataset 
@@ -251,6 +253,73 @@ double e_step(
 
     if (lseq < w) continue; // skip sequence; too short 
     skip_group_if_required(dataset, s, i);
+
+    // Four consecutive sequences of equal length are processed together:
+    // each keeps its own serial log_pXiphi chain, in the original operation order.
+    if (!regions_are_skipped(dataset) && dataset->include_region[0] &&
+        dataset->include_region[1] && dataset->include_region[2] && i+E_GROUP <= n_samples) {
+      bool grouped = true;
+      int g;
+      for (g=1; g<E_GROUP; g++) {
+        SAMPLE *sg = dataset->samples[i+g];
+        if (sg->length != lseq || !dataset->include_group[sg->group]) {grouped = false; break;}
+      }
+      if (grouped) {
+        double lpx[E_GROUP];
+        double *nop[E_GROUP], *lpij[E_GROUP];
+        LCB_T *lcbg[E_GROUP];
+        Z_T *zg[E_GROUP];
+        uint8_t *rg[E_GROUP];
+        for (g=0; g<E_GROUP; g++) {
+          SAMPLE *sg = dataset->samples[i+g];
+          zg[g] = sg->z; nop[g] = sg->not_o; lcbg[g] = sg->logcumback;
+          lpij[g] = sg->log_psp; rg[g] = sg->res;
+          lpx[g] = (mtype==Oops) ? LITTLE : lcbg[g][lseq] +
+            MEME_LOG_SUM(log_1mgamma, log_gamma+(lpij[g] ? lpij[g][0] : LOG(0)));
+        }
+        const double log_one_g = LOG(1.0);
+        for (k=0; k<m; k++) {
+          j = k+1;
+          double a[E_GROUP], b[E_GROUP];
+          for (g=0; g<E_GROUP; g++) {
+            double *no = nop[g];
+            double init = lcbg[g][lseq] - Log_back(lcbg[g], k, w) + (no[k] == 1.0 ? log_one_g : LOG(no[k])) + log_gamma;
+            a[g] = init + (lpij[g] ? lpij[g][j] : log_uniform);
+            if (invcomp) b[g] = init + (lpij[g] ? lpij[g][-j] : log_uniform);
+          }
+          for (g=0; g<E_GROUP; g++) {
+            uint8_t *rs = rg[g]+k;
+            for (ii=0; ii<w; ii++) a[g] += logtheta1(ii, rs[ii]);
+            zg[g][j] = a[g];
+          }
+          for (g=0; g<E_GROUP; g++) lpx[g] = MEME_LOG_SUM(lpx[g], a[g]);
+          if (invcomp) {
+            for (g=0; g<E_GROUP; g++) {
+              uint8_t *rs = rg[g]+k;
+              for (ii=0; ii<w; ii++) b[g] += logtheta1_rc(ii, rs[ii]);
+              zg[g][-j] = b[g];
+            }
+            for (g=0; g<E_GROUP; g++) lpx[g] = MEME_LOG_SUM(lpx[g], b[g]);
+          }
+        }
+        for (g=0; g<E_GROUP; g++) {
+          Z_T *zz = zg[g];
+          double *no = nop[g];
+          logpX += lpx[g];
+          for (k=0; k<m; k++) {
+            j = k+1;
+            zz[j] = exp(zz[j] - lpx[g]) * no[k];
+            if (invcomp) zz[-j] = exp(zz[-j] - lpx[g]) * no[k];
+          }
+          for (j=m+1; j<=lseq; j++) {
+            zz[j] = 0;
+            if (invcomp) zz[-j] = 0;
+          }
+        }
+        i += E_GROUP-1;
+        continue;
+      }
+    }
 
     // Initialize z_ij to 0 if regions may be skipped.
     if (regions_are_skipped(dataset)) {
