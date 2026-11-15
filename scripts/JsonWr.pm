@@ -185,6 +185,36 @@ sub target_value {
   $self->end_object_value();
 }
 
+# target_value for a run of targets: $values holds idx, rc, off, pv, ev, qv for
+# each. After the first, each object is written in the array's multi-line state
+# with the same bytes and the same final state as the individual calls, in one
+# print.
+sub target_run {
+  my $self = shift;
+  my ($values) = @_;
+  my $n = scalar(@{$values}) / 6;
+  $self->target_value(@{$values}[0 .. 5]);
+  return if ($n == 1);
+  if ($self->{logger} || $self->{state} != $STATE_ML_ARRAY ||
+      $self->{indent} + 4 >= $self->{line_cols}) {
+    $self->target_value(@{$values}[6 * $_ .. 6 * $_ + 5]) for (1 .. $n - 1);
+    return;
+  }
+  my $indent = $self->{indent};
+  my $nl = "\n" . (' ' x ($indent + $self->{tab_cols}));
+  my $close = "\n" . (' ' x $indent) . '}';
+  my $out = '';
+  for (my $i = 1; $i < $n; $i++) {
+    my ($idx, $rc, $off, $pv, $ev, $qv) = @{$values}[6 * $i .. 6 * $i + 5];
+    $out .= ', {' . $nl . '"idx": ' . $idx;
+    $out .= ',' . $nl . '"rc": ' . ($rc ? 'true' : 'false') if (defined($rc));
+    $out .= ',' . $nl . '"off": ' . $off . ',' . $nl . '"pv": "' . $pv .
+      '",' . $nl . '"ev": "' . $ev . '",' . $nl . '"qv": "' . $qv . '"' . $close;
+  }
+  print {$self->{dest}} $out;
+  $self->{column} = $indent + 1;
+}
+
 sub bool_value {
   my $self = shift;
   $self->{logger}->trace("call JsonWr::bool_value( ". Dumper(@_).' )') if $self->{logger};

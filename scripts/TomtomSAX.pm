@@ -105,6 +105,88 @@ my $ST_START = [
       {ATR => 'release', VAL => $text_re}
     ]}];
 
+# Runs of target lines in tomtom's own exact layout bypass expat. Each line is
+# checked as _fast_target checks it and reaches the handler as the SAX would
+# deliver it; anything else, and any run outside a query's target list, goes to
+# expat as before. Chunks are cut at line ends and the tail is carried over.
+my $sci_pat = '[0-9]*\.?[0-9]+(?:[eE][-+]?[0-9]+)?';
+my $target_line_re = qr/^ {6}<target idx="([0-9]+)"(?: rc="([yn])")? off="(-?[0-9]+)" pv="($sci_pat)" ev="($sci_pat)" qv="($sci_pat)"\/>\n/m;
+my $target_run_re = qr/(?:$target_line_re)+/m;
+my $SAX_DEBUG_ON = !!($ENV{'SAX_DEBUG'});
+
+sub parse_fast {
+  my $self = shift;
+  my ($buffer) = @_;
+  # dies, as parse_more does, when an earlier chunk left errors
+  $self->parse_more('') if (@{$self->{errors}});
+  $buffer = $self->{carry} . $buffer if (length($self->{carry}));
+  my $end = rindex($buffer, "\n");
+  if ($end < 0) {
+    $self->{carry} = $buffer;
+    return;
+  }
+  $self->{carry} = substr($buffer, $end + 1);
+  substr($buffer, $end + 1) = '' ;
+  my $parser = $self->{parser};
+  if ($SAX_DEBUG_ON) {
+    $parser->parse_more($buffer);
+    return;
+  }
+  my $from = 0;
+  while ($buffer =~ /$target_run_re/g) {
+    my ($rs, $re) = ($-[0], $+[0]);
+    $parser->parse_more(substr($buffer, $from, $rs - $from)) if ($rs > $from);
+    $from = $rs;
+    my $top = $self->{expected}->[-1];
+    if (!@{$self->{errors}} && !$self->{quiet} && defined($top) && $top->{ELE} eq 'target' &&
+        !defined($top->{START}) && !defined($top->{WATCH}) && !$top->{HANDLE}) {
+      my $handler = $self->{handlers}->{handle_target};
+      my $run_handler = $self->{handlers}->{handle_target_run};
+      my @v = (substr($buffer, $rs, $re - $rs) =~ /$target_line_re/g);
+      my $n = scalar(@v) / 6;
+      my $ok = 0;
+      # a value the full checks reject: that line and the rest go to expat
+      while ($ok < $n && !($v[6 * $ok + 3] + 0 > 1 || $v[6 * $ok + 5] + 0 > 1)) {
+        $ok += 1;
+      }
+      for (my $i = 0; $i < $ok; $i++) {
+        my $rc = $v[6 * $i + 1];
+        $v[6 * $i + 1] = (defined($rc) ? ($rc eq 'y' ? 1 : 0) : undef);
+      }
+      if ($ok) {
+        splice(@v, 6 * $ok) if ($ok < $n);
+        if (defined($run_handler)) {
+          $run_handler->($self->{userdata}, \@v);
+        } elsif (defined($handler)) {
+          $handler->($self->{userdata}, @v[6 * $_ .. 6 * $_ + 5]) for (0 .. $ok - 1);
+        }
+        $top->{SEEN} += $ok;
+        $top->{PARAMS} = [@v[6 * ($ok - 1) .. 6 * $ok - 1]];
+        # the lines taken are the first $ok of the run
+        my $pos = $rs;
+        for (1 .. $ok) { $pos = index($buffer, "\n", $pos) + 1; }
+        $from = $pos;
+      }
+    }
+    if ($from < $re) {
+      $parser->parse_more(substr($buffer, $from, $re - $from));
+      $from = $re;
+    }
+    pos($buffer) = $re;
+  }
+  $parser->parse_more(substr($buffer, $from)) if ($from < length($buffer));
+}
+
+sub parse_done {
+  my $self = shift;
+  if (length($self->{carry})) {
+    my $rest = $self->{carry};
+    $self->{carry} = '';
+    $self->parse_more($rest);
+  }
+  $self->SUPER::parse_done(@_);
+}
+
 sub _xml_def {
   return $ST_START;
 }
@@ -112,6 +194,7 @@ sub _xml_def {
 sub _init {
   my $self = shift;
   $self->{alphabet} = [];
+  $self->{carry} = '';
   $self->SUPER::_init(@_);
 }
 
@@ -125,3 +208,5 @@ sub _watch_ele_background {
     $self->_error('background/@file missing') unless defined $file;
   }
 }
+
+1;
