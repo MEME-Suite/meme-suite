@@ -257,9 +257,13 @@ static void create_logo(MOTIF_DB_T *target_db, MOTIF_T *target,
  * TODO: document what this really does!
  *
  **************************************************************************/
+#define PV_BLOCK 256
+
 void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int range,
     MATRIX_T* reference_matrix, MATRIX_T* pv_lookup_matrix, MATRIX_T* pmf_matrix) {
-  int i, j, k, s, ii, size, start, address_index, max;
+  int i, j, k, s, ii, size, start, address_index, max, mb, in_range;
+  int *svec;
+  double *pad;
   double uniform_bg, old, new, p;
   ARRAY_T *pdf_old, *pdf_new, *pv;
 
@@ -267,6 +271,9 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
   size = (query_len * range) + 1;
   pdf_old = allocate_array(size);
   pdf_new = allocate_array(size);
+  svec = (int*) mm_malloc(sizeof(int) * (targets_len > 0 ? targets_len : 1));
+  pad = (double*) mm_malloc(sizeof(double) * (size + 2 * range));
+  for (k = 0; k < size + 2 * range; k++) pad[k] = 0.0;
   // Uniform background for the infinite alphabet
   uniform_bg = 1.0 / targets_len;
 
@@ -284,6 +291,34 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
       SWAP(ARRAY_T*, pdf_new, pdf_old);
       init_array(0, pdf_new); // UK: this should be safer
       // UK: "j" runs over the target column indices
+      // Gather form: every output cell m is the sum, in j order, of
+      // old[m-s_j]*bg, accumulated in a small block that stays in cache
+      // and stored once. Zero entries add exactly 0.0, so the sums match
+      // the scatter form bit for bit.
+      in_range = (i > 0);
+      for (j = 0; j < targets_len; j++) {
+        s = (int) get_matrix_cell(start + i, j, scores);
+        svec[j] = s;
+        if (s < 0 || s > range) in_range = 0;
+      }
+      if (in_range) {
+        int mtop = max + range;
+        double *po = pad + range;
+        double *pn = pdf_new->items;
+        memcpy(po, pdf_old->items, (max + 1) * sizeof(double));
+        for (k = max + 1; k <= mtop; k++) po[k] = 0.0;
+        for (mb = 0; mb <= mtop; mb += PV_BLOCK) {
+          double acc[PV_BLOCK];
+          int len = MIN(PV_BLOCK, mtop + 1 - mb);
+          for (k = 0; k < len; k++) acc[k] = 0.0;
+          for (j = 0; j < targets_len; j++) {
+            const double *src = po + (mb - svec[j]);
+            if (mb == 0) check_running_time_limit();
+            for (k = 0; k < len; k++) acc[k] += src[k] * uniform_bg;
+          }
+          for (k = 0; k < len; k++) pn[mb + k] = acc[k];
+        }
+      } else
       for (j = 0; j < targets_len; j++) { 
         check_running_time_limit();
         s = (int) get_matrix_cell(start + i, j, scores);
@@ -320,6 +355,8 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
   // Free space.
   free_array(pdf_new);
   free_array(pdf_old);
+  myfree(svec);
+  myfree(pad);
 }
 
 /**************************************************************************
