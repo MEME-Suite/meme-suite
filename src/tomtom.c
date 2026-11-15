@@ -1730,6 +1730,56 @@ void pmf_to_pv (ARRAY_T* pmf, ARRAY_T* pv) {
 }
 
 /*****************************************************************************
+ * One orientation step of the maximal-alignment-score pmf:
+ *   dst[k] = pc[k]*cdf(src)[k-1] + src[k]*cdf(pc)[k-1] + pc[k]*src[k]
+ * Each array is zero outside its span [lo, hi] (lo > hi means all zero), so
+ * dst is zero outside [max(clo,slo), max(chi,shi)]; the running sums add the
+ * same values in the same order as a cumulative sum over the whole array.
+ * dst enters with its previous nonzero span [*dlo, *dhi] and leaves with the
+ * new one.
+ *****************************************************************************/
+static void row_span(ARRAY_T *row, int n, int *lo, int *hi) {
+  int k;
+  *lo = 0; *hi = -1;
+  for (k = 0; k < n; k++) {
+    if (row->items[k] != 0.0) { *lo = k; break; }
+  }
+  if (*lo == 0 && n > 0 && row->items[0] == 0.0) return; // all zero
+  for (k = n - 1; k >= *lo; k--) {
+    if (row->items[k] != 0.0) { *hi = k; break; }
+  }
+}
+
+static void apply_alignment(ATYPE *src, int slo, int shi, ATYPE *pc, int clo,
+    int chi, ATYPE *dst, int *dlo, int *dhi) {
+  int k, lo, hi;
+  ATYPE co, cc;
+  if (slo > shi || clo > chi) {
+    lo = 0; hi = -1;
+  } else {
+    lo = MAX(clo, slo);
+    hi = MAX(chi, shi);
+  }
+  // clear what the previous contents of dst left outside the new span
+  for (k = *dlo; k <= *dhi && k < lo; k++) dst[k] = 0.0;
+  for (k = MAX(*dlo, hi + 1); k <= *dhi; k++) dst[k] = 0.0;
+  if (lo <= hi) {
+    co = 0; cc = 0;
+    for (k = slo; k < lo; k++) co += src[k];
+    for (k = clo; k < lo; k++) cc += pc[k];
+    for (k = lo; k <= hi; k++) {
+      ATYPE new;
+      new = pc[k] * co + src[k] * cc + pc[k] * src[k];
+      dst[k] = new;
+      co += src[k];
+      cc += pc[k];
+    }
+  }
+  *dlo = lo;
+  *dhi = hi;
+}
+
+/*****************************************************************************
  * Calculates the p-values of the shifted scores by finding the distribution of
  * the maximal shifted alignments score for each possible target motif length UK
  *****************************************************************************/
@@ -1740,7 +1790,7 @@ void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
   int len, start_col, end_col, j, i, k, pmf_index, offset_correction, iorient, norient;
   int pmf_len, ext_pmf_len, num_pv_lookup_array;
   MATRIX_T *pv_of_max_algn_matrix, *extended_pmf_matrix;
-  ARRAY_T *pmf_new, *pmf_old, *pmf_current, *cdf_old, *cdf_current;
+  ARRAY_T *pmf_new, *pmf_old, *pmf_current;
 
   norient = (rc ? 2 : 1);
 
@@ -1777,16 +1827,20 @@ void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
 
   pmf_new = allocate_array(ext_pmf_len);
   pmf_old = allocate_array(ext_pmf_len);
-  cdf_old = allocate_array(ext_pmf_len);
-  cdf_current = allocate_array(ext_pmf_len);
   // running state after the first n_prefix alignments (alignments 0..len-1
   // do not depend on the target length), as a pair of buffers
   ARRAY_T *pre_a = allocate_array(ext_pmf_len);
   ARRAY_T *pre_b = allocate_array(ext_pmf_len);
   int n_prefix = 0;
-  init_array(0, pre_a);
   set_array_item(0, 1.0, pre_a);
-  // pre_a holds the state; apply_alignment swaps the pair in place
+  // nonzero spans [lo, hi] of the buffers (calloc zeroed; lo > hi is empty)
+  int pa_lo = 0, pa_hi = 0, pb_lo = 0, pb_hi = -1;
+  int new_lo = 0, new_hi = -1, old_lo = 0, old_hi = -1;
+  // nonzero span of each embedded row, computed on first use
+  int num_rows = num_pv_lookup_array;
+  int *row_lo = mm_malloc(num_rows * sizeof(int));
+  int *row_hi = mm_malloc(num_rows * sizeof(int));
+  for (i = 0; i < num_rows; i++) row_lo[i] = -2;
 
   for (j = 0; j < tlen->unique; j++) {
     int nalgns;
@@ -1800,25 +1854,20 @@ void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
       end_col = query_len - 1;
       pmf_index = get_matrix_cell(start_col, end_col, reference_matrix);
       pmf_current = get_matrix_row(pmf_index, extended_pmf_matrix);
-      pmf_to_cdf(pmf_current, cdf_current);
+      if (row_lo[pmf_index] == -2) row_span(pmf_current, ext_pmf_len, &row_lo[pmf_index], &row_hi[pmf_index]);
       for (iorient = 0; iorient < norient; iorient++) {
         SWAP(ARRAY_T*, pre_a, pre_b)
-        pmf_to_cdf(pre_b, cdf_old);
-        set_array_item(0, get_array_item(0, pmf_current) * get_array_item(0, pre_b), pre_a);
-        for (k = 1; k < ext_pmf_len; k++) {
-          ATYPE new;
-          new = get_array_item(k, pmf_current) * get_array_item(k-1, cdf_old) 
-            + get_array_item(k, pre_b) * get_array_item(k-1, cdf_current)
-            + get_array_item(k, pmf_current) * get_array_item(k, pre_b);
-          set_array_item(k, new, pre_a);
-        }
+        SWAP(int, pa_lo, pb_lo)
+        SWAP(int, pa_hi, pb_hi)
+        apply_alignment(pre_b->items, pb_lo, pb_hi, pmf_current->items,
+            row_lo[pmf_index], row_hi[pmf_index], pre_a->items, &pa_lo, &pa_hi);
       }
     }
 
     // pmf_new starts as a copy of the prefix state
-    for (k = 0; k < ext_pmf_len; k++) {
-      set_array_item(k, get_array_item(k, pre_a), pmf_new);
-    }
+    for (k = new_lo; k <= new_hi; k++) pmf_new->items[k] = 0.0;
+    for (k = pa_lo; k <= pa_hi; k++) pmf_new->items[k] = pre_a->items[k];
+    new_lo = pa_lo; new_hi = pa_hi;
 
     for (i = len; i < nalgns; i++) {
       if (i < query_len) {
@@ -1831,23 +1880,19 @@ void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
 
       pmf_index = get_matrix_cell(start_col, end_col, reference_matrix);
       pmf_current = get_matrix_row(pmf_index, extended_pmf_matrix);
-      pmf_to_cdf(pmf_current, cdf_current);
+      if (row_lo[pmf_index] == -2) row_span(pmf_current, ext_pmf_len, &row_lo[pmf_index], &row_hi[pmf_index]);
 
       for (iorient = 0; iorient < norient; iorient++) {
         SWAP(ARRAY_T*, pmf_new, pmf_old)
-          pmf_to_cdf(pmf_old, cdf_old);
-        set_array_item(0, get_array_item(0, pmf_current) * get_array_item(0, pmf_old), pmf_new);
-        for (k = 1; k < ext_pmf_len; k++) {
-          ATYPE new;
-          new = get_array_item(k, pmf_current) * get_array_item(k-1, cdf_old) 
-            + get_array_item(k, pmf_old) * get_array_item(k-1, cdf_current)
-            + get_array_item(k, pmf_current) * get_array_item(k, pmf_old);
-          set_array_item(k, new, pmf_new);
-        }
+        SWAP(int, new_lo, old_lo)
+        SWAP(int, new_hi, old_hi)
+        apply_alignment(pmf_old->items, old_lo, old_hi, pmf_current->items,
+            row_lo[pmf_index], row_hi[pmf_index], pmf_new->items, &new_lo, &new_hi);
       }
     }
 
     pmf_to_pv(pmf_new, pmf_old);  // pmf_old is just for storage, it's really pv
+    old_lo = 0; old_hi = ext_pmf_len - 1;  // pv fills the whole array
 
     set_matrix_row(j, pmf_old, pv_of_max_algn_matrix);
 
@@ -1871,8 +1916,8 @@ void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
   free_matrix(extended_pmf_matrix);
   free_array(pmf_new);
   free_array(pmf_old);
-  free_array(cdf_old);
-  free_array(cdf_current);
+  free(row_lo);
+  free(row_hi);
   free_array(pre_a);
   free_array(pre_b);
 
