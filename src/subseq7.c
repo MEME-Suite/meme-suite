@@ -54,6 +54,17 @@ static void init_theta_1(
 static bool count_mode_ok(MOTYPE mtype, DATASET *primary, DATASET *control, bool ic, int w,
   int lmap[MAXALPH][MAXALPH], int *lm_m, int *lm_n);
 static void count_get(DATASET *dataset, uint8_t **cnt, uint8_t *seed, int w);
+
+/* Column memo for align_top_subsequences in count mode: valid for one call of
+   subseq7 (one esw, one background). */
+#define COLMEMO_BITS 14
+#define COLMEMO_EMPTY (~(uint64_t) 0)
+static bool colmemo_on = false;
+static double colmemo_esw;
+static double *colmemo_S = NULL;
+static int colmemo_S_n = 0;
+static uint64_t colmemo_key[1 << COLMEMO_BITS];
+static double colmemo_val[1 << COLMEMO_BITS];
 static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w,
   const uint8_t *seed, uint8_t prev_first, uint8_t *mxs);
 static void sort_count_maxima(P_PROB maxima, int n, int w, int lm_m, int lm_n);
@@ -167,6 +178,21 @@ void subseq7(
   bool cnt_max_valid = false;
   uint8_t *cnt_block = NULL;
   int *cnt_positions = NULL;
+  if (count_mode && primary->objfun == Classic && !primary->use_llr && !primary->pal
+      && alph_size_core(primary->alph) == 4 && n_samples <= 65535) {
+    /* equal sequence weights make esw the same for every site */
+    int ci; bool eq = true;
+    double sw0 = samples[0]->sw;
+    for (ci = 1; ci < n_samples; ci++) if (samples[ci]->sw != sw0) { eq = false; break; }
+    if (eq) {
+      colmemo_esw = sw0 * INT_DELOG(0);
+      colmemo_S_n = 1;
+      Resize(colmemo_S, 1, double);
+      colmemo_S[0] = 0;
+      memset(colmemo_key, 0xFF, sizeof(colmemo_key));
+      colmemo_on = true;
+    }
+  }
   if (count_mode) {
     long total = 0;
     int ci;
@@ -370,6 +396,7 @@ void subseq7(
     } /* subsequence */
   } /* sequence */
 
+  colmemo_on = false;
   if (count_mode) {
     myfree(cnt_block); myfree(cnt); myfree(cnt_new); myfree(cnt_max); myfree(cnt_positions);
   }
@@ -980,6 +1007,71 @@ int align_top_subsequences(
   // Calculate the objective function for the top nsite0 probability positions.
 
   double loglike0 = 0;			// probability of sites given (higher-order) background model
+
+  if (colmemo_on && !TRACE) {
+    /* Count mode: integer counts, per-column results memoized by the counts. */
+    int icnt[MAXSITE][4];
+    const double esw = colmemo_esw;
+    for (i=0; i<w; i++) icnt[i][0] = icnt[i][1] = icnt[i][2] = icnt[i][3] = 0;
+    for (i_nsites0=0, next_site=0; i_nsites0 < n_nsites0; i_nsites0++) {
+      int nsites0 = (int) s_points[i_nsites0].nsites0;
+      if (n_pos_maxima < nsites0) { continue; }
+      n_starts++;
+      for (k=next_site; k<nsites0; k++) {
+        int y = maxima[k].y;
+        SAMPLE *s = samples[maxima[k].x];
+        uint8_t *res = s->res+y;
+        wN += esw;
+        for (j=0; j<w; j++) icnt[j][res[j]]++;
+        loglike0 += esw * Log_back(s->logcumback, y, w);
+      }
+      next_site = k;
+      if (s_points[i_nsites0].evaluate) {
+        if (colmemo_S_n <= next_site) {
+          Resize(colmemo_S, next_site+1, double);
+          for (j=colmemo_S_n; j<=next_site; j++) colmemo_S[j] = colmemo_S[j-1] + esw;
+          colmemo_S_n = next_site+1;
+        }
+        score = 0;
+        for (i=0; i<w; i++) {
+          const int *ic4 = icnt[i];
+          uint64_t key = (uint64_t) ic4[0] | ((uint64_t) ic4[1] << 16) | ((uint64_t) ic4[2] << 32) | ((uint64_t) ic4[3] << 48);
+          unsigned h = (unsigned) ((key * 0x9E3779B97F4A7C15ULL) >> (64 - COLMEMO_BITS));
+          double log_pv;
+          if (colmemo_key[h] == key) {
+            log_pv = colmemo_val[h];
+          } else {
+            double llr = 0;
+            for (j=0; j < alength; j++) {
+              double f = wN ? colmemo_S[ic4[j]] / wN : 1;
+              double p = get_array_item(j, back);
+              double log_f = LOGL(f);
+              double log_p = LOGL(p);
+              double llr_ij = (f&&p) ? f*(log_f - log_p) : 0;
+              llr += llr_ij;
+            }
+            llr *= wN;
+            RND(llr, RNDDIG, llr);
+            log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back);
+            colmemo_key[h] = key;
+            colmemo_val[h] = log_pv;
+          }
+          score += col_scores[i] = log_pv;
+        }
+        RND(score, RNDDIG, score);
+        if (-score > s_points[i_nsites0].score) {
+          s_points[i_nsites0].iseq = iseq;
+          s_points[i_nsites0].ioff = ioff;
+          s_points[i_nsites0].e_cons0 = eseq;
+          s_points[i_nsites0].wgt_nsites = wN;
+          s_points[i_nsites0].score = -score;
+          s_points[i_nsites0].nsites0 = nsites0;
+        }
+      }
+    }
+    return n_starts;
+  }
+
   for (i_nsites0=0, next_site=0; i_nsites0 < n_nsites0; i_nsites0++) {
 
     // Get the value of nsites0.
