@@ -307,14 +307,29 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
         double *pn = pdf_new->items;
         memcpy(po, pdf_old->items, (max + 1) * sizeof(double));
         for (k = max + 1; k <= mtop; k++) po[k] = 0.0;
-        for (mb = 0; mb <= mtop; mb += PV_BLOCK) {
+        // Only the span of nonzero entries of pdf_old contributes; every
+        // skipped term adds exactly 0.0.
+        int lo = 0, hi = max, smin = svec[0], smax = svec[0], mlo, mhi;
+        while (lo < hi && po[lo] == 0.0) lo++;
+        while (hi > lo && po[hi] == 0.0) hi--;
+        for (j = 1; j < targets_len; j++) {
+          if (svec[j] < smin) smin = svec[j];
+          if (svec[j] > smax) smax = svec[j];
+        }
+        mlo = lo + smin;
+        mhi = hi + smax;
+        for (mb = mlo; mb <= mhi; mb += PV_BLOCK) {
           double acc[PV_BLOCK];
-          int len = MIN(PV_BLOCK, mtop + 1 - mb);
+          int len = MIN(PV_BLOCK, mhi + 1 - mb);
           for (k = 0; k < len; k++) acc[k] = 0.0;
           for (j = 0; j < targets_len; j++) {
             const double *src = po + (mb - svec[j]);
-            if (mb == 0) check_running_time_limit();
-            for (k = 0; k < len; k++) acc[k] += src[k] * uniform_bg;
+            int klo = lo + svec[j] - mb;
+            int khi = hi + svec[j] - mb + 1;
+            if (mb == mlo) check_running_time_limit();
+            if (klo < 0) klo = 0;
+            if (khi > len) khi = len;
+            for (k = klo; k < khi; k++) acc[k] += src[k] * uniform_bg;
           }
           for (k = 0; k < len; k++) pn[mb + k] = acc[k];
         }
