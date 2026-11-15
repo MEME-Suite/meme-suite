@@ -433,14 +433,13 @@ bool fimo_record_score(
 }
 
 /*************************************************************************
- * Count one scored site and sample its p-value; build and store a matched
- * element only for a site that can be kept (p-value <= output threshold).
+ * Build and store the matched element of a site with p-value <= output
+ * threshold.
  *************************************************************************/
-static void fimo_record_site(
+static void fimo_record_hit(
   const FIMO_OPTIONS_T options,
   PATTERN_T *pattern,
   SCANNED_SEQUENCE_T *scanned_seq,
-  RESERVOIR_SAMPLER_T *reservoir,
   int start,
   int stop,
   char strand,
@@ -449,11 +448,6 @@ static void fimo_record_site(
   double score,
   double pvalue
 ) {
-  add_scanned_sequence_scanned_position(scanned_seq);
-  reservoir_sample(reservoir, pvalue);
-  if (!(pvalue <= options.output_threshold)) {
-    return;
-  }
   MATCHED_ELEMENT_T *match = allocate_matched_element(start, stop, scanned_seq);
   if (!options.skip_matched_sequence) {
     if (strand == '+') {
@@ -475,6 +469,32 @@ static void fimo_record_site(
   if (!add_pattern_matched_element(pattern, match)) {
     free_matched_element(match);
   }
+}
+
+/*************************************************************************
+ * Count one scored site and sample its p-value; build and store a matched
+ * element only for a site that can be kept (p-value <= output threshold).
+ *************************************************************************/
+static void fimo_record_site(
+  const FIMO_OPTIONS_T options,
+  PATTERN_T *pattern,
+  SCANNED_SEQUENCE_T *scanned_seq,
+  RESERVOIR_SAMPLER_T *reservoir,
+  int start,
+  int stop,
+  char strand,
+  char *raw_seq,
+  int width,
+  double score,
+  double pvalue
+) {
+  add_scanned_sequence_scanned_position(scanned_seq);
+  reservoir_sample(reservoir, pvalue);
+  if (!(pvalue <= options.output_threshold)) {
+    return;
+  }
+  fimo_record_hit(options, pattern, scanned_seq, start, stop, strand,
+    raw_seq, width, score, pvalue);
 }
 
 /*************************************************************************
@@ -772,6 +792,10 @@ static long fimo_score_sequence(
     int *bad = (int *) mm_malloc((FIMO_CHUNK_POSITIONS + w + 1) * sizeof(int));
     int *fwd_sums = (int *) mm_malloc(FIMO_CHUNK_POSITIONS * sizeof(int));
     int *rev_sums = (rev_pssm != NULL) ? (int *) mm_malloc(FIMO_CHUNK_POSITIONS * sizeof(int)) : NULL;
+    double *pvs = (double *) mm_malloc(2 * FIMO_CHUNK_POSITIONS * sizeof(double));
+    int *hit_site = (int *) mm_malloc(2 * FIMO_CHUNK_POSITIONS * sizeof(int));
+    double *hit_score = (double *) mm_malloc(2 * FIMO_CHUNK_POSITIONS * sizeof(double));
+    double *hit_pvalue = (double *) mm_malloc(2 * FIMO_CHUNK_POSITIONS * sizeof(double));
     bool more = true;
     while (more) {
       int n = 0;
@@ -808,6 +832,52 @@ static long fimo_score_sequence(
         fimo_column_sums(rev_table, codes, n, rev_sums);
       }
 
+      if (!(rev_pssm != NULL && options.max_strand)) {
+        // Pass 1: score the chunk, collecting every p-value in recording
+        // order and the sites that will be kept; pass 2 samples the
+        // p-values in bulk, then records the kept sites in the same order.
+        // (--max-strand interleaves tie draws with the reservoir's draws,
+        // so it takes the per-site loop below.)
+        int m = 0;
+        int nh = 0;
+        int h;
+        for (k = 0; k < n; k++) {
+          if (bad[k + w] != bad[k]) continue;  // unscorable site
+          double fwd_score = NAN, fwd_pvalue = NAN, rev_score = NAN, rev_pvalue = NAN;
+          fimo_finish_site(options, (double) fwd_sums[k], NAN, pssm, pos_cache, &fwd_pvalue, &fwd_score);
+          pvs[m++] = fwd_pvalue;
+          if (fwd_pvalue <= options.output_threshold) {
+            hit_site[nh] = k << 1;
+            hit_score[nh] = fwd_score;
+            hit_pvalue[nh++] = fwd_pvalue;
+          }
+          if (rev_pssm != NULL) {
+            fimo_finish_site(options, (double) rev_sums[k], NAN, rev_pssm, rev_cache, &rev_pvalue, &rev_score);
+            pvs[m++] = rev_pvalue;
+            if (rev_pvalue <= options.output_threshold) {
+              hit_site[nh] = (k << 1) | 1;
+              hit_score[nh] = rev_score;
+              hit_pvalue[nh++] = rev_pvalue;
+            }
+          }
+        }
+        add_scanned_sequence_scanned_positions(scanned_seq, m);
+        reservoir_sample_block(reservoir, pvs, m);
+        for (h = 0; h < nh; h++) {
+          int hk = hit_site[h] >> 1;
+          int fwd_start = first_start + hk;
+          int fwd_stop = fwd_start + w - 1;
+          if (hit_site[h] & 1) {
+            fimo_record_hit(options, pattern, scanned_seq,
+              fwd_stop, fwd_start, '-', chunk + hk, w, hit_score[h], hit_pvalue[h]);
+          }
+          else {
+            fimo_record_hit(options, pattern, scanned_seq,
+              fwd_start, fwd_stop, '+', chunk + hk, w, hit_score[h], hit_pvalue[h]);
+          }
+        }
+        continue;
+      }
       for (k = 0; k < n; k++) {
         if (bad[k + w] != bad[k]) continue;  // unscorable site
         char *raw_seq = chunk + k;
@@ -843,6 +913,10 @@ static long fimo_score_sequence(
     myfree(chunk);
     myfree(codes);
     myfree(bad);
+    myfree(pvs);
+    myfree(hit_site);
+    myfree(hit_score);
+    myfree(hit_pvalue);
     myfree(fwd_sums);
     if (rev_sums != NULL) myfree(rev_sums);
     free_column_table(fwd_table);

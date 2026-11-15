@@ -2153,6 +2153,17 @@ void add_scanned_sequence_scanned_position(SCANNED_SEQUENCE_T *sequence) {
 }
 
 /**********************************************************************
+  add_scanned_sequence_scanned_positions
+
+  Adds n to the count of scanned positions in a scanned_sequence.
+**********************************************************************/
+void add_scanned_sequence_scanned_positions(SCANNED_SEQUENCE_T *sequence, long n) {
+  assert(sequence != NULL);
+  sequence->num_scanned_positions += n;
+  sequence->parent_pattern->num_scanned_positions += n;
+}
+
+/**********************************************************************
   get_scanned_sequence_num_matched_elements
 
   Gets the number of matched_element objects in a cisml
