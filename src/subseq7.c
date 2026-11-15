@@ -22,6 +22,7 @@
 #include "sp_matrix.h"
 #include "macros.h"
 #include <assert.h>
+#include "mtwist.h"
 #include <string.h>
 #include <math.h> // For the "log" function; temporary.
 
@@ -496,7 +497,18 @@ static int count_global_max(
 ) {
   int i, j;
   int n_maxima = 0;
-  srand_mt(dataset->seed);
+  // Seed once per dataset seed; later calls restore the seeded state by copy.
+  static mt_state seeded_state;
+  static uint32_t seeded_seed;
+  static int have_seeded = 0;
+  if (have_seeded && seeded_seed == (uint32_t) dataset->seed) {
+    mt_default_state = seeded_state;
+  } else {
+    srand_mt(dataset->seed);
+    seeded_state = mt_default_state;
+    seeded_seed = (uint32_t) dataset->seed;
+    have_seeded = 1;
+  }
   for (i = 0; i < dataset->n_samples; i++) {
     SAMPLE *s = dataset->samples[i];
     int lseq = s->length;
