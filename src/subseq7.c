@@ -55,9 +55,9 @@ static bool count_mode_ok(MOTYPE mtype, DATASET *primary, DATASET *control, bool
   int lmap[MAXALPH][MAXALPH], int *lm_m, int *lm_n);
 static void count_get(DATASET *dataset, uint8_t **cnt, uint8_t *seed, int w);
 static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w,
-  const uint8_t *seed, uint8_t prev_first);
+  const uint8_t *seed, uint8_t prev_first, uint8_t *mxs);
 static void sort_count_maxima(P_PROB maxima, int n, int w, int lm_m, int lm_n);
-static int count_global_max(DATASET *dataset, uint8_t **cnt, int w, int lm_m, int lm_n,
+static int count_global_max(DATASET *dataset, uint8_t **cnt, const uint8_t *mxs, int w, int lm_m, int lm_n,
   P_PROB maxima, int *positions);
 static int global_max(
   DATASET *dataset,	/* the dataset */
@@ -163,6 +163,8 @@ void subseq7(
   int lm_m = 0, lm_n = 0;
   bool count_mode = count_mode_ok(mtype, primary, control, ic, w, lmap, &lm_m, &lm_n);
   uint8_t **cnt = NULL, **cnt_new = NULL;
+  uint8_t *cnt_max = NULL;
+  bool cnt_max_valid = false;
   uint8_t *cnt_block = NULL;
   int *cnt_positions = NULL;
   if (count_mode) {
@@ -173,6 +175,7 @@ void subseq7(
     memset(cnt_block, 0, total);
     cnt = (uint8_t **) mm_malloc(n_samples * sizeof(uint8_t *));
     cnt_new = (uint8_t **) mm_malloc(n_samples * sizeof(uint8_t *));
+    cnt_max = (uint8_t *) mm_malloc(n_samples);
     uint8_t *q = cnt_block;
     for (ci = 0; ci < n_samples; ci++) {
       cnt[ci] = q; q += samples[ci]->length + 1;
@@ -246,6 +249,7 @@ void subseq7(
         /* Compute p(Y_ij | theta_1^0) */
         if (count_mode) {
           count_get(primary, cnt, res+ioff, w);
+          cnt_max_valid = false;
         } else if (!ic) {
           get_pY(primary, &ltheta[1][0], w, 0);
           if (control) get_pY(control, &ltheta[1][0], w, 0);
@@ -266,7 +270,8 @@ void subseq7(
 
         /* compute p(Y_ij | theta_1^k) */
         if (count_mode) {
-          count_next(primary, cnt, cnt_new, w, res+ioff, res[ioff-1]);
+          count_next(primary, cnt, cnt_new, w, res+ioff, res[ioff-1], cnt_max);
+          cnt_max_valid = true;
           uint8_t **tmp = cnt; cnt = cnt_new; cnt_new = tmp;
         } else if (!ic) {
           next_pY(primary, &ltheta[1][0], w, &ltheta[0][0][0], 0);
@@ -294,7 +299,7 @@ void subseq7(
 
       /* get a sorted list of the maxima of pY */
       if (count_mode) {
-        n_pos_maxima = count_global_max(primary, cnt, w, lm_m, lm_n, model->maxima, cnt_positions);
+        n_pos_maxima = count_global_max(primary, cnt, cnt_max_valid ? cnt_max : NULL, w, lm_m, lm_n, model->maxima, cnt_positions);
         sort_count_maxima(model->maxima, n_pos_maxima, w, lm_m, lm_n);
       } else if (! control) {
         n_pos_maxima = get_max(mtype, primary, false, w, 0, model->maxima, ic, true);
@@ -366,7 +371,7 @@ void subseq7(
   } /* sequence */
 
   if (count_mode) {
-    myfree(cnt_block); myfree(cnt); myfree(cnt_new); myfree(cnt_positions);
+    myfree(cnt_block); myfree(cnt); myfree(cnt_new); myfree(cnt_max); myfree(cnt_positions);
   }
 
 #ifdef PARALLEL
@@ -466,7 +471,7 @@ static void count_get(DATASET *dataset, uint8_t **cnt, uint8_t *seed, int w) {
 
 // Shift to the next seed: new[j] = old[j-1] + (last match) - (old first match).
 static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w,
-  const uint8_t *seed, uint8_t prev_first
+  const uint8_t *seed, uint8_t prev_first, uint8_t *mxs
 ) {
   uint8_t seed_last = seed[w-1];
   int i, j, k;
@@ -480,13 +485,17 @@ static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w
     skip_group_if_required(dataset, s, i);
     int last_j = lseq - w;
     const uint8_t *rl = res + w - 1;
+    uint8_t mx = 0;
     for (j = 1; j <= last_j; j++) {
-      dst[j] = (uint8_t) (src[j-1] + (rl[j] == seed_last) - (res[j-1] == prev_first));
+      uint8_t v = (uint8_t) (src[j-1] + (rl[j] == seed_last) - (res[j-1] == prev_first));
+      dst[j] = v;
+      mx = (v > mx) ? v : mx;
     }
     // the first site is counted directly against the new seed
     int c0 = 0;
     for (k = 0; k < w; k++) c0 += (res[k] == seed[k]);
     dst[0] = (uint8_t) c0;
+    mxs[i] = (c0 > mx) ? (uint8_t) c0 : mx;
   }
 }
 
@@ -526,7 +535,7 @@ static void sort_count_maxima(P_PROB maxima, int n, int w, int lm_m, int lm_n) {
 
 // global_max on counts: same maxima, ties and random draws as global_max.
 static int count_global_max(
-  DATASET *dataset, uint8_t **cnt, int w, int lm_m, int lm_n,
+  DATASET *dataset, uint8_t **cnt, const uint8_t *mxs, int w, int lm_m, int lm_n,
   P_PROB maxima, int *positions
 ) {
   int i, j;
@@ -551,8 +560,13 @@ static int count_global_max(
     if (lseq < w) continue;
     skip_group_if_required(dataset, s, i);
 
-    uint8_t mx = c[0];
-    for (j = 1; j <= last_j; j++) mx = (c[j] > mx) ? c[j] : mx;
+    uint8_t mx;
+    if (mxs) {
+      mx = mxs[i];
+    } else {
+      mx = c[0];
+      for (j = 1; j <= last_j; j++) mx = (c[j] > mx) ? c[j] : mx;
+    }
 
     // First maximum, then later ties; j=0 is a tie of itself as in global_max.
     int p = (int) ((const uint8_t *) memchr(c, mx, last_j + 1) - c);
