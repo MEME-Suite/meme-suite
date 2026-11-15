@@ -267,13 +267,14 @@ double e_step(
 
     // calculate P(X_i | Z_i=j, \phi)
     //for (k=0, j=1; k<m; k++,j++) { // k=seq. pos., j: Z_ij = 1 (Z_i = j)
+    const double log_one = LOG(1.0); // LOG(not_o[k]) when not_o[k] == 1.0
     for (k=0; k<m; k++) { // k=seq. pos., j: Z_ij = 1 (Z_i = j)
       j=k+1;
       skip_region_if_required(dataset, k, dummy);	// Skip flanks for CE, for example.
       
       // Initialize log Pr(X_i | Z_i=j, \theta1):
       // with erasing, priors and probability outside of site
-      double init = lcb[lseq] - Log_back(lcb, k, w) + LOG(not_o[k]) + log_gamma;
+      double init = lcb[lseq] - Log_back(lcb, k, w) + (not_o[k] == 1.0 ? log_one : LOG(not_o[k])) + log_gamma;
       log_pXijtheta1 = init + (log_Pij ? log_Pij[j] : log_uniform);
       // Initialize log Pr(X_i | Z_i=-j, \theta1)
       if (invcomp) log_pXijtheta1n = init + (log_Pij ? log_Pij[-j] : log_uniform);
