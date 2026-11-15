@@ -330,10 +330,108 @@ void get_pv_lookup_new(MATRIX_T* scores, int query_len, int targets_len, int ran
           // Four consecutive j per pass over the block: each cell still gets
           // its adds in j order, but acc is loaded and stored once per four.
           // Cells outside a j's nonzero range add +0.0, which is exact.
-          for (j = 0; j + 4 <= targets_len; j += 4) {
-            int s0 = svec[j], s1 = svec[j+1], s2 = svec[j+2], s3 = svec[j+3];
-            int klo = lo + MIN(MIN(s0, s1), MIN(s2, s3)) - mb;
-            int khi = hi + MAX(MAX(s0, s1), MAX(s2, s3)) - mb + 1;
+          j = 0;
+          for (; j + 16 <= targets_len; j += 16) {
+            int s0 = svec[j];
+            int s1 = svec[j+1];
+            int s2 = svec[j+2];
+            int s3 = svec[j+3];
+            int s4 = svec[j+4];
+            int s5 = svec[j+5];
+            int s6 = svec[j+6];
+            int s7 = svec[j+7];
+            int s8 = svec[j+8];
+            int s9 = svec[j+9];
+            int s10 = svec[j+10];
+            int s11 = svec[j+11];
+            int s12 = svec[j+12];
+            int s13 = svec[j+13];
+            int s14 = svec[j+14];
+            int s15 = svec[j+15];
+            int klo = lo + MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(MIN(s0, s1), s2), s3), s4), s5), s6), s7), s8), s9), s10), s11), s12), s13), s14), s15) - mb;
+            int khi = hi + MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(MAX(s0, s1), s2), s3), s4), s5), s6), s7), s8), s9), s10), s11), s12), s13), s14), s15) - mb + 1;
+            const double *p0 = pp + (mb - s0);
+            const double *p1 = pp + (mb - s1);
+            const double *p2 = pp + (mb - s2);
+            const double *p3 = pp + (mb - s3);
+            const double *p4 = pp + (mb - s4);
+            const double *p5 = pp + (mb - s5);
+            const double *p6 = pp + (mb - s6);
+            const double *p7 = pp + (mb - s7);
+            const double *p8 = pp + (mb - s8);
+            const double *p9 = pp + (mb - s9);
+            const double *p10 = pp + (mb - s10);
+            const double *p11 = pp + (mb - s11);
+            const double *p12 = pp + (mb - s12);
+            const double *p13 = pp + (mb - s13);
+            const double *p14 = pp + (mb - s14);
+            const double *p15 = pp + (mb - s15);
+            if (mb == mlo) check_running_time_limit();
+            if (klo < 0) klo = 0;
+            if (khi > len) khi = len;
+            for (k = klo; k < khi; k++) {
+              double a = acc[k];
+              a += p0[k];
+              a += p1[k];
+              a += p2[k];
+              a += p3[k];
+              a += p4[k];
+              a += p5[k];
+              a += p6[k];
+              a += p7[k];
+              a += p8[k];
+              a += p9[k];
+              a += p10[k];
+              a += p11[k];
+              a += p12[k];
+              a += p13[k];
+              a += p14[k];
+              a += p15[k];
+              acc[k] = a;
+            }
+          }
+          for (; j + 8 <= targets_len; j += 8) {
+            int s0 = svec[j];
+            int s1 = svec[j+1];
+            int s2 = svec[j+2];
+            int s3 = svec[j+3];
+            int s4 = svec[j+4];
+            int s5 = svec[j+5];
+            int s6 = svec[j+6];
+            int s7 = svec[j+7];
+            int klo = lo + MIN(MIN(MIN(MIN(MIN(MIN(MIN(s0, s1), s2), s3), s4), s5), s6), s7) - mb;
+            int khi = hi + MAX(MAX(MAX(MAX(MAX(MAX(MAX(s0, s1), s2), s3), s4), s5), s6), s7) - mb + 1;
+            const double *p0 = pp + (mb - s0);
+            const double *p1 = pp + (mb - s1);
+            const double *p2 = pp + (mb - s2);
+            const double *p3 = pp + (mb - s3);
+            const double *p4 = pp + (mb - s4);
+            const double *p5 = pp + (mb - s5);
+            const double *p6 = pp + (mb - s6);
+            const double *p7 = pp + (mb - s7);
+            if (mb == mlo) check_running_time_limit();
+            if (klo < 0) klo = 0;
+            if (khi > len) khi = len;
+            for (k = klo; k < khi; k++) {
+              double a = acc[k];
+              a += p0[k];
+              a += p1[k];
+              a += p2[k];
+              a += p3[k];
+              a += p4[k];
+              a += p5[k];
+              a += p6[k];
+              a += p7[k];
+              acc[k] = a;
+            }
+          }
+          for (; j + 4 <= targets_len; j += 4) {
+            int s0 = svec[j];
+            int s1 = svec[j+1];
+            int s2 = svec[j+2];
+            int s3 = svec[j+3];
+            int klo = lo + MIN(MIN(MIN(s0, s1), s2), s3) - mb;
+            int khi = hi + MAX(MAX(MAX(s0, s1), s2), s3) - mb + 1;
             const double *p0 = pp + (mb - s0);
             const double *p1 = pp + (mb - s1);
             const double *p2 = pp + (mb - s2);
