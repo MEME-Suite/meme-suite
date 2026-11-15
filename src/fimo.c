@@ -645,6 +645,8 @@ typedef struct {
   int w;
   int nsym;          // core alphabet size; code nsym marks an unscorable character
   int *cells;        // w rows of nsym + 1 cells (integer-valued after scaling), the last cell of each row unused
+  int groups;        // nsym == 4: w / 4 groups of four columns, else 0
+  int *quad;         // groups tables of 256 sums, indexed by a 4-mer code (3 levels of base-4 digits, first column highest)
 } COLUMN_TABLE_T;
 
 static COLUMN_TABLE_T *new_column_table(PSSM_T *pssm, int nsym) {
@@ -658,12 +660,27 @@ static COLUMN_TABLE_T *new_column_table(PSSM_T *pssm, int nsym) {
       t->cells[(size_t) j * (nsym + 1) + a] = (int) get_matrix_cell(j, a, pssm->matrix);
     }
   }
+  t->groups = 0;
+  t->quad = NULL;
+  if (nsym == 4) {
+    int g, code;
+    t->groups = t->w / 4;
+    t->quad = (int *) mm_malloc(((size_t) t->groups * 256 + 1) * sizeof(int));
+    for (g = 0; g < t->groups; g++) {
+      const int *r0 = t->cells + (size_t) (4 * g) * 5;
+      for (code = 0; code < 256; code++) {
+        t->quad[(size_t) g * 256 + code] =
+          r0[code >> 6] + r0[5 + ((code >> 4) & 3)] + r0[10 + ((code >> 2) & 3)] + r0[15 + (code & 3)];
+      }
+    }
+  }
   return t;
 }
 
 static void free_column_table(COLUMN_TABLE_T *t) {
   if (t != NULL) {
     myfree(t->cells);
+    if (t->quad != NULL) myfree(t->quad);
     myfree(t);
   }
 }
@@ -672,15 +689,28 @@ static void free_column_table(COLUMN_TABLE_T *t) {
 static void fimo_column_sums(
   const COLUMN_TABLE_T *t,
   const unsigned char *codes,
+  const unsigned char *code4,   // 4-mer codes of codes, used when t->groups > 0
   int n,
   int *sums
 ) {
   int i, j;
   int stride = t->nsym + 1;
+  int j0 = 0;
   for (i = 0; i < n; i++) {
     sums[i] = 0;
   }
-  for (j = 0; j < t->w; j++) {
+  if (t->groups > 0) {
+    int g;
+    for (g = 0; g < t->groups; g++) {
+      const int *tab = t->quad + (size_t) g * 256;
+      const unsigned char *c4 = code4 + 4 * g;
+      for (i = 0; i < n; i++) {
+        sums[i] += tab[c4[i]];
+      }
+    }
+    j0 = 4 * t->groups;
+  }
+  for (j = j0; j < t->w; j++) {
     const int *row = t->cells + (size_t) j * stride;
     const unsigned char *c = codes + j;
     for (i = 0; i < n; i++) {
@@ -789,6 +819,7 @@ static long fimo_score_sequence(
     COLUMN_TABLE_T *rev_table = (rev_pssm != NULL) ? new_column_table(rev_pssm, nsym) : NULL;
     char *chunk = (char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
     unsigned char *codes = (unsigned char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
+    unsigned char *code4 = (unsigned char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
     int *bad = (int *) mm_malloc((FIMO_CHUNK_POSITIONS + w + 1) * sizeof(int));
     int *fwd_sums = (int *) mm_malloc(FIMO_CHUNK_POSITIONS * sizeof(int));
     int *rev_sums = (rev_pssm != NULL) ? (int *) mm_malloc(FIMO_CHUNK_POSITIONS * sizeof(int)) : NULL;
@@ -827,9 +858,16 @@ static long fimo_score_sequence(
         codes[k] = (unsigned char) ((a == -1) ? nsym : a);
         bad[k + 1] = bad[k] + (a == -1);
       }
-      fimo_column_sums(fwd_table, codes, n, fwd_sums);
+      if (fwd_table->groups > 0) {
+        // 4-mer codes; an ambiguity code counts as 0, its windows are dropped via bad[]
+        for (k = 0; k + 3 < len; k++) {
+          code4[k] = (unsigned char) (((codes[k] & 3) << 6) | ((codes[k + 1] & 3) << 4)
+            | ((codes[k + 2] & 3) << 2) | (codes[k + 3] & 3));
+        }
+      }
+      fimo_column_sums(fwd_table, codes, code4, n, fwd_sums);
       if (rev_table != NULL) {
-        fimo_column_sums(rev_table, codes, n, rev_sums);
+        fimo_column_sums(rev_table, codes, code4, n, rev_sums);
       }
 
       if (!(rev_pssm != NULL && options.max_strand)) {
@@ -912,6 +950,7 @@ static long fimo_score_sequence(
     }
     myfree(chunk);
     myfree(codes);
+    myfree(code4);
     myfree(bad);
     myfree(pvs);
     myfree(hit_site);
