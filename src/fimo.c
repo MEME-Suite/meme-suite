@@ -624,7 +624,7 @@ static inline bool fimo_score_site(
 typedef struct {
   int w;
   int nsym;          // core alphabet size; code nsym marks an unscorable character
-  double *cells;     // w rows of nsym + 1 cells, the last cell of each row unused
+  int *cells;        // w rows of nsym + 1 cells (integer-valued after scaling), the last cell of each row unused
 } COLUMN_TABLE_T;
 
 static COLUMN_TABLE_T *new_column_table(PSSM_T *pssm, int nsym) {
@@ -632,10 +632,10 @@ static COLUMN_TABLE_T *new_column_table(PSSM_T *pssm, int nsym) {
   int j, a;
   t->w = pssm->w;
   t->nsym = nsym;
-  t->cells = (double *) mm_calloc((size_t) t->w * (nsym + 1), sizeof(double));
+  t->cells = (int *) mm_calloc((size_t) t->w * (nsym + 1), sizeof(int));
   for (j = 0; j < t->w; j++) {
     for (a = 0; a < nsym; a++) {
-      t->cells[(size_t) j * (nsym + 1) + a] = get_matrix_cell(j, a, pssm->matrix);
+      t->cells[(size_t) j * (nsym + 1) + a] = (int) get_matrix_cell(j, a, pssm->matrix);
     }
   }
   return t;
@@ -653,15 +653,15 @@ static void fimo_column_sums(
   const COLUMN_TABLE_T *t,
   const unsigned char *codes,
   int n,
-  double *sums
+  int *sums
 ) {
   int i, j;
   int stride = t->nsym + 1;
   for (i = 0; i < n; i++) {
-    sums[i] = 0.0;
+    sums[i] = 0;
   }
   for (j = 0; j < t->w; j++) {
-    const double *row = t->cells + (size_t) j * stride;
+    const int *row = t->cells + (size_t) j * stride;
     const unsigned char *c = codes + j;
     for (i = 0; i < n; i++) {
       sums[i] += row[c[i]];
@@ -770,8 +770,8 @@ static long fimo_score_sequence(
     char *chunk = (char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
     unsigned char *codes = (unsigned char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
     int *bad = (int *) mm_malloc((FIMO_CHUNK_POSITIONS + w + 1) * sizeof(int));
-    double *fwd_sums = (double *) mm_malloc(FIMO_CHUNK_POSITIONS * sizeof(double));
-    double *rev_sums = (rev_pssm != NULL) ? (double *) mm_malloc(FIMO_CHUNK_POSITIONS * sizeof(double)) : NULL;
+    int *fwd_sums = (int *) mm_malloc(FIMO_CHUNK_POSITIONS * sizeof(int));
+    int *rev_sums = (rev_pssm != NULL) ? (int *) mm_malloc(FIMO_CHUNK_POSITIONS * sizeof(int)) : NULL;
     bool more = true;
     while (more) {
       int n = 0;
@@ -816,9 +816,9 @@ static long fimo_score_sequence(
         int rev_start = fwd_stop;
         int rev_stop = fwd_start;
         double fwd_score = NAN, fwd_pvalue = NAN, rev_score = NAN, rev_pvalue = NAN;
-        fimo_finish_site(options, fwd_sums[k], NAN, pssm, pos_cache, &fwd_pvalue, &fwd_score);
+        fimo_finish_site(options, (double) fwd_sums[k], NAN, pssm, pos_cache, &fwd_pvalue, &fwd_score);
         if (rev_pssm != NULL) {
-          fimo_finish_site(options, rev_sums[k], NAN, rev_pssm, rev_cache, &rev_pvalue, &rev_score);
+          fimo_finish_site(options, (double) rev_sums[k], NAN, rev_pssm, rev_cache, &rev_pvalue, &rev_score);
         }
         if (rev_pssm != NULL && options.max_strand) {
           if (rev_score > fwd_score || (rev_score == fwd_score && drand_mt()>0.5)) {
