@@ -57,14 +57,40 @@ static void count_get(DATASET *dataset, uint8_t **cnt, uint8_t *seed, int w);
 
 /* Column memo for align_top_subsequences in count mode: valid for one call of
    subseq7 (one esw, one background). */
-#define COLMEMO_BITS 14
+#define COLMEMO_MIN_BITS 10
+#define COLMEMO_MAX_BITS 20
 #define COLMEMO_EMPTY (~(uint64_t) 0)
 static bool colmemo_on = false;
 static double colmemo_esw;
 static double *colmemo_S = NULL;
 static int colmemo_S_n = 0;
-static uint64_t colmemo_key[1 << COLMEMO_BITS];
-static double colmemo_val[1 << COLMEMO_BITS];
+static int colmemo_bits = 0;
+static uint64_t *colmemo_key = NULL;
+static double *colmemo_val = NULL;
+
+/* Size the memo from the input: the counts of a column sum to at most
+   n_samples, so the number of distinct keys a run reaches grows with
+   n_samples; bits = ceil(log2(16 * n_samples^2)) clamped. Returns false
+   when the tables cannot be allocated. */
+static bool colmemo_prepare(int n_samples)
+{
+  double need = 16.0 * (double) n_samples * (double) n_samples;
+  int bits = COLMEMO_MIN_BITS;
+  while (bits < COLMEMO_MAX_BITS && (double) (1UL << bits) < need) bits++;
+  if (bits != colmemo_bits) {
+    free(colmemo_key); free(colmemo_val);
+    colmemo_key = (uint64_t *) malloc(sizeof(uint64_t) << bits);
+    colmemo_val = (double *) malloc(sizeof(double) << bits);
+    if (!colmemo_key || !colmemo_val) {
+      free(colmemo_key); free(colmemo_val);
+      colmemo_key = NULL; colmemo_val = NULL; colmemo_bits = 0;
+      return false;
+    }
+    colmemo_bits = bits;
+  }
+  memset(colmemo_key, 0xFF, sizeof(uint64_t) << colmemo_bits);
+  return true;
+}
 static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w,
   const uint8_t *seed, uint8_t prev_first, uint8_t *mxs);
 static void sort_count_maxima(P_PROB maxima, int n, int w, int lm_m, int lm_n);
@@ -184,12 +210,11 @@ void subseq7(
     int ci; bool eq = true;
     double sw0 = samples[0]->sw;
     for (ci = 1; ci < n_samples; ci++) if (samples[ci]->sw != sw0) { eq = false; break; }
-    if (eq) {
+    if (eq && colmemo_prepare(n_samples)) {
       colmemo_esw = sw0 * INT_DELOG(0);
       colmemo_S_n = 1;
       Resize(colmemo_S, 1, double);
       colmemo_S[0] = 0;
-      memset(colmemo_key, 0xFF, sizeof(colmemo_key));
       colmemo_on = true;
     }
   }
@@ -1036,7 +1061,7 @@ int align_top_subsequences(
         for (i=0; i<w; i++) {
           const int *ic4 = icnt[i];
           uint64_t key = (uint64_t) ic4[0] | ((uint64_t) ic4[1] << 16) | ((uint64_t) ic4[2] << 32) | ((uint64_t) ic4[3] << 48);
-          unsigned h = (unsigned) ((key * 0x9E3779B97F4A7C15ULL) >> (64 - COLMEMO_BITS));
+          unsigned h = (unsigned) ((key * 0x9E3779B97F4A7C15ULL) >> (64 - colmemo_bits));
           double log_pv;
           if (colmemo_key[h] == key) {
             log_pv = colmemo_val[h];
