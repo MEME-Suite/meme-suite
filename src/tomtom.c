@@ -1779,19 +1779,49 @@ void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
   pmf_old = allocate_array(ext_pmf_len);
   cdf_old = allocate_array(ext_pmf_len);
   cdf_current = allocate_array(ext_pmf_len);
+  // running state after the first n_prefix alignments (alignments 0..len-1
+  // do not depend on the target length), as a pair of buffers
+  ARRAY_T *pre_a = allocate_array(ext_pmf_len);
+  ARRAY_T *pre_b = allocate_array(ext_pmf_len);
+  int n_prefix = 0;
+  init_array(0, pre_a);
+  set_array_item(0, 1.0, pre_a);
+  // pre_a holds the state; apply_alignment swaps the pair in place
 
   for (j = 0; j < tlen->unique; j++) {
     int nalgns;
-    // compute the probability mass function (pmf) of the best alignment
-    // shifted score for each target motif width
-    init_array(0, pmf_new);
-    set_array_item(0, 1.0, pmf_new);
     len = tlen->lengths[j];
     nalgns = query_len + len - 1;
 
-    for (i = 0; i < nalgns; i++) {
+    // extend the shared prefix to len alignments
+    for (; n_prefix < len; n_prefix++) {
+      i = n_prefix;
+      start_col = MAX(query_len - i - 1, 0);
+      end_col = query_len - 1;
+      pmf_index = get_matrix_cell(start_col, end_col, reference_matrix);
+      pmf_current = get_matrix_row(pmf_index, extended_pmf_matrix);
+      pmf_to_cdf(pmf_current, cdf_current);
+      for (iorient = 0; iorient < norient; iorient++) {
+        SWAP(ARRAY_T*, pre_a, pre_b)
+        pmf_to_cdf(pre_b, cdf_old);
+        set_array_item(0, get_array_item(0, pmf_current) * get_array_item(0, pre_b), pre_a);
+        for (k = 1; k < ext_pmf_len; k++) {
+          ATYPE new;
+          new = get_array_item(k, pmf_current) * get_array_item(k-1, cdf_old) 
+            + get_array_item(k, pre_b) * get_array_item(k-1, cdf_current)
+            + get_array_item(k, pmf_current) * get_array_item(k, pre_b);
+          set_array_item(k, new, pre_a);
+        }
+      }
+    }
+
+    // pmf_new starts as a copy of the prefix state
+    for (k = 0; k < ext_pmf_len; k++) {
+      set_array_item(k, get_array_item(k, pre_a), pmf_new);
+    }
+
+    for (i = len; i < nalgns; i++) {
       if (i < query_len) {
-        // find the start and end columns of this alignment
         start_col = query_len - i - 1;
         end_col = MIN(query_len, start_col+len) - 1;
       } else {
@@ -1804,12 +1834,8 @@ void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
       pmf_to_cdf(pmf_current, cdf_current);
 
       for (iorient = 0; iorient < norient; iorient++) {
-        // remember that the target is tested in both orientations
         SWAP(ARRAY_T*, pmf_new, pmf_old)
           pmf_to_cdf(pmf_old, cdf_old);
-
-        // next is the heart of the calculation of the pmf 
-        // (can be made faster if observed scores are scanned first)
         set_array_item(0, get_array_item(0, pmf_current) * get_array_item(0, pmf_old), pmf_new);
         for (k = 1; k < ext_pmf_len; k++) {
           ATYPE new;
@@ -1817,9 +1843,9 @@ void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
             + get_array_item(k, pmf_old) * get_array_item(k-1, cdf_current)
             + get_array_item(k, pmf_current) * get_array_item(k, pmf_old);
           set_array_item(k, new, pmf_new);
-        }  // loop on possible values (k)
-      }  // loop on two orientations (iorient)
-    }  // loop on alignments (i)
+        }
+      }
+    }
 
     pmf_to_pv(pmf_new, pmf_old);  // pmf_old is just for storage, it's really pv
 
@@ -1847,6 +1873,8 @@ void calc_shifted_scores_pvalues_per_query(bool rc, int query_len, MLEN_T *tlen,
   free_array(pmf_old);
   free_array(cdf_old);
   free_array(cdf_current);
+  free_array(pre_a);
+  free_array(pre_b);
 
 }
 
