@@ -136,7 +136,7 @@ void reservoir_sample(RESERVOIR_SAMPLER_T *reservoir, double sample) {
   }
   else {
     ++reservoir->num_samples_seen;
-    int r = reservoir->num_samples_seen * drand_mt();
+    int r = drand_mt_scaled((double) reservoir->num_samples_seen, reservoir->size);
     if (r < reservoir->size) {
       (reservoir->samples)[r] = sample;
       ++reservoir->num_samples_swapped;

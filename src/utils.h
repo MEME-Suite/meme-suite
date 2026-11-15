@@ -580,6 +580,8 @@ void srand_mt(
 /* Random double in [0.0, 1.0); Mersenne Twist */
 /* Uses program-wide state. */
 double drand_mt();
+int drand_mt_scaled(double n, int cap);
+int drand_mt_index(int n);
 
 /* Random integer between 0 (inclusive) and 2^31-1; Mersenne Twist */
 long random_mt();

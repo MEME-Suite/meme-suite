@@ -278,7 +278,7 @@ double estimate_pi_zero
       counts[i_lambda] = 0;
     }
     for (i_item = 0; i_item < num_bootstrap_samples; i_item++) {
-      int random_index = (int)(drand_mt() * (double)(num_pvalues));
+      int random_index = drand_mt_index(num_pvalues);
       counts[rank_bucket[random_index]]++;
     }
 
