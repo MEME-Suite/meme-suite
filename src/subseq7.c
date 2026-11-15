@@ -996,7 +996,6 @@ int align_top_subsequences(
       score = 0;				/* score for start */
       for (i=0; i<w; i++) {			/* position in site */
 	double llr = 0;				/* log-like-ratio of column */
-	double ic;
         double ent = 0; 			// entropy of column
 
 	/* compute log likelihood ratio for position i */
@@ -1010,7 +1009,6 @@ int align_top_subsequences(
           double h = f ? f * log_f : 0;		// entropy of current letter
           ent += h; 				// entropy of column
 	} /* letter */
-	RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
 
         // Select type of LLR to use: 0-order or higher order.
         if (objfun!=Classic || dataset->use_llr) {
