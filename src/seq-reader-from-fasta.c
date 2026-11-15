@@ -22,6 +22,19 @@
 
 const size_t SEQ_BUFFER_SIZE = 5000;
 
+// One remembered result of parse_genomic_coordinates_helper for a header.
+typedef struct header_memo {
+  char *header;
+  bool found;
+  char *chr_name;
+  size_t chr_name_len;
+  int start;
+  int end;
+} HEADER_MEMO_T;
+
+#define HEADER_MEMO_MAX 65536
+#define HEADER_MEMO_MAX_HEADER_LEN 500
+
 typedef struct seq_reader_from_fasta {
   bool at_end_of_file;
   bool at_start_of_line;
@@ -41,6 +54,10 @@ typedef struct seq_reader_from_fasta {
   FILE *fasta_file;
   long prev_block_position; 
   ALPH_T* alphabet;
+  HEADER_MEMO_T *memo;
+  size_t memo_count;
+  size_t memo_size;
+  size_t memo_cursor;
 } SEQ_READER_FROM_FASTA_T;
 
 // Forward declarations
@@ -95,6 +112,10 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
   fasta_reader->seq_buffer = mm_calloc(sizeof(char), SEQ_BUFFER_SIZE);
   fasta_reader->seq_buffer_index = 0;
   fasta_reader->seq_buffer_last = 0;
+  fasta_reader->memo = NULL;
+  fasta_reader->memo_count = 0;
+  fasta_reader->memo_size = 0;
+  fasta_reader->memo_cursor = 0;
   if (
     open_file(
       filename, 
@@ -138,6 +159,14 @@ void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   myfree(fasta_reader->seq_name);
   fasta_reader->seq_name_len = 0;
   fasta_reader->seq_name_len = 0;
+  {
+    size_t i;
+    for (i = 0; i < fasta_reader->memo_count; i++) {
+      myfree(fasta_reader->memo[i].header);
+      myfree(fasta_reader->memo[i].chr_name);
+    }
+    myfree(fasta_reader->memo);
+  }
   alph_release(fasta_reader->alphabet);
   myfree(fasta_reader);
 }
@@ -182,6 +211,7 @@ bool reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   fasta_reader->seq_buffer_index = 0;
   fasta_reader->seq_buffer_last = 0;
   fasta_reader->current_position = -1;
+  fasta_reader->memo_cursor = 0;
   fasta_reader->at_end_of_file = false;
   fasta_reader->at_start_of_line = true;
   fasta_reader->at_end_of_seq = false;
@@ -210,15 +240,82 @@ static bool parse_genomic_coordinates(
 ) {
   // Copy chromosome name and position to reader
   int end_pos;
-  return (
-    parse_genomic_coordinates_helper(
-      fasta_reader->seq_header,
-      &(fasta_reader->seq_name),
-      &(fasta_reader->seq_name_len),
-      &(fasta_reader->current_position),
-      &end_pos
-    )
+  HEADER_MEMO_T *m = NULL;
+  size_t i;
+  bool found;
+  char *header = fasta_reader->seq_header;
+  bool cacheable = strlen(header) <= HEADER_MEMO_MAX_HEADER_LEN;
+
+  // Every motif re-reads the same headers in the same order, so the next
+  // remembered header is tried first.
+  if (cacheable && fasta_reader->memo_count > 0) {
+    if (
+      fasta_reader->memo_cursor < fasta_reader->memo_count 
+      && strcmp(fasta_reader->memo[fasta_reader->memo_cursor].header, header) == 0
+    ) {
+      m = fasta_reader->memo + fasta_reader->memo_cursor;
+    }
+    else {
+      for (i = 0; i < fasta_reader->memo_count; i++) {
+        if (strcmp(fasta_reader->memo[i].header, header) == 0) {
+          m = fasta_reader->memo + i;
+          break;
+        }
+      }
+    }
+  }
+  if (m != NULL) {
+    fasta_reader->memo_cursor = (m - fasta_reader->memo) + 1;
+    if (m->found) {
+      char *name = strdup(m->chr_name);
+      if (name == NULL) {
+        die("Unable to allocate memory while parsing sequence header.\n");
+      }
+      fasta_reader->seq_name = name;
+      fasta_reader->seq_name_len = m->chr_name_len;
+      fasta_reader->current_position = m->start;
+    }
+    return m->found;
+  }
+
+  found = parse_genomic_coordinates_helper(
+    header,
+    &(fasta_reader->seq_name),
+    &(fasta_reader->seq_name_len),
+    &(fasta_reader->current_position),
+    &end_pos
   );
+
+  if (cacheable && fasta_reader->memo_count < HEADER_MEMO_MAX) {
+    if (fasta_reader->memo_count == fasta_reader->memo_size) {
+      fasta_reader->memo_size = fasta_reader->memo_size ? 2 * fasta_reader->memo_size : 1024;
+      fasta_reader->memo = mm_realloc(
+        fasta_reader->memo, sizeof(HEADER_MEMO_T) * fasta_reader->memo_size
+      );
+    }
+    m = fasta_reader->memo + fasta_reader->memo_count;
+    m->header = strdup(header);
+    if (m->header == NULL) {
+      die("Unable to allocate memory while parsing sequence header.\n");
+    }
+    m->found = found;
+    m->chr_name = NULL;
+    m->chr_name_len = 0;
+    m->start = 0;
+    m->end = 0;
+    if (found) {
+      m->chr_name = strdup(fasta_reader->seq_name);
+      if (m->chr_name == NULL) {
+        die("Unable to allocate memory while parsing sequence header.\n");
+      }
+      m->chr_name_len = fasta_reader->seq_name_len;
+      m->start = fasta_reader->current_position;
+      m->end = end_pos;
+    }
+    fasta_reader->memo_count++;
+    fasta_reader->memo_cursor = fasta_reader->memo_count;
+  }
+  return found;
 }
 
 /******************************************************************************
