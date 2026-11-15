@@ -144,21 +144,11 @@ ARRAY_T* read_scores_from_column
  * where W(\lambda) is the number of p-values > lambda, and m is the
  * total number of p-values.
  *****************************************************************************/
-static double estimate_pi_zero_fixed_lambda
+static double estimate_pi_zero_from_count
   (double   lambda,
-   ARRAY_T* p_values)
+   int      num_greater,
+   int      num_pvalues)
 {
-  int num_pvalues = get_array_length(p_values);
-
-  // Find the index of the first p-value that is greater than lambda.
-  int start;
-  for (start = 0; start < num_pvalues; start++) {
-    if (get_array_item(start, p_values) >= lambda) {
-      break;
-    }
-  }
-  int num_greater = num_pvalues - start;
-
   // Compute pi_zero.
   double pi_zero = (double)num_greater /
     ((1.0 - lambda) * (double)num_pvalues);
@@ -214,21 +204,61 @@ double estimate_pi_zero
   DEBUG_MSG(NORMAL_VERBOSE, "#   Estimating pi_0.\n");
   
   int num_pvalues = get_array_length(p_values);
-
-  // Sort the p-values in ascending order.
-  sort_array(false, p_values);
+  int i_lambda;
+  int i_item;
 
   // Allocate various arrays.
   ARRAY_T* pi_zeroes = allocate_array(num_lambda);
   ARRAY_T* mean_squared_errors = allocate_array(num_lambda);
+  double* lambdas = (double*)mm_malloc(sizeof(double) * (num_lambda + 1));
+  int* counts = (int*)mm_malloc(sizeof(int) * (num_lambda + 1));
+  int* rank_bucket = (int*)mm_malloc(sizeof(int) * (num_pvalues + 1));
 
-  // Step through the requested lambdas.
-  int i_lambda;
   for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
-    double lambda = ((double)(i_lambda + 1) / (double)num_lambda) * max_lambda;
+    lambdas[i_lambda] = ((double)(i_lambda + 1) / (double)num_lambda)
+      * max_lambda;
+  }
 
-    // Get a simple estimate of pi_zero with a fixed lambda.
-    double pi_zero = estimate_pi_zero_fixed_lambda(lambda, p_values);
+  // The bucket of a p-value is the number of lambdas <= it, so a p-value is
+  // below lambda i exactly when its bucket is <= i.  Count the p-values in
+  // each bucket; sorting is not needed, only the counts below each lambda.
+  for (i_lambda = 0; i_lambda <= num_lambda; i_lambda++) {
+    counts[i_lambda] = 0;
+  }
+  for (i_item = 0; i_item < num_pvalues; i_item++) {
+    ATYPE value = get_array_item(i_item, p_values);
+    int lo = 0;
+    int hi = num_lambda;
+    while (lo < hi) {
+      int mid = (lo + hi) / 2;
+      if (lambdas[mid] <= value) {
+        lo = mid + 1;
+      } else {
+        hi = mid;
+      }
+    }
+    counts[lo]++;
+  }
+
+  // Bucket of the i-th smallest p-value (the sorted array is never built).
+  int bucket = 0;
+  int in_bucket = counts[0];
+  for (i_item = 0; i_item < num_pvalues; i_item++) {
+    while (in_bucket == 0) {
+      bucket++;
+      in_bucket = counts[bucket];
+    }
+    rank_bucket[i_item] = bucket;
+    in_bucket--;
+  }
+
+  // Get a simple estimate of pi_zero for each fixed lambda.
+  int num_below = 0;
+  for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
+    num_below += counts[i_lambda];
+    double pi_zero = estimate_pi_zero_from_count(lambdas[i_lambda],
+                                                 num_pvalues - num_below,
+                                                 num_pvalues);
     set_array_item(i_lambda, pi_zero, pi_zeroes);
   }
 
@@ -243,18 +273,22 @@ double estimate_pi_zero
   for (i_bootstrap = 0; i_bootstrap < num_bootstraps; i_bootstrap++) {
     DEBUG_FMT(DUMP_VERBOSE, "#   Bootstrap %d\n", i_bootstrap);
 
-    // Create an array of bootstrapped p-values.
-    ARRAY_T* bootstrapped_pvalues = bootstrap_array(p_values,
-						    num_bootstrap_samples);
-    sort_array(false, bootstrapped_pvalues);
+    // Bootstrap: index i selects the i-th smallest p-value.
+    for (i_lambda = 0; i_lambda <= num_lambda; i_lambda++) {
+      counts[i_lambda] = 0;
+    }
+    for (i_item = 0; i_item < num_bootstrap_samples; i_item++) {
+      int random_index = (int)(drand_mt() * (double)(num_pvalues));
+      counts[rank_bucket[random_index]]++;
+    }
 
+    num_below = 0;
     for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
-      double lambda = ((double)(i_lambda + 1)
-		       / (double)num_lambda) * max_lambda;
-
-      // Get a simple estimate of pi_zero with a fixed lambda.
-      double pi_zero = estimate_pi_zero_fixed_lambda(lambda,
-						     bootstrapped_pvalues);
+      num_below += counts[i_lambda];
+      double pi_zero = estimate_pi_zero_from_count(
+        lambdas[i_lambda],
+        num_bootstrap_samples - num_below,
+        num_bootstrap_samples);
 
       // Estimated mean-squared error.
       // See Equation (28) in Storey (2002).
@@ -262,8 +296,10 @@ double estimate_pi_zero
       double squared_error = error * error;
       incr_array_item(i_lambda, squared_error, mean_squared_errors);
     }
-    free_array(bootstrapped_pvalues);
   }
+  myfree(lambdas);
+  myfree(counts);
+  myfree(rank_bucket);
 
   // Find the lambda with the minimal error.
   int best_lambda_index = 0;
