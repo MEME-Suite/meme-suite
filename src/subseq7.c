@@ -484,6 +484,13 @@ static bool count_mode_ok(
   if (ic || control || w > 255 || ncore < 2) return false;
   int m = lmap[0][0], n = lmap[0][1];
   if (m <= n) return false;
+  // The int scores must not overflow: every partial sum of w+1 map entries and
+  // n*w + (m-n)*c must fit, as the base's int sums do not wrap there.
+  {
+    long long lw = (long long) w + 1;
+    long long am = m < 0 ? -(long long) m : m, an = n < 0 ? -(long long) n : n;
+    if (lw * am > INT_MAX || lw * an > INT_MAX || lw * ((long long) m - n) > INT_MAX) return false;
+  }
   for (i = 0; i < ncore; i++) {
     for (j = 0; j < ncore; j++) {
       if (lmap[i][j] != (i == j ? m : n)) return false;
