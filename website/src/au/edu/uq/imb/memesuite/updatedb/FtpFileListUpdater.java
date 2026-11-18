@@ -92,32 +92,96 @@ public class FtpFileListUpdater extends SequenceUpdater {
       // Use HTTPS.
       Reader reader = null; 
       String output = null;
+      URL url = null;
+      HttpURLConnection connection = null;
+
       try {
-	URL url = new URL(host + path + name);
-	URLConnection connection = url.openConnection();
-	long lastModified = connection.getLastModified();
-	long sourceSize = connection.getContentLengthLong();
-	Calendar timestamp = Calendar.getInstance();
-	timestamp.setTimeInMillis(lastModified);
-	CsvSource httpSrc = new CsvSource(entry, alphabet, host, path, name, sourceSize, timestamp);
-	if (sourceExists(httpSrc, true)) {
-	  nhave_databases = 1;			// Don't download if already have it.
-	} else {
-	  // Listing only?
-	  if (DbRegexp.equals("^$")) {
-	    System.out.println("missing: " + listing_name);	// Missing database file.
-	  } else {
-	    // Download if matches --db_regexp.
-	    if (matchFound) {
-	      if (downloadHttpSource(url, httpSrc)) {
-		enqueueSequences(new CsvSequenceProcessor(httpSrc, dbTarget));
-		nhave_databases = 1;		// Now we have it. 
+        url = new URL(host + path + name);
+
+	int maxRetries = 5;
+	int retryCount = 0;
+
+	while (true) {
+	  try {
+	    connection = (HttpURLConnection) url.openConnection();
+	    connection.setRequestMethod("GET");
+	    connection.setConnectTimeout(10000);
+	    connection.setReadTimeout(10000);
+
+	    int responseCode = connection.getResponseCode();
+
+	    if (responseCode == HttpURLConnection.HTTP_OK) {
+	      // Success
+
+	      long lastModified = connection.getLastModified();
+	      long sourceSize = connection.getContentLengthLong();
+	      Calendar timestamp = Calendar.getInstance();
+	      timestamp.setTimeInMillis(lastModified);
+	      CsvSource httpSrc = new CsvSource(entry, alphabet, host, path, name, sourceSize, timestamp);
+	      if (sourceExists(httpSrc, true)) {
+		nhave_databases = 1;			// Don't download if already have it.
+	      } else {
+		// Listing only?
+		if (DbRegexp.equals("^$")) {
+		  System.out.println("missing: " + listing_name);	// Missing database file.
+		} else {
+		  // Download if matches --db_regexp.
+		  if (matchFound) {
+		    if (downloadHttpSource(url, httpSrc)) {
+		      enqueueSequences(new CsvSequenceProcessor(httpSrc, dbTarget));
+		      nhave_databases = 1;		// Now we have it. 
+		    }
+		  }
+		}
 	      }
+	      break;
 	    }
-          }
-	}
+
+	    if (responseCode == HttpURLConnection.HTTP_UNAVAILABLE) {
+	      // 503 - retry
+	      retryCount++;
+
+	      if (retryCount > maxRetries) {
+		  throw new IOException(
+		      "Server returned 503 after " + maxRetries + " retries"
+		  );
+	      }
+
+	      // Exponential backoff: 1, 2, 4, 8, 16 seconds
+	      long delay = 1000L * (1L << (retryCount - 1));
+
+	      System.out.println(
+		  "Server returned 503. Retrying in " +
+		  delay / 1000 + " seconds..."
+	      );
+
+	      connection.disconnect();
+	      Thread.sleep(delay);
+
+	      continue;
+	    }
+
+	    // Other HTTP error
+	    throw new IOException(
+		"HTTP response code: " + responseCode
+	    );
+
+	  } catch (IOException e) {
+	    logger.log(Level.SEVERE, "Skipping source: " + source, e);
+
+	  } finally {
+	    if (connection != null) {
+		connection.disconnect();
+	    }
+	  } // try
+
+        } // while (TRUE)
+
       } catch (IOException e) {
-       logger.log(Level.SEVERE, "URL exception: " + e.getMessage());
+       System.out.println("URL exception: " + e.getClass().getName() + ": " + e.getMessage() + "\nURL path: " + url);
+       logger.log(Level.SEVERE, "URL exception: " + e.getClass().getName() + e.getMessage() + "\nURL path: " + url);
+      } finally {
+        if (connection != null) { connection.disconnect(); }
       }
 
     } else {
@@ -521,6 +585,7 @@ public class FtpFileListUpdater extends SequenceUpdater {
       // Thus, if the DNA and protein files have different dates (at that resolution)
       // they will be different versions.
       Date date = new Date(timestamp.getTimeInMillis());
+      //System.out.println(entry.name + " (" + this.alphabet + ") date: " + date);
       Calendar calendar = Calendar.getInstance();
       calendar.setTime(date);
       long edition = calendar.get(Calendar.DATE) + (100 * (calendar.get(Calendar.MONTH)+1)) + (100 * 100 * calendar.get(Calendar.YEAR));
