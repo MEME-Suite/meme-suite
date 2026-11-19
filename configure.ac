@@ -506,40 +506,25 @@ fi
 AM_CONDITIONAL(PARALLEL, test ["$parallel" != no])
 AM_CONDITIONAL(PARALLEL_IS_LAM, test -n ["$lammpi"]) 
 
-AC_ARG_ENABLE(
-    webservice,
-    [AS_HELP_STRING(
-      [--enable-webservice=deploy_dir],
-      [Deploy the MEME service on an existing Opal 2.5+ installation]
-    )],
-    [ if test "" = "$CATALINA_BASE"; then
-        AC_MSG_ERROR(Please ensure you have the environment variable \$CATALINA_BASE set to the base apache-tomcat directory.)
-      else
-        case $enableval in
-          yes       ) OPAL_DEPLOY="$CATALINA_BASE/deploy";;
-          [/]*      ) OPAL_DEPLOY=$enableval;;
-          *         ) OPAL_DEPLOY="$CATALINA_BASE/$enableval";;
-        esac
-      fi
-    ],OPAL_DEPLOY="")
-AM_CONDITIONAL(WEBSERVICE, test ["" != "$OPAL_DEPLOY"])
-
-# enable website installation
+# enable website installation: the web application (WAR), the job
+# wrapper scripts (<tool>_webservice) it runs, and the website utilities
 AC_ARG_ENABLE(
     web,
     [AS_HELP_STRING(
-      [--enable-web=opal_url],
-      [Build website applications. Default is disabled.  Specify the Opal URL for the service to communicate with.]
+      [--enable-web],
+      [Build and install the MEME Suite website. Default is disabled.]
     )],
-    [ if test "x$enableval" = "xyes"; then
-        OPAL_URL="$MASTER_SITE_URL/opal2/services"
-        AC_MSG_WARN(Opal URL not specified with --enable-web option!  Defaulting to $MASTER_SITE_URL/opal2/services)
-      else
-        OPAL_URL="$enableval"
-      fi
-    ],OPAL_URL="no")
-AM_CONDITIONAL(WEBSITE, test ["x$OPAL_URL" != "xno"])
-AM_CONDITIONAL(WEB, test ["x$OPAL_DEPLOY" != "x" -o "x$OPAL_URL" != "xno"])
+    [ case "$enableval" in
+        yes ) enable_web=yes;;
+        no  ) enable_web=no;;
+        *   ) AC_MSG_ERROR([--enable-web no longer takes a value (got "$enableval"); the Opal server URL is not needed since jobs are now run by the website itself.]);;
+      esac
+    ],enable_web=no)
+AC_ARG_ENABLE(
+    webservice,
+    [],
+    [AC_MSG_ERROR([--enable-webservice has been removed; use --enable-web, which now also installs the job scripts.])])
+AM_CONDITIONAL(WEB, test ["x$enable_web" = "xyes"])
 
 # enable building of included libxml2
 AC_ARG_ENABLE(
@@ -672,6 +657,19 @@ if [[ ${TEMP_SET} == 1 ]]; then
   AC_CHECK_FILE("$MEME_TEMP", , AC_MSG_ERROR(User specified temp directory $MEME_TEMP not found!) )
 fi
 
+# set job working directory location - the base directory a job working
+# directory is created under for each submission, and served from directly
+# by the website (replaces Opal's own "opal-jobs" working directory)
+MY_ARG_WITH(
+  jobs,
+  [Set path to create job working directories.],
+  [\${localstatedir}/\${PACKAGE_NAME}-${PACKAGE_VERSION}/jobs],
+  [$prefix/var/meme-${version}/jobs])
+MEME_JOBS=${JOBS}
+if [[ ${JOBS_SET} == 1 ]]; then
+  AC_CHECK_FILE("$MEME_JOBS", , AC_MSG_ERROR(User specified jobs directory $MEME_JOBS not found!) )
+fi
+
 # set path to Perl
 AC_ARG_WITH(
     perl,
@@ -755,7 +753,17 @@ MY_ARG_WITH(
   [],
   [No DRMAA short job queue qsub command.])
 
-# set wall time limit for the normal job queue 
+# set the mechanism used to actually run web-submitted jobs
+MY_ARG_WITH(
+  job-backend,
+  [Set how web-submitted jobs are run: "drmaa" to submit to a Grid Engine cluster, or "fork" to run them as local subprocesses on systems with no DRMAA/cluster available.],
+  [drmaa],
+  [drmaa])
+if test ["$JOB_BACKEND" != "drmaa" -a "$JOB_BACKEND" != "fork"]; then
+  AC_MSG_ERROR([--with-job-backend must be either "drmaa" or "fork", got "$JOB_BACKEND"])
+fi
+
+# set wall time limit for the normal job queue
 MY_ARG_WITH(
   maxtime,
   [Set wall time limit (sec) a normal web-submitted job may use.],
@@ -834,12 +842,13 @@ AC_SUBST(CONTACT)
 AC_SUBST(DEV_CONTACT)
 AC_SUBST(SENDMAIL)
 AC_SUBST(HOSTNAME)
-AC_SUBST(WEBSERVICE)
 AC_SUBST(MEME_DB)
 AC_SUBST(MEME_LOGS)
 AC_SUBST(MEME_TEMP)
+AC_SUBST(MEME_JOBS)
 AC_SUBST(DRMAA_QUEUE)
 AC_SUBST(DRMAA_QUEUE_SHORT)
+AC_SUBST(JOB_BACKEND)
 AC_SUBST(MAXTIME)
 AC_SUBST(MAXTIME_SHORT)
 AC_SUBST(MAXMEMORY)
@@ -851,9 +860,7 @@ AC_SUBST(LIBXSLT_CFLAGS)
 AC_SUBST(LIBEXSLT_CFLAGS)
 AC_SUBST(LIBXSLT_LIBS)
 AC_SUBST(LIBEXSLT_LIBS)
-AC_SUBST(OPAL_URL)
 AC_SUBST(ANT)
-AC_SUBST(OPAL_DEPLOY)
 AC_SUBST(CATALINA_BASE)
 AC_SUBST(CATALINA_HOME)
 
@@ -862,7 +869,6 @@ AC_CONFIG_FILES([Makefile \
     doc/css/Makefile \
     doc/examples/Makefile \
     doc/examples/compute_prior_dist_example_output_files/Makefile \
-    doc/examples/sample_opal_scripts/Makefile \
     doc/images/Makefile \
     doc/js/Makefile \
     etc/Makefile \
@@ -958,8 +964,7 @@ echo \
   MPILIBDIR:                  ${MPILIBDIR}
   MPIFLAGS:                   ${MPIFLAGS}
   MPI_NPROCS:                 ${MPI_NPROCS}
-  OPAL URL:                   ${OPAL_URL}
-  OPAL DEPLOY DIRECTORY:      ${OPAL_DEPLOY}
+  WEBSITE ENABLED:            ${enable_web}
   BUILD LIBXML2:              ${build_libxml2}
   LIBXML2 compiler flags:     ${LIBXML2_CFLAGS}
   LIBXML2 libs:               ${LIBXML2_LIBS}
@@ -979,6 +984,7 @@ echo \
   MEME DB:                    ${MEME_DB}
   MEME LOGS:                  ${MEME_LOGS}
   MEME TEMP FILES:            ${MEME_TEMP}
+  MEME JOBS:                  ${MEME_JOBS}
   PERL:                       ${PERL}
   PYTHON:                     ${PYTHON}
   PYTHON VERSiON:             ${PYTHON_VERSION}
@@ -986,6 +992,7 @@ echo \
   GHOSTSCRIPT:                ${GHOSTSCRIPT}
   QUOTA:                      ${QUOTA}
   EXPIRY:                     ${EXPIRY}
+  JOB BACKEND:                ${JOB_BACKEND}
   DRMAA QUEUE:                ${DRMAA_QUEUE}
   DRMAA QUEUE SHORT:          ${DRMAA_QUEUE_SHORT}
   MAXTIME:                    ${MAXTIME}

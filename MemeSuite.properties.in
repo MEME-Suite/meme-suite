@@ -3,8 +3,6 @@ catalina.home = @catalina.home@
 catalina.base = @catalina.base@
 version = @version@
 site.url = @site.url@
-site.services = @site.services@
-site.DN = @site.DN@
 site.contact = @site.contact@
 developer.contact = @developer.contact@
 expiry = @expiry@
@@ -13,6 +11,7 @@ bin.dir = @bin.dir@
 libexec.dir = @libexec.dir@
 lib.dir = @lib.dir@
 db.dir = @db.dir@
+jobs.dir = @jobs.dir@
 sendmail = @sendmail@
 # Limits on website submissions per unique user.
 # If a value is specified then it must match the pattern COUNT/TIME
@@ -23,5 +22,9 @@ sendmail = @sendmail@
 # For example, 4 unfinished jobs per hour is written as:
 # quota = 4/3600
 quota = @quota@
+# How web-submitted jobs are actually run: "drmaa" to submit to a Grid Engine
+# cluster, or "fork" to run them as local subprocesses (for systems with no
+# DRMAA/cluster available).
+job.backend = @job.backend@
 drmaa_queue = @drmaa_queue@
 drmaa_queue_short = @drmaa_queue_short@

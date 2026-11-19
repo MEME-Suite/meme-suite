@@ -3,26 +3,11 @@ package au.edu.uq.imb.memesuite.servlet.util;
 import au.edu.uq.imb.memesuite.data.MemeSuiteProperties;
 import au.edu.uq.imb.memesuite.data.NamedFileDataSource;
 import au.edu.uq.imb.memesuite.util.FileCoord;
-import edu.sdsc.nbcr.opal.AppServiceLocator;
-import edu.sdsc.nbcr.opal.AppServicePortType;
-import org.apache.axis.SimpleTargetedChain;
-import org.apache.axis.client.AxisClient;
-import org.apache.axis.configuration.SimpleProvider;
-import org.globus.axis.gsi.GSIConstants;
-import org.globus.axis.transport.HTTPSSender;
-import org.globus.axis.util.Util;
-import org.globus.gsi.gssapi.auth.IdentityAuthorization;
-import org.gridforum.jgss.ExtendedGSSCredential;
-import org.gridforum.jgss.ExtendedGSSManager;
-import org.ietf.jgss.GSSCredential;
-import org.ietf.jgss.GSSException;
 
 import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.Part;
-import javax.xml.rpc.ServiceException;
-import javax.xml.rpc.Stub;
 import java.io.*;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
@@ -74,61 +59,6 @@ public class WebUtils {
     } catch (IOException e) { 
       // ignore
     }
-  }
-
-  public static AppServicePortType getOpal(MemeSuiteProperties msp, String serviceName) throws ServletException{
-    AppServicePortType appServicePort;
-    // setup the Opal connection objects
-    AppServiceLocator asl = new AppServiceLocator();
-    if (msp.isHttpsInUse()) {
-      SimpleProvider provider = new SimpleProvider();
-      SimpleTargetedChain c = new SimpleTargetedChain(new HTTPSSender());
-      provider.deployTransport("https", c);
-      asl.setEngine(new AxisClient(provider));
-      Util.registerTransport();
-    }
-    try {
-      appServicePort = asl.getAppServicePort(msp.getServiceURL(serviceName));
-    } catch (ServiceException e) {
-      throw new ServletException(e);
-    }
-    if (msp.isHttpsInUse()) {
-      // read credentials for the client
-      String proxyPath = System.getProperty("X509_USER_PROXY");
-      if (proxyPath == null) {
-        throw new ServletException("Required system property X509_USER_PROXY not set");
-      }
-      RandomAccessFile in = null;
-      byte[] data;
-      try {
-        in = new RandomAccessFile(proxyPath, "r");
-        long length = in.length();
-        if (length > Integer.MAX_VALUE) throw new IOException("File size >= 2 GB");
-        data = new byte[(int)length];
-        in.readFully(data);
-        in.close();
-      } catch (IOException e) {
-        throw new ServletException("Failed to read X509_USER_PROXY configuration.", e);
-      } finally {
-        WebUtils.closeQuietly(in);
-      }
-
-      GSSCredential proxy;
-      ExtendedGSSManager manager = (ExtendedGSSManager) ExtendedGSSManager.getInstance();
-      try {
-        proxy = manager.createCredential(data,
-            ExtendedGSSCredential.IMPEXP_OPAQUE, GSSCredential.DEFAULT_LIFETIME,
-            null, // use default mechanism - GSI
-            GSSCredential.INITIATE_AND_ACCEPT);
-      } catch (GSSException e) {
-        throw new ServletException("Can't create proxy credentials.", e);
-      }
-      // set the GSI specific properties
-      IdentityAuthorization auth = new IdentityAuthorization(msp.getServerDN());
-      ((Stub) appServicePort)._setProperty(GSIConstants.GSI_AUTHORIZATION, auth);
-      ((Stub) appServicePort)._setProperty(GSIConstants.GSI_CREDENTIALS, proxy);
-    }
-    return appServicePort;
   }
 
   /**

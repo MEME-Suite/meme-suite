@@ -21,9 +21,12 @@
 # 
 # m h  dom mon dow   command
 30 01 * * 1 /home/meme/meme_5.0.4/libexec/meme-5.0.4/update-sequence-db /home/meme-data/fasta_databases
-0 0 * * *  find /home/meme/tomcat/webapps/opal-jobs/ -type d -mtime +3 -execdir /bin/rm -r {} \;
-#30 02 * * *  find /home/meme/tomcat/webapps/opal-jobs/ -name core -exec /bin/rm {} \;
+# JOBS_DIR below is the "jobs.dir" path configured with --with-jobs at install time
+# (job working directories are no longer under a Tomcat webapp, since job submission
+# runs in-process rather than through a separate Opal SOAP service).
+0 0 * * *  find JOBS_DIR/ -type d -mtime +3 -execdir /bin/rm -r {} \;
+#30 02 * * *  find JOBS_DIR/ -name core -exec /bin/rm {} \;
 */20 * * * *  /home/meme/bin/check-tomcat.sh
 
 # Harvest any core dumpers from previous day and place tarfile in tim/core_dumpers
-0 03 * * * cd ~/opal-jobs; for corefile in `ls */core`; do dir=$(dirname $corefile); echo "Core dumper: " $dir; tar czf ~/tim/core_dumpers/$dir.tgz $dir --exclude core; rm $corefile; done; cd
+0 03 * * * cd JOBS_DIR; for corefile in `ls */core`; do dir=$(dirname $corefile); echo "Core dumper: " $dir; tar czf ~/tim/core_dumpers/$dir.tgz $dir --exclude core; rm $corefile; done; cd

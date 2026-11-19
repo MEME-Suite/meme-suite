@@ -2,13 +2,11 @@ package au.edu.uq.imb.memesuite.servlet;
 
 import java.io.*;
 import java.nio.CharBuffer;
-import java.rmi.RemoteException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.*;
 
-import javax.activation.DataHandler;
 import javax.activation.DataSource;
 import javax.activation.FileDataSource;
 import javax.servlet.*;
@@ -26,30 +24,65 @@ import au.edu.uq.imb.memesuite.template.HTMLTemplateCache;
 import au.edu.uq.imb.memesuite.servlet.util.FeedbackHandler;
 import au.edu.uq.imb.memesuite.servlet.util.WebUtils;
 import au.edu.uq.imb.memesuite.util.JsonWr;
-import edu.sdsc.nbcr.opal.*;
+import edu.sdsc.nbcr.opal2.InputFile;
+import edu.sdsc.nbcr.opal2.JobLaunchException;
+import edu.sdsc.nbcr.opal2.JobStatusCode;
+import edu.sdsc.nbcr.opal2.OpalJobService;
+import edu.sdsc.nbcr.opal2.ToolConfig;
 import org.apache.commons.io.IOUtils;
-import org.globus.gram.GramJob;
-import org.globus.gram.internal.GRAMConstants;
 
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CONFIG_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.CACHE_KEY;
 import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.JOB_TABLE_KEY;
+import static au.edu.uq.imb.memesuite.servlet.ConfigurationLoader.OPAL_KEY;
 
 public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet {
+  /**
+   * The binary name for each Opal service, following the convention
+   * "&lt;tool&gt;_webservice" used by every MEME Suite tool except MEME-ChIP.
+   * Replaces the per-tool XML config files Opal used to read.
+   */
+  private static final Map<String, String> BINARY_NAMES = new HashMap<String, String>();
+  static {
+    BINARY_NAMES.put("AME", "ame_webservice");
+    BINARY_NAMES.put("BED2FASTA", "bed2fasta_webservice");
+    BINARY_NAMES.put("CENTRIMO", "centrimo_webservice");
+    BINARY_NAMES.put("DREME", "dreme_webservice");
+    BINARY_NAMES.put("FIMO", "fimo_webservice");
+    BINARY_NAMES.put("GLAM2", "glam2_webservice");
+    BINARY_NAMES.put("GLAM2SCAN", "glam2scan_webservice");
+    BINARY_NAMES.put("GOMO", "gomo_webservice");
+    BINARY_NAMES.put("MAST", "mast_webservice");
+    BINARY_NAMES.put("MCAST", "mcast_webservice");
+    BINARY_NAMES.put("MEMECHIP", "meme-chip_webservice");
+    BINARY_NAMES.put("MEME", "meme_webservice");
+    BINARY_NAMES.put("MOMO", "momo_webservice");
+    BINARY_NAMES.put("SEA", "sea_webservice");
+    BINARY_NAMES.put("SPAMO", "spamo_webservice");
+    BINARY_NAMES.put("STREME", "streme_webservice");
+    BINARY_NAMES.put("TGENE", "tgene_webservice");
+    BINARY_NAMES.put("TOMTOM", "tomtom_webservice");
+    BINARY_NAMES.put("XSTREME", "xstreme_webservice");
+  }
+  /** Services that run on the short DRMAA queue rather than the normal one. */
+  private static final Set<String> SHORT_QUEUE_SERVICES = new HashSet<String>(
+      Arrays.asList("BED2FASTA"));
+
   private String serviceName;
   private String programName;
   private HTMLTemplate tmplWhine;
   private HTMLTemplate tmplVerify;
   private HTMLTemplate tmplEmail;
-  private AppServicePortType appServicePort;
-  private AppServicePortType appServicePortAlt;
+  private OpalJobService opal;
+  private ToolConfig toolConfig;
+  private ToolConfig toolConfigAlt;
   private OpalTrackerFactory jobFactory;
   private OpalTrackerFactory jobFactoryAlt;
   protected MemeSuiteProperties msp;
   protected HTMLTemplateCache cache;
   protected TimeLimitedJobTable jobTable;
   protected ServletContext context;
-  
+
   public abstract class JobData implements JsonWr.JsonValue {
     public abstract String email();
     public abstract String description();
@@ -63,6 +96,17 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   public SubmitJob(String serviceName, String programName) {
     this.serviceName = serviceName;
     this.programName = programName;
+  }
+
+  private static ToolConfig toolConfigFor(MemeSuiteProperties msp, String serviceName) {
+    String binaryName = BINARY_NAMES.get(serviceName);
+    if (binaryName == null) {
+      throw new IllegalStateException("No known Opal binary for service " + serviceName);
+    }
+    String binaryLocation = new File(msp.getLibExecDir(), binaryName).toString();
+    String drmaaQueue = SHORT_QUEUE_SERVICES.contains(serviceName) ?
+        msp.getDrmaaQueueShort() : msp.getDrmaaQueue();
+    return new ToolConfig(binaryLocation, null, false, null, drmaaQueue);
   }
 
   /**
@@ -114,13 +158,16 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     this.tmplWhine = cache.loadAndCache("/WEB-INF/templates/whine.tmpl");
     this.tmplVerify = cache.loadAndCache("/WEB-INF/templates/verify.tmpl");
     this.tmplEmail = cache.loadAndCache("/WEB-INF/templates/email.tmpl");
-    appServicePort = WebUtils.getOpal(msp, serviceName);
-    jobFactory = new OpalTrackerFactory(appServicePort);
-    // For Tomtom we also provide an alternate service port and job factory for short jobs
+    opal = (OpalJobService)context.getAttribute(OPAL_KEY);
+    if (opal == null) throw new ServletException("Failed to get Opal job service");
+    toolConfig = toolConfigFor(msp, serviceName);
+    jobFactory = new OpalTrackerFactory(opal);
+    // For Tomtom we also submit to the short DRMAA queue for immediate-run jobs,
+    // reusing the same tomtom binary (this was the separate TOMTOM_SHORT service)
     if (serviceName.equals("TOMTOM")) {
-      // The alternate service is named TOMTOM_SHORT
-      appServicePortAlt = WebUtils.getOpal(msp, serviceName + "_SHORT");
-      jobFactoryAlt = new OpalTrackerFactory(appServicePortAlt);
+      toolConfigAlt = new ToolConfig(
+          toolConfig.binaryLocation(), null, false, null, msp.getDrmaaQueueShort());
+      jobFactoryAlt = new OpalTrackerFactory(opal);
     }
   }
 
@@ -689,8 +736,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
   protected void submitOpalJob(UUID userId, E data, HttpServletResponse response)
       throws ServletException, IOException, QuotaException {
     OpalTracker tracker;
+    boolean useAlt = serviceName.equals("TOMTOM") && data.immediateRun();
     // test if we can submit a job
-    if (serviceName.equals("TOMTOM") && data.immediateRun()) {
+    if (useAlt) {
       // For immediate mode Tomtom jobs we have to use the alternate job factory
       tracker = (OpalTracker)jobTable.addJob(userId.toString(), jobFactoryAlt);
     }
@@ -699,72 +747,45 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     }
     // store user ID
     storeUniqueId(userId, response);
-    // launch job
-    JobInputType in = new JobInputType();
-    in.setArgList(data.cmd());
 
-    //this line gives a warning and I have no idea why!
+    // build the list of input files
     @SuppressWarnings("unchecked")
     List<DataSource> sources = data.files();
-    int fileCount = sources.size() + (data.description() != null ? 1 : 0) + 2;
-    InputFileType[] files = new InputFileType[fileCount];
-    {
-      int i;
-      for (i = 0; i < sources.size(); i++) {
-        DataSource src = sources.get(i);
-        InputFileType file = new InputFileType();
-        file.setName(src.getName());
-        if (src instanceof FileDataSource) {
-          // since this might be a subclass of FileDataSource then get the file and make a new one.
-          file.setAttachment(new DataHandler(new FileDataSource(((FileDataSource) src).getFile())));
-        } else {
-          // Opal currently only supports FileDataSource attachments!
-          file.setContents(IOUtils.toByteArray(src.getInputStream()));
-        }
-        files[i] = file;
-      }
-      if (data.description() != null) {
-        InputFileType file = new InputFileType();
-        file.setContents(data.description().getBytes("UTF-8"));
-        file.setName("description");
-        files[i++] = file;
-      }
-      {
-        InputFileType file = new InputFileType();
-        file.setContents(userId.toString().getBytes("UTF-8"));
-        file.setName("uuid");
-        files[i++] = file;
-      }
-      {
-        InputFileType file = new InputFileType();
-        file.setContents(loggableDate(new Date()).getBytes("UTF-8"));
-        file.setName("submit_time_file");
-        files[i] = file;
+    List<InputFile> inputFiles = new ArrayList<InputFile>();
+    for (DataSource src : sources) {
+      if (src instanceof FileDataSource) {
+        inputFiles.add(InputFile.ofPath(src.getName(), ((FileDataSource) src).getFile().toPath()));
+      } else {
+        inputFiles.add(InputFile.ofBytes(src.getName(), IOUtils.toByteArray(src.getInputStream())));
       }
     }
-    in.setInputFile(files);
+    if (data.description() != null) {
+      inputFiles.add(InputFile.ofBytes("description", data.description().getBytes("UTF-8")));
+    }
+    inputFiles.add(InputFile.ofBytes("uuid", userId.toString().getBytes("UTF-8")));
+    inputFiles.add(InputFile.ofBytes("submit_time_file", loggableDate(new Date()).getBytes("UTF-8")));
 
-    // set up a non-blocking call
-    JobSubOutputType subOut;
-    if (serviceName.equals("TOMTOM") && data.immediateRun()) {
-      subOut = this.appServicePortAlt.launchJob(in);
+    // launch job
+    String jobId;
+    try {
+      jobId = opal.launchJob(serviceName, (useAlt ? toolConfigAlt : toolConfig),
+          data.cmd(), null, inputFiles);
+    } catch (JobLaunchException e) {
+      throw new ServletException(e);
     }
-    else {
-      subOut = this.appServicePort.launchJob(in);
-    }
-    tracker.setJobId(subOut.getJobID());
+    tracker.setJobId(jobId);
 
     response.setContentType("text/html; charset=UTF-8");
     HTMLSub verify = this.tmplVerify.toSub();
     verify.set("service", this.serviceName);
-    verify.set("id", subOut.getJobID());
+    verify.set("id", jobId);
     StringWriter json = new StringWriter();
     JsonWr dataOut = new JsonWr(json, 6);
     Date now = new Date();
     Date expiry = new Date(now.getTime() + msp.getExpiryDelay());
     dataOut.start();
     dataOut.property("service", this.serviceName);
-    dataOut.property("id", subOut.getJobID());
+    dataOut.property("id", jobId);
     dataOut.property("program", this.programName);
     dataOut.property("when", now.getTime());
     dataOut.property("expiry", expiry.getTime());
@@ -777,9 +798,9 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     verify.output(response.getWriter());
     if (data.email() != null) {
       HTMLSub verifyMessage = makeVerificationEmail(this.tmplEmail, data,
-          subOut.getJobID(), now, expiry);
+          jobId, now, expiry);
       WebUtils.sendmail(msp, data.email(), msp.getSiteContact(),
-          this.programName + " Submission Information (job " + subOut.getJobID() + ")",
+          this.programName + " Submission Information (job " + jobId + ")",
           verifyMessage.toString());
     }
   }
@@ -904,13 +925,13 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
    * Factory class for constructing OpalTracker objects.
    */
   public static class OpalTrackerFactory implements TrackerFactory {
-    protected final AppServicePortType app;
-    public OpalTrackerFactory(AppServicePortType app) {
-      this.app = app;
+    protected final OpalJobService opal;
+    public OpalTrackerFactory(OpalJobService opal) {
+      this.opal = opal;
     }
     @Override
     public Tracker constructTracker() {
-      return new OpalTracker(app);
+      return new OpalTracker(opal);
     }
   }
 
@@ -918,15 +939,15 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
    * Keeps track of Opal jobs.
    */
   public static class OpalTracker extends Tracker {
-    protected final AppServicePortType app;
+    protected final OpalJobService opal;
     protected String jobId = null;
 
     /**
      * Constructs an Opal job tracker
-     * @param app the application running the job.
+     * @param opal the service running the job.
      */
-    public OpalTracker(AppServicePortType app) {
-      this.app = app;
+    public OpalTracker(OpalJobService opal) {
+      this.opal = opal;
     }
 
     /**
@@ -940,25 +961,12 @@ public abstract class SubmitJob<E extends SubmitJob.JobData> extends HttpServlet
     @Override
     public synchronized boolean isFinished() {
       if (finished) return true;
-      if (jobId != null && app != null) {
-        try {
-          StatusOutputType status = app.queryStatus(jobId);
-          if (status != null) {
-            switch (status.getCode()) {
-              case GRAMConstants.STATUS_UNSUBMITTED:
-              case GRAMConstants.STATUS_PENDING:
-              case GRAMConstants.STATUS_STAGE_IN:
-              case GRAMConstants.STATUS_ACTIVE:
-              case GRAMConstants.STATUS_STAGE_OUT:
-              case GRAMConstants.STATUS_SUSPENDED:
-                return false;
-              case GRAMConstants.STATUS_FAILED:
-              case GRAMConstants.STATUS_DONE:
-                finished = true;
-                return true;
-            }
-          }
-        } catch (RemoteException e) { /* ignore */  }
+      if (jobId != null && opal != null) {
+        JobStatusCode status = opal.queryStatus(jobId);
+        if (status == JobStatusCode.DONE || status == JobStatusCode.FAILED) {
+          finished = true;
+          return true;
+        }
       }
       return false;
     }

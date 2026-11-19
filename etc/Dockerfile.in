@@ -143,8 +143,8 @@ RUN mkdir meme-src && \
     ./configure --prefix=/opt/meme \
                 --enable-build-libxml2 \
                 --enable-build-libxslt \
-                --enable-webservice=${CATALINA_HOME}/deploy \
-                --enable-web="http://localhost:8080/opal2/services" \
+                --enable-web \
+                --with-job-backend=fork \
 		--with-python=/usr/bin/python3 \
                 --with-url="http://localhost:8080/meme_${meme_version}" && \
     make && \
