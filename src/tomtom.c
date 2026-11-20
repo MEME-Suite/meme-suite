@@ -800,36 +800,36 @@ void ed_scores(
     MATRIX_T** score
     ) {
 
-	int qlen = get_motif_length(query_motif);
-	int tlen = get_motif_length(target_motif);
-	int asize = get_motif_alph_size(query_motif);
-	int index_query, index_target, index;
-	double *tf = (double *) mm_malloc(sizeof(double) * (size_t) tlen * asize);
-	double *qf = (double *) mm_malloc(sizeof(double) * asize);
-	double *row = (double *) mm_malloc(sizeof(double) * (size_t) tlen);
+  int qlen = get_motif_length(query_motif);
+  int tlen = get_motif_length(target_motif);
+  int asize = get_motif_alph_size(query_motif);
+  int index_query, index_target, index;
+  double *tf = (double *) mm_malloc(sizeof(double) * (size_t) tlen * asize);
+  double *qf = (double *) mm_malloc(sizeof(double) * asize);
+  double *row = (double *) mm_malloc(sizeof(double) * (size_t) tlen);
 
-	for (index_target = 0; index_target < tlen; index_target++)
-		for (index = 0; index < asize; index++)
-			tf[(size_t) index_target * asize + index] = get_matrix_cell(index_target, index, get_motif_freqs(target_motif));
+  for (index_target = 0; index_target < tlen; index_target++)
+    for (index = 0; index < asize; index++)
+      tf[(size_t) index_target * asize + index] = get_matrix_cell(index_target, index, get_motif_freqs(target_motif));
 
-	for (index_query = 0; index_query < qlen; index_query++) {
-		for (index = 0; index < asize; index++)
-			qf[index] = get_matrix_cell(index_query, index, get_motif_freqs(query_motif));
-		for (index_target = 0; index_target < tlen; index_target++) {
-			const double *t = tf + (size_t) index_target * asize;
-			double SCORE_T = 0;
-			for (index = 0; index < asize; index++) {
-				double d = qf[index] - t[index];
-				SCORE_T = SCORE_T + d * d;
-			}
-			row[index_target] = - sqrt(SCORE_T);
-		}
-		for (index_target = 0; index_target < tlen; index_target++)
-			set_matrix_cell(index_query, offset + index_target, row[index_target], *score);
-	}
-	free(tf);
-	free(qf);
-	free(row);
+  for (index_query = 0; index_query < qlen; index_query++) {
+    for (index = 0; index < asize; index++)
+      qf[index] = get_matrix_cell(index_query, index, get_motif_freqs(query_motif));
+    for (index_target = 0; index_target < tlen; index_target++) {
+      const double *t = tf + (size_t) index_target * asize;
+      double SCORE_T = 0;
+      for (index = 0; index < asize; index++) {
+        double d = qf[index] - t[index];
+        SCORE_T = SCORE_T + d * d;
+      }
+      row[index_target] = - sqrt(SCORE_T);
+    }
+    for (index_target = 0; index_target < tlen; index_target++)
+      set_matrix_cell(index_query, offset + index_target, row[index_target], *score);
+  }
+  free(tf);
+  free(qf);
+  free(row);
 } /* Function ed_scores */
 
 /**************************************************************************
