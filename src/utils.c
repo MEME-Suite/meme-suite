@@ -1458,27 +1458,27 @@ double drand_mt() {
 /* Draw the first 32-bit word of a drand_mt() value (tempered) and leave
  * the second word untouched in the state; same refresh logic as mt_ldrand. */
 static inline uint32_t mt_first_word(void) {
-	uint32_t w;
-	if (--mt_default_state.stateptr <= 0) {
-		if (mt_default_state.stateptr < 0) {
-			mts_refresh(&mt_default_state);
-			w = mt_default_state.statevec[--mt_default_state.stateptr];
-		} else {
-			w = mt_default_state.statevec[mt_default_state.stateptr];
-			mts_refresh(&mt_default_state);
-		}
-	} else {
-		w = mt_default_state.statevec[mt_default_state.stateptr];
-	}
-	MT_TEMPER(w);
-	return w;
+  uint32_t w;
+  if (--mt_default_state.stateptr <= 0) {
+    if (mt_default_state.stateptr < 0) {
+      mts_refresh(&mt_default_state);
+      w = mt_default_state.statevec[--mt_default_state.stateptr];
+    } else {
+      w = mt_default_state.statevec[mt_default_state.stateptr];
+      mts_refresh(&mt_default_state);
+    }
+  } else {
+    w = mt_default_state.statevec[mt_default_state.stateptr];
+  }
+  MT_TEMPER(w);
+  return w;
 }
 
 /* Complete the 64-bit draw started by mt_first_word(). */
 static inline double mt_finish_draw(uint32_t hi) {
-	uint32_t lo = mt_default_state.statevec[--mt_default_state.stateptr];
-	MT_TEMPER(lo);
-	return (((uint64_t) hi << 32) | (uint64_t) lo) * mt_64_to_double;
+  uint32_t lo = mt_default_state.statevec[--mt_default_state.stateptr];
+  MT_TEMPER(lo);
+  return (((uint64_t) hi << 32) | (uint64_t) lo) * mt_64_to_double;
 }
 #endif
 
@@ -1486,32 +1486,32 @@ static inline double mt_finish_draw(uint32_t hi) {
  * below cap; otherwise returns some value >= cap. */
 int drand_mt_scaled(double n, int cap) {
 #ifdef UINT64_MAX
-	uint32_t hi = mt_first_word();
-	// the full draw lies in [hi, hi+1] * 2^-32 and n * d is monotone in d
-	if (n * ((double) hi * mt_32_to_double) >= (double) cap) {
-		mt_default_state.stateptr--;	// second word decides nothing
-		return cap;
-	}
-	return (int)(n * mt_finish_draw(hi));
+  uint32_t hi = mt_first_word();
+  // the full draw lies in [hi, hi+1] * 2^-32 and n * d is monotone in d
+  if (n * ((double) hi * mt_32_to_double) >= (double) cap) {
+    mt_default_state.stateptr--;	// second word decides nothing
+    return cap;
+  }
+  return (int)(n * mt_finish_draw(hi));
 #else
-	int r = (int)(n * drand_mt());
-	return r < cap ? r : cap;
+  int r = (int)(n * drand_mt());
+  return r < cap ? r : cap;
 #endif
 }
 
 /* Same stream and result as (int)(drand_mt() * (double) n). */
 int drand_mt_index(int n) {
 #ifdef UINT64_MAX
-	uint32_t hi = mt_first_word();
-	int a = (int)((double) hi * mt_32_to_double * (double) n);
-	int b = (int)(((double) hi + 1.0) * mt_32_to_double * (double) n);
-	if (a == b) {
-		mt_default_state.stateptr--;
-		return a;
-	}
-	return (int)(mt_finish_draw(hi) * (double) n);
+  uint32_t hi = mt_first_word();
+  int a = (int)((double) hi * mt_32_to_double * (double) n);
+  int b = (int)(((double) hi + 1.0) * mt_32_to_double * (double) n);
+  if (a == b) {
+    mt_default_state.stateptr--;
+    return a;
+  }
+  return (int)(mt_finish_draw(hi) * (double) n);
 #else
-	return (int)(drand_mt() * (double) n);
+  return (int)(drand_mt() * (double) n);
 #endif
 }
 
