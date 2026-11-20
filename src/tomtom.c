@@ -1031,11 +1031,13 @@ static double compute_log_likelihood (int hypers[], ARRAY_T* counts) {
   }
 
   // Compute the log of likelihood.
-  double log_likelihood = lgamma(hyper_sum)- lgamma(count_sum+hyper_sum);
+  // lgamma_r keeps the sign local; lgamma writes the global signgam
+  int sign;
+  double log_likelihood = lgamma_r(hyper_sum, &sign) - lgamma_r(count_sum+hyper_sum, &sign);
   for (i_alph = 0; i_alph < alphabet_size; i_alph++) {
     double hyper = (float)(hypers[i_alph]);
     double count = get_array_item(i_alph, counts);
-    log_likelihood += lgamma(hyper + count) - lgamma(hyper);
+    log_likelihood += lgamma_r(hyper + count, &sign) - lgamma_r(hyper, &sign);
   }
   return(log_likelihood);
 }  
