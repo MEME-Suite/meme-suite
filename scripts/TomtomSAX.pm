@@ -114,6 +114,17 @@ my $target_line_re = qr/^ {6}<target idx="([0-9]+)"(?: rc="([yn])")? off="(-?[0-
 my $target_run_re = qr/(?:$target_line_re)+/m;
 my $SAX_DEBUG_ON = !!($ENV{'SAX_DEBUG'});
 
+# Feeds whole lines one at a time through parse_more, so that an error a line
+# leaves stops the parse at the next line, as it did when every line was read
+# and parsed separately.
+sub _feed_lines {
+  my $self = shift;
+  my ($text) = @_;
+  while ($text =~ /([^\n]*\n)/g) {
+    $self->parse_more($1);
+  }
+}
+
 sub parse_fast {
   my $self = shift;
   my ($buffer) = @_;
@@ -127,15 +138,14 @@ sub parse_fast {
   }
   $self->{carry} = substr($buffer, $end + 1);
   substr($buffer, $end + 1) = '' ;
-  my $parser = $self->{parser};
   if ($SAX_DEBUG_ON) {
-    $parser->parse_more($buffer);
+    $self->_feed_lines($buffer);
     return;
   }
   my $from = 0;
   while ($buffer =~ /$target_run_re/g) {
     my ($rs, $re) = ($-[0], $+[0]);
-    $parser->parse_more(substr($buffer, $from, $rs - $from)) if ($rs > $from);
+    $self->_feed_lines(substr($buffer, $from, $rs - $from)) if ($rs > $from);
     $from = $rs;
     my $top = $self->{expected}->[-1];
     if (!@{$self->{errors}} && !$self->{quiet} && defined($top) && $top->{ELE} eq 'target' &&
@@ -169,12 +179,12 @@ sub parse_fast {
       }
     }
     if ($from < $re) {
-      $parser->parse_more(substr($buffer, $from, $re - $from));
+      $self->_feed_lines(substr($buffer, $from, $re - $from));
       $from = $re;
     }
     pos($buffer) = $re;
   }
-  $parser->parse_more(substr($buffer, $from)) if ($from < length($buffer));
+  $self->_feed_lines(substr($buffer, $from)) if ($from < length($buffer));
 }
 
 sub parse_done {
