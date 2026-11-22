@@ -53,13 +53,23 @@ The MEME Suite follows a standard GitHub workflow:
 ### Building and testing
 
 The MEME Suite uses the GNU autotools.
-To build from a fresh clone and run the tests:
+To build from a fresh clone and run the full test suite:
 
 ```bash
 ./bootstrap
 ./configure --prefix=$HOME/meme --enable-build-libxml2 --enable-build-libxslt
 make
-make test
+make check TFLAGS='--comprehensive'
+```
+
+The `--comprehensive` flag runs the complete set of regression tests, which is much slower than a plain `make check` (or `make test`) but is required before submitting a PR.
+
+You must also build and run the C unit tests, which are located in `src/unit-tests`.
+These require the [Check](https://libcheck.github.io/check/) unit testing framework to be installed.
+
+```bash
+cd src/unit-tests
+make check
 ```
 
 See [`INSTALL`](INSTALL) for more details on prerequisites and configuration options.
@@ -69,7 +79,7 @@ See [`INSTALL`](INSTALL) for more details on prerequisites and configuration opt
 To keep the project maintainable and reviewer-friendly, all PRs must meet the following criteria:
 
 - The code builds cleanly.
-- All existing tests pass (`make test`).
+- All existing tests pass, including both the comprehensive test suite (`make check TFLAGS='--comprehensive'`) and the unit tests (`make check` in `src/unit-tests`).
 - New functionality and bug fixes are accompanied by tests, where applicable.
 - The PR description clearly explains what the change does and why.
 
