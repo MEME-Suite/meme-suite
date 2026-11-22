@@ -42,5 +42,33 @@ DATAFILES = \
 	tomtom.out.pearson.tsv \
 	tomtom.out.sandelin.html \
 	tomtom.out.sandelin.tsv
-EXTRA_DIST = $(DATAFILES)
+# The unit tests of tomtom (Python 3 unittest modules that run the built
+# program).  "make check" in this directory runs them; the Perl driver in
+# ../scripts runs the reference-output tests above.
+UNIT_TESTS = \
+	test_tomtom_scores.py \
+	test_tomtom_search.py \
+	test_tomtom_options.py \
+	test_tomtom_readers.py \
+	test_tomtom_outputs.py
+
+UNIT_TEST_FILES = \
+	$(UNIT_TESTS) \
+	tomtom_testlib.py \
+	data/README.md \
+	data/jaspar2026-CTCF-GATA2-SPI1.meme
+
+if HAVE_PYTHON_3
+TEST_EXTENSIONS = .py
+PY_LOG_COMPILER = $(PYTHON)
+AM_PY_LOG_FLAGS =
+AM_TESTS_ENVIRONMENT = \
+	MEME_BUILD_DIR='$(abs_top_builddir)'; \
+	MEME_DIST_DIR='$(abs_top_srcdir)'; \
+	PYTHONDONTWRITEBYTECODE=1; \
+	export MEME_BUILD_DIR MEME_DIST_DIR PYTHONDONTWRITEBYTECODE;
+TESTS = $(UNIT_TESTS)
+endif
+
+EXTRA_DIST = $(DATAFILES) $(UNIT_TEST_FILES)
 
