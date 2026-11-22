@@ -22,6 +22,8 @@
 #include "sp_matrix.h"
 #include "macros.h"
 #include <assert.h>
+#include "mtwist.h"
+#include <string.h>
 #include <math.h> // For the "log" function; temporary.
 
 /* minimum probability of NOT overlapping a previous site for starting points */
@@ -49,6 +51,51 @@ static void init_theta_1(
   LOG_THETAG_TYPE(theta_1),	/* theta_1 */
   int lmap[MAXALPH][MAXALPH] 	/* matrix of frequency vectors */ 
 );
+static bool count_mode_ok(MOTYPE mtype, DATASET *primary, DATASET *control, bool ic, int w,
+  int lmap[MAXALPH][MAXALPH], int *lm_m, int *lm_n);
+static void count_get(DATASET *dataset, uint8_t **cnt, uint8_t *seed, int w);
+
+/* Column memo for align_top_subsequences in count mode: valid for one call of
+   subseq7 (one esw, one background). */
+#define COLMEMO_MIN_BITS 10
+#define COLMEMO_MAX_BITS 20
+#define COLMEMO_EMPTY (~(uint64_t) 0)
+static bool colmemo_on = false;
+static double colmemo_esw;
+static double *colmemo_S = NULL;
+static int colmemo_S_n = 0;
+static int colmemo_bits = 0;
+static uint64_t *colmemo_key = NULL;
+static double *colmemo_val = NULL;
+
+/* Size the memo from the input: the counts of a column sum to at most
+   n_samples, so the number of distinct keys a run reaches grows with
+   n_samples; bits = ceil(log2(16 * n_samples^2)) clamped. Returns false
+   when the tables cannot be allocated. */
+static bool colmemo_prepare(int n_samples)
+{
+  double need = 16.0 * (double) n_samples * (double) n_samples;
+  int bits = COLMEMO_MIN_BITS;
+  while (bits < COLMEMO_MAX_BITS && (double) (1UL << bits) < need) bits++;
+  if (bits != colmemo_bits) {
+    free(colmemo_key); free(colmemo_val);
+    colmemo_key = (uint64_t *) malloc(sizeof(uint64_t) << bits);
+    colmemo_val = (double *) malloc(sizeof(double) << bits);
+    if (!colmemo_key || !colmemo_val) {
+      free(colmemo_key); free(colmemo_val);
+      colmemo_key = NULL; colmemo_val = NULL; colmemo_bits = 0;
+      return false;
+    }
+    colmemo_bits = bits;
+  }
+  memset(colmemo_key, 0xFF, sizeof(uint64_t) << colmemo_bits);
+  return true;
+}
+static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w,
+  const uint8_t *seed, uint8_t prev_first, uint8_t *mxs);
+static void sort_count_maxima(P_PROB maxima, int n, int w, int lm_m, int lm_n);
+static int count_global_max(DATASET *dataset, uint8_t **cnt, const uint8_t *mxs, int w, int lm_m, int lm_n,
+  P_PROB maxima, int *positions);
 static int global_max(
   DATASET *dataset,	/* the dataset */
   bool negative,	// control dataset?
@@ -149,6 +196,45 @@ void subseq7(
     add_psp_to_log_not_o(primary, w, model->invcomp, model->mtype);
   }
 
+  // Count mode: pY kept as the number of letters matching the seed, as bytes.
+  int lm_m = 0, lm_n = 0;
+  bool count_mode = count_mode_ok(mtype, primary, control, ic, w, lmap, &lm_m, &lm_n);
+  uint8_t **cnt = NULL, **cnt_new = NULL;
+  uint8_t *cnt_max = NULL;
+  bool cnt_max_valid = false;
+  uint8_t *cnt_block = NULL;
+  int *cnt_positions = NULL;
+  if (count_mode && primary->objfun == Classic && !primary->use_llr && !primary->pal
+      && alph_size_core(primary->alph) == 4 && n_samples <= 65535) {
+    /* equal sequence weights make esw the same for every site */
+    int ci; bool eq = true;
+    double sw0 = samples[0]->sw;
+    for (ci = 1; ci < n_samples; ci++) if (samples[ci]->sw != sw0) { eq = false; break; }
+    if (eq && colmemo_prepare(n_samples)) {
+      colmemo_esw = sw0 * INT_DELOG(0);
+      colmemo_S_n = 1;
+      Resize(colmemo_S, 1, double);
+      colmemo_S[0] = 0;
+      colmemo_on = true;
+    }
+  }
+  if (count_mode) {
+    long total = 0;
+    int ci;
+    for (ci = 0; ci < n_samples; ci++) total += 2 * (samples[ci]->length + 1);
+    cnt_block = (uint8_t *) mm_malloc(total);
+    memset(cnt_block, 0, total);
+    cnt = (uint8_t **) mm_malloc(n_samples * sizeof(uint8_t *));
+    cnt_new = (uint8_t **) mm_malloc(n_samples * sizeof(uint8_t *));
+    cnt_max = (uint8_t *) mm_malloc(n_samples);
+    uint8_t *q = cnt_block;
+    for (ci = 0; ci < n_samples; ci++) {
+      cnt[ci] = q; q += samples[ci]->length + 1;
+      cnt_new[ci] = q; q += samples[ci]->length + 1;
+    }
+    Resize(cnt_positions, primary->max_slength, int);
+  }
+
   /* score all the sampled positions in the primary sequences, 
     saving the best position for each value of NSITES0 */
 #ifdef PARALLEL
@@ -212,7 +298,10 @@ void subseq7(
       if (new_seq) { 			/* new sequence */
 
         /* Compute p(Y_ij | theta_1^0) */
-        if (!ic) {
+        if (count_mode) {
+          count_get(primary, cnt, res+ioff, w);
+          cnt_max_valid = false;
+        } else if (!ic) {
           get_pY(primary, &ltheta[1][0], w, 0);
           if (control) get_pY(control, &ltheta[1][0], w, 0);
         } else {
@@ -231,7 +320,11 @@ void subseq7(
         init_theta_1(1, res+ioff-1, &ltheta[0][0], lmap);
 
         /* compute p(Y_ij | theta_1^k) */
-        if (!ic) {
+        if (count_mode) {
+          count_next(primary, cnt, cnt_new, w, res+ioff, res[ioff-1], cnt_max);
+          cnt_max_valid = true;
+          uint8_t **tmp = cnt; cnt = cnt_new; cnt_new = tmp;
+        } else if (!ic) {
           next_pY(primary, &ltheta[1][0], w, &ltheta[0][0][0], 0);
           if (control) next_pY(control, &ltheta[1][0], w, &ltheta[0][0][0], 0);
         } else {
@@ -256,7 +349,10 @@ void subseq7(
       }
 
       /* get a sorted list of the maxima of pY */
-      if (! control) {
+      if (count_mode) {
+        n_pos_maxima = count_global_max(primary, cnt, cnt_max_valid ? cnt_max : NULL, w, lm_m, lm_n, model->maxima, cnt_positions);
+        sort_count_maxima(model->maxima, n_pos_maxima, w, lm_m, lm_n);
+      } else if (! control) {
         n_pos_maxima = get_max(mtype, primary, false, w, 0, model->maxima, ic, true);
       } else {
         set_seq_groups_to_include(control, primary->control_groups.em);
@@ -325,6 +421,11 @@ void subseq7(
     } /* subsequence */
   } /* sequence */
 
+  colmemo_on = false;
+  if (count_mode) {
+    myfree(cnt_block); myfree(cnt); myfree(cnt_new); myfree(cnt_max); myfree(cnt_positions);
+  }
+
 #ifdef PARALLEL
   reduce_across_heaps(s_points, n_nsites0);
 #endif // PARALLEL 
@@ -364,6 +465,192 @@ void subseq7(
 
 } // subseq7
 
+
+/**********************************************************************/
+/*
+	Count mode: when the integer log map is two-valued over the core
+	letters (m on the diagonal, n < m elsewhere), pY of a site is
+	n*w + (m-n)*c, where c is the number of letters equal to the seed's.
+	Valid for one strand, no control, no wildcard in the sequences and
+	log_not_o == 0 everywhere, so the maxima are those of c.
+*/
+/**********************************************************************/
+static bool count_mode_ok(
+  MOTYPE mtype, DATASET *primary, DATASET *control, bool ic, int w,
+  int lmap[MAXALPH][MAXALPH], int *lm_m, int *lm_n
+) {
+  int i, j, ncore = alph_size_core(primary->alph);
+  if (mtype != Oops && mtype != Zoops) return false;
+  if (ic || control || w > 255 || ncore < 2) return false;
+  int m = lmap[0][0], n = lmap[0][1];
+  if (m <= n) return false;
+  // Refuse the byte path unless the products below fit in an int: where the
+  // original code's plain int sums overflow, the byte path would not match them.
+  {
+    long long lw = (long long) w + 1;
+    long long am = m < 0 ? -(long long) m : m, an = n < 0 ? -(long long) n : n;
+    if (lw * am > INT_MAX || lw * an > INT_MAX || lw * ((long long) m - n) > INT_MAX) return false;
+  }
+  for (i = 0; i < ncore; i++) {
+    for (j = 0; j < ncore; j++) {
+      if (lmap[i][j] != (i == j ? m : n)) return false;
+    }
+  }
+  for (i = 0; i < primary->n_samples; i++) {
+    SAMPLE *s = primary->samples[i];
+    long lseq = s->length;
+    if (lseq < w) continue;
+    skip_group_if_required(primary, s, i);
+    for (j = 0; j < lseq; j++) if (s->res[j] >= ncore) return false;
+    for (j = 0; j <= lseq - w; j++) if (s->log_not_o[j] != 0) return false;
+  }
+  *lm_m = m; *lm_n = n;
+  return true;
+}
+
+// Number of letters of each site equal to the seed's letter, all positions.
+static void count_get(DATASET *dataset, uint8_t **cnt, uint8_t *seed, int w) {
+  int i, j, k;
+  for (i = 0; i < dataset->n_samples; i++) {
+    SAMPLE *s = dataset->samples[i];
+    int lseq = s->length;
+    uint8_t *c = cnt[i];
+    const uint8_t *res = s->res;
+    if (lseq < w) continue;
+    skip_group_if_required(dataset, s, i);
+    int n = lseq - w + 1;
+    for (j = 0; j < n; j++) c[j] = 0;
+    for (k = 0; k < w; k++) {
+      uint8_t sk = seed[k];
+      const uint8_t *r = res + k;
+      for (j = 0; j < n; j++) c[j] += (uint8_t) (r[j] == sk);
+    }
+  }
+}
+
+// Shift to the next seed: new[j] = old[j-1] + (last match) - (old first match).
+static void count_next(DATASET *dataset, uint8_t **cnt, uint8_t **cnt_new, int w,
+  const uint8_t *seed, uint8_t prev_first, uint8_t *mxs
+) {
+  uint8_t seed_last = seed[w-1];
+  int i, j, k;
+  for (i = 0; i < dataset->n_samples; i++) {
+    SAMPLE *s = dataset->samples[i];
+    int lseq = s->length;
+    const uint8_t *res = s->res;
+    const uint8_t *__restrict src = cnt[i];
+    uint8_t *__restrict dst = cnt_new[i];
+    if (lseq < w) continue;
+    skip_group_if_required(dataset, s, i);
+    int last_j = lseq - w;
+    const uint8_t *rl = res + w - 1;
+    uint8_t mx = 0;
+    for (j = 1; j <= last_j; j++) {
+      uint8_t v = (uint8_t) (src[j-1] + (rl[j] == seed_last) - (res[j-1] == prev_first));
+      dst[j] = v;
+      mx = (v > mx) ? v : mx;
+    }
+    // the first site is counted directly against the new seed
+    int c0 = 0;
+    for (k = 0; k < w; k++) c0 += (res[k] == seed[k]);
+    dst[0] = (uint8_t) c0;
+    mxs[i] = (c0 > mx) ? (uint8_t) c0 : mx;
+  }
+}
+
+
+// Sort count-mode maxima as pY_compare does: prob descending, then x descending.
+// prob is affine in the byte count and x is distinct, so a counting sort on the
+// count (walking x from last to first) gives the same array.
+static void sort_count_maxima(P_PROB maxima, int n, int w, int lm_m, int lm_n) {
+  static struct p_prob *scratch = NULL;
+  static int scratch_n = 0;
+  int start[258];
+  int i, c;
+  if (n < 2) return;
+  if (lm_m <= lm_n || w > 255) {
+    qsort((char *) maxima, n, sizeof(p_prob), pY_compare);
+    return;
+  }
+  if (scratch_n < n) {
+    scratch = (struct p_prob *) realloc(scratch, n * sizeof(struct p_prob));
+    if (!scratch) { qsort((char *) maxima, n, sizeof(p_prob), pY_compare); scratch_n = 0; return; }
+    scratch_n = n;
+  }
+  for (c = 0; c <= w + 1; c++) start[c] = 0;
+  for (i = 0; i < n; i++) {
+    c = (maxima[i].prob - lm_n * w) / (lm_m - lm_n);
+    start[c]++;
+  }
+  // descending count: bucket c starts after all buckets above it
+  int pos = 0;
+  for (c = w; c >= 0; c--) { int k = start[c]; start[c] = pos; pos += k; }
+  for (i = n - 1; i >= 0; i--) {
+    c = (maxima[i].prob - lm_n * w) / (lm_m - lm_n);
+    scratch[start[c]++] = maxima[i];
+  }
+  memcpy(maxima, scratch, n * sizeof(struct p_prob));
+}
+
+// global_max on counts: same maxima, ties and random draws as global_max.
+static int count_global_max(
+  DATASET *dataset, uint8_t **cnt, const uint8_t *mxs, int w, int lm_m, int lm_n,
+  P_PROB maxima, int *positions
+) {
+  int i, j;
+  int n_maxima = 0;
+  // Seed once per dataset seed; later calls restore the seeded state by copy.
+  static mt_state seeded_state;
+  static uint32_t seeded_seed;
+  static int have_seeded = 0;
+  if (have_seeded && seeded_seed == (uint32_t) dataset->seed) {
+    mt_default_state = seeded_state;
+  } else {
+    srand_mt(dataset->seed);
+    seeded_state = mt_default_state;
+    seeded_seed = (uint32_t) dataset->seed;
+    have_seeded = 1;
+  }
+  for (i = 0; i < dataset->n_samples; i++) {
+    SAMPLE *s = dataset->samples[i];
+    int lseq = s->length;
+    int last_j = lseq - w;
+    const uint8_t *c = cnt[i];
+    if (lseq < w) continue;
+    skip_group_if_required(dataset, s, i);
+
+    uint8_t mx;
+    if (mxs) {
+      mx = mxs[i];
+    } else {
+      mx = c[0];
+      for (j = 1; j <= last_j; j++) mx = (c[j] > mx) ? c[j] : mx;
+    }
+
+    // First maximum, then later ties; j=0 is a tie of itself as in global_max.
+    int p = (int) ((const uint8_t *) memchr(c, mx, last_j + 1) - c);
+    int n_ties = 0;
+    positions[0] = p;
+    if (p == 0) positions[++n_ties] = 0;
+    const uint8_t *q = c + p + 1;
+    const uint8_t *end = c + last_j + 1;
+    while (q < end) {
+      q = (const uint8_t *) memchr(q, mx, end - q);
+      if (!q) break;
+      positions[++n_ties] = (int) (q - c);
+      q++;
+    }
+    int max_j = n_ties==0 ? positions[0] : positions[rand_int(n_ties+1)];
+    maxima[n_maxima].x = i;
+    maxima[n_maxima].y = max_j;
+    maxima[n_maxima].ic = false;
+    maxima[n_maxima].negative = false;
+    maxima[n_maxima].rank = -1;
+    maxima[n_maxima].prob = lm_n * w + (lm_m - lm_n) * (int) mx;
+    n_maxima++;
+  }
+  return n_maxima;
+}
 
 /**********************************************************************/
 /*
@@ -738,6 +1025,7 @@ int align_top_subsequences(
   double wN;				/* weighted number of sites */
   double score;				/* score for start */
   OBJTYPE objfun = dataset->objfun;	// objective function
+  const double delog0 = INT_DELOG(0);	// value for log_not_o == 0
 
   /* initialize letter counts to 0 */
   wN = 0;				/* weighted number of sites */
@@ -751,6 +1039,71 @@ int align_top_subsequences(
   // Calculate the objective function for the top nsite0 probability positions.
 
   double loglike0 = 0;			// probability of sites given (higher-order) background model
+
+  if (colmemo_on && !TRACE) {
+    /* Count mode: integer counts, per-column results memoized by the counts. */
+    int icnt[MAXSITE][4];
+    const double esw = colmemo_esw;
+    for (i=0; i<w; i++) icnt[i][0] = icnt[i][1] = icnt[i][2] = icnt[i][3] = 0;
+    for (i_nsites0=0, next_site=0; i_nsites0 < n_nsites0; i_nsites0++) {
+      int nsites0 = (int) s_points[i_nsites0].nsites0;
+      if (n_pos_maxima < nsites0) { continue; }
+      n_starts++;
+      for (k=next_site; k<nsites0; k++) {
+        int y = maxima[k].y;
+        SAMPLE *s = samples[maxima[k].x];
+        uint8_t *res = s->res+y;
+        wN += esw;
+        for (j=0; j<w; j++) icnt[j][res[j]]++;
+        loglike0 += esw * Log_back(s->logcumback, y, w);
+      }
+      next_site = k;
+      if (s_points[i_nsites0].evaluate) {
+        if (colmemo_S_n <= next_site) {
+          Resize(colmemo_S, next_site+1, double);
+          for (j=colmemo_S_n; j<=next_site; j++) colmemo_S[j] = colmemo_S[j-1] + esw;
+          colmemo_S_n = next_site+1;
+        }
+        score = 0;
+        for (i=0; i<w; i++) {
+          const int *ic4 = icnt[i];
+          uint64_t key = (uint64_t) ic4[0] | ((uint64_t) ic4[1] << 16) | ((uint64_t) ic4[2] << 32) | ((uint64_t) ic4[3] << 48);
+          unsigned h = (unsigned) ((key * 0x9E3779B97F4A7C15ULL) >> (64 - colmemo_bits));
+          double log_pv;
+          if (colmemo_key[h] == key) {
+            log_pv = colmemo_val[h];
+          } else {
+            double llr = 0;
+            for (j=0; j < alength; j++) {
+              double f = wN ? colmemo_S[ic4[j]] / wN : 1;
+              double p = get_array_item(j, back);
+              double log_f = LOGL(f);
+              double log_p = LOGL(p);
+              double llr_ij = (f&&p) ? f*(log_f - log_p) : 0;
+              llr += llr_ij;
+            }
+            llr *= wN;
+            RND(llr, RNDDIG, llr);
+            log_pv = get_llr_pv(llr, wN, 1, LLR_RANGE, 1.0, alength, back);
+            colmemo_key[h] = key;
+            colmemo_val[h] = log_pv;
+          }
+          score += col_scores[i] = log_pv;
+        }
+        RND(score, RNDDIG, score);
+        if (-score > s_points[i_nsites0].score) {
+          s_points[i_nsites0].iseq = iseq;
+          s_points[i_nsites0].ioff = ioff;
+          s_points[i_nsites0].e_cons0 = eseq;
+          s_points[i_nsites0].wgt_nsites = wN;
+          s_points[i_nsites0].score = -score;
+          s_points[i_nsites0].nsites0 = nsites0;
+        }
+      }
+    }
+    return n_starts;
+  }
+
   for (i_nsites0=0, next_site=0; i_nsites0 < n_nsites0; i_nsites0++) {
 
     // Get the value of nsites0.
@@ -790,7 +1143,7 @@ int align_top_subsequences(
       // double esw = sw * s->not_o[y];		// Pr(site not overlapped)
       //
       // TODO: We are assuming that priors are always symmetrical here.
-      double esw = sw * INT_DELOG(s->log_not_o[y]);	// Pr(site not overlapped) * Pr(site) 
+      double esw = sw * (s->log_not_o[y] == 0 ? delog0 : INT_DELOG(s->log_not_o[y]));	// Pr(site not overlapped) * Pr(site) 
       wN += esw;				/* total sequence wgt */
 
       // For CE/CD objfun:
@@ -828,7 +1181,6 @@ int align_top_subsequences(
       score = 0;				/* score for start */
       for (i=0; i<w; i++) {			/* position in site */
 	double llr = 0;				/* log-like-ratio of column */
-	double ic;
         double ent = 0; 			// entropy of column
 
 	/* compute log likelihood ratio for position i */
@@ -842,7 +1194,6 @@ int align_top_subsequences(
           double h = f ? f * log_f : 0;		// entropy of current letter
           ent += h; 				// entropy of column
 	} /* letter */
-	RND(llr/0.6934, RNDDIG, ic);		/* info content in bits */
 
         // Select type of LLR to use: 0-order or higher order.
         if (objfun!=Classic || dataset->use_llr) {
