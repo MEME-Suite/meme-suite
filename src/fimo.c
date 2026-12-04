@@ -433,6 +433,168 @@ bool fimo_record_score(
 }
 
 /*************************************************************************
+ * Build and store the matched element of a site with p-value <= output
+ * threshold.
+ *************************************************************************/
+static void fimo_record_hit(
+  const FIMO_OPTIONS_T options,
+  PATTERN_T *pattern,
+  SCANNED_SEQUENCE_T *scanned_seq,
+  int start,
+  int stop,
+  char strand,
+  char *raw_seq,
+  int width,
+  double score,
+  double pvalue
+) {
+  MATCHED_ELEMENT_T *match = allocate_matched_element(start, stop, scanned_seq);
+  if (!options.skip_matched_sequence) {
+    if (strand == '+') {
+      set_matched_element_sequence(match, raw_seq);
+    }
+    else {
+      char *rc_seq = strndup(raw_seq, width);
+      if (!rc_seq) {
+        die("Unable to allocate memory for RC sequence string.\n");
+      }
+      invcomp_seq(options.alphabet, rc_seq, width, false);
+      set_matched_element_sequence(match, rc_seq);
+      myfree(rc_seq);
+    }
+  }
+  set_matched_element_strand(match, strand);
+  set_matched_element_score(match, score);
+  set_matched_element_pvalue(match, pvalue);
+  if (!add_pattern_matched_element(pattern, match)) {
+    free_matched_element(match);
+  }
+}
+
+/*************************************************************************
+ * Count one scored site and sample its p-value; build and store a matched
+ * element only for a site that can be kept (p-value <= output threshold).
+ *************************************************************************/
+static void fimo_record_site(
+  const FIMO_OPTIONS_T options,
+  PATTERN_T *pattern,
+  SCANNED_SEQUENCE_T *scanned_seq,
+  RESERVOIR_SAMPLER_T *reservoir,
+  int start,
+  int stop,
+  char strand,
+  char *raw_seq,
+  int width,
+  double score,
+  double pvalue
+) {
+  add_scanned_sequence_scanned_position(scanned_seq);
+  reservoir_sample(reservoir, pvalue);
+  if (!(pvalue <= options.output_threshold)) {
+    return;
+  }
+  fimo_record_hit(options, pattern, scanned_seq, start, stop, strand,
+    raw_seq, width, score, pvalue);
+}
+
+/*************************************************************************
+ * Rounded raw score and p-value for each integer scaled score of one PSSM,
+ * filled on first use by the same code as the direct path.
+ *************************************************************************/
+typedef struct {
+  int n;
+  char *filled;
+  double *score;
+  double *pvalue;
+} SITE_CACHE_T;
+
+static SITE_CACHE_T *new_site_cache(PSSM_T *pssm) {
+  SITE_CACHE_T *cache = NULL;
+  if (pssm != NULL) {
+    int n = get_array_length(pssm->pv);
+    cache = (SITE_CACHE_T *) mm_malloc(sizeof(SITE_CACHE_T));
+    cache->n = n;
+    cache->filled = (char *) mm_calloc(n, sizeof(char));
+    cache->score = (double *) mm_malloc(n * sizeof(double));
+    cache->pvalue = (double *) mm_malloc(n * sizeof(double));
+  }
+  return cache;
+}
+
+static void free_site_cache(SITE_CACHE_T *cache) {
+  if (cache != NULL) {
+    myfree(cache->filled);
+    myfree(cache->score);
+    myfree(cache->pvalue);
+    myfree(cache);
+  }
+}
+
+/*************************************************************************
+ * Turn the scaled log-odds sum of a scorable window into its raw score and
+ * p-value.
+ *************************************************************************/
+static inline void fimo_finish_site(
+  const FIMO_OPTIONS_T options,
+  double scaled_log_odds,
+  double prior,
+  PSSM_T *pssm,
+  SITE_CACHE_T *cache,
+  double *pvalue, // OUT
+  double *score // OUT
+) {
+  ARRAY_T* pv_lookup = pssm->pv;
+
+  int w = pssm->w;
+
+  if (!isnan(prior)) {
+    *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
+  // Use the prior to adjust the motif site score.
+  // Using the log-odds prior increases the width
+  // of the scaled score table by 1.
+    ++w;
+    double prior_log_odds = (options.alpha) * prior;
+    prior_log_odds = my_log2(prior_log_odds / (1.0 - prior_log_odds));
+    *score += prior_log_odds;
+    scaled_log_odds = raw_to_scaled(*score, w, pssm->scale, pssm->offset);
+  }
+
+  // Handle scores that are out of range
+  // This should never happen and indicates a bug has been
+  // introduced in the code if it does.
+  int max_log_odds = get_array_length(pv_lookup) - 1;
+  if (scaled_log_odds < 0.0 ) {
+    fprintf(stderr, "Scaled log-odds score out of range: %d\n", (int) scaled_log_odds);
+    fprintf(stderr, "Assigning 0 to scaled log-odds score.\n");
+    scaled_log_odds = 0.0;
+  }
+  else if ((int) scaled_log_odds > max_log_odds) {
+    fprintf(stderr, "Scaled log-odds score out of range: %d\n", (int) scaled_log_odds);
+    fprintf(stderr, "Assigning %d to scaled log-odds score.\n", max_log_odds);
+    scaled_log_odds = (float) max_log_odds;
+  }
+  // Round scores and pvalues to 10 significant digits so they will be consistent across platforms
+  // (especially cross-compiled Docker).
+  // Without a prior the scaled score is an integer, so both results depend only on it.
+  int index = (int) scaled_log_odds;
+  bool use_cache = isnan(prior) && cache != NULL && (double) index == scaled_log_odds;
+  if (use_cache && cache->filled[index]) {
+    *score = cache->score[index];
+    *pvalue = cache->pvalue[index];
+  } else {
+    *score = scaled_to_raw(scaled_log_odds, w, pssm->scale, pssm->offset);
+    RND(*score, 10, *score);
+    *pvalue = get_array_item(index, pv_lookup);
+    RND(*pvalue, 10, *pvalue);
+    if (use_cache) {
+      cache->score[index] = *score;
+      cache->pvalue[index] = *pvalue;
+      cache->filled[index] = 1;
+    }
+  }
+}
+
+/*************************************************************************
  * Calculate the log odds score for a single motif-sized window.
  *************************************************************************/
 static inline bool fimo_score_site(
@@ -440,11 +602,11 @@ static inline bool fimo_score_site(
   char *seq,
   double prior,
   PSSM_T *pssm,
+  SITE_CACHE_T *cache,
   double *pvalue, // OUT
   double *score // OUT
 ) {
 
-  ARRAY_T* pv_lookup = pssm->pv;
   MATRIX_T* pssm_matrix = pssm->matrix;
   bool scorable_site = true;
   double scaled_log_odds = 0.0;
@@ -464,46 +626,98 @@ static inline bool fimo_score_site(
   } // position
 
   if (scorable_site == true) {
-
-    int w = pssm->w;
-    *score = get_unscaled_pssm_score(scaled_log_odds, pssm);
-
-    if (!isnan(prior)) {
-    // Use the prior to adjust the motif site score.
-    // Using the log-odds prior increases the width
-    // of the scaled score table by 1.
-      ++w;
-      double prior_log_odds = (options.alpha) * prior;
-      prior_log_odds = my_log2(prior_log_odds / (1.0 - prior_log_odds));
-      *score += prior_log_odds;
-      scaled_log_odds = raw_to_scaled(*score, w, pssm->scale, pssm->offset);
-    }
-
-    // Handle scores that are out of range
-    // This should never happen and indicates a bug has been
-    // introduced in the code if it does.
-    int max_log_odds = get_array_length(pv_lookup) - 1;
-    if (scaled_log_odds < 0.0 ) {
-      fprintf(stderr, "Scaled log-odds score out of range: %d\n", (int) scaled_log_odds);
-      fprintf(stderr, "Assigning 0 to scaled log-odds score.\n");
-      scaled_log_odds = 0.0;
-    }
-    else if ((int) scaled_log_odds > max_log_odds) {
-      fprintf(stderr, "Scaled log-odds score out of range: %d\n", (int) scaled_log_odds);
-      fprintf(stderr, "Assigning %d to scaled log-odds score.\n", max_log_odds);
-      scaled_log_odds = (float) max_log_odds;
-    }
-    // Round scores and pvalues to 10 significant digits so they will be consistent across platforms
-    // (especially cross-compiled Docker).
-    *score = scaled_to_raw(scaled_log_odds, w, pssm->scale, pssm->offset);
-    RND(*score, 10, *score);
-    *pvalue = get_array_item((int) scaled_log_odds, pv_lookup);
-    RND(*pvalue, 10, *pvalue);
-
-  } // scorable_site
+    fimo_finish_site(options, scaled_log_odds, prior, pssm, cache, pvalue, score);
+  }
 
   return scorable_site;
 } // fimo_score_site
+
+
+/*************************************************************************
+ * Whole-sequence scoring: the windows of a stretch of sequence are scored
+ * one motif column at a time, adding column j's cell for every window start
+ * in one pass. Each window's sum is formed in column order from 0.0, as in
+ * fimo_score_site, so the sums are bit-identical.
+ *************************************************************************/
+#define FIMO_CHUNK_POSITIONS 4096
+
+typedef struct {
+  int w;
+  int nsym;          // core alphabet size; code nsym marks an unscorable character
+  int *cells;        // w rows of nsym + 1 cells (integer-valued after scaling), the last cell of each row unused
+  int groups;        // nsym == 4: w / 4 groups of four columns, else 0
+  int *quad;         // groups tables of 256 sums, indexed by a 4-mer code (3 levels of base-4 digits, first column highest)
+} COLUMN_TABLE_T;
+
+static COLUMN_TABLE_T *new_column_table(PSSM_T *pssm, int nsym) {
+  COLUMN_TABLE_T *t = (COLUMN_TABLE_T *) mm_malloc(sizeof(COLUMN_TABLE_T));
+  int j, a;
+  t->w = pssm->w;
+  t->nsym = nsym;
+  t->cells = (int *) mm_calloc((size_t) t->w * (nsym + 1), sizeof(int));
+  for (j = 0; j < t->w; j++) {
+    for (a = 0; a < nsym; a++) {
+      t->cells[(size_t) j * (nsym + 1) + a] = (int) get_matrix_cell(j, a, pssm->matrix);
+    }
+  }
+  t->groups = 0;
+  t->quad = NULL;
+  if (nsym == 4) {
+    int g, code;
+    t->groups = t->w / 4;
+    t->quad = (int *) mm_malloc(((size_t) t->groups * 256 + 1) * sizeof(int));
+    for (g = 0; g < t->groups; g++) {
+      const int *r0 = t->cells + (size_t) (4 * g) * 5;
+      for (code = 0; code < 256; code++) {
+        t->quad[(size_t) g * 256 + code] =
+          r0[code >> 6] + r0[5 + ((code >> 4) & 3)] + r0[10 + ((code >> 2) & 3)] + r0[15 + (code & 3)];
+      }
+    }
+  }
+  return t;
+}
+
+static void free_column_table(COLUMN_TABLE_T *t) {
+  if (t != NULL) {
+    myfree(t->cells);
+    if (t->quad != NULL) myfree(t->quad);
+    myfree(t);
+  }
+}
+
+// sums[i] = sum over columns j (in order) of the cell for codes[i + j].
+static void fimo_column_sums(
+  const COLUMN_TABLE_T *t,
+  const unsigned char *codes,
+  const unsigned char *code4,   // 4-mer codes of codes, used when t->groups > 0
+  int n,
+  int *sums
+) {
+  int i, j;
+  int stride = t->nsym + 1;
+  int j0 = 0;
+  for (i = 0; i < n; i++) {
+    sums[i] = 0;
+  }
+  if (t->groups > 0) {
+    int g;
+    for (g = 0; g < t->groups; g++) {
+      const int *tab = t->quad + (size_t) g * 256;
+      const unsigned char *c4 = code4 + 4 * g;
+      for (i = 0; i < n; i++) {
+        sums[i] += tab[c4[i]];
+      }
+    }
+    j0 = 4 * t->groups;
+  }
+  for (j = j0; j < t->w; j++) {
+    const int *row = t->cells + (size_t) j * stride;
+    const unsigned char *c = codes + j;
+    for (i = 0; i < n; i++) {
+      sums[i] += row[c[i]];
+    }
+  }
+}
 
 /*************************************************************************
  * Calculate and record the log-odds score and p-value for each 
@@ -515,13 +729,18 @@ static long fimo_score_sequence(
   const FIMO_OPTIONS_T options,
   RESERVOIR_SAMPLER_T *reservoir,
   DATA_BLOCK_READER_T *fasta_reader,
+  const FASTA_RECORD_T *record,   // when not NULL, the record to score instead of reading
   DATA_BLOCK_READER_T *psp_reader,
   MOTIF_T* motif,
   MOTIF_T* rev_motif,
   ARRAY_T* bg_freqs,
   PSSM_T*  pssm,
   PSSM_T*  rev_pssm,
-  PATTERN_T* pattern
+  SITE_CACHE_T *pos_cache,
+  SITE_CACHE_T *rev_cache,
+  PATTERN_T* pattern,
+  const COLUMN_TABLE_T *fwd_table,   // per-motif tables, used when scoring by column
+  const COLUMN_TABLE_T *rev_table
 )
 {
   assert(motif != NULL);
@@ -532,8 +751,16 @@ static long fimo_score_sequence(
 
   char strand = (!alph_has_complement(options.alphabet) ? '.' : '+');
   char *fasta_seq_name = NULL;
-  bool fasta_result 
-    = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
+  bool fasta_result = true;
+  if (record != NULL) {
+    fasta_seq_name = strdup(record->name);
+    if (fasta_seq_name == NULL) {
+      die("Unable to allocate memory for the sequence name.\n");
+    }
+  }
+  else {
+    fasta_result = fasta_reader->get_seq_name(fasta_reader, &fasta_seq_name);
+  }
 
   if (psp_reader != NULL) {
 
@@ -579,7 +806,7 @@ static long fimo_score_sequence(
   // Score and record each possible motif site in the sequence
 
   // Reserve memory for incoming sequence and prior data
-  DATA_BLOCK_T *seq_block = new_sequence_block(pssm->w);
+  DATA_BLOCK_T *seq_block = (record != NULL) ? NULL : new_sequence_block(pssm->w);
   DATA_BLOCK_T  *prior_block = NULL;
 
   MATCHED_ELEMENT_T *fwd_match = NULL;
@@ -593,7 +820,171 @@ static long fimo_score_sequence(
     }
   }
 
-  while (fasta_reader->get_next_block(fasta_reader, seq_block) != false) {
+  // Without priors or text output, score the sequence in chunks, column by
+  // column, and record sites in the same order as the per-window loop below.
+  bool by_column = (psp_reader == NULL && !options.text_only);
+  if (by_column) {
+    int w = pssm->w;
+    int nsym = alph_size_core(options.alphabet);
+    assert(fwd_table != NULL);
+    char *chunk = (record != NULL) ? NULL : (char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
+    long windows_done = 0;
+    long total_windows = 0;
+    if (record != NULL) {
+      total_windows = (record->length >= w) ? record->length - w + 1 : 0;
+    }
+    unsigned char *codes = (unsigned char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
+    unsigned char *code4 = (unsigned char *) mm_malloc(FIMO_CHUNK_POSITIONS + w);
+    int *bad = (int *) mm_malloc((FIMO_CHUNK_POSITIONS + w + 1) * sizeof(int));
+    int *fwd_sums = (int *) mm_malloc(FIMO_CHUNK_POSITIONS * sizeof(int));
+    int *rev_sums = (rev_pssm != NULL) ? (int *) mm_malloc(FIMO_CHUNK_POSITIONS * sizeof(int)) : NULL;
+    double *pvs = (double *) mm_malloc(2 * FIMO_CHUNK_POSITIONS * sizeof(double));
+    int *hit_site = (int *) mm_malloc(2 * FIMO_CHUNK_POSITIONS * sizeof(int));
+    double *hit_score = (double *) mm_malloc(2 * FIMO_CHUNK_POSITIONS * sizeof(double));
+    double *hit_pvalue = (double *) mm_malloc(2 * FIMO_CHUNK_POSITIONS * sizeof(double));
+    bool more = true;
+    while (more) {
+      int n = 0;
+      int first_start = 0;
+      if (record != NULL) {
+        // The chunk is a window into the stored residues.
+        long left = total_windows - windows_done;
+        n = (left < FIMO_CHUNK_POSITIONS) ? (int) left : FIMO_CHUNK_POSITIONS;
+        chunk = (char *) record->seq + windows_done;
+        first_start = record->start + 1 + (int) windows_done;
+        windows_done += n;
+        more = (windows_done < total_windows);
+      }
+      while (record == NULL && n < FIMO_CHUNK_POSITIONS) {
+        if (!fasta_reader->get_next_block(fasta_reader, seq_block)) {
+          more = false;
+          break;
+        }
+        char *window = get_sequence_from_data_block(seq_block);
+        if (n == 0) {
+          memcpy(chunk, window, w);
+          first_start = get_start_pos_for_data_block(seq_block);
+        }
+        else {
+          chunk[n + w - 1] = window[w - 1];
+        }
+        ++n;
+      }
+      if (n == 0) break;
+      num_positions += n;
+
+      // Encode the stretch once; code nsym marks a gap or ambiguity code.
+      int len = n + w - 1;
+      int k;
+      bad[0] = 0;
+      for (k = 0; k < len; k++) {
+        int a = alph_indexc(options.alphabet, chunk[k]);
+        codes[k] = (unsigned char) ((a == -1) ? nsym : a);
+        bad[k + 1] = bad[k] + (a == -1);
+      }
+      if (fwd_table->groups > 0) {
+        // 4-mer codes; an ambiguity code counts as 0, its windows are dropped via bad[]
+        for (k = 0; k + 3 < len; k++) {
+          code4[k] = (unsigned char) (((codes[k] & 3) << 6) | ((codes[k + 1] & 3) << 4)
+            | ((codes[k + 2] & 3) << 2) | (codes[k + 3] & 3));
+        }
+      }
+      fimo_column_sums(fwd_table, codes, code4, n, fwd_sums);
+      if (rev_table != NULL) {
+        fimo_column_sums(rev_table, codes, code4, n, rev_sums);
+      }
+
+      if (!(rev_pssm != NULL && options.max_strand)) {
+        // Pass 1: score the chunk, collecting every p-value in recording
+        // order and the sites that will be kept; pass 2 samples the
+        // p-values in bulk, then records the kept sites in the same order.
+        // (--max-strand interleaves tie draws with the reservoir's draws,
+        // so it takes the per-site loop below.)
+        int m = 0;
+        int nh = 0;
+        int h;
+        for (k = 0; k < n; k++) {
+          if (bad[k + w] != bad[k]) continue;  // unscorable site
+          double fwd_score = NAN, fwd_pvalue = NAN, rev_score = NAN, rev_pvalue = NAN;
+          fimo_finish_site(options, (double) fwd_sums[k], NAN, pssm, pos_cache, &fwd_pvalue, &fwd_score);
+          pvs[m++] = fwd_pvalue;
+          if (fwd_pvalue <= options.output_threshold) {
+            hit_site[nh] = k << 1;
+            hit_score[nh] = fwd_score;
+            hit_pvalue[nh++] = fwd_pvalue;
+          }
+          if (rev_pssm != NULL) {
+            fimo_finish_site(options, (double) rev_sums[k], NAN, rev_pssm, rev_cache, &rev_pvalue, &rev_score);
+            pvs[m++] = rev_pvalue;
+            if (rev_pvalue <= options.output_threshold) {
+              hit_site[nh] = (k << 1) | 1;
+              hit_score[nh] = rev_score;
+              hit_pvalue[nh++] = rev_pvalue;
+            }
+          }
+        }
+        add_scanned_sequence_scanned_positions(scanned_seq, m);
+        reservoir_sample_block(reservoir, pvs, m);
+        for (h = 0; h < nh; h++) {
+          int hk = hit_site[h] >> 1;
+          int fwd_start = first_start + hk;
+          int fwd_stop = fwd_start + w - 1;
+          if (hit_site[h] & 1) {
+            fimo_record_hit(options, pattern, scanned_seq,
+              fwd_stop, fwd_start, '-', chunk + hk, w, hit_score[h], hit_pvalue[h]);
+          }
+          else {
+            fimo_record_hit(options, pattern, scanned_seq,
+              fwd_start, fwd_stop, '+', chunk + hk, w, hit_score[h], hit_pvalue[h]);
+          }
+        }
+        continue;
+      }
+      for (k = 0; k < n; k++) {
+        if (bad[k + w] != bad[k]) continue;  // unscorable site
+        char *raw_seq = chunk + k;
+        int fwd_start = first_start + k;
+        int fwd_stop = fwd_start + w - 1;
+        int rev_start = fwd_stop;
+        int rev_stop = fwd_start;
+        double fwd_score = NAN, fwd_pvalue = NAN, rev_score = NAN, rev_pvalue = NAN;
+        fimo_finish_site(options, (double) fwd_sums[k], NAN, pssm, pos_cache, &fwd_pvalue, &fwd_score);
+        if (rev_pssm != NULL) {
+          fimo_finish_site(options, (double) rev_sums[k], NAN, rev_pssm, rev_cache, &rev_pvalue, &rev_score);
+        }
+        if (rev_pssm != NULL && options.max_strand) {
+          if (rev_score > fwd_score || (rev_score == fwd_score && drand_mt()>0.5)) {
+            fimo_record_site(options, pattern, scanned_seq, reservoir,
+              rev_start, rev_stop, '-', raw_seq, w, rev_score, rev_pvalue);
+          }
+          else {
+            fimo_record_site(options, pattern, scanned_seq, reservoir,
+              fwd_start, fwd_stop, '+', raw_seq, w, fwd_score, fwd_pvalue);
+          }
+        }
+        else {
+          fimo_record_site(options, pattern, scanned_seq, reservoir,
+            fwd_start, fwd_stop, '+', raw_seq, w, fwd_score, fwd_pvalue);
+          if (rev_pssm != NULL) {
+            fimo_record_site(options, pattern, scanned_seq, reservoir,
+              rev_start, rev_stop, '-', raw_seq, w, rev_score, rev_pvalue);
+          }
+        }
+      }
+    }
+    if (record == NULL) myfree(chunk);
+    myfree(codes);
+    myfree(code4);
+    myfree(bad);
+    myfree(pvs);
+    myfree(hit_site);
+    myfree(hit_score);
+    myfree(hit_pvalue);
+    myfree(fwd_sums);
+    if (rev_sums != NULL) myfree(rev_sums);
+  }
+
+  while (!by_column && record == NULL && fasta_reader->get_next_block(fasta_reader, seq_block) != false) {
 
     double prior = NAN;
     ++num_positions;
@@ -611,32 +1002,27 @@ static long fimo_score_sequence(
         set_matched_element_stop(rev_match, rev_stop);
       }
     }
-    else {
-      fwd_match = allocate_matched_element(fwd_start, fwd_stop, scanned_seq);
-      if (rev_pssm) {
-        rev_match = allocate_matched_element(rev_start, rev_stop, scanned_seq);
-      }
-    }
-
     // Get sequence data
     char *raw_seq = get_sequence_from_data_block(seq_block);
-    if (!options.skip_matched_sequence) {
-      set_matched_element_sequence(fwd_match, raw_seq);
-    }
-    set_matched_element_strand(fwd_match, '+');
     char *rc_seq = NULL;
-    if (rev_pssm) {
-      // Since we're using the reverse complemment motif
-      // convert sequence to reverse complment for output.
+    if (options.text_only) {
       if (!options.skip_matched_sequence) {
-        rc_seq = strdup(raw_seq);
-        if (!rc_seq) {
-          die("Unable to allocate memory for RC sequence string.\n");
-        }
-        invcomp_seq(options.alphabet, rc_seq, get_motif_length(motif), false);
-        set_matched_element_sequence(rev_match, rc_seq);
+        set_matched_element_sequence(fwd_match, raw_seq);
       }
-      set_matched_element_strand(rev_match, '-');
+      set_matched_element_strand(fwd_match, '+');
+      if (rev_pssm) {
+        // Since we're using the reverse complemment motif
+        // convert sequence to reverse complment for output.
+        if (!options.skip_matched_sequence) {
+          rc_seq = strdup(raw_seq);
+          if (!rc_seq) {
+            die("Unable to allocate memory for RC sequence string.\n");
+          }
+          invcomp_seq(options.alphabet, rc_seq, get_motif_length(motif), false);
+          set_matched_element_sequence(rev_match, rc_seq);
+        }
+        set_matched_element_strand(rev_match, '-');
+      }
     }
 
     // Get corresponding priors.
@@ -657,54 +1043,63 @@ static long fimo_score_sequence(
     double rev_pvalue = NAN;
 
     // Always score forward strand
-    scoreable_site = fimo_score_site(options, raw_seq, prior, pssm, &fwd_pvalue, &fwd_score);
-    if (scoreable_site) {
+    scoreable_site = fimo_score_site(options, raw_seq, prior, pssm, pos_cache, &fwd_pvalue, &fwd_score);
+    if (scoreable_site && options.text_only) {
       set_matched_element_score(fwd_match, fwd_score);
       set_matched_element_pvalue(fwd_match, fwd_pvalue);
     }
     if (scoreable_site && rev_pssm != NULL) {
       // Score reverse strand if reverse PSSM available.
-      scoreable_site = fimo_score_site(options, raw_seq, prior, rev_pssm, &rev_pvalue, &rev_score);
-      if (scoreable_site) {
+      scoreable_site = fimo_score_site(options, raw_seq, prior, rev_pssm, rev_cache, &rev_pvalue, &rev_score);
+      if (scoreable_site && options.text_only) {
         set_matched_element_score(rev_match, rev_score);
         set_matched_element_pvalue(rev_match, rev_pvalue);
       }
     }
 
-    bool fwd_match_recorded = false;
-    bool rev_match_recorded = false;
     if (scoreable_site) {
-      if (rev_match && options.max_strand) {
-        // Report the larger of the two scores for this site or choose 
-        // randomly if tied..
-        if (rev_score > fwd_score || (rev_score == fwd_score && drand_mt()>0.5)) {
-          rev_match_recorded = 
+      if (options.text_only) {
+        if (rev_match && options.max_strand) {
+          if (rev_score > fwd_score || (rev_score == fwd_score && drand_mt()>0.5)) {
             fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
+          }
+          else {
+            fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
+          }
         }
         else {
-          fwd_match_recorded = 
-            fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
+          fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
+          if (rev_match) {
+            fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
+          }
         }
       }
       else {
-        // Certainly record the forward score
-        fwd_match_recorded = 
-          fimo_record_score(options, pattern, scanned_seq, reservoir, fwd_match);
-        if (rev_match) {
-          // Record the rev. score too
-          rev_match_recorded =
-            fimo_record_score(options, pattern, scanned_seq, reservoir, rev_match);
+        int w = get_motif_length(motif);
+        if (rev_pssm != NULL && options.max_strand) {
+          // Report the larger of the two scores for this site or choose 
+          // randomly if tied..
+          if (rev_score > fwd_score || (rev_score == fwd_score && drand_mt()>0.5)) {
+            fimo_record_site(options, pattern, scanned_seq, reservoir,
+              rev_start, rev_stop, '-', raw_seq, w, rev_score, rev_pvalue);
+          }
+          else {
+            fimo_record_site(options, pattern, scanned_seq, reservoir,
+              fwd_start, fwd_stop, '+', raw_seq, w, fwd_score, fwd_pvalue);
+          }
+        }
+        else {
+          fimo_record_site(options, pattern, scanned_seq, reservoir,
+            fwd_start, fwd_stop, '+', raw_seq, w, fwd_score, fwd_pvalue);
+          if (rev_pssm != NULL) {
+            fimo_record_site(options, pattern, scanned_seq, reservoir,
+              rev_start, rev_stop, '-', raw_seq, w, rev_score, rev_pvalue);
+          }
         }
       }
     }
 
-    if (!options.text_only && !fwd_match_recorded) {
-      free_matched_element(fwd_match);
-    }
     if (rev_pssm != NULL) {
-      if (!options.text_only && !rev_match_recorded) {
-          free_matched_element(rev_match);
-      }
       myfree(rc_seq);
     }
   }
@@ -717,9 +1112,15 @@ static long fimo_score_sequence(
   }
 
   // Count remaining positions in the sequence.
-  num_positions += get_num_read_into_data_block(seq_block);
-
-  free_data_block(seq_block);
+  if (record != NULL) {
+    // What the reader's last, short block would have counted.
+    int w = pssm->w;
+    num_positions += (record->length >= w) ? w - 1 : record->length;
+  }
+  else {
+    num_positions += get_num_read_into_data_block(seq_block);
+    free_data_block(seq_block);
+  }
   if (prior_block) free_data_block(prior_block);
   myfree(fasta_seq_name);
 
@@ -813,6 +1214,8 @@ static void fimo_score_each_motif(
   // Iterate over all motifs (including rev. comp).
   bool first_motif = true;
   bool need_reset = false;
+  bool store_tried = false;
+  FASTA_STORE_T *store = NULL;
   int num_motifs = arraylst_size(motifs);
   int num_selected_motifs = get_num_strings(options.selected_motifs);
   int motif_index = 0;
@@ -855,11 +1258,18 @@ static void fimo_score_each_motif(
       }
     }
 
+    // Without priors or text output, every motif scores the same FASTA
+    // records, parsed once into a store.
+    if (!store_tried && psp_reader == NULL && !options.text_only) {
+      store_tried = true;
+      store = fasta_reader_load_store(fasta_reader);
+    }
+
     // Only do this if we have more than one motif so users can
     // actually use "-" for sequences with one motif
     if (need_reset) {
       // Reset to start of sequence data. 
-      fasta_reader->reset(fasta_reader);
+      if (store == NULL) fasta_reader->reset(fasta_reader);
       if (psp_reader) {
          psp_reader->reset(psp_reader);
       }
@@ -873,6 +1283,9 @@ static void fimo_score_each_motif(
     PSSM_T* rev_pssm = NULL;
     fimo_build_pssms(motif, rev_motif, options, bg_freqs, prior_dist, &pos_pssm, &rev_pssm);
 
+    SITE_CACHE_T *pos_cache = new_site_cache(pos_pssm);
+    SITE_CACHE_T *rev_cache = new_site_cache(rev_pssm);
+
     //if (first_motif) *num_scanned_sequences = 0;
 
     // Create cisml pattern for this motif.
@@ -883,29 +1296,49 @@ static void fimo_score_each_motif(
       set_pattern_max_pvalue_retained(pattern, options.output_threshold);
     }
 
+    COLUMN_TABLE_T *fwd_table = NULL;
+    COLUMN_TABLE_T *rev_table = NULL;
+    if (psp_reader == NULL && !options.text_only) {
+      int table_nsym = alph_size_core(options.alphabet);
+      fwd_table = new_column_table(pos_pssm, table_nsym);
+      if (rev_pssm != NULL) rev_table = new_column_table(rev_pssm, table_nsym);
+    }
+
     // Read the FASTA file one sequence at a time.
+    long record_index = 0;
     while (
-      fasta_reader->go_to_next_sequence(fasta_reader) != false
+      store != NULL
+        ? record_index < store->count
+        : fasta_reader->go_to_next_sequence(fasta_reader) != false
     ) {
 
       long scanned_positions = fimo_score_sequence(
         options,
         reservoir,
         fasta_reader,
+        (store != NULL) ? store->records + record_index : NULL,
         psp_reader,
         motif,
         rev_motif,
         bg_freqs,
         pos_pssm,
         rev_pssm,
-        pattern
+        pos_cache,
+        rev_cache,
+        pattern,
+        fwd_table,
+        rev_table
       );
+      record_index++;
       if (first_motif) {
         ++(*num_scanned_sequences);
         *num_scanned_positions += scanned_positions;
       }
 
     }  // All sequences parsed
+
+    free_column_table(fwd_table);
+    free_column_table(rev_table);
 
     // The pattern is complete.
     if (!options.text_only) {
@@ -926,6 +1359,8 @@ static void fimo_score_each_motif(
     }
 
     // Free memory associated with this motif.
+    free_site_cache(pos_cache);
+    free_site_cache(rev_cache);
     free_pssm(pos_pssm);
     free_pssm(rev_pssm);
 
@@ -936,6 +1371,7 @@ static void fimo_score_each_motif(
   if (reservoir != NULL) {
     free_reservoir(reservoir);
   }
+  free_fasta_store(store);
 
 }
 

@@ -136,9 +136,31 @@ void reservoir_sample(RESERVOIR_SAMPLER_T *reservoir, double sample) {
   }
   else {
     ++reservoir->num_samples_seen;
-    int r = reservoir->num_samples_seen * drand_mt();
+    int r = drand_mt_scaled((double) reservoir->num_samples_seen, reservoir->size);
     if (r < reservoir->size) {
       (reservoir->samples)[r] = sample;
+      ++reservoir->num_samples_swapped;
+    }
+  }
+}
+
+/***********************************************************************
+  Submit count samples in order; same draws as count reservoir_sample calls.
+ ***********************************************************************/
+void reservoir_sample_block(RESERVOIR_SAMPLER_T *reservoir, const double *values, int count) {
+  if (reservoir->samples == NULL) {
+    die("Attempt to add a double to a reservoir initalized for pointers");
+  }
+  int i = 0;
+  while (i < count && reservoir->num_samples_retained < reservoir->size) {
+    reservoir->samples[reservoir->num_samples_retained++] = values[i++];
+    ++reservoir->num_samples_seen;
+  }
+  for (; i < count; i++) {
+    ++reservoir->num_samples_seen;
+    int r = drand_mt_scaled((double) reservoir->num_samples_seen, reservoir->size);
+    if (r < reservoir->size) {
+      reservoir->samples[r] = values[i];
       ++reservoir->num_samples_swapped;
     }
   }
