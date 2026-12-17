@@ -62,6 +62,8 @@ typedef struct seq_reader_from_fasta {
   size_t memo_count;
   size_t memo_size;
   size_t memo_cursor;
+  size_t *memo_index;     // open-addressing hash of memo headers: entry + 1, 0 if empty
+  size_t memo_index_size; // power of two, at least twice memo_size
 } SEQ_READER_FROM_FASTA_T;
 
 // Forward declarations
@@ -120,6 +122,8 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
   fasta_reader->memo_count = 0;
   fasta_reader->memo_size = 0;
   fasta_reader->memo_cursor = 0;
+  fasta_reader->memo_index = NULL;
+  fasta_reader->memo_index_size = 0;
   if (
     open_file(
       filename, 
@@ -170,6 +174,7 @@ void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
       myfree(fasta_reader->memo[i].chr_name);
     }
     myfree(fasta_reader->memo);
+    myfree(fasta_reader->memo_index);
   }
   alph_release(fasta_reader->alphabet);
   myfree(fasta_reader);
@@ -239,6 +244,37 @@ bool seq_reader_from_fasta_is_eof(DATA_BLOCK_READER_T *reader) {
  *
  * Returns true if it was able to find genomic coordinates, false otherwise.
  *****************************************************************************/
+// FNV-1a hash of a NUL-terminated header.
+static size_t header_memo_hash(const char *header) {
+  size_t h = (size_t) 2166136261u;
+  const unsigned char *c;
+  for (c = (const unsigned char *) header; *c != '\0'; c++) {
+    h = (h ^ *c) * (size_t) 16777619u;
+  }
+  return h;
+}
+
+// Index of the memo entry for header, or memo_count if there is none.
+static size_t header_memo_find(SEQ_READER_FROM_FASTA_T *fasta_reader, const char *header) {
+  size_t mask, slot;
+  if (fasta_reader->memo_index == NULL) return fasta_reader->memo_count;
+  mask = fasta_reader->memo_index_size - 1;
+  for (slot = header_memo_hash(header) & mask;
+      fasta_reader->memo_index[slot] != 0; slot = (slot + 1) & mask) {
+    size_t e = fasta_reader->memo_index[slot] - 1;
+    if (strcmp(fasta_reader->memo[e].header, header) == 0) return e;
+  }
+  return fasta_reader->memo_count;
+}
+
+// Put memo entry e in the hash index (its header is not in the index yet).
+static void header_memo_index_add(SEQ_READER_FROM_FASTA_T *fasta_reader, size_t e) {
+  size_t mask = fasta_reader->memo_index_size - 1;
+  size_t slot = header_memo_hash(fasta_reader->memo[e].header) & mask;
+  while (fasta_reader->memo_index[slot] != 0) slot = (slot + 1) & mask;
+  fasta_reader->memo_index[slot] = e + 1;
+}
+
 static bool parse_genomic_coordinates(
   SEQ_READER_FROM_FASTA_T *fasta_reader
 ) {
@@ -247,6 +283,7 @@ static bool parse_genomic_coordinates(
   HEADER_MEMO_T *m = NULL;
   size_t i;
   bool found;
+  size_t e;
   char *header = fasta_reader->seq_header;
   bool cacheable = strlen(header) <= HEADER_MEMO_MAX_HEADER_LEN;
 
@@ -260,12 +297,10 @@ static bool parse_genomic_coordinates(
       m = fasta_reader->memo + fasta_reader->memo_cursor;
     }
     else {
-      for (i = 0; i < fasta_reader->memo_count; i++) {
-        if (strcmp(fasta_reader->memo[i].header, header) == 0) {
-          m = fasta_reader->memo + i;
-          break;
-        }
-      }
+      // Headers are unique in the memo, so the hash finds the entry the
+      // first-match scan would.
+      e = header_memo_find(fasta_reader, header);
+      if (e < fasta_reader->memo_count) m = fasta_reader->memo + e;
     }
   }
   if (m != NULL) {
@@ -296,6 +331,14 @@ static bool parse_genomic_coordinates(
       fasta_reader->memo = mm_realloc(
         fasta_reader->memo, sizeof(HEADER_MEMO_T) * fasta_reader->memo_size
       );
+      myfree(fasta_reader->memo_index);
+      fasta_reader->memo_index_size = 2 * fasta_reader->memo_size;
+      fasta_reader->memo_index = (size_t *) mm_calloc(
+        fasta_reader->memo_index_size, sizeof(size_t)
+      );
+      for (i = 0; i < fasta_reader->memo_count; i++) {
+        header_memo_index_add(fasta_reader, i);
+      }
     }
     m = fasta_reader->memo + fasta_reader->memo_count;
     m->header = strdup(header);
@@ -316,6 +359,7 @@ static bool parse_genomic_coordinates(
       m->start = fasta_reader->current_position;
       m->end = end_pos;
     }
+    header_memo_index_add(fasta_reader, fasta_reader->memo_count);
     fasta_reader->memo_count++;
     fasta_reader->memo_cursor = fasta_reader->memo_count;
   }
