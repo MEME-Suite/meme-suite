@@ -119,12 +119,27 @@ DEXTERN(char *, __crash_x__, NULL);
   round x to d significant digits and put in y
 */
 #define RNDDIG 14
+/* pow(10.0, e) for an integer-valued e, from a table of pow results */
+#define POW10_MAX 330
+static double pow10_int(double e) {
+  static double tab[2*POW10_MAX+1];
+  static int filled = 0;
+  if (e >= -POW10_MAX && e <= POW10_MAX) {
+    if (!filled) {
+      int k;
+      for (k = -POW10_MAX; k <= POW10_MAX; k++) tab[k+POW10_MAX] = pow(10.0, (double)k);
+      filled = 1;
+    }
+    return tab[(int)e + POW10_MAX];
+  }
+  return pow(10.0, e);
+}
 #define RND(x, d, y) {							\
   if ((x) > 0) {							\
-    double _z_ = pow(10.0, ceil((d)-1-mylog10(x)));			\
+    double _z_ = pow10_int(ceil((d)-1-mylog10(x)));			\
     y = rint(_z_*(x))/_z_;						\
   } else if ((x) < 0) {							\
-    double _z_ = pow(10.0, ceil((d)-1-mylog10(-(x))));			\
+    double _z_ = pow10_int(ceil((d)-1-mylog10(-(x))));			\
     y = -rint(_z_*(-(x)))/_z_;						\
   } else {								\
     y = 0;								\
