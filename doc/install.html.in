@@ -757,44 +757,26 @@
         <a href="http://xmlsoft.org">libxml2</a> and <a href="http://xmlsoft.org/XSLT/">xslt</a>.</p>
 
         <h4>Configuring installation of the MEME Suite Web Application</h4>
-        <p>Three parameters are needed to completely configure the MEME Suite web application:</p>
-        <ul>
-          <li>the URL for the web site hosting the static HTML pages and CGI scripts</li>
-          <li>the URL for the web site hosting the MEME Suite SOAP services</li>
-          <li>the directory where service configuration files should be put for Opal</li>
-        </ul>
-
-        <p>In many cases you will be able to take advantage of the default values for these
-        parameters.</p>
+        <p>The parameter <span class='cmd'>enable-web</span> turns on installation of the MEME Suite
+        web site. This builds and installs the web application, the job scripts it uses to run
+        each tool, and the web site utilities. Jobs are run directly by the web application;
+        no separate job server is needed.</p>
 
         <p>The parameter <span class="cmd">with-url</span> was introduced in the previous section.
-        It sets the URL for the web site hosting the static HTML pages and CGI scripts.
+        It sets the URL for the web site hosting the MEME Suite web application.
         If you are installing your own MEME Suite web application you will need to set this
-        parameter.</p>
-
-        <p>The parameter <span class='cmd'>enable-web</span> turns on installation of the MEME Suite
-        web site. It can also be used to specify the URL for the MEME Suite SOAP services. The
-        default URL for the MEME Suite SOAP services is
-        <a href="@SITE_URL@/opal2/services">@SITE_URL@/opal2/services</a>. 
-        For example,</p>
+        parameter. For example,</p>
         <div class="command_list"
         >./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat" >your install path</span> --with-url=<span class="flat">"http://"</span><span class="pdat">URL for MEME Suite on your web server</span> --enable-web</div>
 
         <p>would install the MEME Suite command line tools and the web application under 
-        <span class="pdat">your install path</span>. The web application would use
-        the MEME Suite SOAP services at
-        <a href="@SITE_URL@/opal2/services">@SITE_URL@/opal2/services</a>
-        to process requests.</p>
+        <span class="pdat">your install path</span>.</p>
 
-        <p>An explicit value can also be passed for the <span class="cmd">enable-web</span> parameter.
-        For example, to explicitly specify the value for the MEME Suite SOAP services on the @SITE_URL@ 
-        server:</p>
-        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat" >your install path</span> --with-url=<span class="flat">"http://"</span><span class="pdat">URL for MEME Suite on your web server</span> --enable-web="@SITE_URL@/opal2/services"</div>
+        <p>By default, web-submitted jobs are submitted to a Grid Engine cluster through DRMAA.
+        On a system with no cluster, use <span class="cmd">--with-job-backend=fork</span> to run
+        jobs as local subprocesses of the web server instead. Job working directories are created
+        under the directory set by <span class="cmd">--with-jobs</span>.</p>
 
-        <p>
-        If you wish to build and install your own MEME Suite SOAP services you must
-        have successfully installed and configured <a href="http://sourceforge.net/projects/opaltoolkit/files/">Opal</a>.
-        </p>
         <p>You must set the environment variable CATALINA_BASE
        to the path to the root directory of your 
         <a href="http://tomcat.apache.org/">Tomcat</a> instance. 
@@ -808,14 +790,6 @@
         For most Tomcat installations the instance and the installation 
         will be the same directory.
         Only if you have a multi-instance Tomcat installation will these be distinct directories.
-        <p>The parameter <span class="cmd">enable-webservice</span> is used to specify the location
-        of the webservice deploy folder for <a href="http://sourceforge.net/projects/opaltoolkit/files/">Opal</a>.
-        The value may be relative to CATALINA_BASE or absolute. If no value is
-        provided then it will point to a folder called <code>deploy</code> in CATALINA_BASE.</p>
-
-        <p>For example, to install the web server and build and provide using your own MEME Suite SOAP
-        services:</p>
-        <div class="command_list">./configure --prefix=<span class="flat">$HOME/meme</span><span class="pdat">your install path</span> --enable-web=<span class="pdat">Opal installation base URL</span> --enable-webservice=<span class="pdat">path to Opal's deploy folder</span></div>
       </div>
 
       <h3>3. Building</h3>
@@ -1034,19 +1008,9 @@
         <td>disabled</td>
       </tr>
       <tr>
-        <td><span class="popt">--enable-web</span><span class="poptional"><span class="popt">=</span>&#8203;<span class="pdat">opal services url</span></span></td>
-        <td>Build web site applications.  
-        Must point it to MEME Suite web services exposed via Opal.
-          Defaults to <span class="popt">@SITE_URL@/opal2/services</span> when the URL is not
-          provided.</td> 
-        <td>disabled</td>
-      </tr>
-      <tr>
-        <td><span class="popt">--enable-webservice</span><span class="poptional">=&#8203;<span class="pdat">opal deploy folder</span></span></td>
-        <td>Deploy MEME Suite web services utilizing an existing Opal installation.
-          The path to the deploy folder can be relative to CATALINA_BASE or 
-          absolute. If it is not specified than it is set to the folder <code>deploy</code>
-          in CATALINA_BASE.</td>
+        <td><span class="popt">--enable-web</span></td>
+        <td>Build and install the MEME Suite web site: the web application,
+          the job scripts it runs, and the web site utilities.</td>
         <td>disabled</td>
       </tr>
       <tr>
@@ -1302,17 +1266,15 @@
 
       <h3>Example 3</h3>
       <div class="indent">
-        <p>Installing MEME command line programs and the website, but not the SOAP
-        services.</p>
+        <p>Installing MEME command line programs and the website.</p>
         <p>Note that while the compiled tools will be installed to /opt/meme
         the website will be installed to <code>$CATALINA_BASE/webapps</code> in
         the form of a Java web archive 
         (<code>meme-<script>version_string("VERSION");</script>.war</code>).</p>
         <p>The URL for the MEME web site will be <code>http://host/meme</code>
-        and buttons in the program outputs will submit to that URL. This
-        installation will use the MEME SOAP services on
-        <a href="@SITE_URL@/opal2/services"
-          >@SITE_URL@/opal2/services</a>.</p>
+        and buttons in the program outputs will submit to that URL. Jobs
+        submitted to the website will be run on the Grid Engine cluster
+        through DRMAA.</p>
         <div class="command_list"
          >tar zxf meme-<script>version_string("VERSION");</script>.tar.gz
           cd meme-<script>version_string("VERSION");</script>
@@ -1329,21 +1291,16 @@
       <h3>Example 4</h3>
       <div class="indent">
         <p>Installing the full MEME Suite including all the command line
-        programs, the website, and the SOAP services. The website, and SOAP
-        services will all be served by an installation of <a
-          href="http://tomcat.apache.org/">Tomcat</a> with
-        <a href="http://sourceforge.net/projects/opaltoolkit/files/">Opal</a>. 
-        This assumes that Opal is
-        configured to deploy services with configuration files in the default
-        location (check <code>opal.deploy.path</code> in 
-        <code><span class="pdat">opal distribtion</span>/etc/opal.properties</code> ).</p>
+        programs and the website, on a server with no Grid Engine cluster.
+        Jobs submitted to the website will be run as local subprocesses of
+        <a href="http://tomcat.apache.org/">Tomcat</a>.</p>
         <div class="command_list"
          >tar zxf meme-<script>version_string("VERSION");</script>.tar.gz
           cd meme-<script>version_string("VERSION");</script>
           ./configure \
           &nbsp;&nbsp;--prefix=/opt/meme-<script>version_string("VERSION");</script> \
-          &nbsp;&nbsp;--enable-web=http://host/opal2/services \
-          &nbsp;&nbsp;--enable-webservice \
+          &nbsp;&nbsp;--enable-web \
+          &nbsp;&nbsp;--with-job-backend=fork \
           &nbsp;&nbsp;--with-url=http://host/meme-<script>version_string("VERSION");</script>
           make
           make test
@@ -1363,8 +1320,8 @@
           cd meme-<script>version_string("VERSION");</script>
           ./configure \
           &nbsp;&nbsp;--prefix=/opt/meme-<script>version_string("VERSION");</script> \
-          &nbsp;&nbsp;--enable-web=http://host/opal2/services \
-          &nbsp;&nbsp;--enable-webservice \
+          &nbsp;&nbsp;--enable-web \
+          &nbsp;&nbsp;--with-job-backend=fork \
           &nbsp;&nbsp;--with-url=http://host/meme-<script>version_string("VERSION");</script> \
           &nbsp;&nbsp;--with-prev-url=http://host/meme_4.9.1 \
           &nbsp;&nbsp;--with-prev-ver=4.9.1 \

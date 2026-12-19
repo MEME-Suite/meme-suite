@@ -250,6 +250,11 @@
   </servlet>
 
   <servlet>
+    <servlet-name>JobOutput</servlet-name>
+    <servlet-class>au.edu.uq.imb.memesuite.servlet.JobOutput</servlet-class>
+  </servlet>
+
+  <servlet>
     <servlet-name>ShowSequenceDbs</servlet-name>
     <servlet-class>au.edu.uq.imb.memesuite.servlet.ShowSequenceDBs
     </servlet-class>
@@ -457,6 +462,11 @@
   <servlet-mapping>
     <servlet-name>JobStatus</servlet-name>
     <url-pattern>/info/status</url-pattern>
+  </servlet-mapping>
+
+  <servlet-mapping>
+    <servlet-name>JobOutput</servlet-name>
+    <url-pattern>/jobs/*</url-pattern>
   </servlet-mapping>
 
   <servlet-mapping>

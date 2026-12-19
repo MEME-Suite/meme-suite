@@ -91,7 +91,7 @@ SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' \
 %.tmpl : %.tmpl.in
 	$(SED) $(SED_URLS) $< > $@
 
-if WEBSERVICE
+if WEB
 noinst_SCRIPTS = $(BUILT_TMPL_FILES) $(NORMAL_TMPL_FILES)
 endif
 

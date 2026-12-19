@@ -4,7 +4,7 @@
 
 # Set installation location for doc files.
 memedatadir = $(DESTDIR)${datadir}/${PACKAGE_NAME}-${PACKAGE_VERSION}
-if WEBSITE
+if WEB
 MEME_DOC_DIR = $(DESTDIR)$(WEBDIR)/doc
 else
 MEME_DOC_DIR = $(DESTDIR)$(memedatadir)/doc
@@ -169,10 +169,7 @@ OBSOLETE_UTILS = \
   fasta-enriched-center \
   mhmm2html
 
-# services
-BUILT_DUALUSE_SERVICES = \
-  tomtom_webservice
-	
+# job scripts run by the website, one per service (see SubmitJob.BINARY_NAMES)
 BUILT_WEBSERVICE_SERVICES = \
   ame_webservice \
   bed2fasta_webservice \
@@ -191,7 +188,8 @@ BUILT_WEBSERVICE_SERVICES = \
   sea_webservice \
   spamo_webservice \
   streme_webservice \
-  xstreme_webservice 
+  tomtom_webservice \
+  xstreme_webservice
 
 #utilities
 WEBSITE_BUILT_WEBUTILS = \
@@ -215,21 +213,8 @@ WEBSITE_WEBUTILS = \
 MEME_SERVICES =
 MEME_WEBUTILS =
 
-# WEBSITE OR WEBSERVICE
-if WEBSITE
-MEME_SERVICES += $(BUILT_DUALUSE_SERVICES)
-else !WEBSITE
-if WEBSERVICE
-MEME_SERVICES += $(BUILT_DUALUSE_SERVICES)
-endif WEBSERVICE
-endif !WEBSITE
-
-
-if WEBSERVICE
+if WEB
 MEME_SERVICES += $(BUILT_WEBSERVICE_SERVICES)
-endif
-
-if WEBSITE
 MEME_WEBUTILS += $(WEBSITE_WEBUTILS)
 endif
 

@@ -1,4 +1,5 @@
 class
+
 *.gz
 *.la
 *.lo
@@ -9,6 +10,7 @@ class
 .deps
 .libs
 *.DS_Store
+.vscode/*
 ARCHIVE_DATE
 ARCHIVE_REVISION
 BUILD

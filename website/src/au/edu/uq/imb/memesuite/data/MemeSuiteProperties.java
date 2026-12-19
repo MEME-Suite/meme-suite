@@ -3,8 +3,6 @@ package au.edu.uq.imb.memesuite.data;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.prefs.BackingStoreException;
@@ -17,15 +15,14 @@ import java.util.regex.Pattern;
 public class MemeSuiteProperties {
   private String version;
   private String websiteUrl;
-  private String servicesBase;
-  private String serverDN;
-  private boolean httpsInUse;
   private String siteContact;
   private String developerContact;
   private File binDir;
   private File libexecDir;
   private File etcDir;
   private File dbDir;
+  private File jobsDir;
+  private String jobBackend;
   private String sendmail;
   private int jobExpiry;
   private long quotaDuration;
@@ -112,26 +109,22 @@ public class MemeSuiteProperties {
           "\"MemeSuite.properties\" for the entry \"etc.dir\".");
     }
     this.dbDir = new File(db);
-    // get the services property
-    if ((servicesBase = config.getProperty("site.services")) == null) {
-      throw new BackingStoreException("The URL to the MEME Suite services " +
-        "is required. It should be listed in the file " +
-        "\"MemeSuite.properties\" for the entry \"site.services\".");
+    // get the jobs.dir property - the base directory job working directories
+    // are created under, and served from, by the JobOutput servlet
+    String jobs = config.getProperty("jobs.dir");
+    if (jobs == null) {
+      throw new BackingStoreException("The MEME Suite jobs folder is " +
+          "required. It should be listed in the file " +
+          "\"MemeSuite.properties\" for the entry \"jobs.dir\".");
     }
-    try {
-      URL servicesBaseURL = new URL(servicesBase);
-      this.httpsInUse = servicesBaseURL.getProtocol().equalsIgnoreCase("https");
-    } catch (MalformedURLException e) {
-      throw new BackingStoreException("The URL to the MEME Suite services " +
-          "is not correctly formed. It should be listed in the file " +
-          "\"MemeSuite.properties\" for the entry \"site.services\".");
-    }
-    this.serverDN = config.getProperty("site.DN");
-    if (this.httpsInUse && this.serverDN == null) {
-      throw new BackingStoreException("The server distinguished name (DN) " +
-        "is required to enable a secure connection. It " +
-        "should be listed in the file \"MemeSuite.properties\" for the " +
-        "entry \"serverDN\".");
+    this.jobsDir = new File(jobs);
+    // get the job.backend property - "drmaa" to submit to a Grid Engine cluster,
+    // or "fork" to run jobs as local subprocesses (for systems with no
+    // DRMAA/cluster available)
+    this.jobBackend = config.getProperty("job.backend", "drmaa");
+    if (!jobBackend.equals("drmaa") && !jobBackend.equals("fork")) {
+      throw new BackingStoreException("The MEME Suite job.backend property " +
+          "must be either \"drmaa\" or \"fork\", but was \"" + jobBackend + "\".");
     }
     this.sendmail = config.getProperty("sendmail");
     String quota = config.getProperty("quota");
@@ -189,35 +182,12 @@ public class MemeSuiteProperties {
     return etcDir;
   }
 
-  public boolean isHttpsInUse() {
-    return httpsInUse;
+  public File getJobsDir() {
+    return jobsDir;
   }
 
-  public String getServicesBase() {
-    return servicesBase;
-  }
-
-  public String getServerDN() {
-    return serverDN;
-  }
-
-  public URL getServiceURL(String serviceName) {
-    if (serviceName == null) throw new NullPointerException("Parameter serviceName must not be null");
-    try {
-      return new URL(servicesBase + (!servicesBase.endsWith("/") ? "/" : "")
-          + serviceName + "_" + version);
-    } catch (MalformedURLException e) {
-      throw new RuntimeException(e);
-    }
-  }
-
-  public URL getStatisticsURL() {
-    try {
-      return new URL(servicesBase + (!servicesBase.endsWith("/") ? "/" : "") +
-          "../dashboard?command=statistics");
-    } catch (MalformedURLException e) {
-      throw new RuntimeException(e);
-    }
+  public String getJobBackend() {
+    return jobBackend;
   }
 
   public String getSendmail() {

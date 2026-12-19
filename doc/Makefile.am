@@ -21,16 +21,14 @@ SOURCE_HTML_FILES = \
   download-index.html.in \
   general-faq.html.in \
   install.html.in \
-  meme.html.in \
-  scripting.html.in 
+  meme.html.in
 
 BUILT_HTML_FILES = \
   download.html \
   download-index.html \
   general-faq.html \
   install.html \
-  meme.html \
-  scripting.html
+  meme.html
 
 # Files Included in distribution and installed.
 NORMAL_FILES = \

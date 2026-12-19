@@ -15,50 +15,6 @@ DATABASE_FILES = \
   RSATWS.prokaryotes.wsdl \
   RSATWS.protists.wsdl
 
-SOURCE_CONFIG_FILES = \
-  AME_config.xml.in \
-  BED2FASTA_config.xml.in \
-  CENTRIMO_config.xml.in \
-  DREME_config.xml.in \
-  FIMO_config.xml.in \
-  GLAM2_config.xml.in \
-  GLAM2SCAN_config.xml.in \
-  GOMO_config.xml.in \
-  MAST_config.xml.in \
-  MCAST_config.xml.in \
-  MEMECHIP_config.xml.in \
-  MEME_config.xml.in \
-  MOMO_config.xml.in \
-  SEA_config.xml.in \
-  SPAMO_config.xml.in \
-  STREME_config.xml.in \
-  TGENE_config.xml.in \
-  TOMTOM_config.xml.in \
-  TOMTOM_SHORT_config.xml.in \
-  XSTREME_config.xml.in
-
-BUILT_CONFIG_FILES = \
-  AME_$(VERSION).xml \
-  BED2FASTA_$(VERSION).xml \
-  CENTRIMO_$(VERSION).xml \
-  DREME_$(VERSION).xml \
-  FIMO_$(VERSION).xml \
-  GLAM2_$(VERSION).xml \
-  GLAM2SCAN_$(VERSION).xml \
-  GOMO_$(VERSION).xml \
-  MAST_$(VERSION).xml \
-  MCAST_$(VERSION).xml \
-  MEMECHIP_$(VERSION).xml \
-  MEME_$(VERSION).xml \
-  MOMO_$(VERSION).xml \
-  SEA_$(VERSION).xml \
-  SPAMO_$(VERSION).xml \
-  STREME_$(VERSION).xml \
-  TGENE_$(VERSION).xml \
-  TOMTOM_$(VERSION).xml \
-  TOMTOM_SHORT_$(VERSION).xml \
-  XSTREME_$(VERSION).xml
-
 SOURCE_ETC_FILES = \
   ame_template.html.in \
   beadstring.xsl.in \
@@ -141,7 +97,6 @@ NORMAL_ETC_FILES = \
   sea_icon.png \
   sea_template.css \
   sea_template.js \
-  set_maxtime.pl \
   simple-shared-doc.js \
   site_histogram.js \
   spamo_doc.js \
@@ -213,11 +168,6 @@ NODE_ETC_FILES = \
 %.xsl: %
 	$(SED) 's%tname%$?%' $(srcdir)/xsl-wrapper.in | $(SED) '5r $?' > $@
 
-SED_XML = -e 's%@SERVICE_VERSION@%$(VERSION)%' -e 's%@SERVICE_DIR@%$(memelibexecdir)%' -e 's%@drmaa_queue@%$(DRMAA_QUEUE)%' -e 's%@drmaa_queue_short@%$(DRMAA_QUEUE_SHORT)%' -e 's%@maxmemory@%$(MAXMEMORY)G%' -e 's%@maxmemory_short@%$(MAXMEMORY_SHORT)G%'
-
-%_$(VERSION).xml: %_config.xml.in
-	$(SED) $(SED_XML) $? | $(PERL) $(top_srcdir)/etc/set_maxtime.pl $(MAXTIME) $(MAXTIME_SHORT) > $@
-
 SED_URLS = -e 's%\@SOURCE_URL\@%$(SOURCE_URL)%g' -e 's%\@SITE_URL\@%$(URL)%g' -e 's%\@DEV_CONTACT\@%$(DEV_CONTACT)%g' -e 's%\@AMIGO_URL\@%$(GOSERVER_URL)%'
 
 SED_VERSION = -e 's%@ARCHIVE_VERSION@%$(VERSION)%g'
@@ -252,12 +202,6 @@ Docker.Readme.md: Docker.Readme.md.in
 memedatadir = $(datadir)/$(PACKAGE_NAME)-${PACKAGE_VERSION}
 memedata_DATA = $(DATABASE_FILES) $(NORMAL_ETC_FILES) $(BUILT_ETC_FILES) $(NODE_ETC_FILES)
 
-if WEBSERVICE
-deploydir=$(OPAL_DEPLOY)
+CLEANFILES = $(BUILT_ETC_FILES)
 
-deploy_DATA = $(BUILT_CONFIG_FILES)
-endif
- 
-CLEANFILES = $(BUILT_CONFIG_FILES) $(BUILT_ETC_FILES)
-
-EXTRA_DIST = $(DATABASE_FILES) $(SOURCE_ETC_FILES) $(NORMAL_ETC_FILES) $(SOURCE_CONFIG_FILES) $(NODE_ETC_FILES)
+EXTRA_DIST = $(DATABASE_FILES) $(SOURCE_ETC_FILES) $(NORMAL_ETC_FILES) $(NODE_ETC_FILES)

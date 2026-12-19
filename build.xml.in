@@ -34,20 +34,14 @@
 
   <path id="updater.libs">
     <fileset dir="@MYHOME@/website/lib">
-      <include name="axis.jar"/> <!-- used by RSATWS -->
-      <include name="commons-discovery-0.5.jar"/> <!-- used by commons-logging -->
-      <include name="commons-logging-1.1.3.jar"/> <!-- used by axis -->
       <include name="commons-io-2.4.jar"/> <!-- various file IO functions used -->
       <include name="commons-net-3.3.jar"/> <!-- ftp -->
-      <include name="javamail-1.4.3.jar"/> <!-- used by axis (I think) -->
-      <include name="jaxrpc.jar"/> <!-- remote procedure calls -->
       <include name="JSAP-2.1.jar"/> <!-- command line processing -->
       <include name="jsoup-1.7.3.jar"/> <!-- html scraping -->
       <include name="json-simple-1.1.1.jar"/> <!-- parsing JSON in JAVA -->
       <include name="sqlite-jdbc-3.7.2.jar"/> <!-- database -->
       <include name="jtar-1.1.jar"/> <!-- untar files -->
       <include name="RSATWS.jar"/> <!-- RSA Tools webservices -->
-      <include name="wsdl4j-1.6.3.jar"/> <!-- used by RSATWS -->
     </fileset>
   </path>
 
@@ -57,7 +51,8 @@
   </pathconvert>
 
   <target name="compile" depends="check_prop" description="compile the source">
-    <javac srcdir="@MYHOME@/website/src" debug="true" includeantruntime="false">
+    <javac srcdir="@MYHOME@/website/src" debug="true" includeantruntime="false"
+           source="21" target="21">
       <compilerarg value="-Xlint:unchecked"/>
       <classpath refid="all.libs"/>
     </javac>
@@ -191,10 +186,6 @@
         <include name="doc/examples/example-datasets/"/>
         <include name="doc/examples/**_files/*"/>
         <include name="doc/examples/**_files/**/*"/>
-        <include name="doc/examples/sample_opal_scripts/*.pl"/>
-        <include name="doc/examples/sample_opal_scripts/*.py"/>
-        <include name="doc/examples/sample_opal_scripts/*.fasta"/>
-        <include name="doc/examples/sample_opal_scripts/*.xml"/>
       </fileset>
     </copy>
     <!-- Copy the server version of the menu-path.js file -->
@@ -256,10 +247,6 @@
         <include name="doc/examples/example-datasets/STRGGTCAN.meme"/>
         <include name="doc/examples/**_files/*"/>
         <include name="doc/examples/**_files/**/*"/>
-        <include name="doc/examples/sample_opal_scripts/*.pl"/>
-        <include name="doc/examples/sample_opal_scripts/*.py"/>
-        <include name="doc/examples/sample_opal_scripts/*.fasta"/>
-        <include name="doc/examples/sample_opal_scripts/*.xml"/>
       </fileset>
     </war>
     <delete dir="${temp.dir}"/>
