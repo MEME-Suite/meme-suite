@@ -10,6 +10,7 @@
 #include "seed_diffs.h"
 #include "seed.h"
 #include <assert.h>
+#include <limits.h>
 
 
 /* Note: The concept of an "offset" is used here to allow us to represent a
@@ -111,7 +112,7 @@ SEED_DIFFS *get_seed_diffs (
   // Consider each possible offset of the smaller sequence relative to the
   // larger sequence:
   int scan_idx;
-  int best_n_diffs = (int)BIG;
+  int best_n_diffs = INT_MAX;
   int best_offset = 0;
   for (scan_idx = scan_min; scan_idx <= scan_max; scan_idx++) {
     /* Calculate the number of differences between the smaller and the
