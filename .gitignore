@@ -258,6 +258,8 @@ tests/common/Klf1-200-100-shuffled.fa
 tests/results
 tests/scripts/*.log
 tests/scripts/*.trs
+tests/tomtom/*.log
+tests/tomtom/*.trs
 tests/scripts/fasta-dinucleotide-shuffle.test
 tests/scripts/test_driver
 tests/scripts/docker_test
@@ -277,3 +279,4 @@ website/templates/show_sequence_dbs.tmpl
 website/templates/spamo.tmpl
 website/templates/streme.tmpl
 website/templates/xstreme.tmpl
+tests/tomtom/__pycache__/
