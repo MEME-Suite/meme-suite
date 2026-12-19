@@ -153,6 +153,68 @@ sub num_value {
   $self->_write_value($value);
 }
 
+# Write the object {idx, rc (when defined), off, pv, ev, qv} as an array
+# element or property value, byte for byte as the individual calls below
+# write it, in one print when every value is a plain number or a string with
+# nothing to escape.
+sub target_value {
+  my $self = shift;
+  my ($idx, $rc, $off, $pv, $ev, $qv) = @_;
+  unless ($idx =~ /^[0-9]+\z/ && $off =~ /^-?[0-9]+\z/ &&
+      $pv =~ /^[-+.0-9A-Za-z]*\z/ && $ev =~ /^[-+.0-9A-Za-z]*\z/ &&
+      $qv =~ /^[-+.0-9A-Za-z]*\z/ && !$self->{logger}) {
+    $self->start_object_value();
+    $self->num_prop("idx", $idx);
+    $self->bool_prop("rc", $rc) if (defined($rc));
+    $self->num_prop("off", $off);
+    $self->str_prop("pv", $pv);
+    $self->str_prop("ev", $ev);
+    $self->str_prop("qv", $qv);
+    $self->end_object_value();
+    return;
+  }
+  $self->start_object_value();
+  my $nl = "\n" . (' ' x $self->{indent});
+  my $out = $nl . '"idx": ' . $idx;
+  $out .= ',' . $nl . '"rc": ' . ($rc ? 'true' : 'false') if (defined($rc));
+  $out .= ',' . $nl . '"off": ' . $off . ',' . $nl . '"pv": "' . $pv .
+    '",' . $nl . '"ev": "' . $ev . '",' . $nl . '"qv": "' . $qv . '"';
+  print {$self->{dest}} $out;
+  $self->{state} = $STATE_OBJECT;
+  $self->{column} = $self->{indent} + length($qv) + 2;
+  $self->end_object_value();
+}
+
+# target_value for a run of targets: $values holds idx, rc, off, pv, ev, qv for
+# each. After the first, each object is written in the array's multi-line state
+# with the same bytes and the same final state as the individual calls, in one
+# print.
+sub target_run {
+  my $self = shift;
+  my ($values) = @_;
+  my $n = scalar(@{$values}) / 6;
+  $self->target_value(@{$values}[0 .. 5]);
+  return if ($n == 1);
+  if ($self->{logger} || $self->{state} != $STATE_ML_ARRAY ||
+      $self->{indent} + 4 >= $self->{line_cols}) {
+    $self->target_value(@{$values}[6 * $_ .. 6 * $_ + 5]) for (1 .. $n - 1);
+    return;
+  }
+  my $indent = $self->{indent};
+  my $nl = "\n" . (' ' x ($indent + $self->{tab_cols}));
+  my $close = "\n" . (' ' x $indent) . '}';
+  my $out = '';
+  for (my $i = 1; $i < $n; $i++) {
+    my ($idx, $rc, $off, $pv, $ev, $qv) = @{$values}[6 * $i .. 6 * $i + 5];
+    $out .= ', {' . $nl . '"idx": ' . $idx;
+    $out .= ',' . $nl . '"rc": ' . ($rc ? 'true' : 'false') if (defined($rc));
+    $out .= ',' . $nl . '"off": ' . $off . ',' . $nl . '"pv": "' . $pv .
+      '",' . $nl . '"ev": "' . $ev . '",' . $nl . '"qv": "' . $qv . '"' . $close;
+  }
+  print {$self->{dest}} $out;
+  $self->{column} = $indent + 1;
+}
+
 sub bool_value {
   my $self = shift;
   $self->{logger}->trace("call JsonWr::bool_value( ". Dumper(@_).' )') if $self->{logger};

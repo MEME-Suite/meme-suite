@@ -303,15 +303,12 @@ sub end_query {
 
 sub handle_target {
   my ($info, $idx, $rc, $off, $pvalue, $evalue, $qvalue) = @_;
-  my $wr = $info->{wr};
-  $wr->start_object_value();
-  $wr->num_prop("idx", $idx);
-  $wr->bool_prop("rc", $rc) if (defined($rc));
-  $wr->num_prop("off", $off);
-  $wr->str_prop("pv", $pvalue);
-  $wr->str_prop("ev", $evalue);
-  $wr->str_prop("qv", $qvalue);
-  $wr->end_object_value();
+  $info->{wr}->target_value($idx, $rc, $off, $pvalue, $evalue, $qvalue);
+}
+
+sub handle_target_run {
+  my ($info, $values) = @_;
+  $info->{wr}->target_run($values);
 }
 
 sub handle_runtime {
@@ -361,12 +358,14 @@ sub transform_data {
     start_query => \&start_query,
     end_query => \&end_query,
     handle_target => \&handle_target,
+    handle_target_run => \&handle_target_run,
     handle_runtime => \&handle_runtime
   );
   my $fh;
   sysopen($fh, $opts->{XML_PATH}, O_RDONLY) or die("Failed to open file \"$opts->{XML_PATH}\"\n");
-  while (<$fh>) {
-    $sax->parse_more($_);
+  my $buffer;
+  while (sysread($fh, $buffer, 1048576)) {
+    $sax->parse_fast($buffer);
   }
   $sax->parse_done();
   my @errors = $sax->get_errors();

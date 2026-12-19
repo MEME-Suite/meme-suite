@@ -129,9 +129,14 @@ sub _handle_start {
   }
   # increment the sighting count
   $top->{SEEN} += 1;
+  # an element may offer a fast check that either returns the parameters the
+  # full attribute processing would produce or undef to use that processing
+  my $fast = (defined($top->{FAST}) ? $top->{FAST}->(\%attributes) : undef);
   # process the attributes
   my @params = ();
-  if (defined($top->{ATRS})) {
+  if (defined($fast)) {
+    @params = @{$fast};
+  } elsif (defined($top->{ATRS})) {
     # process the attributes
     my @expected = @{$top->{ATRS}};
     PROC_ATTRS: for (my $i = 0; $i < scalar(@expected); $i++) {

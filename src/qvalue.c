@@ -16,6 +16,7 @@
 #include "array.h"
 #include "string-list.h"
 #include <time.h>
+#include <string.h>
 #include <assert.h>
 #include <stdio.h>
 
@@ -239,22 +240,49 @@ double estimate_pi_zero
   // Choose the lambda which minimizes the mean-squared error of our estimates.
   DEBUG_FMT(DUMP_VERBOSE, "# Performing %d bootstraps.\n", num_bootstraps);
 
+  // p_values is sorted, so a sorted bootstrap sample has, for each lambda, as
+  // many entries below lambda as there are draws whose index is below the
+  // first index of p_values that is >= lambda.  Count the draws instead of
+  // sorting the sample.  The draws are the ones bootstrap_array makes.
+  int* first_ge = (int*)mm_malloc(sizeof(int) * (num_lambda > 0 ? num_lambda : 1));
+  for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
+    double lambda = ((double)(i_lambda + 1) / (double)num_lambda) * max_lambda;
+    int start;
+    for (start = 0; start < num_pvalues; start++) {
+      if (get_array_item(start, p_values) >= lambda) {
+        break;
+      }
+    }
+    first_ge[i_lambda] = start;
+  }
+  int* below = (int*)mm_calloc(num_pvalues + 1, sizeof(int));
+
   int i_bootstrap;
   for (i_bootstrap = 0; i_bootstrap < num_bootstraps; i_bootstrap++) {
     DEBUG_FMT(DUMP_VERBOSE, "#   Bootstrap %d\n", i_bootstrap);
 
-    // Create an array of bootstrapped p-values.
-    ARRAY_T* bootstrapped_pvalues = bootstrap_array(p_values,
-						    num_bootstrap_samples);
-    sort_array(false, bootstrapped_pvalues);
+    // below[k] will hold the number of draws with index < k.
+    memset(below, 0, sizeof(int) * (num_pvalues + 1));
+    int i_item;
+    for (i_item = 0; i_item < num_bootstrap_samples; i_item++) {
+      int random_index = (int)(drand_mt() * (double)(num_pvalues));
+      below[random_index + 1]++;
+    }
+    for (i_item = 0; i_item < num_pvalues; i_item++) {
+      below[i_item + 1] += below[i_item];
+    }
 
     for (i_lambda = 0; i_lambda < num_lambda; i_lambda++) {
       double lambda = ((double)(i_lambda + 1)
 		       / (double)num_lambda) * max_lambda;
 
-      // Get a simple estimate of pi_zero with a fixed lambda.
-      double pi_zero = estimate_pi_zero_fixed_lambda(lambda,
-						     bootstrapped_pvalues);
+      // Same formula as estimate_pi_zero_fixed_lambda.
+      int num_greater = num_bootstrap_samples - below[first_ge[i_lambda]];
+      double pi_zero = (double)num_greater /
+        ((1.0 - lambda) * (double)num_bootstrap_samples);
+      if (pi_zero == 0.0) {
+        pi_zero = HUGE_VAL;
+      }
 
       // Estimated mean-squared error.
       // See Equation (28) in Storey (2002).
@@ -262,8 +290,9 @@ double estimate_pi_zero
       double squared_error = error * error;
       incr_array_item(i_lambda, squared_error, mean_squared_errors);
     }
-    free_array(bootstrapped_pvalues);
   }
+  myfree(below);
+  myfree(first_ge);
 
   // Find the lambda with the minimal error.
   int best_lambda_index = 0;
