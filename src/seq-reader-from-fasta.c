@@ -22,6 +22,23 @@
 
 const size_t SEQ_BUFFER_SIZE = 5000;
 
+// While a store is being built, warnings are counted instead of printed.
+static int fasta_warnings_quiet = 0;
+static int fasta_warnings_seen = 0;
+
+// One remembered result of parse_genomic_coordinates_helper for a header.
+typedef struct header_memo {
+  char *header;
+  bool found;
+  char *chr_name;
+  size_t chr_name_len;
+  int start;
+  int end;
+} HEADER_MEMO_T;
+
+#define HEADER_MEMO_MAX 65536
+#define HEADER_MEMO_MAX_HEADER_LEN 500
+
 typedef struct seq_reader_from_fasta {
   bool at_end_of_file;
   bool at_start_of_line;
@@ -41,6 +58,12 @@ typedef struct seq_reader_from_fasta {
   FILE *fasta_file;
   long prev_block_position; 
   ALPH_T* alphabet;
+  HEADER_MEMO_T *memo;
+  size_t memo_count;
+  size_t memo_size;
+  size_t memo_cursor;
+  size_t *memo_index;     // open-addressing hash of memo headers: entry + 1, 0 if empty
+  size_t memo_index_size; // power of two, at least twice memo_size
 } SEQ_READER_FROM_FASTA_T;
 
 // Forward declarations
@@ -95,6 +118,12 @@ DATA_BLOCK_READER_T *new_seq_reader_from_fasta(
   fasta_reader->seq_buffer = mm_calloc(sizeof(char), SEQ_BUFFER_SIZE);
   fasta_reader->seq_buffer_index = 0;
   fasta_reader->seq_buffer_last = 0;
+  fasta_reader->memo = NULL;
+  fasta_reader->memo_count = 0;
+  fasta_reader->memo_size = 0;
+  fasta_reader->memo_cursor = 0;
+  fasta_reader->memo_index = NULL;
+  fasta_reader->memo_index_size = 0;
   if (
     open_file(
       filename, 
@@ -138,6 +167,15 @@ void free_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   myfree(fasta_reader->seq_name);
   fasta_reader->seq_name_len = 0;
   fasta_reader->seq_name_len = 0;
+  {
+    size_t i;
+    for (i = 0; i < fasta_reader->memo_count; i++) {
+      myfree(fasta_reader->memo[i].header);
+      myfree(fasta_reader->memo[i].chr_name);
+    }
+    myfree(fasta_reader->memo);
+    myfree(fasta_reader->memo_index);
+  }
   alph_release(fasta_reader->alphabet);
   myfree(fasta_reader);
 }
@@ -182,6 +220,7 @@ bool reset_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader) {
   fasta_reader->seq_buffer_index = 0;
   fasta_reader->seq_buffer_last = 0;
   fasta_reader->current_position = -1;
+  fasta_reader->memo_cursor = 0;
   fasta_reader->at_end_of_file = false;
   fasta_reader->at_start_of_line = true;
   fasta_reader->at_end_of_seq = false;
@@ -205,20 +244,126 @@ bool seq_reader_from_fasta_is_eof(DATA_BLOCK_READER_T *reader) {
  *
  * Returns true if it was able to find genomic coordinates, false otherwise.
  *****************************************************************************/
+// FNV-1a hash of a NUL-terminated header.
+static size_t header_memo_hash(const char *header) {
+  size_t h = (size_t) 2166136261u;
+  const unsigned char *c;
+  for (c = (const unsigned char *) header; *c != '\0'; c++) {
+    h = (h ^ *c) * (size_t) 16777619u;
+  }
+  return h;
+}
+
+// Index of the memo entry for header, or memo_count if there is none.
+static size_t header_memo_find(SEQ_READER_FROM_FASTA_T *fasta_reader, const char *header) {
+  size_t mask, slot;
+  if (fasta_reader->memo_index == NULL) return fasta_reader->memo_count;
+  mask = fasta_reader->memo_index_size - 1;
+  for (slot = header_memo_hash(header) & mask;
+      fasta_reader->memo_index[slot] != 0; slot = (slot + 1) & mask) {
+    size_t e = fasta_reader->memo_index[slot] - 1;
+    if (strcmp(fasta_reader->memo[e].header, header) == 0) return e;
+  }
+  return fasta_reader->memo_count;
+}
+
+// Put memo entry e in the hash index (its header is not in the index yet).
+static void header_memo_index_add(SEQ_READER_FROM_FASTA_T *fasta_reader, size_t e) {
+  size_t mask = fasta_reader->memo_index_size - 1;
+  size_t slot = header_memo_hash(fasta_reader->memo[e].header) & mask;
+  while (fasta_reader->memo_index[slot] != 0) slot = (slot + 1) & mask;
+  fasta_reader->memo_index[slot] = e + 1;
+}
+
 static bool parse_genomic_coordinates(
   SEQ_READER_FROM_FASTA_T *fasta_reader
 ) {
   // Copy chromosome name and position to reader
   int end_pos;
-  return (
-    parse_genomic_coordinates_helper(
-      fasta_reader->seq_header,
-      &(fasta_reader->seq_name),
-      &(fasta_reader->seq_name_len),
-      &(fasta_reader->current_position),
-      &end_pos
-    )
+  HEADER_MEMO_T *m = NULL;
+  size_t i;
+  bool found;
+  size_t e;
+  char *header = fasta_reader->seq_header;
+  bool cacheable = strlen(header) <= HEADER_MEMO_MAX_HEADER_LEN;
+
+  // Every motif re-reads the same headers in the same order, so the next
+  // remembered header is tried first.
+  if (cacheable && fasta_reader->memo_count > 0) {
+    if (
+      fasta_reader->memo_cursor < fasta_reader->memo_count 
+      && strcmp(fasta_reader->memo[fasta_reader->memo_cursor].header, header) == 0
+    ) {
+      m = fasta_reader->memo + fasta_reader->memo_cursor;
+    }
+    else {
+      // Headers are unique in the memo, so the hash finds the entry the
+      // first-match scan would.
+      e = header_memo_find(fasta_reader, header);
+      if (e < fasta_reader->memo_count) m = fasta_reader->memo + e;
+    }
+  }
+  if (m != NULL) {
+    fasta_reader->memo_cursor = (m - fasta_reader->memo) + 1;
+    if (m->found) {
+      char *name = strdup(m->chr_name);
+      if (name == NULL) {
+        die("Unable to allocate memory while parsing sequence header.\n");
+      }
+      fasta_reader->seq_name = name;
+      fasta_reader->seq_name_len = m->chr_name_len;
+      fasta_reader->current_position = m->start;
+    }
+    return m->found;
+  }
+
+  found = parse_genomic_coordinates_helper(
+    header,
+    &(fasta_reader->seq_name),
+    &(fasta_reader->seq_name_len),
+    &(fasta_reader->current_position),
+    &end_pos
   );
+
+  if (cacheable && fasta_reader->memo_count < HEADER_MEMO_MAX) {
+    if (fasta_reader->memo_count == fasta_reader->memo_size) {
+      fasta_reader->memo_size = fasta_reader->memo_size ? 2 * fasta_reader->memo_size : 1024;
+      fasta_reader->memo = mm_realloc(
+        fasta_reader->memo, sizeof(HEADER_MEMO_T) * fasta_reader->memo_size
+      );
+      myfree(fasta_reader->memo_index);
+      fasta_reader->memo_index_size = 2 * fasta_reader->memo_size;
+      fasta_reader->memo_index = (size_t *) mm_calloc(
+        fasta_reader->memo_index_size, sizeof(size_t)
+      );
+      for (i = 0; i < fasta_reader->memo_count; i++) {
+        header_memo_index_add(fasta_reader, i);
+      }
+    }
+    m = fasta_reader->memo + fasta_reader->memo_count;
+    m->header = strdup(header);
+    if (m->header == NULL) {
+      die("Unable to allocate memory while parsing sequence header.\n");
+    }
+    m->found = found;
+    m->chr_name = NULL;
+    m->chr_name_len = 0;
+    m->start = 0;
+    m->end = 0;
+    if (found) {
+      m->chr_name = strdup(fasta_reader->seq_name);
+      if (m->chr_name == NULL) {
+        die("Unable to allocate memory while parsing sequence header.\n");
+      }
+      m->chr_name_len = fasta_reader->seq_name_len;
+      m->start = fasta_reader->current_position;
+      m->end = end_pos;
+    }
+    header_memo_index_add(fasta_reader, fasta_reader->memo_count);
+    fasta_reader->memo_count++;
+    fasta_reader->memo_cursor = fasta_reader->memo_count;
+  }
+  return found;
 }
 
 /******************************************************************************
@@ -328,7 +473,8 @@ bool parse_genomic_coordinates_helper(
     int chr_name_len = matches[1].rm_eo - matches[1].rm_so;
     if (chr_name_len >= CN_BUFFER_SIZE) {
       chr_name_len = CN_BUFFER_SIZE-1;
-      fprintf(stderr,
+      ++fasta_warnings_seen;
+      if (!fasta_warnings_quiet) fprintf(stderr,
         "Warning: truncating chromosome name to %d characters. \n"
         "  Old: %s\n"
         "  New: %*.*s\n",
@@ -442,7 +588,8 @@ static bool parse_seq_name(
     int name_len = matches[1].rm_eo - matches[1].rm_so;
     if (name_len >= SN_BUFFER_SIZE) {
       name_len = SN_BUFFER_SIZE-1;
-      fprintf(stderr,
+      ++fasta_warnings_seen;
+      if (!fasta_warnings_quiet) fprintf(stderr,
         "Warning: truncating FASTA sequence ID to %d characters. \n"
         "  Old: %s\n"
         "  New: %*.*s\n",
@@ -902,7 +1049,8 @@ bool get_next_data_block_from_seq_reader_from_fasta(
         else{
           fasta_reader->seq_buffer[fasta_reader->seq_buffer_last] 
             = alph_wildcard(fasta_reader->alphabet);
-          fprintf(
+          ++fasta_warnings_seen;
+          if (!fasta_warnings_quiet) fprintf(
             stderr, 
             "Warning: %c is not a valid character in %s alphabet.\n"
             "         Converting %c to %c.\n",
@@ -1062,6 +1210,93 @@ bool get_next_data_block_from_seq_reader_from_fasta_old(
   set_num_read_into_data_block(data_block, num_read);
   return result;
 
+}
+
+/******************************************************************************
+ * Parse the whole file once into records (see fasta_reader_load_store in the
+ * header). The residues come from the reader itself, one per block of width
+ * one, so they match what a block of any width would see.
+ *****************************************************************************/
+#define FASTA_STORE_MAX_BYTES (256L * 1024L * 1024L)
+
+FASTA_STORE_T *fasta_reader_load_store(DATA_BLOCK_READER_T *reader) {
+  SEQ_READER_FROM_FASTA_T *fasta_reader 
+    = (SEQ_READER_FROM_FASTA_T *) get_data_block_reader_data(reader);
+  if (fasta_reader->fasta_file == stdin) return NULL;
+  if (fseek(fasta_reader->fasta_file, 0, SEEK_END) != 0) {
+    clearerr(fasta_reader->fasta_file);
+    return NULL;
+  }
+  long size = ftell(fasta_reader->fasta_file);
+  rewind(fasta_reader->fasta_file);
+  if (size < 0 || size > FASTA_STORE_MAX_BYTES) return NULL;
+
+  FASTA_STORE_T *store = (FASTA_STORE_T *) mm_malloc(sizeof(FASTA_STORE_T));
+  store->count = 0;
+  store->records = NULL;
+  // Residues plus one NUL per record never exceed the file's bytes: each
+  // record also has a '>' in the file.
+  store->residues = (char *) mm_malloc(size + 1);
+  long pos = 0;
+  long cap = 0;
+  bool ok = true;
+  DATA_BLOCK_T *block = new_sequence_block(1);
+
+  fasta_warnings_quiet = 1;
+  fasta_warnings_seen = 0;
+  while (ok && reader->go_to_next_sequence(reader)) {
+    char *name = NULL;
+    if (!reader->get_seq_name(reader, &name)) {
+      ok = false;
+      break;
+    }
+    if (store->count == cap) {
+      cap = cap ? 2 * cap : 1024;
+      store->records = (FASTA_RECORD_T *) mm_realloc(store->records, cap * sizeof(FASTA_RECORD_T));
+    }
+    FASTA_RECORD_T *rec = store->records + store->count;
+    rec->name = name;
+    rec->start = fasta_reader->current_position;
+    long first = pos;
+    while (reader->get_next_block(reader, block)) {
+      if (pos >= size) {
+        ok = false;
+        break;
+      }
+      store->residues[pos++] = get_sequence_from_data_block(block)[0];
+    }
+    store->residues[pos++] = '\0';
+    rec->length = pos - 1 - first;
+    rec->offset = first;
+    rec->seq = NULL;
+    store->count++;
+  }
+  fasta_warnings_quiet = 0;
+  free_data_block(block);
+  if (fasta_warnings_seen > 0) ok = false;
+  reset_seq_reader_from_fasta(reader);
+  if (!ok) {
+    free_fasta_store(store);
+    return NULL;
+  }
+  {
+    long i;
+    for (i = 0; i < store->count; i++) {
+      store->records[i].seq = store->residues + store->records[i].offset;
+    }
+  }
+  return store;
+}
+
+void free_fasta_store(FASTA_STORE_T *store) {
+  long i;
+  if (store == NULL) return;
+  for (i = 0; i < store->count; i++) {
+    myfree(store->records[i].name);
+  }
+  myfree(store->records);
+  myfree(store->residues);
+  myfree(store);
 }
 
 /******************************************************************************

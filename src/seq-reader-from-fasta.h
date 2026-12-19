@@ -70,4 +70,28 @@ void read_one_fasta_segment_from_reader(
 
 
 size_t get_current_pos_from_seq_reader_from_fasta(DATA_BLOCK_READER_T *reader);
+
+// One FASTA record as the reader presents it: the name, the start
+// coordinate before the per-window increment, and the residues after
+// whitespace removal and wildcard replacement (NUL terminated).
+typedef struct fasta_record {
+  char *name;
+  int start;
+  long length;
+  long offset;
+  const char *seq;
+} FASTA_RECORD_T;
+
+typedef struct fasta_store {
+  long count;
+  FASTA_RECORD_T *records;
+  char *residues;
+} FASTA_STORE_T;
+
+// Parse a whole regular FASTA file (at most 256 MiB) once through the reader.
+// Returns NULL, with the reader rewound and its warnings not yet printed,
+// for stdin, a pipe, a larger file or a file that makes the reader warn.
+FASTA_STORE_T *fasta_reader_load_store(DATA_BLOCK_READER_T *reader);
+
+void free_fasta_store(FASTA_STORE_T *store);
 #endif

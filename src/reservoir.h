@@ -67,6 +67,9 @@ double *get_reservoir_samples(RESERVOIR_SAMPLER_T *reservoir);
  ***********************************************************************/
 void reservoir_sample(RESERVOIR_SAMPLER_T *reservoir, double value);
 
+/* Same as calling reservoir_sample on values[0..count-1] in order. */
+void reservoir_sample_block(RESERVOIR_SAMPLER_T *reservoir, const double *values, int count);
+
 /***********************************************************************
   Submit one sample pointer to the reservoir sampler.
  ***********************************************************************/

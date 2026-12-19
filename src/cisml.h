@@ -965,6 +965,8 @@ void add_scanned_sequence_matched_element(
 **********************************************************************/
 void add_scanned_sequence_scanned_position(SCANNED_SEQUENCE_T *sequence);
 
+void add_scanned_sequence_scanned_positions(SCANNED_SEQUENCE_T *sequence, long n);
+
 /**********************************************************************
   get_scanned_sequence_num_matched_elements
 
