@@ -53,7 +53,8 @@ fasta-dinucleotide-shuffle.test: fasta-dinucleotide-shuffle.test.in
 
 TEST_FILES = bed2fasta.test motif-in.test ama.test ame.test centrimo.test tgene.test \
   create_priors.test dreme.test fasta-center.test \
-  fimo.test glam2.test \
+  fimo.test fimo-unit-scan.test fimo-unit-cli.test fimo-unit-output.test \
+  fimo-unit-inputs.test glam2.test \
   glam2scan.test gomo.test mast.test \
   mcast.test meme.test meme-chip.test momo.test \
   motiph.test pspgen.test qvalue.test sea.test spamo.test streme.test \
@@ -73,7 +74,7 @@ check_SCRIPTS = test_driver
 TEST_LOG_DRIVER = $(PERL) -I $(abs_top_srcdir)/scripts $(top_builddir)/tests/scripts/test_driver $(TFLAGS)
 
 TESTS = $(TEST_FILES) $(BUILT_TEST_FILES)
-EXTRA_DIST = $(TEST_FILES) $(OBSOLETE_TEST_FILES) \
+EXTRA_DIST = $(TEST_FILES) $(OBSOLETE_TEST_FILES) FimoUnit.pm \
   docker_test_driver.pl.in docker_test.sh.in test_driver.pl.in fasta-dinucleotide-shuffle.test.in
 
 CLEANFILES = test_driver docker_test_driver docker_test $(BUILT_TEST_FILES) 
