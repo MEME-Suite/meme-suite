@@ -75,6 +75,7 @@ void print_site_as_tsv(
       );
     print_header = false;
   }
+  if (match == NULL) return;
 
   PATTERN_T *pattern = get_scanned_sequence_parent(scanned_seq);
   char *motif_id = get_pattern_accession(pattern);
@@ -310,6 +311,9 @@ void print_fimo_tsv_file(
   FIMO_OPTIONS_T options
 ) {
 
+  // Print header.
+  print_site_as_tsv(tsv_file, NULL, NULL, NULL);
+
   CISML_MATCH_IT_T *it = allocate_cisml_match_iterator(cisml);
   MATCHED_ELEMENT_T *match = NULL;
   while ((match = cisml_match_iterator_next(it)) !=NULL) {
@@ -322,8 +326,6 @@ void print_fimo_tsv_file(
       if (qvalue > options.output_threshold) continue;
     }
     SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
-    // FIXME 
-    //print_site_as_tsv(tsv_file, true, match, scanned_seq);
     print_site_as_tsv(tsv_file, options.compute_qvalues, match, scanned_seq);
   }
 
@@ -621,8 +623,6 @@ void fimo_print_match_table(
         "   </tr>\n",
         get_pattern_accession(pattern),
         get_pattern_name(pattern),
-//FIXME
-        //get_scanned_sequence_name(scanned_seq),
         xmlify(get_scanned_sequence_name(scanned_seq), b, true),
         get_matched_element_strand(match),
         start,
