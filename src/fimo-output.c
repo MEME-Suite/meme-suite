@@ -4,6 +4,7 @@
 #include "fimo.h"
 #include "fimo-html-string.h"
 #include "io.h"
+#include "xml-out.h"
 
 const int MAX_HTML_MATCHES = 1000;
 
@@ -321,7 +322,9 @@ void print_fimo_tsv_file(
       if (qvalue > options.output_threshold) continue;
     }
     SCANNED_SEQUENCE_T *scanned_seq = get_matched_element_scanned_seq(match);
-    print_site_as_tsv(tsv_file, true, match, scanned_seq);
+    // FIXME 
+    //print_site_as_tsv(tsv_file, true, match, scanned_seq);
+    print_site_as_tsv(tsv_file, options.compute_qvalues, match, scanned_seq);
   }
 
   free_cisml_match_iterator(it);
@@ -602,6 +605,7 @@ void fimo_print_match_table(
       SWAP(int, start, stop);
     }
     if (options.compute_qvalues) {
+      STR_T *b = str_create(10);
       fprintf(
         fimo_file,
         "    <tr>\n"
@@ -617,7 +621,9 @@ void fimo_print_match_table(
         "   </tr>\n",
         get_pattern_accession(pattern),
         get_pattern_name(pattern),
-        get_scanned_sequence_name(scanned_seq),
+//FIXME
+        //get_scanned_sequence_name(scanned_seq),
+        xmlify(get_scanned_sequence_name(scanned_seq), b, true),
         get_matched_element_strand(match),
         start,
         stop,
