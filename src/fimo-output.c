@@ -212,10 +212,10 @@ void print_fimo_xml_file(
     fprintf(out, "<?xml-stylesheet type=\"text/xsl\" href=\"%s\"?>\n", stylesheet);
   }
   fputs("<!-- Begin document body -->\n", out);
-  fputs("<fimo version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\">\n", out);
+  fputs("<fimo version=\"" VERSION "\" release=\"" ARCHIVE_DATE "\"\n", out);
   fputs("  xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"", out);
   fputs("\n", out);
-  fputs("  xsi:schemaLocation=", out);
+  fputs("  xsi:schemaLocation= \"void void\"", out);
   fputs("  xmlns:fimo=\"http://noble.gs.washington.edu/schema/fimo\"\n>\n", out);
   fprintf(out, "<command-line>%s</command-line>\n", options.command_line);
   print_settings_xml(out, options);
