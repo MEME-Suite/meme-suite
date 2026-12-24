@@ -633,7 +633,7 @@ static long fimo_score_sequence(
         if (!rc_seq) {
           die("Unable to allocate memory for RC sequence string.\n");
         }
-        invcomp_seq(options.alphabet, rc_seq, get_motif_length(motif), false);
+        invcomp_seq(options.alphabet, rc_seq, get_motif_length(motif), true);
         set_matched_element_sequence(rev_match, rc_seq);
       }
       set_matched_element_strand(rev_match, '-');
