@@ -394,7 +394,7 @@ void print_fimo_gff_file(
         }
         fprintf(
           fimo_file,
-          "%s\tfimo\t%s\t%d\t%d\t%3.3g\t%c\t.\t"
+          "%s\tfimo\t%s\t%d\t%d\t%.3g\t%c\t.\t"
           "Name=%s_%s%c;Alias=%s;ID=%s%s%s-%d-%s;pvalue=%.3g;%ssequence=%s;\n",
           get_scanned_sequence_name(seqs[j]),
           seq_ontology_term,
