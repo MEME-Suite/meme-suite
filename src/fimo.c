@@ -152,7 +152,7 @@ static FIMO_OPTIONS_T process_fimo_command_line(
     "     --no-qvalue\n"
     "     --norc\n"
     "     --max-strand\n"
-    "     --max-stored-scores <int> (default: 100000)\n"
+    "     --max-stored-scores <int> (>=2, default: 100000)\n"
     "     --version (print the version and exit)\n"
     "     --verbosity [1|2|3|4|5] (default: 2)\n"
     "\n"
@@ -310,6 +310,11 @@ static FIMO_OPTIONS_T process_fimo_command_line(
   // Check that qvalue options are consistent
   if (options.compute_qvalues == false && options.threshold_type == QV_THRESH) {
     die("The --no-qvalue option cannot be used with the --qv-thresh option");
+  }
+
+  // Check that max-stored-scores is >= 2.
+  if (options.max_stored_scores < 2 || options.max_stored_scores > 2e9) {
+    die("The value of --max-stored-scores must be >= 2 and <= 2e9.");
   }
 
   // --text and --best-site are incompatible. 
